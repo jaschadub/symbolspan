@@ -288,6 +288,10 @@ Same causes as the first two checks in [Verify your setup](#verify-your-setup): 
 
 If this machine is configured for local Spanner Omni (`backend: 'omni'`), verify that the local container is running (`docker ps`) or start it with `docker start spannercg-omni` (see [Run locally with Spanner Omni instead of Cloud Spanner](README.md#run-locally-with-spanner-omni-instead-of-cloud-spanner)). If `Database "…" is missing on local Spanner Omni` appears after a container recreation, the previous container was started without `-v spannercg-omni:/spanner`; re-run `spannercg setup --backend omni` and `spannercg index`.
 
+### `Could not reach YugabyteDB` or `YugabyteDB rejected the login`
+
+Check that the cluster is running and its YSQL port (default 5433) is reachable from this machine. For a rejected login, set `SPANNERCG_YUGABYTE_PASSWORD` where your agent starts, or use `~/.pgpass`. See [Use YugabyteDB instead of Spanner](README.md#use-yugabytedb-instead-of-spanner).
+
 ### Background helper processes accumulate
 
 SpannerCG keeps a small helper process per project so answers are fast. Helpers exit on their own when idle. To list or stop them, run:

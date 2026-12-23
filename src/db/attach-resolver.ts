@@ -280,7 +280,7 @@ export async function resolveAttachBackend(
   if (!coords) {
     return remember({
       ok: false, reason: 'no-coords',
-      detail: 'No shared-instance coordinates on this machine — run `spannercg setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni).',
+      detail: 'No shared-instance coordinates on this machine — run `spannercg setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).',
     });
   }
 

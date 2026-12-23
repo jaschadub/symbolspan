@@ -45,6 +45,7 @@ import {
   toConnectionProfile,
   type SpannerConnectionProfile,
 } from './connection-profile';
+import { createYugabyteClient, yugabyteModule } from './yugabyte/client';
 
 export const PACKAGE_VERSION = CodeGraphPackageVersion;
 export const SPANNERCG_USER_AGENT = `spannercg/${PACKAGE_VERSION}`;
@@ -169,8 +170,9 @@ export function isFakeSpannerModuleInjected(): boolean {
   return injectedSpannerModule !== null;
 }
 
-export function loadSpannerModule(): SpannerModule {
+export function loadSpannerModule(profile?: SpannerConnectionProfile): SpannerModule {
   if (injectedSpannerModule) return injectedSpannerModule;
+  if (profile?.backend === 'yugabyte') return yugabyteModule;
   /* v8 ignore start */
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -635,8 +637,13 @@ export function createSpannerClient(
   opts?: CreateSpannerClientOptions
 ): SpannerClient {
   const env = opts?.env ?? process.env;
-  const mod = opts?.mod ?? loadSpannerModule();
   const profile = toConnectionProfile(profileInput);
+  if (profile.backend === 'yugabyte') {
+    const client = createYugabyteClient(profile.endpoint);
+    (client as { profile?: SpannerConnectionProfile }).profile = profile;
+    return client;
+  }
+  const mod = opts?.mod ?? loadSpannerModule();
 
   if (profile.backend === 'omni') {
     const muxEnv = env.GOOGLE_CLOUD_SPANNER_MULTIPLEXED_SESSIONS?.trim().toLowerCase();
@@ -692,7 +699,7 @@ export function loadSpannerClient(
 ): SpannerClient {
   const profile = toConnectionProfile(
     endpoint
-      ? { backend: 'omni', endpoint }
+      ? { backend: /^postgres(ql)?:\/\//i.test(endpoint) ? 'yugabyte' : 'omni', endpoint }
       : { backend: 'cloud', instance: 'default', project: gcpProjectId }
   );
   return createSpannerClient(profile, { mod });

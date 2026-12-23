@@ -14,6 +14,7 @@
   - [Onboard repos as the platform team](#onboard-repos-as-the-platform-team)
   - [Configure your agents](#configure-your-agents)
   - [Run locally with Spanner Omni instead of Cloud Spanner](#run-locally-with-spanner-omni-instead-of-cloud-spanner)
+  - [Use YugabyteDB instead of Spanner](#use-yugabytedb-instead-of-spanner)
 - [Documentation](#documentation)
 - [Language support](#language-support)
 - [License](#license)
@@ -406,6 +407,51 @@ To run SpannerCG entirely on your own machine without a Google Cloud project, `g
    From then on, `spannercg sync`, `spannercg repos`, `spannercg status --dashboard`, `spannercg drop-repo`, and `spannercg_explore` in your coding agent all work against `omni @ localhost:15000`.
    - **Note on `drop-repo` with Spanner Omni:** Because Spanner Omni executes `DropDatabase` lazily in the background, `spannercg drop-repo` verifies that the wiped database is clean and retains an empty database shell (`graph: verified clean (<db> — empty database shell kept for re-index on Omni)`) so an immediate `spannercg index` on the same repo can re-index cleanly without racing a background drop.
    - **Note for SpannerCG contributors:** Running the `*-omni.test.ts` integration suites against a local container (`SPANNERCG_OMNI_ENDPOINT=127.0.0.1:15000`) creates and drops only run-scoped temporary databases (`cg-*`) in `afterAll`, leaving your local `codegraph-registry` and indexed repos untouched.
+
+### Use YugabyteDB instead of Spanner
+
+SpannerCG can keep the shared graph in [YugabyteDB](https://github.com/yugabyte/yugabyte-db) through its PostgreSQL-compatible YSQL API. No Google Cloud project or credentials are involved. Tested with YugabyteDB 2025.2 (PostgreSQL 15); earlier versions are not supported.
+
+1. Have a cluster. For a local one:
+
+   ```bash
+   docker run -d --name spannercg-yugabyte --hostname yugabyte -p 127.0.0.1:5433:5433 -v spannercg-yugabyte:/root/var \
+     yugabytedb/yugabyte:2025.2.9.1-b3 bin/yugabyted start --background=false \
+     --tserver_flags=yb_enable_read_committed_isolation=true
+   ```
+
+2. Point this machine at it (or choose **Use a YugabyteDB cluster** in `spannercg setup`):
+
+   ```bash
+   spannercg setup --backend yugabyte                          # localhost:5433, user yugabyte
+   spannercg setup --backend yugabyte \
+     --endpoint 'postgresql://cg_writer@yb.example.com:5433?sslrootcert=/etc/ssl/yb-ca.crt'
+   ```
+
+   `setup` creates the `codegraph-registry` catalog database if it is missing and saves the endpoint to `~/.config/spannercg/config.json`.
+
+3. Use every other command as usual: `spannercg index --store-source`, `sync`, `status`, `drop-repo`, and `spannercg_explore` in your agent.
+
+**Passwords** are never accepted in the endpoint or saved. Set `SPANNERCG_YUGABYTE_PASSWORD` or `PGPASSWORD`, or use `~/.pgpass`.
+
+**TLS** is off for loopback addresses and `sslmode=verify-full` everywhere else. Override it in the endpoint with `sslmode=disable`, `require`, `verify-ca` or `verify-full`, and name a private CA with `sslrootcert`.
+
+**Privileges.** Each repo gets its own database, so the user that runs `index` needs `CREATEDB`. Engineers need only `CONNECT`, and `SELECT` on the tables.
+
+**Differences from Spanner:**
+
+- The endpoint names one host. For failover, use a load balancer or a DNS name in front of the cluster.
+- A NUL character or an unpaired surrogate in source text is stored as `U+FFFD`, because PostgreSQL text cannot hold them.
+- Job history older than 90 days is removed when a writer opens the catalog, not by a background policy.
+- The Terraform template covers Google Cloud only.
+- Not yet tested: multi-node clusters, very large repositories, and hundreds of repositories on one cluster.
+
+| Variable | Purpose |
+|---|---|
+| `SPANNERCG_YUGABYTE_POOL_SIZE` | Connections per database and process (default 8). |
+| `SPANNERCG_YUGABYTE_COLOCATION=off` | Give each table its own tablets in databases created from now on, for repos too big for one tablet. |
+
+**Contributors:** run the integration tests, which include the Spanner Omni suites, with `npm run build && SPANNERCG_YUGABYTE_ENDPOINT=localhost:5433 npx vitest run -c vitest.yugabyte.config.ts`. They create and drop only their own `cg-*` databases.
 
 ## Documentation
 

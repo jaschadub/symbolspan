@@ -24,7 +24,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
-import type { SpannerBackendKind, SpannerConnectionProfile } from '../db/connection-profile';
+import { isBackendKind, type SpannerBackendKind, type SpannerConnectionProfile } from '../db/connection-profile';
 
 export interface GlobalSpannerConfig {
   backend?: SpannerBackendKind;
@@ -32,7 +32,8 @@ export interface GlobalSpannerConfig {
   instance?: string;
   /** The shared registry database name (design default when absent). */
   registryDatabase?: string;
-  /** Local Spanner Omni endpoint (host:port on loopback, e.g. localhost:15000).
+  /** Local Spanner Omni endpoint (host:port on loopback, e.g. localhost:15000),
+   *  or a YugabyteDB `postgresql://` URL without a password.
    *  Absent for Google Cloud Spanner via ADC. Coordinates only; NEVER credentials. */
   endpoint?: string;
 }
@@ -67,7 +68,7 @@ export function readGlobalConfig(env: NodeJS.ProcessEnv = process.env): GlobalSp
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
       const c = parsed as Record<string, unknown>;
       return {
-        backend: c.backend === 'cloud' || c.backend === 'omni' ? c.backend : undefined,
+        backend: isBackendKind(c.backend) ? c.backend : undefined,
         project: typeof c.project === 'string' ? c.project : undefined,
         instance: typeof c.instance === 'string' ? c.instance : undefined,
         registryDatabase: typeof c.registryDatabase === 'string' ? c.registryDatabase : undefined,
@@ -98,7 +99,7 @@ export function writeGlobalConfig(next: GlobalSpannerConfig, env: NodeJS.Process
   // Switch-safe cleanup: switching to omni drops cloud project/instance;
   // switching to cloud (or writing a cloud instance without endpoint) drops
   // any stale omni endpoint/backend and clears project if explicitly omitted.
-  if (next.backend === 'omni') {
+  if (next.backend === 'omni' || next.backend === 'yugabyte') {
     delete rawExisting.project;
     delete rawExisting.instance;
   } else if (next.backend === 'cloud' || (next.instance !== undefined && next.endpoint === undefined)) {
@@ -106,7 +107,7 @@ export function writeGlobalConfig(next: GlobalSpannerConfig, env: NodeJS.Process
     if ('project' in next && next.project === undefined) {
       delete rawExisting.project;
     }
-    if (rawExisting.backend === 'omni' && next.backend === undefined) {
+    if ((rawExisting.backend === 'omni' || rawExisting.backend === 'yugabyte') && next.backend === undefined) {
       delete rawExisting.backend;
     }
   }
@@ -133,10 +134,10 @@ export function writeConnectionProfile(
   env: NodeJS.ProcessEnv = process.env
 ): string {
   const regOpt = opts?.registryDatabase !== undefined ? { registryDatabase: opts.registryDatabase } : {};
-  if (profile.backend === 'omni') {
+  if (profile.backend !== 'cloud') {
     return writeGlobalConfig(
       {
-        backend: 'omni',
+        backend: profile.backend,
         endpoint: profile.endpoint,
         ...regOpt,
       },
@@ -161,7 +162,7 @@ export function resolveGlobalDefault(env: NodeJS.ProcessEnv = process.env): Glob
   const envBackend = env.SPANNERCG_SPANNER_BACKEND?.trim();
   const hasEnvCloud = Boolean(env.SPANNERCG_SPANNER_INSTANCE || env.SPANNERCG_SPANNER_PROJECT);
   const backend: SpannerBackendKind | undefined =
-    envBackend === 'cloud' || envBackend === 'omni'
+    isBackendKind(envBackend)
       ? envBackend
       : hasEnvCloud
         ? 'cloud'

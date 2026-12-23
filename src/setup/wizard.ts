@@ -19,7 +19,7 @@
 
 import * as path from 'path';
 import { Gcloud, isEnterpriseEdition, type GcpProject, type SpannerInstanceRow } from './gcloud';
-import { formatSpannerBackendLabel } from '../db/connection-profile';
+import { formatSpannerBackendLabel, isEndpointConfig } from '../db/connection-profile';
 import { REGISTRY_DEFAULT_DATABASE, type RegistryConfig } from '../registry/registry-store';
 import type { GlobalSpannerConfig } from './global-config';
 import { CANCEL, type Prompter, type SelectOption } from './prompter';
@@ -65,20 +65,21 @@ export async function runSetup(deps: SetupDeps): Promise<SetupResult> {
   const prior = deps.readDefault();
   prompt.intro('spannercg setup');
 
-  if (prior.backend === 'omni') {
+  if (isEndpointConfig(prior)) {
+    const current = prior.backend === 'yugabyte' ? 'YugabyteDB' : 'local Spanner Omni';
     if (deps.nonInteractive) {
       prompt.info(
-        `Switching machine configuration from local Spanner Omni (${formatSpannerBackendLabel(prior)}) to Google Cloud Spanner.`
+        `Switching machine configuration from ${current} (${formatSpannerBackendLabel(prior)}) to Google Cloud Spanner.`
       );
     } else {
-      prompt.info(`Currently configured for local Spanner Omni (${formatSpannerBackendLabel(prior)}).`);
+      prompt.info(`Currently configured for ${current} (${formatSpannerBackendLabel(prior)}).`);
       const switchToCloud = await prompt.confirm({
-        message: 'Switch this machine from local Spanner Omni to Google Cloud Spanner?',
+        message: `Switch this machine from ${current} to Google Cloud Spanner?`,
         initialValue: true,
       });
       if (switchToCloud === CANCEL) return cancelled(prompt);
       if (switchToCloud !== true) {
-        prompt.info('Keeping local Spanner Omni configuration.');
+        prompt.info(`Keeping ${current} configuration.`);
         return { status: 'complete' };
       }
     }

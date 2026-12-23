@@ -374,7 +374,7 @@ spannercg unlock
 
 ### `No shared instance is configured on this machine`
 
-This machine never ran `spannercg setup`. Run it once. If the machine is already configured, `setup` confirms the settings instead of asking again. In CI, set `SPANNERCG_SPANNER_INSTANCE` (and `SPANNERCG_SPANNER_PROJECT` for Cloud Spanner, or `SPANNERCG_SPANNER_BACKEND=omni` for local Spanner Omni) instead.
+This machine never ran `spannercg setup`. Run it once. If the machine is already configured, `setup` confirms the settings instead of asking again. In CI, set `SPANNERCG_SPANNER_INSTANCE` (and `SPANNERCG_SPANNER_PROJECT` for Cloud Spanner, or `SPANNERCG_SPANNER_BACKEND=omni` for local Spanner Omni) instead. For YugabyteDB, set `SPANNERCG_SPANNER_BACKEND=yugabyte`, `SPANNERCG_SPANNER_ENDPOINT` and `SPANNERCG_YUGABYTE_PASSWORD`.
 
 ### `Could not reach the shared instance`
 
@@ -388,7 +388,7 @@ It was never indexed, or it was dropped. Change to its checkout and follow [Onbo
 
 | Option | Commands | Purpose |
 |---|---|---|
-| `--backend <cloud\|omni>`, `--endpoint <host:port>`, `--project <id>`, `--instance <id>`, `--registry-db <name>`, `--provision` | `setup`, `connect` | Non-interactive setup and connection flags for Cloud Spanner or local Spanner Omni. |
+| `--backend <cloud\|omni\|yugabyte>`, `--endpoint <host:port>`, `--project <id>`, `--instance <id>`, `--registry-db <name>`, `--provision` | `setup`, `connect` | Non-interactive setup and connection flags for Cloud Spanner, local Spanner Omni or [YugabyteDB](README.md#use-yugabytedb-instead-of-spanner). |
 | `--yes` | `census`, `drop-repo` | Accept the recommended answer without prompts, for CI. |
 | `--scip PATH` | `index`, `sync` | Apply a CI-built SCIP artifact. Repeat once per compiler toolchain, or pass a directory that holds all the artifacts. |
 | `--verbose` | `index`, `sync` | Per-stage timing breakdown, for diagnosing a slow run. |
@@ -397,7 +397,7 @@ It was never indexed, or it was dropped. Change to its checkout and follow [Onbo
 | `--json` | `status`, `repos` | Machine-readable output. |
 | `--repo NAME` | `status` | One repo's details, no checkout needed. |
 | `--port N`, `--html [FILE]` | `status` | Dashboard port; one-time HTML snapshot. |
-| `SPANNERCG_SPANNER_BACKEND`, `SPANNERCG_SPANNER_ENDPOINT`, `SPANNERCG_SPANNER_PROJECT`, `SPANNERCG_SPANNER_INSTANCE` | environment | Layer 1 connection profile for CI or scripts (`cloud` or `omni`; setting any Layer 1 variable overrides `~/.config/spannercg/config.json` completely). |
+| `SPANNERCG_SPANNER_BACKEND`, `SPANNERCG_SPANNER_ENDPOINT`, `SPANNERCG_SPANNER_PROJECT`, `SPANNERCG_SPANNER_INSTANCE` | environment | Layer 1 connection profile for CI or scripts (`cloud`, `omni` or `yugabyte`; setting any Layer 1 variable overrides `~/.config/spannercg/config.json` completely). |
 | `SPANNERCG_SPANNER_DATABASE`, `SPANNERCG_REGISTRY_DATABASE`, `SPANNERCG_REGISTRY_REPO_ID` | environment | Layer 2 per-run target selectors (graph database, catalog database, and repo ID), applied atop either the env profile or `~/.config/spannercg/config.json`. |
 
 ## What's next

@@ -33,7 +33,8 @@ import { SpannerStore } from '../db/spanner-store';
 import {
   DEFAULT_OMNI_ENDPOINT,
   fromConnectionProfile,
-  isOmniConfig,
+  isEndpointConfig,
+  type SpannerCoordsLike,
   toConnectionProfile,
   type SpannerBackendKind,
 } from '../db/connection-profile';
@@ -279,15 +280,15 @@ export async function buildPortalData(src: PortalSources): Promise<PortalData> {
     totalBytes += repo.scale.indexedBytes;
   }
 
-  const isOmni = isOmniConfig(src.instance);
+  const byEndpoint = isEndpointConfig(src.instance);
   const instance: InstanceSummary = {
-    backend: isOmni ? 'omni' : 'cloud',
-    ...(isOmni ? { endpoint: src.instance.endpoint ?? DEFAULT_OMNI_ENDPOINT } : {}),
-    project: isOmni ? null : (src.instance.project ?? '—'),
+    backend: src.instance.backend ?? 'cloud',
+    ...(byEndpoint ? { endpoint: src.instance.endpoint ?? DEFAULT_OMNI_ENDPOINT } : {}),
+    project: byEndpoint ? null : (src.instance.project ?? '—'),
     instance: src.instance.instance,
     registryDatabase: src.instance.registryDatabase,
-    edition: src.instance.edition ?? (isOmni ? 'OMNI' : null),
-    processingUnits: isOmni ? null : (src.instance.processingUnits ?? null),
+    edition: src.instance.edition ?? editionLabel(src.instance),
+    processingUnits: byEndpoint ? null : (src.instance.processingUnits ?? null),
     repoCount: repos.length,
     totalNodes,
     totalEdges,
@@ -299,6 +300,11 @@ export async function buildPortalData(src: PortalSources): Promise<PortalData> {
   return { instance, repos, generatedAtMs: src.nowMs };
 }
 
+function editionLabel(cfg: SpannerCoordsLike): string | null {
+  if (cfg.backend === 'omni') return 'OMNI';
+  return cfg.backend === 'yugabyte' ? 'YUGABYTEDB' : null;
+}
+
 /** Real adapter: open the registry + a graph store per repo, sample each, and
  *  build the snapshot. `nowMs` is injected so the caller stamps a single clock
  *  across the whole snapshot. */
@@ -306,15 +312,15 @@ export async function collectPortalData(
   cfg: { registry: RegistryConfig; project: string | null; nowMs: number },
 ): Promise<PortalData> {
   const registry = RegistryStore.open(cfg.registry);
-  const isOmni = isOmniConfig(cfg.registry);
+  const byEndpoint = isEndpointConfig(cfg.registry);
   const sources: PortalSources = {
     instance: {
-      backend: isOmni ? 'omni' : 'cloud',
-      endpoint: isOmni ? (cfg.registry.endpoint ?? DEFAULT_OMNI_ENDPOINT) : null,
-      project: isOmni ? null : cfg.project,
+      backend: cfg.registry.backend,
+      endpoint: byEndpoint ? (cfg.registry.endpoint ?? DEFAULT_OMNI_ENDPOINT) : null,
+      project: byEndpoint ? null : cfg.project,
       instance: cfg.registry.instance,
       registryDatabase: cfg.registry.database ?? 'codegraph-registry',
-      edition: isOmni ? 'OMNI' : null,
+      edition: editionLabel(cfg.registry),
       processingUnits: null,
     },
     nowMs: cfg.nowMs,

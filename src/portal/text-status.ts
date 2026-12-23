@@ -17,7 +17,7 @@
  * portal collector's injectable fixtures.
  */
 
-import { formatSpannerBackendLabel, isOmniConfig } from '../db/connection-profile';
+import { formatSpannerBackendLabel, isEndpointConfig } from '../db/connection-profile';
 import type { PortalData, RepoSummary } from './types';
 
 const fmt = (n: number | null | undefined): string =>
@@ -73,14 +73,14 @@ export function renderInstanceStatus(
   } = {}
 ): string {
   const { instance, repos } = data;
-  const isOmni = isOmniConfig(instance);
-  const instLabel = isOmni ? formatSpannerBackendLabel(instance) : instance.instance;
+  const byEndpoint = isEndpointConfig(instance);
+  const instLabel = byEndpoint ? formatSpannerBackendLabel(instance) : instance.instance;
   const lines: string[] = [];
   lines.push('');
   lines.push('SpannerCG Status — shared instance');
   lines.push('');
   lines.push(
-    isOmni
+    byEndpoint
       ? `Instance:  ${instLabel}`
       : `Instance:  ${instance.instance}${instance.project && instance.project !== '—' ? `   (project ${instance.project})` : ''}`
   );
@@ -178,10 +178,10 @@ export function renderRepoDetail(repo: RepoSummary, data: PortalData): string {
   // Where this repo's knowledge physically lives — the full Spanner address
   // (maintainer requirement: project + instance + database together, so the
   // repo card is self-sufficient for gcloud/console lookups).
-  const isOmni = isOmniConfig(data.instance);
-  const instLabel = isOmni ? formatSpannerBackendLabel(data.instance) : data.instance.instance;
+  const byEndpoint = isEndpointConfig(data.instance);
+  const instLabel = byEndpoint ? formatSpannerBackendLabel(data.instance) : data.instance.instance;
   lines.push('Location:');
-  if (!isOmni && data.instance.project && data.instance.project !== '—') {
+  if (!byEndpoint && data.instance.project && data.instance.project !== '—') {
     lines.push(`  GCP project:      ${data.instance.project}`);
   }
   lines.push(`  Spanner instance: ${instLabel}`);

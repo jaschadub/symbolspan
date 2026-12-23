@@ -28,7 +28,7 @@
 
 import type { GlobalSpannerConfig } from './global-config';
 import { REGISTRY_DEFAULT_DATABASE, type RegistryConfig, type RegistryRepoRow } from '../registry/registry-store';
-import { formatSpannerBackendLabel, isOmniConfig } from '../db/connection-profile';
+import { formatSpannerBackendLabel, isEndpointConfig, isOmniConfig, isYugabyteConfig } from '../db/connection-profile';
 
 export const ENGINEER_CANCEL = Symbol('engineer-setup-cancel');
 
@@ -136,7 +136,7 @@ export async function probeRegistry(coords: RegistryConfig, timeoutMs = 10_000):
 }
 
 function coordsFrom(c: GlobalSpannerConfig): RegistryConfig | null {
-  if (c.backend === 'omni' || !c.instance) return null;
+  if (isEndpointConfig(c) || !c.instance) return null;
   return {
     backend: 'cloud',
     gcpProjectId: c.project,
@@ -155,28 +155,29 @@ export async function runEngineerSetup(deps: EngineerSetupDeps): Promise<Enginee
 
   // 1 · Idempotence / backend-switch gate.
   const existing = deps.readConfig();
-  if (existing.backend === 'omni') {
+  if (isEndpointConfig(existing)) {
+    const current = isYugabyteConfig(existing) ? 'YugabyteDB' : 'local Spanner Omni';
     if (deps.nonInteractive) {
       prompt.info(
-        `Switching machine configuration from local Spanner Omni (${formatSpannerBackendLabel(existing)}) to Google Cloud Spanner.`
+        `Switching machine configuration from ${current} (${formatSpannerBackendLabel(existing)}) to Google Cloud Spanner.`
       );
     } else {
-      prompt.info(`Currently configured for local Spanner Omni (${formatSpannerBackendLabel(existing)}).`);
+      prompt.info(`Currently configured for ${current} (${formatSpannerBackendLabel(existing)}).`);
       const switchToCloud = await prompt.confirm({
-        message: 'Switch this machine from local Spanner Omni to a shared Google Cloud Spanner instance?',
+        message: `Switch this machine from ${current} to a shared Google Cloud Spanner instance?`,
         initialValue: false,
       });
       if (typeof switchToCloud === 'symbol') {
         return { status: 'cancelled' };
       }
       if (switchToCloud !== true) {
-        prompt.info('Keeping local Spanner Omni configuration.');
+        prompt.info(`Keeping ${current} configuration.`);
         return { status: 'complete', config: existing };
       }
     }
   }
 
-  const config: GlobalSpannerConfig = existing.backend === 'omni'
+  const config: GlobalSpannerConfig = isEndpointConfig(existing)
     ? {
         backend: 'cloud',
         project: deps.project?.trim() || undefined,

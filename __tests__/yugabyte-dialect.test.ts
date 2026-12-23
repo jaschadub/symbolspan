@@ -1,0 +1,214 @@
+/**
+ * Use of this source code is governed by an MIT-style
+ * license that can be found in the LICENSE file or at
+ * https://opensource.org/licenses/MIT.
+ */
+
+/** YugabyteDB backend logic that needs no database. */
+
+import { describe, expect, it } from 'vitest';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import {
+  formatSpannerBackendLabel,
+  parsePushWorkerProfile,
+  resolveConnectionProfile,
+  serializePushWorkerProfile,
+  toConnectionProfile,
+} from '../src/db/connection-profile';
+import { bindParams, compileQuery, toYsqlJson } from '../src/db/yugabyte/dialect';
+import { parseYugabyteEndpoint } from '../src/db/yugabyte/endpoint';
+import { GRPC, toYugabyteError } from '../src/db/yugabyte/errors';
+import { buildStatements, YugabyteMutationGroup } from '../src/db/yugabyte/mutations';
+import { authErrorHint, classifySpannerError } from '../src/db/spanner-preflight';
+import { readGlobalConfig, writeConnectionProfile } from '../src/setup/global-config';
+import { validateSetupFlags } from '../src/setup/omni';
+import { runYugabyteSetup } from '../src/setup/yugabyte';
+
+const text = (sql: string): string => compileQuery(sql).text.replace(/\s+/g, ' ');
+
+describe('GoogleSQL to YSQL', () => {
+  it('numbers parameters by first use and reuses repeats', () => {
+    const q = compileQuery('SELECT * FROM t WHERE a = @x AND b = @y AND c = @x');
+    expect(q.text).toBe('SELECT * FROM t WHERE a = $1 AND b = $2 AND c = $1');
+    expect(bindParams(q, { y: 2, x: 1, unused: 9 }, '')).toEqual([1, 2]);
+  });
+
+  it('translates IN UNNEST, hints, timestamps and derived tables', () => {
+    expect(text('a IN UNNEST(@p)')).toBe('a = ANY($1)');
+    expect(text('a NOT IN UNNEST( @p )')).toBe('a <> ALL($1)');
+    expect(text("a IN ('x', 'y')")).toBe("a IN ('x', 'y')");
+    expect(text('FROM t@{FORCE_INDEX=i} WHERE h = @h')).toBe('FROM t WHERE h = $1');
+    expect(text('SELECT CURRENT_TIMESTAMP() AS now')).toBe('SELECT statement_timestamp() AS now');
+    expect(text('TIMESTAMP_DIFF(CURRENT_TIMESTAMP(), heartbeat_at, MILLISECOND) AS age_ms')).toBe(
+      'trunc(extract(epoch FROM ((statement_timestamp()) - ( heartbeat_at))) * 1000)::int8 AS age_ms'
+    );
+    expect(text('SELECT COUNT(*) AS n FROM (SELECT DISTINCT a FROM t)')).toBe(
+      'SELECT COUNT(*) AS n FROM (SELECT DISTINCT a FROM t) AS derived_1'
+    );
+    expect(text('SELECT * FROM (SELECT 1 AS a) AS x WHERE a = 1')).not.toContain('derived');
+  });
+
+  it('leaves literals, comments and PostgreSQL operators alone', () => {
+    expect(text("SELECT '@x IN UNNEST(@y)' -- @z\n FROM t")).toBe("SELECT '@x IN UNNEST(@y)' FROM t");
+    expect(text('SELECT score FROM t ORDER BY score')).toBe('SELECT score FROM t ORDER BY score');
+    expect(text('a @@ CAST(@q AS tsquery)')).toBe('a @@ CAST($1 AS tsquery)');
+  });
+
+  it('refuses what would mean something else in PostgreSQL', () => {
+    for (const sql of [
+      'GRAPH g MATCH (a)',
+      'SELECT SEARCH(t, @q)',
+      'SELECT SCORE (t, @q) AS s',
+      'SELECT "text"',
+      "SELECT 'a\\n'",
+      'JOIN UNNEST(@pairs) AS m',
+      'TIMESTAMP_DIFF(a, b, SECOND)',
+    ]) {
+      expect(() => compileQuery(sql), sql).toThrow(/cannot run this query/);
+    }
+    expect(() => bindParams(compileQuery('a = @x'), {}, 'a = @x')).toThrow(/@x has no value/);
+  });
+
+  it('replaces only what PostgreSQL JSON cannot hold', () => {
+    const rows = [{ a: 'x\0y', b: 'literal \\u0000', c: '\ud800!', d: '😀 "q" \\ \n' }];
+    expect(JSON.parse(toYsqlJson(rows))).toEqual([
+      { a: 'x\uFFFDy', b: 'literal \\u0000', c: '\uFFFD!', d: '😀 "q" \\ \n' },
+    ]);
+  });
+});
+
+describe('mutations', () => {
+  const group = (fn: (g: YugabyteMutationGroup) => void): YugabyteMutationGroup => {
+    const g = new YugabyteMutationGroup();
+    fn(g);
+    return g;
+  };
+
+  it('merges independent groups but keeps the order of writes to one row', () => {
+    const files = Array.from({ length: 50 }, (_, i) =>
+      group((g) => {
+        g.deleteRows('registry_files', [['r', `old${i}`]]);
+        g.upsert('registry_files', { repo_id: 'r', file_path: `new${i}`, fingerprint: 'f' });
+      })
+    );
+    expect(buildStatements(files.flatMap((g) => g.mutations), { coalesce: true })).toHaveLength(2);
+
+    const sameRow = group((g) => {
+      g.upsert('project_metadata', { key: 'k', value: '1', updated_at: 1 });
+      g.deleteRows('project_metadata', ['k']);
+      g.upsert('project_metadata', { key: 'k', value: '2', updated_at: 1 });
+    });
+    expect(buildStatements(sameRow.mutations, { coalesce: true }).map((s) => s.text.split(' ')[0])).toEqual([
+      'INSERT', 'DELETE', 'INSERT',
+    ]);
+  });
+
+  it('keeps the last write when a batch repeats a key', () => {
+    const g = group((m) => m.upsert('project_metadata', [
+      { key: 'k', value: '1', updated_at: 1 },
+      { key: 'k', value: '2', updated_at: 1 },
+    ]));
+    const [s] = buildStatements(g.mutations, { coalesce: true });
+    expect(JSON.parse(s!.values[0])).toEqual([{ key: 'k', value: '2', updated_at: 1 }]);
+  });
+
+  it('rejects partial keys and unknown tables', () => {
+    expect(() => group((g) => g.deleteRows('edges', ['a']))).toThrow(/full key/);
+    expect(() => group((g) => g.deleteRows('nope', ['a']))).toThrow(/unknown table/);
+  });
+});
+
+describe('endpoint and config', () => {
+  it('normalizes and round-trips', () => {
+    const p = parseYugabyteEndpoint('db.example.com');
+    expect(p).toMatchObject({ host: 'db.example.com', port: 5433, user: 'yugabyte', sslMode: 'verify-full' });
+    expect(parseYugabyteEndpoint(p.normalized)).toEqual(p);
+    expect(parseYugabyteEndpoint('localhost:5433').sslMode).toBe('disable');
+    expect(parseYugabyteEndpoint('postgres://a%40b@[::1]:6000/admin')).toMatchObject({
+      host: '::1', user: 'a@b', adminDatabase: 'admin', address: '[::1]:6000',
+    });
+  });
+
+  it('rejects bad input, and never repeats a password', () => {
+    for (const bad of ['', 'http://x', 'a:b:c', 'postgresql://h1,h2', 'h?foo=1', 'h?sslmode=prefer', 'h:0']) {
+      expect(() => parseYugabyteEndpoint(bad), bad).toThrow();
+    }
+    for (const leaky of ['postgresql://u:hunter2@h', 'postgresql://u:hunter2@h:bad', 'h?password=hunter2']) {
+      let message = '';
+      try { parseYugabyteEndpoint(leaky); } catch (e) { message = (e as Error).message; }
+      expect(message, leaky).not.toBe('');
+      expect(message).not.toContain('hunter2');
+      expect(formatSpannerBackendLabel({ backend: 'yugabyte', endpoint: leaky })).not.toContain('hunter2');
+    }
+  });
+
+  it('resolves from env, survives the config file, and reaches push workers', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-yb-cfg-'));
+    const env = { XDG_CONFIG_HOME: dir, APPDATA: dir };
+    try {
+      const fromEnv = resolveConnectionProfile({
+        ...env, SPANNERCG_SPANNER_BACKEND: 'yugabyte', SPANNERCG_SPANNER_ENDPOINT: 'yb.internal:5433',
+      })!;
+      expect(fromEnv.source).toBe('env');
+      expect(formatSpannerBackendLabel(fromEnv.profile)).toBe('yugabyte @ yb.internal:5433');
+      writeConnectionProfile({ backend: 'cloud', instance: 'i', project: 'p' }, {}, env);
+      writeConnectionProfile(fromEnv.profile, { registryDatabase: 'reg' }, env);
+      expect(resolveConnectionProfile(env)).toEqual({ profile: fromEnv.profile, source: 'file', registryDatabase: 'reg' });
+      expect(readGlobalConfig(env)).toMatchObject({ backend: 'yugabyte', instance: undefined, project: undefined });
+      expect(parsePushWorkerProfile(serializePushWorkerProfile(fromEnv.profile))).toEqual(fromEnv.profile);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+    expect(() => toConnectionProfile({ backend: 'yugabyte', instance: 'prod' })).toThrow(/endpoint only/);
+  });
+
+  it('validates setup flags', () => {
+    expect(validateSetupFlags({ backend: 'yugabyte' })).toEqual({ ok: true, mode: 'yugabyte' });
+    expect(validateSetupFlags({ backend: 'yugabyte', project: 'p' }).ok).toBe(false);
+    expect(validateSetupFlags({ backend: 'yugabyte', endpoint: 'postgresql://u:pw@h' }).ok).toBe(false);
+  });
+
+  it('saves nothing when setup cannot connect', async () => {
+    let wrote = false;
+    const errors: string[] = [];
+    const result = await runYugabyteSetup({
+      prompt: {
+        intro() {}, outro() {}, info() {}, error: (m) => { errors.push(m); },
+        text: async () => '', confirm: async () => true, task: (_s, work) => work(),
+      },
+      readConfig: () => ({}),
+      writeProfile: () => { wrote = true; return ''; },
+      bootstrapRegistry: async () => { throw toYugabyteError(Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' })); },
+      nonInteractive: true,
+    });
+    expect(result.status).toBe('bootstrap-failed');
+    expect(errors.join()).toMatch(/Could not reach YugabyteDB \(yugabyte @ localhost:5433\)/);
+    expect(wrote).toBe(false);
+  });
+});
+
+describe('errors', () => {
+  const pg = (code: string, message = 'x'): Error => Object.assign(new Error(message), { code });
+  it('maps to the gRPC codes the stores branch on', () => {
+    expect(toYugabyteError(pg('3D000')).code).toBe(GRPC.NOT_FOUND);
+    expect(toYugabyteError(pg('42P01')).code).toBe(GRPC.NOT_FOUND);
+    expect(toYugabyteError(pg('23505')).code).toBe(GRPC.ALREADY_EXISTS);
+    expect(toYugabyteError(pg('40001')).code).toBe(GRPC.ABORTED);
+    expect(toYugabyteError(pg('57014')).code).toBe(GRPC.DEADLINE_EXCEEDED);
+    expect(toYugabyteError(pg('XX000', 'schema version mismatch for table')).code).toBe(GRPC.ABORTED);
+    const refused = toYugabyteError(new AggregateError([pg('ECONNREFUSED', 'connect ECONNREFUSED ::1:5433')]));
+    expect(refused).toMatchObject({ code: GRPC.UNAVAILABLE, message: 'connect ECONNREFUSED ::1:5433' });
+    expect(toYugabyteError(refused)).toBe(refused);
+  });
+
+  it('never sends a YugabyteDB user to gcloud', () => {
+    const err = toYugabyteError(pg('28P01', 'password authentication failed for user "x"'));
+    const cfg = { backend: 'yugabyte' as const, instance: 'default', endpoint: 'localhost' };
+    for (const msg of [authErrorHint(err)!, classifySpannerError(err, cfg)]) {
+      expect(msg).toContain('SPANNERCG_YUGABYTE_PASSWORD');
+      expect(msg).not.toContain('gcloud');
+    }
+  });
+});

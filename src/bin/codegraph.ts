@@ -844,10 +844,10 @@ program
  */
 program
   .command('setup')
-  .description('Guided setup of the codebase-knowledge backend (Google Cloud Spanner or local Spanner Omni)')
+  .description('Guided setup of the codebase-knowledge backend (Google Cloud Spanner, local Spanner Omni or YugabyteDB)')
   .option('--reconfigure', 'Re-ask for the connection settings even when this machine is already configured')
-  .option('--backend <backend>', 'Backend kind: "cloud" or "omni"')
-  .option('--endpoint <host:port>', 'Local Spanner Omni loopback endpoint (e.g. localhost:15000)')
+  .option('--backend <backend>', 'Backend kind: "cloud", "omni" or "yugabyte"')
+  .option('--endpoint <host:port>', 'Local Spanner Omni endpoint (e.g. localhost:15000), or a YugabyteDB endpoint (e.g. postgresql://user@host:5433)')
   .option('--project <id>', 'Google Cloud project id (for --backend cloud)')
   .option('--instance <id>', 'Google Cloud Spanner instance id (for --backend cloud)')
   .option('--registry-db <name>', 'Catalog database name (default: codegraph-registry)')
@@ -913,10 +913,29 @@ program
           { value: 'connect', label: 'Connect this machine to my team’s shared instance', hint: 'engineer — read the shared graphs, no provisioning' },
           { value: 'provision', label: 'Provision or manage the shared instance', hint: 'platform team — create/verify the Spanner instance' },
           { value: 'omni', label: 'Use local Spanner Omni (Docker on this machine)', hint: 'single-machine local Spanner — no GCP project or ADC needed' },
+          { value: 'yugabyte', label: 'Use a YugabyteDB cluster', hint: 'any reachable YSQL endpoint — no Google Cloud needed' },
         ],
       });
       if (clack.isCancel(picked)) return;
-      mode = picked as 'connect' | 'provision' | 'omni';
+      mode = picked as 'connect' | 'provision' | 'omni' | 'yugabyte';
+    }
+
+    if (mode === 'yugabyte') {
+      const { runYugabyteSetup } = await import('../setup/yugabyte');
+      const result = await runYugabyteSetup({
+        prompt,
+        readConfig: () => readGlobalConfig(),
+        writeProfile: (profile, pOpts) => writeConnectionProfile(profile, pOpts),
+        installAgents: async () => {
+          const { runInstaller } = await import('../installer');
+          await runInstaller();
+        },
+        endpoint: opts.endpoint,
+        registryDatabase: opts.registryDb,
+        nonInteractive: Boolean(opts.backend || !process.stdin.isTTY),
+      });
+      if (result.status !== 'complete' && result.status !== 'cancelled') process.exitCode = 1;
+      return;
     }
 
     if (mode === 'omni') {
@@ -1191,7 +1210,7 @@ program
       const { fromConnectionProfile, formatSpannerBackendLabel, toConnectionProfile } = await import('../db/connection-profile');
       const coords = resolveRegistryCoords();
       if (!coords) {
-        clack.log.error('No shared instance is configured on this machine — nothing to drop from. Run `spannercg setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni).');
+        clack.log.error('No shared instance is configured on this machine — nothing to drop from. Run `spannercg setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
         process.exitCode = 1;
         clack.outro('');
         return;
@@ -1308,7 +1327,7 @@ async function indexPreflight(
     if (!repoId && opts.interactive) {
       const fallbackId = path.basename(path.resolve(projectPath)).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
       const suggested = gitOriginSlug(projectPath) ?? fallbackId;
-      clack.log.info(`Backend: ${formatSpannerBackendLabel(coords)}${coords.gcpProjectId && coords.backend !== 'omni' ? ` · project ${coords.gcpProjectId}` : ''}   (machine config from setup)`);
+      clack.log.info(`Backend: ${formatSpannerBackendLabel(coords)}${coords.gcpProjectId && coords.backend === 'cloud' ? ` · project ${coords.gcpProjectId}` : ''}   (machine config from setup)`);
       const ok = await clack.confirm({
         message: `Publish this repo's codebase knowledge as "${suggested}" (database ${defaultSpannerDatabaseId(suggested)})?`,
         initialValue: true,
@@ -1803,7 +1822,7 @@ async function runStatusPortal(
   if (!registryConfig) {
     error(
       'No Spanner instance is configured on this machine. Run `spannercg setup` once ' +
-      '(or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni); after that the portal works from any directory.',
+      '(or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte); after that the portal works from any directory.',
     );
     process.exitCode = 1;
     return;
@@ -1927,7 +1946,7 @@ program
       const { formatSpannerBackendLabel } = await import('../db/connection-profile');
       const coords = resolveRegistryCoords();
       if (!coords && options.repo) {
-        error('No shared instance is configured — `--repo` reads from the shared instance. Run `spannercg setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni).');
+        error('No shared instance is configured — `--repo` reads from the shared instance. Run `spannercg setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
         process.exit(1);
       }
       if (coords) {
@@ -2347,7 +2366,7 @@ program
       if (options.repo) {
         const router = await buildCliRepoRouter();
         if (!router) {
-          error('No shared instance is configured — --repo reads from the shared instance. Run `spannercg setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni).');
+          error('No shared instance is configured — --repo reads from the shared instance. Run `spannercg setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
           process.exit(1);
         }
         handler.setRepoRouter(router);
@@ -2400,7 +2419,7 @@ async function openRemoteRepoGraph(
   if (!router) {
     throw new Error(
       'No shared instance is configured — `--repo` reads from the shared instance. ' +
-      'Run `spannercg setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni).',
+      'Run `spannercg setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).',
     );
   }
   let res;
@@ -2443,7 +2462,7 @@ program
     try {
       const router = await buildCliRepoRouter();
       if (!router) {
-        error('No shared instance is configured on this machine — run `spannercg setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni).');
+        error('No shared instance is configured on this machine — run `spannercg setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
         process.exit(1);
       }
       const repos = await router.listRepos();
@@ -2678,7 +2697,7 @@ program
       if (options.repo) {
         const router = await buildCliRepoRouter();
         if (!router) {
-          error('No shared instance is configured — `--repo` reads from the shared instance. Run `spannercg setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni).');
+          error('No shared instance is configured — `--repo` reads from the shared instance. Run `spannercg setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
           process.exit(1);
         }
         handler.setRepoRouter(router);

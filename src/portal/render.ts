@@ -18,7 +18,7 @@
  * ones a user actually asks. Brand is SpannerCG throughout.
  */
 
-import { formatSpannerBackendLabel, isOmniConfig } from '../db/connection-profile';
+import { formatSpannerBackendLabel, isEndpointConfig } from '../db/connection-profile';
 import { bytesLabel, countLabel } from './metrics';
 import type { PortalData, RepoStatus, RepoSummary } from './types';
 
@@ -933,9 +933,9 @@ export function renderPortal(data: PortalData, opts: { live?: boolean; search?: 
   })();
 </script>` : '';
 
-  const isOmni = isOmniConfig(inst);
-  const instDisplay = isOmni ? formatSpannerBackendLabel(inst) : inst.instance;
-  const instHeaderHtml = isOmni
+  const byEndpoint = isEndpointConfig(inst);
+  const instDisplay = byEndpoint ? formatSpannerBackendLabel(inst) : inst.instance;
+  const instHeaderHtml = byEndpoint
     ? `<span class="mono">${esc(instDisplay)}</span> <span class="muted mono">/ ${esc(inst.registryDatabase)}</span>${edition}${pu}`
     : `${esc(inst.project ?? '—')} <span class="mono">/ ${esc(inst.instance)}</span>
       <span class="muted mono">/ ${esc(inst.registryDatabase)}</span>${edition}${pu}`;

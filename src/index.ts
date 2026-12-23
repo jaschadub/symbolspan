@@ -2332,7 +2332,7 @@ export class CodeGraph {
     const target = await resolveWriterTarget(this.projectRoot);
     if (!target) {
       throw new Error(
-        'No Spanner backend configured — run `spannercg setup` on this machine (or set SPANNERCG_SPANNER_INSTANCE + SPANNERCG_SPANNER_DATABASE, or SPANNERCG_SPANNER_BACKEND=omni), and bind the repo with `spannercg index`.'
+        'No Spanner backend configured — run `spannercg setup` on this machine (or set SPANNERCG_SPANNER_INSTANCE + SPANNERCG_SPANNER_DATABASE, or SPANNERCG_SPANNER_BACKEND=omni|yugabyte), and bind the repo with `spannercg index`.'
       );
     }
     const cfg = target.cfg;

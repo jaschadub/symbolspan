@@ -58,6 +58,8 @@ describe('architecture guards (§5.2.4)', () => {
       'src/db/spanner-client.ts',
       'src/setup/global-config.ts',
       'src/setup/omni.ts',
+      'src/db/yugabyte/client.ts',
+      'src/setup/yugabyte.ts',
       'src/portal/collect.ts',
       'src/portal/text-status.ts',
       'src/portal/render.ts',
