@@ -71,9 +71,9 @@ describe('Read-only annotations on the spannercg MCP tools (#1018)', () => {
     for (const tool of got) {
       expectReadOnly(tool);
       // Sanity: this IS the clone path (projectPath got marked required).
-      // spannercg_list_repos is instance-level and takes no projectPath, so
-      // it is legitimately exempt from the required-projectPath marking (E3).
-      if (tool.name === 'spannercg_list_repos') continue;
+      // spannercg_list_repos and spannercg_uses are instance-level and take no
+      // projectPath, so they are exempt from the required-projectPath marking (E3).
+      if (tool.name === 'spannercg_list_repos' || tool.name === 'spannercg_uses') continue;
       expect(tool.inputSchema.required ?? []).toContain('projectPath');
     }
   });

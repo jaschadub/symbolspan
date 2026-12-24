@@ -540,6 +540,7 @@ interface PropertySchema {
   type: string;
   description: string;
   enum?: string[];
+  items?: { type: string };
   default?: unknown;
 }
 
@@ -821,7 +822,37 @@ export const tools: ToolDefinition[] = [
     },
     annotations: READ_ONLY_ANNOTATIONS,
   },
+  {
+    name: 'spannercg_uses',
+    description: 'Find every use of names or texts across ALL repos on the shared instance in one call: file, line, enclosing function and code, grouped by repo. Also finds uses of a library from other repos, imports, event names and URL paths. Use it for "who uses X", "which repos import Y" and "what breaks if I change Z", instead of asking repo by repo.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        texts: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Up to 10 exact, case-sensitive texts, each matched as a whole word and listed separately: class, function or package names, event names, URL paths. Not a question. Pass related names together: it takes about as long as one.',
+        },
+        tests: {
+          type: 'boolean',
+          description: 'Also list test and example files, which are otherwise only counted (default: false)',
+          default: false,
+        },
+        repo: {
+          type: 'string',
+          description: 'Search only this repo (default: all repos)',
+        },
+      },
+      required: ['texts'],
+    },
+    annotations: READ_ONLY_ANNOTATIONS,
+  },
 ];
+
+const MAX_USES_TEXTS = 10;
+
+/** Tools about the shared instance as a whole, not about one project. */
+const INSTANCE_TOOLS = new Set(['spannercg_list_repos', 'spannercg_uses']);
 
 /**
  * Return `defs` with `projectPath` marked `required` in each tool's inputSchema.
@@ -1068,13 +1099,12 @@ export class ToolHandler {
     let visible = allow
       ? tools.filter(t => allow.has(t.name.replace(/^spannercg_/, '')))
       : tools.filter(t => DEFAULT_MCP_TOOLS.has(t.name.replace(/^spannercg_/, '')));
-    // Cross-repo discovery (E3 / task #54): expose spannercg_list_repos only
+    // Cross-repo discovery (E3 / task #54): expose the instance tools only
     // when the server is bound to a shared instance (a router exists) and no
     // allowlist already decided the surface — a local-only project has no
     // repos to list, so it stays hidden there.
     if (this.repoRouter && !allow) {
-      const lr = tools.find(t => t.name === 'spannercg_list_repos');
-      if (lr && !visible.some(t => t.name === lr.name)) visible = [...visible, lr];
+      visible = [...visible, ...tools.filter(t => INSTANCE_TOOLS.has(t.name) && !visible.includes(t))];
     }
     // No default project loaded → no-root-index case (#993): a gateway server
     // started outside any repo, or a monorepo root whose indexes live in
@@ -1125,10 +1155,10 @@ export class ToolHandler {
         'spannercg_node',
       ]);
       if (stats.fileCount < TINY_REPO_FILE_THRESHOLD) {
-        // The gate keys off the LOCAL default repo's size, but spannercg_list_repos
-        // is an instance-level discovery tool — its usefulness has nothing to do
-        // with how small THIS repo is, so it survives the tiny-repo trim (E3).
-        visible = visible.filter(t => TINY_REPO_CORE_TOOLS.has(t.name) || t.name === 'spannercg_list_repos');
+        // The gate keys off the LOCAL default repo's size, but the instance
+        // tools' usefulness has nothing to do with how small THIS repo is, so
+        // they survive the tiny-repo trim (E3).
+        visible = visible.filter(t => TINY_REPO_CORE_TOOLS.has(t.name) || INSTANCE_TOOLS.has(t.name));
       }
 
       return visible.map(tool => {
@@ -1688,7 +1718,7 @@ export class ToolHandler {
       // the RepoRouter lives on this main-thread handler, and the pool workers
       // build their own router-less handlers (E3 / task #54). Everything else
       // offloads as before.
-      const crossRepo = (typeof args.repo === 'string' && args.repo.trim() !== '') || toolName === 'spannercg_list_repos';
+      const crossRepo = (typeof args.repo === 'string' && args.repo.trim() !== '') || INSTANCE_TOOLS.has(toolName);
       const result = (!crossRepo && this.queryPool && this.queryPool.healthy && this.queryPool.ready)
         ? await this.queryPool.run(toolName, args)
         : await this.executeReadTool(toolName, args);
@@ -1783,6 +1813,8 @@ export class ToolHandler {
    * NotIndexed/PathRefusal, which {@link executeReadTool} classifies.
    */
   private async dispatchTool(toolName: string, args: Record<string, unknown>): Promise<ToolResult> {
+    // Before the project is opened below: its `repo` is a filter, not a graph to open.
+    if (toolName === 'spannercg_uses') return await this.handleUses(args);
     // Remote serving: per-request memo hygiene (see BatchingStore.beginRequest)
     // — cross-request SEARCH memoization is output-affecting and, with the
     // local search shim, saves nothing. No-op on local backends.
@@ -1820,6 +1852,55 @@ export class ToolHandler {
     return this.textResult(
       `Repos on instance ${this.repoRouter.instanceLabel} (pass a name as \`repo\` to any tool):\n` +
       formatRepoList(repos)
+    );
+  }
+
+  /** Handle spannercg_uses — the given texts over every served repo. */
+  private async handleUses(args: Record<string, unknown>): Promise<ToolResult> {
+    const given = Array.isArray(args.texts) ? args.texts : [args.texts];
+    const texts: string[] = [];
+    for (const value of given) {
+      const text = this.validateString(value, 'texts');
+      if (typeof text !== 'string') return text;
+      if (!text.trim()) return this.errorResult('texts must not contain a blank text');
+      if (!texts.includes(text.trim())) texts.push(text.trim());
+    }
+    if (texts.length === 0 || texts.length > MAX_USES_TEXTS) {
+      return this.errorResult(`texts must hold 1 to ${MAX_USES_TEXTS} texts`);
+    }
+    if (!this.repoRouter) {
+      throw new RepoGuidanceError(
+        'This spannercg server is not bound to a shared instance, so there are no other repos to search. ' +
+        'Query the local project with spannercg_explore.'
+      );
+    }
+    const router = this.repoRouter;
+    let repos = await router.listRepos();
+    if (typeof args.repo === 'string' && args.repo.trim() !== '') {
+      const res = await router.resolve(args.repo);
+      if (!res.ok) {
+        throw new RepoGuidanceError(
+          `"${args.repo}" ${res.reason === 'ambiguous' ? 'matches more than one repo' : 'is not a repo'} on instance ` +
+          `${router.instanceLabel}. Pass one of:\n${formatRepoList(res.candidates)}`
+        );
+      }
+      repos = [res.repo];
+    }
+    if (repos.length === 0) {
+      return this.textResult(`Instance ${router.instanceLabel} has no indexed repos yet.`);
+    }
+    const { findUsesAcrossRepos, renderUses } = await import('./uses-across-repos');
+    const { SpannerStore } = await import('../db/spanner-store');
+    const results = await findUsesAcrossRepos({
+      repos,
+      openStore: async (repo) => SpannerStore.open(router.graphConfig(repo)),
+      texts,
+      tests: args.tests === true,
+    });
+    return this.textResult(
+      `${renderUses(texts, results)}\n\n` +
+      'To read the code around a line, pass the repo and file path to spannercg_explore ' +
+      '(command line: symbolspan node --repo <repo> --file <path> --offset <line> --limit <count>).'
     );
   }
 

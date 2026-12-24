@@ -240,6 +240,14 @@ export class RepoRouter {
     return res;
   }
 
+  /** Coordinates of a served repo's graph database. */
+  graphConfig(repo: RepoInfo): SpannerBackendConfig {
+    return {
+      ...fromConnectionProfile(toConnectionProfile(this.reg)),
+      database: repo.graphDatabase,
+    };
+  }
+
   /** Open (or reuse) a read-only SpannerCG for a resolved repo. */
   async open(repo: RepoInfo): Promise<CodeGraph> {
     // Reuse a cached handle ONLY if it still points at the repo's CURRENT graph
@@ -258,10 +266,7 @@ export class RepoRouter {
     if (inFlight) return inFlight;
 
     this.evictIdle();
-    const cfg: SpannerBackendConfig = {
-      ...fromConnectionProfile(toConnectionProfile(this.reg)),
-      database: repo.graphDatabase,
-    };
+    const cfg = this.graphConfig(repo);
     const displayRoot = path.join(
       os.tmpdir(),
       'spannercg-remote',

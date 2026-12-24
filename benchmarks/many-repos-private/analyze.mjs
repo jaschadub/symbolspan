@@ -10,9 +10,10 @@ const runs = fs.readFileSync(`${dir}/runs.csv`, 'utf8').trim().split('\n').slice
   return { question, arm, run: +run, tok: +tok, tools: +tools, s: ms / 1000, found: facts.length - missed.length, of: facts.length, missed };
 });
 const lookups = fs.readFileSync(`${dir}/symbolspan-calls.tsv`, 'utf8').trim().split('\n').map(l => l.split('\t')).map(c => {
-  const m = c[1].match(/(blocked|fetch)-symbolspan\/([a-z-]+)\.(\d)/); return { arm: `${m[1]}-symbolspan`, question: m[2], run: +m[3], s: +c[3], bytes: +c[4] };
+  const m = c[1].match(/((?:blocked|fetch)(?:-uses)?)-symbolspan\/([a-z-]+)\.(\d)/); return { arm: `${m[1]}-symbolspan`, question: m[2], run: +m[3], s: +c[3], bytes: +c[4] };
 });
-const ARMS = [['cloned', 'All repos on disk'], ['fetch', 'May clone'], ['fetch-symbolspan', 'May clone, with Symbolspan'], ['blocked', 'No access'], ['blocked-symbolspan', 'No access, with Symbolspan']];
+const ARMS = [['cloned', 'All repos on disk'], ['fetch', 'May clone'], ['fetch-symbolspan', 'May clone, with Symbolspan'], ['blocked', 'No access'], ['blocked-symbolspan', 'No access, with Symbolspan'],
+  ['fetch-uses-symbolspan', 'May clone, with the all-repo lookup'], ['blocked-uses-symbolspan', 'No access, with the all-repo lookup']];
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length, sum = a => a.reduce((x, y) => x + y, 0);
 const median = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
 const k = x => (x / 1000).toFixed(1) + 'k', f1 = x => x.toFixed(1);
@@ -26,7 +27,7 @@ head('Overall'); for (const [a, n] of ARMS) row(n, r => r.arm === a);
 for (const kind of [...new Set(Object.values(qs).map(q => q.kind))]) { head(kind[0].toUpperCase() + kind.slice(1)); for (const [a, n] of ARMS) row(n, r => r.arm === a && qs[r.question].kind === kind); }
 for (const q of Object.keys(qs)) { head(q); for (const [a, n] of ARMS) row(n, r => r.arm === a && r.question === q); }
 console.log('\n### Matched pairs\n');
-for (const [a, b] of [['fetch-symbolspan', 'fetch'], ['blocked-symbolspan', 'blocked'], ['blocked-symbolspan', 'cloned'], ['blocked-symbolspan', 'fetch']]) {
+for (const [a, b] of [['fetch-symbolspan', 'fetch'], ['blocked-symbolspan', 'blocked'], ['blocked-symbolspan', 'cloned'], ['blocked-symbolspan', 'fetch'], ['fetch-uses-symbolspan', 'fetch'], ['blocked-uses-symbolspan', 'fetch']]) {
   let n = 0, t = 0, s = 0, g = 0, e = 0;
   for (const r of runs.filter(r => r.arm === a)) { const o = runs.find(x => x.arm === b && x.question === r.question && x.run === r.run); if (!o) continue; n++; t += r.tok < o.tok; s += r.s < o.s; g += r.found > o.found; e += r.found === o.found; }
   if (n) console.log(`- ${a} against ${b}, ${n} pairs: fewer tokens in ${t}, faster in ${s}, more key facts in ${g}, equally many in ${e}`);

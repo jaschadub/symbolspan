@@ -2488,6 +2488,29 @@ program
   });
 
 /**
+ * spannercg uses <texts...> — every use of names or texts over all repos of the
+ * shared instance (the CLI form of spannercg_uses).
+ */
+program
+  .command('uses <texts...>')
+  .description('Find every use of one or more names or texts across all repos on the shared instance, including uses of another repo\'s code')
+  .option('--tests', 'Also list test and example files, which are otherwise only counted')
+  .option('--repo <name>', 'Search only this repo')
+  .action(async (texts: string[], options: { tests?: boolean; repo?: string }) => {
+    const router = await buildCliRepoRouter();
+    if (!router) {
+      error('No shared instance is configured on this machine — run `symbolspan setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
+      process.exit(1);
+    }
+    const { ToolHandler } = await import('../mcp/tools');
+    const handler = new ToolHandler(null);
+    handler.setRepoRouter(router);
+    const result = await handler.execute('spannercg_uses', { texts, tests: options.tests, repo: options.repo });
+    console.log(result.content[0]?.text ?? '');
+    process.exit(result.isError ? 1 : 0);
+  });
+
+/**
  * spannercg prompt-hook  (hidden)
  *
  * A Claude Code `UserPromptSubmit` hook entry point. Reads `{prompt, cwd}` JSON

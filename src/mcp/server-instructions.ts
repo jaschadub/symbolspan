@@ -24,10 +24,11 @@
  * DEFAULT_MCP_TOOLS in tools.ts) — reference only that tool here. The other
  * tools (node/search/callers/…) stay defined and are re-enablable via
  * SPANNERCG_MCP_TOOLS, but they are NOT listed to agents, so don't name them.
+ * The instance tools (list_repos, uses) are listed when a shared instance is bound.
  */
 export const SERVER_INSTRUCTIONS = `# Symbolspan — code intelligence over an indexed knowledge graph
 
-Use \`spannercg_explore\` BEFORE \`Read\` or \`Grep\` in onboarded repositories (\`spannercg.json\` or \`.spannercg/\`) — both for questions and before editing. It is Read-equivalent: one call returns verbatim, line-numbered source (\`<n>\\t<line>\`, safe to \`Edit\` from) grouped by file, PLUS call paths (including dynamic dispatch like callbacks, React re-render, and JSX children) and blast-radius dependents. Pass \`repo\` to query another repo on the shared instance, or \`spannercg_list_repos\` to list them.
+Use \`spannercg_explore\` BEFORE \`Read\` or \`Grep\` in onboarded repositories (\`spannercg.json\` or \`.spannercg/\`) — both for questions and before editing. It is Read-equivalent: one call returns verbatim, line-numbered source (\`<n>\\t<line>\`, safe to \`Edit\` from) grouped by file, PLUS call paths (including dynamic dispatch like callbacks, React re-render, and JSX children) and blast-radius dependents. Pass \`repo\` to query another repo on the shared instance, or \`spannercg_list_repos\` to list them. To find every use of a name across all repos on the shared instance, call \`spannercg_uses\` once instead of asking repo by repo.
 
 ## How to query
 
@@ -67,6 +68,6 @@ Symbolspan serves a pre-computed code graph: one \`spannercg_explore\` call retu
 This server started outside an indexed root (no \`spannercg.json\` or \`.spannercg/\` here), so there is no default local project — but tools work per project and across your shared instance:
 
 - **Another local project or monorepo package** with \`spannercg.json\` or \`.spannercg/\`: pass its path as \`projectPath\` to \`spannercg_explore\`.
-- **Repositories served on your shared instance**: call \`spannercg_list_repos\`, or pass \`repo\` to \`spannercg_explore\`.
+- **Repositories served on your shared instance**: call \`spannercg_list_repos\`, or pass \`repo\` to \`spannercg_explore\`. \`spannercg_uses\` finds every use of a name across all of them in one call.
 - **Unindexed projects**: use built-in tools (Read/Grep/Glob). Indexing is the user's decision — never run \`symbolspan index\` yourself.
 `;

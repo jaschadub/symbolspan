@@ -7,7 +7,7 @@ What we measured about Symbolspan, including the results that do not favor it. T
 | Does it save an AI agent tokens or time? | **No.** In two tests the agent used more tokens and took longer with it. | [Below](#does-it-save-an-agent-tokens-or-time) |
 | Do shorter lookups fix that? | **Only partly.** They remove most of the extra tokens, not the extra time. They are now the default. | [Below](#do-shorter-lookups-fix-that) |
 | Does it help with private code the agent cannot fetch? | **Yes.** Key facts found rose from 36% to 99%. Giving the agent the code itself worked as well, for fewer tokens. | [Below](#does-it-help-with-private-code) |
-| Does it help with questions that span many repos? | **No, if the agent may clone them.** Cloning all 42 repos and searching was faster and used fewer tokens. | [Below](#does-it-help-with-questions-that-span-many-repos) |
+| Does it help with questions that span many repos? | **Yes, for finding every use of something.** With the all-repo lookup, agents that could clone the repos needed 38 s instead of 64 s and 16% fewer tokens. For other questions, cloning was better. | [Below](#does-it-help-with-questions-that-span-many-repos) |
 | Can one YugabyteDB cluster hold many repos? | **Yes, 353 repos** on 3 small nodes, after three problems were fixed. | [Many repos](../docs/yugabytedb-testing.md#many-repos) |
 | Does it survive losing a node? | **Yes**, with no lost writes. A frozen node stops work for about 25 seconds. | [Losing a node](../docs/yugabytedb-testing.md#losing-a-node) |
 | Does it handle very large repos? | **Yes**, up to the Linux kernel: 28 minutes for the first upload. | [Large repos](../docs/yugabytedb-testing.md#large-repos) |
@@ -17,8 +17,8 @@ All tests are from December 2026.
 
 ## Still open
 
-- **Finding every user of something across repos is slow.** Each lookup covers one repo, and `callers` often misses code that uses a class or function from another repo. See [Many repos](#does-it-help-with-questions-that-span-many-repos).
-- **An agent is not cheaper or faster with Symbolspan** in any setup tested so far.
+- **`callers` still misses uses from other repos.** It often leaves out code that uses a class or function of another repo. `symbolspan uses` finds them by text. See [Many repos](#does-it-help-with-questions-that-span-many-repos).
+- **An agent is cheaper or faster with Symbolspan only for finding every use of something across many repos.** In every other setup tested so far it is not.
 - **An upload that goes silent for over 5 minutes can damage a newer one.** When it wakes, for example after a laptop sleeps, it can overwrite part of the newer graph or its commit stamp. See [Findings 1 and 2](../verify/publish-protocol/VERIFY.md#findings).
 
 What has not been tested is listed under [Limits](#limits) and, for the database, in [What is not tested](../docs/yugabytedb-testing.md#what-is-not-tested).
@@ -85,7 +85,7 @@ Data and scripts: [`many-repos-private`](many-repos-private/), with every questi
 
 ## Does it help with questions that span many repos?
 
-Not if the agent may clone them. The same test, by kind of question (median time and average tokens):
+At first only when the agent could not clone them. The same test, by kind of question (median time and average tokens):
 
 | Kind of question | On disk | May clone | May clone, with Symbolspan | No access, with Symbolspan |
 |---|---|---|---|---|
@@ -98,7 +98,24 @@ Not if the agent may clone them. The same test, by kind of question (median time
 - **One repo per lookup.** With no access, agents made 308 lookups per question on average, looping over all 42 repos several times.
 - **Uses of other repos' code are not linked.** `symbolspan callers ServiceTokenAuthWrapper` found the class in 1 of the 5 repos that create it. Agents got complete answers by searching for imports instead.
 
-One lookup that covers every repo and includes imported names would remove both. It does not exist yet.
+### One lookup over every repo
+
+`symbolspan uses <names...>` (agent tool `spannercg_uses`) removes both. It searches the stored source of every repo in one call. We repeated the three "find every use" questions, 3 times each (27 runs):
+
+| Find every use across 42 repos | Median time | Tokens | Lookups per question |
+|---|---|---|---|
+| May clone | 64 s | 65.6k | - |
+| **May clone, with the all-repo lookup** | **38 s** | 54.9k | 6 |
+| **No access, with the all-repo lookup** | **55 s** | 57.7k | 8 |
+| No access, with Symbolspan before this lookup | 325 s | 88.3k | 308 |
+
+- **Quality:** every run found every key fact.
+- **When the agent may clone,** the lookup used fewer tokens in 8 of 9 matched pairs and was faster in 8 of 9. None of those 9 agents cloned a repo.
+- **Repos already on disk** are still fastest: 22 s and 59.7k tokens in the earlier test.
+- **It varies by question.** Listing the senders of an API and all their event names took longer with the lookup (76 s against 64 s), with fewer tokens.
+- **The first version was much slower:** 222 s. It took one name per call, so agents called it 24 times per question, and each call connected to all 42 databases twice. It now takes up to 10 names and connects once. We made these changes after seeing the first 9 runs, and the questions are the ones that showed the problem. A fair test on new questions is still to be done.
+
+Data: [`all-repo-lookup`](all-repo-lookup/), with every question in [`summary.md`](all-repo-lookup/summary.md) and the first version in [`first-version`](all-repo-lookup/first-version/). The scripts are those of `many-repos-private`. The tested version still showed matching lines of YAML files. The merged one gives only the place, because such lines can hold secrets.
 
 ## How the agent tests work
 
@@ -107,7 +124,7 @@ One lookup that covers every repo and includes imported names would remove both.
 - **Instructions:** the runs with Symbolspan got the text of its own agent skill. `prompt.mjs` prints the exact prompt.
 - **Lookups:** they went through `symbolspan explore`, which returns the same text as the MCP tool.
 - **Grading:** patterns for key facts, taken from the source by plain search (`questions.json`).
-- **Setup:** one YugabyteDB 2025.2.9.1 node on the same 4-core machine as the agents. Source stored, no SCIP files. Test 1 ran on commit b0704e2. Test 2 compared fa7efab, whose lookups are the same as in 0.1.20, with commit e8a7651 for cloned projects and ca23af1 for the others. The data files call the two versions `current` and `short`. Test 3 ran on ab6a852, with shorter lookups.
+- **Setup:** one YugabyteDB 2025.2.9.1 node on the same 4-core machine as the agents. Source stored, no SCIP files. Test 1 ran on commit b0704e2. Test 2 compared fa7efab, whose lookups are the same as in 0.1.20, with commit e8a7651 for cloned projects and ca23af1 for the others. The data files call the two versions `current` and `short`. Test 3 ran on ab6a852, with shorter lookups. The all-repo lookup ran nine agents at once, on the version that added it. The agents that may clone, with and without it, ran mixed together.
 - **Private code, in test 3:** 42 public OpenStack repos under made-up names (`disguise.py`), so that neither memory nor the web could answer. For the runs with no access, the other repos were removed from the machine and the git server was stopped.
 
 ### Limits
@@ -132,11 +149,12 @@ To get the published tables from the saved data:
 node benchmarks/savings-1/analyze.mjs
 node benchmarks/savings-2/analyze.mjs
 node benchmarks/many-repos-private/analyze.mjs
+node benchmarks/many-repos-private/analyze.mjs benchmarks/all-repo-lookup
 ```
 
 To run the agents again:
 
-1. Build Symbolspan and start a database with `scripts/ci/yugabyte-start.sh 2025.2.9.1-b3 1`. For test 2, build fa7efab and ca23af1 in two folders. For test 3, build ab6a852.
+1. Build Symbolspan and start a database with `scripts/ci/yugabyte-start.sh 2025.2.9.1-b3 1`. For test 2, build fa7efab and ca23af1 in two folders. For test 3, build ab6a852. For the all-repo lookup, build a version that has `symbolspan uses`, and name the ways `fetch-uses-symbolspan` and `blocked-uses-symbolspan`.
 2. Run `setup.sh` with `BENCH_ROOT` set to a folder named `bench`. It clones the projects at exact commits and indexes them. For test 3, also follow the notes at its top about what to remove before each kind of access. It collects commands that were run one by one, and has not been run as a whole.
 3. Put `symbolspan-logged.sh` on your `PATH` as `symbolspan`, and set the variables it names.
 4. Give each prompt from `prompt.mjs` to a new agent. Record its tokens, tool calls and milliseconds in `runs.csv`, and its answer in `answers.json` under `<question>.<way>.<run>`.

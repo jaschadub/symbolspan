@@ -24,7 +24,7 @@ You never index anything. You read graphs that the platform team already publish
 
 ## How your agent uses Symbolspan
 
-Your agent gets one tool, `spannercg_explore`. The tool takes a question or a few symbol names and returns the most relevant source code, the call paths between the symbols, and a list of what depends on them. Long functions are cut to the relevant lines, with every cut marked. A second tool, `spannercg_list_repos`, lets the agent list every repo on the instance.
+Your agent gets one tool, `spannercg_explore`. The tool takes a question or a few symbol names and returns the most relevant source code, the call paths between the symbols, and a list of what depends on them. Long functions are cut to the relevant lines, with every cut marked. A second tool, `spannercg_list_repos`, lets the agent list every repo on the instance. A third, `spannercg_uses` (in releases after 0.1.20), finds every use of a name across all of them.
 
 You don't call these tools yourself. The agent picks them up automatically after you configure it.
 
@@ -227,7 +227,7 @@ Every repo on the instance is queryable from anywhere, including repos you never
 
    > "How does `checkout-web` call the payments service? Which endpoints does it hit?"
 
-   You can ask from any directory. For example, you can work in `checkout-web` and ask about `payments-service` without checking it out. The agent can also discover the repo list itself, so questions like "Which of our indexed repos define a Kafka consumer?" work too. Each lookup covers one repo, so a question about every repo takes minutes: 5 on average for 42 repos in [our tests](benchmarks/README.md#does-it-help-with-questions-that-span-many-repos).
+   You can ask from any directory. For example, you can work in `checkout-web` and ask about `payments-service` without checking it out. The agent can also discover the repo list itself, so questions like "Which of our indexed repos define a Kafka consumer?" work too. For "who uses this?", the agent searches all repos in one call.
 
 3. To do the same from the terminal, pass `--repo`:
 
@@ -237,6 +237,14 @@ Every repo on the instance is queryable from anywhere, including repos you never
    ```
 
    Every read command accepts `--repo`: `query`, `node`, `callers`, `callees`, `impact`, `files`, and `affected` all answer from any repo on the instance the same way.
+
+4. To find every use of a class, function, package, event name or URL path in all repos at once (in releases after 0.1.20):
+
+   ```bash
+   symbolspan uses ReservationService "reservation.released"
+   ```
+
+   It lists the file, line, enclosing function and code, grouped by repo, and says which repos it could not search. For YAML and `.properties` files it gives only the place, because their values may be secrets. Text is matched exactly, as whole words. Test and example files are only counted unless you pass `--tests`. Repos indexed without `--store-source` are searched by imports, definitions and calls only. No reindex is needed.
 
 **Note:** Repo names match leniently. Any unambiguous fragment works, and an unknown name returns the list of repos that exist.
 
