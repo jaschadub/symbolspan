@@ -117,7 +117,7 @@ export async function runInstallerWithOptions(opts: RunInstallerOptions): Promis
   // matches existing behavior). Skipped when --yes (assume present).
   if (!useDefaults) {
     const shouldInstallGlobally = await clack.confirm({
-      message: 'Install the spannercg CLI on your PATH? (Required so agents can launch the MCP server)',
+      message: 'Install the symbolspan CLI on your PATH? (Required so agents can launch the MCP server)',
       initialValue: true,
     });
     if (clack.isCancel(shouldInstallGlobally)) {
@@ -126,12 +126,12 @@ export async function runInstallerWithOptions(opts: RunInstallerOptions): Promis
     }
     if (shouldInstallGlobally) {
       const s = clack.spinner();
-      s.start('Installing spannercg CLI...');
+      s.start('Installing symbolspan CLI...');
       try {
         // Generous bound (slow networks / cold npm cache) — but bounded, so a
         // wedged npm can't hang the interactive installer forever (#1139).
         execSync(`npm install -g ${installSource()}`, { stdio: 'pipe', windowsHide: true, timeout: 120_000 });
-        s.stop('Installed spannercg CLI on PATH');
+        s.stop('Installed symbolspan CLI on PATH');
       } catch {
         s.stop('Could not install (permission denied)');
         clack.log.warn(`Try: sudo npm install -g ${installSource()}`);
@@ -252,12 +252,12 @@ export async function runInstallerWithOptions(opts: RunInstallerOptions): Promis
   clack.note(
     location === 'local'
       ? 'symbolspan index       # build this project’s graph (one time; auto-syncs after)'
-      : 'cd <your-project>\nspannercg index       # build a project’s graph (one time; auto-syncs after)',
+      : 'cd <your-project>\nsymbolspan index      # build a project’s graph (one time; auto-syncs after)',
     'Next: index a project',
   );
 
   const finalNote = targets.length > 0
-    ? `Done! Restart your agent${targets.length > 1 ? 's' : ''} to use CodeGraph.`
+    ? `Done! Restart your agent${targets.length > 1 ? 's' : ''} to use Symbolspan.`
     : 'Done!';
   clack.outro(finalNote);
 }
