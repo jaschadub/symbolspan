@@ -534,7 +534,7 @@ The quick start above covers the main path. The guides cover the rest:
 - [Manage repos on the shared instance](repo-management.md): onboarding many repos, syncing from CI, dropping and re-adding a repo, the live dashboard, and troubleshooting. For the platform team.
 - [Use Symbolspan with your AI agent](using-spannercg.md): agent configuration, questions across repos, code search in the dashboard, and troubleshooting. For every engineer.
 - [SCIP build recipes](docs/examples/scip-build-recipes/README.md): how to build compiler-exact index artifacts in CI for each language.
-- [Test findings](benchmarks/README.md): what we measured, including that Symbolspan did not save an AI agent tokens or time, with the data to repeat it. For anyone evaluating it.
+- [Test findings](benchmarks/README.md): what we measured, including that Symbolspan did not save an AI agent tokens or time but did let it answer questions about code it could not fetch, with the data to repeat it. For anyone evaluating it.
 - [How the YugabyteDB backend is tested](docs/yugabytedb-testing.md): test suites, failure and scale results, known gaps, and how to run it all. For contributors and anyone evaluating it.
 - [Deploy Symbolspan with Terraform](terraform/README.md): Infrastructure as Code for the shared Enterprise instance, catalog database, optional pre-created repo databases, IAM, keyless CI (Workload Identity Federation), and an optional Cloud Run + Cloud Scheduler sync job. For the platform team.
 

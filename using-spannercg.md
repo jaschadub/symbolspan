@@ -227,7 +227,7 @@ Every repo on the instance is queryable from anywhere, including repos you never
 
    > "How does `checkout-web` call the payments service? Which endpoints does it hit?"
 
-   You can ask from any directory. For example, you can work in `checkout-web` and ask about `payments-service` without checking it out. The agent can also discover the repo list itself, so questions like "Which of our indexed repos define a Kafka consumer?" work too.
+   You can ask from any directory. For example, you can work in `checkout-web` and ask about `payments-service` without checking it out. The agent can also discover the repo list itself, so questions like "Which of our indexed repos define a Kafka consumer?" work too. Each lookup covers one repo, so a question about every repo takes minutes: 5 on average for 42 repos in [our tests](benchmarks/README.md#does-it-help-with-questions-that-span-many-repos).
 
 3. To do the same from the terminal, pass `--repo`:
 

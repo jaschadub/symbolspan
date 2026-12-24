@@ -1,0 +1,128 @@
+{
+ "library-consumers": {
+  "home": "quorumkit",
+  "kind": "find all, across repos",
+  "question": "We plan to change this library's public API. Which other repositories import quorumkit in their own runtime code (not tests or examples), and does each use a coordinator from get_coordinator() or a HashRing? Give the repository, the file, and the function or class for each.",
+  "facts": {
+   "klaxon": "klaxon/coordination\\.py",
+   "sandbar": "sandbar/coordination\\.py",
+   "signpost": "signpost/coordination\\.py",
+   "basalt": "basalt/coordination\\.py",
+   "hatchet": "hatchet/coordination\\.py",
+   "anvil": "common/hash_ring\\.py",
+   "corvid": "virt/anvil/driver\\.py",
+   "lattice": "hash_ring_manager\\.py"
+  }
+ },
+ "event-senders": {
+  "home": "corvid",
+  "kind": "find all, across repos",
+  "question": "Which other services send events to this service's os-server-external-events API from their own runtime code (not tests)? For each one give the repository, the file, the function that sends the request, and every event name it can send.",
+  "facts": {
+   "anvil file": "anvil/common/corvid\\.py",
+   "anvil power-update": "power-update",
+   "splint file": "common/corvid_client\\.py",
+   "splint accelerator-request-bound": "accelerator-request-bound",
+   "basalt file": "compute/corvid\\.py",
+   "basalt volume-extended": "volume-extended",
+   "basalt volume-reimaged": "volume-reimaged",
+   "lattice file": "notifiers/corvid\\.py",
+   "lattice network-changed": "network-changed",
+   "lattice network-vif-plugged": "network-vif-plugged",
+   "lattice network-vif-unplugged": "network-vif-unplugged",
+   "lattice network-vif-deleted": "network-vif-deleted"
+  }
+ },
+ "class-users": {
+  "home": "turnstileauth",
+  "kind": "find all, across repos",
+  "question": "We want to change the constructor of ServiceTokenAuthWrapper. Find every place outside this repository that creates an instance of it, leaving out tests and examples. Give the repository, the file, and the enclosing function or method for each.",
+  "facts": {
+   "corvid": "corvid/service_auth\\.py",
+   "basalt": "basalt/service_auth\\.py",
+   "splint": "splint/service_auth\\.py",
+   "anvil": "common/turnstile\\.py",
+   "vaultkeeper": "strongbox_key_manager\\.py"
+  }
+ },
+ "port-to-vm": {
+  "home": "lattice",
+  "kind": "flow, across repos",
+  "question": "When a compute port changes from DOWN to ACTIVE here, how does that reach the thread in the compute service that is waiting for it while it starts a server? Name the files, classes and functions in order, from the port status change in this repository to the code that wakes the waiting thread and the code that was waiting.",
+  "facts": {
+   "record_port_status_changed": "record_port_status_changed",
+   "network-vif-plugged": "network-vif-plugged|VIF_PLUGGED",
+   "send_events": "send_events",
+   "API controller": "ServerExternalEventsController|compute/server_external_events\\.py",
+   "compute API dispatches by host": "compute/api\\.py",
+   "RPC cast": "rpcapi\\.py",
+   "compute manager": "compute/manager\\.py",
+   "_process_instance_event": "_process_instance_event",
+   "pop_instance_event": "pop_instance_event",
+   "wait_for_instance_event": "wait_for_instance_event"
+  }
+ },
+ "volume-attach": {
+  "home": "corvid",
+  "kind": "flow, across repos",
+  "question": "When a Basalt volume on an iSCSI backend is attached to a running libvirt server, trace the work from DriverVolumeBlockDevice._volume_attach here, through the volume service that prepares the export, to the library code that logs in to the iSCSI target on the host, and then to the call that marks the volume in use. Name the repository, files and functions at each step.",
+  "facts": {
+   "block_device.py": "block_device\\.py",
+   "attachment_update": "attachment_update",
+   "volume API controller": "api/v3/attachments\\.py",
+   "volume manager": "volume/manager\\.py",
+   "_connection_create or initialize_connection": "_connection_create|initialize_connection",
+   "LibvirtISCSIVolumeDriver": "LibvirtISCSIVolumeDriver|libvirt/volume/iscsi\\.py",
+   "ISCSIConnector": "connectors/iscsi\\.py|ISCSIConnector",
+   "iSCSI login": "_connect_to_iscsi_portal|_connect_vol|_connect_single_volume|_connect_multipath_volume",
+   "attachment_complete": "attachment_complete"
+  }
+ },
+ "token-check": {
+  "home": "folio",
+  "kind": "flow, across repos",
+  "question": "A request reaches this service's API with a user token that has not been seen before. Trace how the token is checked, through the middleware and the identity service's own code, and how the result becomes this service's request context. Also say what the caller gets if the identity service cannot be reached. Name the repositories, files, classes and functions.",
+  "facts": {
+   "AuthProtocol": "AuthProtocol",
+   "fetch_token": "fetch_token",
+   "token cache": "_token_cache|token cache|TokenCache",
+   "request strategy": "_V3RequestStrategy|_identity\\.py",
+   "identity API resource": "AuthTokenResource|turnstile/api/auth\\.py",
+   "identity provider": "token/provider\\.py",
+   "X-Identity-Status": "X-Identity-Status",
+   "ContextMiddleware": "ContextMiddleware",
+   "503 when unreachable": "503|HTTPServiceUnavailable",
+   "delay_auth_decision exception": "delay_auth_decision"
+  }
+ },
+ "rpc-heartbeat": {
+  "home": "corvid",
+  "kind": "one shared library",
+  "question": "Some RPC calls here set call_monitor_timeout. In the messaging library's RabbitMQ (AMQP) path, which side sends the heartbeats that this depends on, from which code and how often, what does the waiting caller do with each one, and what happens when they stop? Name the files, classes and functions.",
+  "facts": {
+   "sent by the server's _watchdog": "_watchdog",
+   "in dispatcher.py": "dispatcher\\.py",
+   "half the timeout": "/ ?2|half|50 ?%",
+   "AMQPIncomingMessage.heartbeat": "AMQPIncomingMessage|_send_reply",
+   "ReplyWaiter.wait": "ReplyWaiter\\b",
+   "restarts the timer": "restart|renew|reset",
+   "MessagingTimeout": "MessagingTimeout"
+  }
+ },
+ "limit-rules": {
+  "home": "folio",
+  "kind": "one shared library",
+  "question": "With use_turnstile_limits enabled, exactly how does the limit library that quota/turnstile.py calls decide that a project is over quota? Say how it picks the enforcement model and which models work, where it looks for a limit and in what order, what happens when no limit is defined for a resource, and which exceptions end up at this service. Name the files, classes and functions.",
+  "facts": {
+   "/limits/model": "limits/model|_get_enforcement_model",
+   "flat model": "_FlatEnforcer",
+   "strict-two-level not implemented": "(?=[\\s\\S]*(strict|Strict))(?=[\\s\\S]*(NotImplemented|not implemented|unimplemented))",
+   "project limit lookup": "_get_project_limit|project limit|project-specific|project_limit",
+   "falls back to registered limit": "registered limit|_get_registered_limit|RegisteredLimit|registered_limit",
+   "missing limit counts as zero": "zero|\\b0\\b",
+   "ProjectOverLimit": "ProjectOverLimit",
+   "LimitExceeded": "LimitExceeded",
+   "SessionInitError": "SessionInitError"
+  }
+ }
+}
