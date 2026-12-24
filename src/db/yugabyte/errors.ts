@@ -25,6 +25,9 @@ export const GRPC = {
   UNAUTHENTICATED: 16,
 } as const;
 
+/** SQLSTATE when a node, database or user has no connection slot left. */
+export const TOO_MANY_CONNECTIONS = '53300';
+
 const BY_SQLSTATE: Record<string, number> = {
   '23502': GRPC.FAILED_PRECONDITION, // not_null_violation
   '23503': GRPC.NOT_FOUND, // foreign_key_violation: Spanner reports a missing interleave parent the same way

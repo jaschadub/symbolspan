@@ -7,7 +7,7 @@
 /** One actionable sentence for each way a YugabyteDB connection fails. */
 
 import { formatSpannerBackendLabel, type SpannerCoordsLike } from '../connection-profile';
-import { GRPC } from './errors';
+import { GRPC, TOO_MANY_CONNECTIONS } from './errors';
 
 export function classifyYugabyteError(err: unknown, cfg: SpannerCoordsLike & { database?: string }): string {
   const label = formatSpannerBackendLabel(cfg);
@@ -23,6 +23,13 @@ export function classifyYugabyteError(err: unknown, cfg: SpannerCoordsLike & { d
       );
     case GRPC.UNAVAILABLE:
       return `Could not reach YugabyteDB (${label}): ${message}. Check that the cluster is running and the YSQL port (default 5433) is reachable.`;
+    case GRPC.RESOURCE_EXHAUSTED:
+      if ((err as { sqlState?: string }).sqlState !== TOO_MANY_CONNECTIONS) break;
+      return (
+        `YugabyteDB (${label}) has no free connections: ${message}. Try again when other work has finished, lower ` +
+        'SPANNERCG_YUGABYTE_POOL_SIZE, or raise ysql_max_connections. If nothing else is running, start yugabyted ' +
+        'with --callhome=false (see the README).'
+      );
     case GRPC.DEADLINE_EXCEEDED:
       return (
         `YugabyteDB (${label}) did not answer in time. Nothing was corrupted — this update did not land, ` +

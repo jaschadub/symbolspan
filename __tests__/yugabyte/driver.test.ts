@@ -11,6 +11,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { createSpannerClient, type SpannerDatabase } from '../../src/db/spanner-client';
 import { SpannerStore } from '../../src/db/spanner-store';
 import { getYugabyteGraphDDL } from '../../src/db/yugabyte/client';
+import { parseYugabyteEndpoint } from '../../src/db/yugabyte/endpoint';
 import { PRIMARY_KEYS, YugabyteMutationGroup } from '../../src/db/yugabyte/mutations';
 import { RegistryStore } from '../../src/registry/registry-store';
 import type { Edge, Node } from '../../src/types';
@@ -248,6 +249,41 @@ describeYugabyte('YugabyteDB driver', () => {
     });
     await other.close();
     expect(await store.getMetadata('counter')).toBe('11');
+  });
+
+  it('waits for a connection slot instead of failing when the node is full', async () => {
+    const ddl = (sql: string): Promise<unknown> =>
+      (db as unknown as { updateSchema(statements: string[]): Promise<unknown> }).updateSchema([sql]);
+    const role = `cg_it_slots_${suffix.replace('-', '_')}`;
+    const { hosts: [host], sslMode } = parseYugabyteEndpoint(omniProfile().endpoint);
+    const connect = (): SpannerDatabase =>
+      createSpannerClient(omniProfile(`postgresql://${role}@${host!.host}:${host!.port}/yugabyte?sslmode=${sslMode}`))
+        .instance('default').database(GRAPH);
+    const [holder, waiter] = [connect(), connect()];
+    await ddl(`CREATE ROLE ${role} LOGIN CONNECTION LIMIT 1`);
+    try {
+      let release!: () => void;
+      const held = new Promise<void>((r) => { release = r; });
+      let holding!: () => void;
+      const taken = new Promise<void>((r) => { holding = r; });
+      const transaction = holder.runTransactionAsync(async (txn) => {
+        await txn.run({ sql: 'SELECT 1 AS one' });
+        holding();
+        await held;
+      });
+      await taken;
+      let done = false;
+      const waiting = waiter.run({ sql: 'SELECT 1 AS one' }).then((r) => { done = true; return r; });
+      await new Promise((r) => setTimeout(r, 1500));
+      expect(done).toBe(false);
+      release();
+      await transaction;
+      await holder.close();
+      expect(await waiting).toEqual([[{ one: 1 }]]);
+    } finally {
+      await Promise.allSettled([holder.close(), waiter.close()]);
+      await ddl(`DROP ROLE ${role}`);
+    }
   });
 
   it('completes a half-created database, tolerates racing creators, and reports a finished one', async () => {

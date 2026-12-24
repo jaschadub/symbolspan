@@ -27,7 +27,7 @@ import { parseYugabyteEndpoint, type ParsedYugabyteEndpoint, type YugabyteHost }
 import { bindParams, compileQuery } from './dialect';
 import { HostPicker } from './hosts';
 import { watchNode } from './watch';
-import { GRPC, breaksConnection, toYugabyteError, type YugabyteError } from './errors';
+import { GRPC, TOO_MANY_CONNECTIONS, breaksConnection, toYugabyteError, type YugabyteError } from './errors';
 import {
   asArray,
   buildStatements,
@@ -53,6 +53,8 @@ const TRANSACTION_RETRY_MS = 60_000;
 /** Mutation groups committed together. Smaller costs round trips, larger
  *  costs more redone work when one conflicts. */
 const GROUPS_PER_COMMIT = 1000;
+/** How long to wait for a connection slot when every node is full. */
+const SLOT_WAIT_MS = 30_000;
 /** Cap on one batch of rows sent between nodes. */
 const FETCH_BYTES = 4 * 1024 * 1024;
 /** Repeats of work known not to have committed, after a conflict or lost connection. */
@@ -164,15 +166,25 @@ function watchClient(client: PoolClient, nodes: HostPicker): () => void {
   });
 }
 
-/** Take a connection, trying each node before giving up. */
+/**
+ * Take a connection, trying each node before giving up. A node whose slots are
+ * all taken is busy, not down: slots free up as other processes finish, so wait.
+ */
 async function acquire(pool: PgPool, nodes: HostPicker): Promise<PoolClient> {
-  for (let attempt = 1; ; attempt++) {
+  const deadline = Date.now() + SLOT_WAIT_MS;
+  let unreachable = 0;
+  for (let full = 0; ; ) {
     try {
       return await pool.connect();
     } catch (err) {
       const wrapped = toYugabyteError(err);
+      if (wrapped.sqlState === TOO_MANY_CONNECTIONS && Date.now() < deadline) {
+        // The next attempt goes to another node, so only pause once all are full.
+        if (++full % nodes.size === 0) await sleep(250 + Math.random() * 750);
+        continue;
+      }
       if (wrapped.code !== GRPC.UNAVAILABLE) throw wrapped;
-      if (attempt >= nodes.size) throw Object.assign(wrapped, { unreachable: true });
+      if (++unreachable >= nodes.size) throw Object.assign(wrapped, { unreachable: true });
     }
   }
 }

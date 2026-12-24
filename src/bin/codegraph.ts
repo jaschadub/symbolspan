@@ -84,7 +84,7 @@ async function loadCodeGraph(): Promise<typeof import('../index')> {
     console.error(`${red}${getGlyphs().err}${reset} Failed to load SpannerCG modules.`);
     console.error(`\n  Node: ${process.version}  Platform: ${process.platform} ${process.arch}`);
     console.error(`\n  Error: ${msg}`);
-    console.error('\n  Try reinstalling with: npm install -g @google-cloud/spannercg\n');
+    console.error('\n  Try reinstalling with: npm install -g symbolspan\n');
     process.exit(1);
   }
 }
@@ -1829,8 +1829,9 @@ async function runStatusPortal(
   }
 
   const { collectPortalData } = await import('../portal/collect');
+  const samples = new Map(); // kept between the dashboard's refreshes
   const collect = () =>
-    collectPortalData({ registry: registryConfig, project: registryConfig.gcpProjectId ?? null, nowMs: Date.now() });
+    collectPortalData({ registry: registryConfig, project: registryConfig.gcpProjectId ?? null, nowMs: Date.now(), samples });
 
   if (options.dashboard) {
     const { startDashboard } = await import('../portal/dashboard');

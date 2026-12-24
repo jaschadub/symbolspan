@@ -263,10 +263,27 @@ async function buildRepo(row: RegistryRepoRow, src: PortalSources): Promise<Repo
   };
 }
 
+/** Repos read at the same time. Each one is its own database with its own
+ *  connections, so reading hundreds at once exhausts the server. */
+const REPO_CONCURRENCY = 8;
+
+async function buildRepos(rows: RegistryRepoRow[], src: PortalSources): Promise<RepoSummary[]> {
+  const repos: RepoSummary[] = new Array(rows.length);
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    while (next < rows.length) {
+      const i = next++;
+      repos[i] = await buildRepo(rows[i]!, src);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(REPO_CONCURRENCY, rows.length) }, worker));
+  return repos;
+}
+
 /** Assemble the whole snapshot from injected reads. Pure of any Spanner client. */
 export async function buildPortalData(src: PortalSources): Promise<PortalData> {
   const rows = await src.listRepos();
-  const repos = await Promise.all(rows.map((r) => buildRepo(r, src)));
+  const repos = await buildRepos(rows, src);
 
   const reposByStatus = {
     indexing: 0, healthy: 0, stale: 0, failed: 0, never: 0, wedged: 0,
@@ -305,11 +322,30 @@ function editionLabel(cfg: SpannerCoordsLike): string | null {
   return cfg.backend === 'yugabyte' ? 'YUGABYTEDB' : null;
 }
 
+/** Graph samples by graph database, with the `updated_at` they were read at.
+ *  A push changes its repo's `updated_at`, so an unchanged one is still good. */
+export type GraphSampleCache = Map<string, { updatedAt: string; sample: GraphSample }>;
+
+/** Read a repo's sample, unless `cache` already has it for this `updated_at`. */
+export async function sampleThroughCache(
+  repo: RegistryRepoRow,
+  cache: GraphSampleCache | undefined,
+  read: (repo: RegistryRepoRow) => Promise<GraphSample | null>,
+): Promise<GraphSample | null> {
+  const hit = cache?.get(repo.graph_database);
+  if (hit && hit.updatedAt === repo.updated_at) return hit.sample;
+  const sample = await read(repo);
+  // A repo being written now is read again next time.
+  if (sample && !repo.active_job_id) cache?.set(repo.graph_database, { updatedAt: repo.updated_at, sample });
+  return sample;
+}
+
 /** Real adapter: open the registry + a graph store per repo, sample each, and
  *  build the snapshot. `nowMs` is injected so the caller stamps a single clock
- *  across the whole snapshot. */
+ *  across the whole snapshot. Pass the same `samples` to repeated calls to
+ *  read only the repos that changed in between. */
 export async function collectPortalData(
-  cfg: { registry: RegistryConfig; project: string | null; nowMs: number },
+  cfg: { registry: RegistryConfig; project: string | null; nowMs: number; samples?: GraphSampleCache },
 ): Promise<PortalData> {
   const registry = RegistryStore.open(cfg.registry);
   const byEndpoint = isEndpointConfig(cfg.registry);
@@ -327,7 +363,7 @@ export async function collectPortalData(
     listRepos: () => registry.listRepos(),
     listRecentJobs: (repoId) => registry.listRecentJobs(repoId),
     getJobEvents: (repoId, jobId) => registry.getJobEvents(repoId, jobId),
-    sampleGraph: (repo) => sampleGraphDb(repo, cfg.registry),
+    sampleGraph: (repo) => sampleThroughCache(repo, cfg.samples, (r) => sampleGraphDb(r, cfg.registry)),
   };
   try {
     return await buildPortalData(sources);
@@ -349,15 +385,25 @@ async function sampleGraphDb(
       ...fromConnectionProfile(toConnectionProfile(reg)),
       database: repo.graph_database,
     });
+    // On YugabyteDB each of these at once would open its own connection, and
+    // the first connections to a database cost more than the queries do.
+    let previous: Promise<unknown> = Promise.resolve();
+    const read = <T>(query: () => Promise<T>): Promise<T> => {
+      if (reg.backend !== 'yugabyte') return query();
+      const result = previous.then(query);
+      previous = result.catch(() => undefined);
+      return result;
+    };
+    const s = store;
     const [stats, unresolvedRefs, unresolvedDistinct, topUnresolvedRefs, prov, dominant, indexedAtMs, schemaRaw] = await Promise.all([
-      store.getStats(),
-      store.getUnresolvedReferencesCount().catch(() => null),
-      store.getUnresolvedDistinctCount().catch(() => null),
-      store.getTopUnresolvedRefNames(10).catch(() => [] as Array<{ name: string; count: number }>),
-      store.getEdgeProvenanceCounts(['calls', 'references']).catch(() => [] as Array<{ provenance: string; count: number }>),
-      store.getDominantFile().catch(() => null),
-      store.getLastIndexedAt().catch(() => null),
-      store.getMetadata('schema_version').catch(() => null),
+      read(() => s.getStats()),
+      read(() => s.getUnresolvedReferencesCount()).catch(() => null),
+      read(() => s.getUnresolvedDistinctCount()).catch(() => null),
+      read(() => s.getTopUnresolvedRefNames(10)).catch(() => [] as Array<{ name: string; count: number }>),
+      read(() => s.getEdgeProvenanceCounts(['calls', 'references'])).catch(() => [] as Array<{ provenance: string; count: number }>),
+      read(() => s.getDominantFile()).catch(() => null),
+      read(() => s.getLastIndexedAt()).catch(() => null),
+      read(() => s.getMetadata('schema_version')).catch(() => null),
     ]);
     return {
       stats,

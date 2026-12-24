@@ -41,7 +41,9 @@ joined() { [ "$(ysql 1 'SELECT count(*) FROM yb_servers()')" = "$NODES" ]; }
 docker network create spannercg-yb >/dev/null
 for i in $(seq "$NODES"); do
   # The default is a large share of the machine for every node.
-  args=(--tserver_flags=yb_enable_read_committed_isolation=true,memory_limit_hard_bytes=2147483648
+  # callhome: its usage report opens a connection per database and keeps it.
+  args=(--callhome=false
+        --tserver_flags=yb_enable_read_committed_isolation=true,memory_limit_hard_bytes=2147483648
         --master_flags=memory_limit_hard_bytes=536870912)
   if [ "$NODES" = 3 ]; then args+=(--cloud_location="ci.local.zone$i" --fault_tolerance=zone); fi
   if [ "$i" -gt 1 ]; then args+=(--join=spannercg-yb1); fi

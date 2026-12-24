@@ -268,6 +268,12 @@ describe('errors', () => {
     expect(toYugabyteError(refused)).toBe(refused);
   });
 
+  it('explains a cluster with no free connections', () => {
+    const err = toYugabyteError(pg('53300', 'sorry, too many clients already'));
+    const msg = classifySpannerError(err, { backend: 'yugabyte', instance: 'default', endpoint: 'localhost' });
+    expect(msg).toMatch(/no free connections.*ysql_max_connections.*--callhome=false/);
+  });
+
   it('never sends a YugabyteDB user to gcloud', () => {
     const err = toYugabyteError(pg('28P01', 'password authentication failed for user "x"'));
     const cfg = { backend: 'yugabyte' as const, instance: 'default', endpoint: 'localhost' };
