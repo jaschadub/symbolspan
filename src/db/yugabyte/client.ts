@@ -53,6 +53,8 @@ const TRANSACTION_RETRY_MS = 60_000;
 /** Mutation groups committed together. Smaller costs round trips, larger
  *  costs more redone work when one conflicts. */
 const GROUPS_PER_COMMIT = 1000;
+/** Cap on one batch of rows sent between nodes. */
+const FETCH_BYTES = 4 * 1024 * 1024;
 /** Repeats of work known not to have committed, after a conflict or lost connection. */
 const MAX_RETRIES = 5;
 
@@ -136,6 +138,10 @@ function openPool(ep: ParsedYugabyteEndpoint, nodes: HostPicker, database: strin
     ssl: sslConfig(ep),
     max,
     application_name: 'spannercg',
+    // Nodes answer each other in batches of 1024 rows whatever their size. A
+    // batch of large source files can exceed the receiving node's buffer limit,
+    // and is then dropped without an error: the query never returns.
+    options: `-c yb_fetch_size_limit=${FETCH_BYTES}`,
     statement_timeout: DEFAULT_TIMEOUT_MS,
     idleTimeoutMillis: 10_000,
     // Notice a node that vanished without closing its connections.

@@ -445,11 +445,14 @@ SpannerCG can keep the shared graph in [YugabyteDB](https://github.com/yugabyte/
 - A NUL character or an unpaired surrogate in source text is stored as `U+FFFD`, because PostgreSQL text cannot hold them.
 - Job history older than 90 days is removed when a writer opens the catalog, not by a background policy.
 - The Terraform template covers Google Cloud only.
-- Not yet tested: multi-node clusters, very large repositories, and hundreds of repositories on one cluster.
+- Not yet tested: hundreds of repositories on one cluster.
+
+**Large repositories.** The largest one tested is the Linux kernel (72,571 files, 2.1M symbols, 6.7M relationships) on a 3-node cluster sharing one 4-core machine: 28 minutes for the first upload, and 6 seconds to publish a one-file change. By default every new process downloads all symbols to build an exact search index, which took 77 seconds and 1.4 GB of memory for that repository. Set `SPANNERCG_NO_SEARCH_SHIM=1` to search in the database instead (4 seconds); results may be ranked slightly differently.
 
 | Variable | Purpose |
 |---|---|
 | `SPANNERCG_YUGABYTE_POOL_SIZE` | Connections per database and process (default 8). |
+| `SPANNERCG_BATCHWRITE_CONCURRENCY` | Batches uploaded at the same time (default 4 on YugabyteDB, at most 32). |
 | `SPANNERCG_YUGABYTE_COLOCATION=off` | Give each table its own tablets in databases created from now on, for repos too big for one tablet. |
 
 **Contributors:** run the integration tests, which include the Spanner Omni suites, with `npm run build && SPANNERCG_YUGABYTE_ENDPOINT=localhost:5433 npx vitest run -c vitest.yugabyte.config.ts`. They create and drop only their own `cg-*` databases.

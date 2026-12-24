@@ -153,6 +153,11 @@ describeYugabyte('YugabyteDB driver', () => {
     expect(JSON.stringify(plan)).toContain('nodes_search');
   });
 
+  it('caps the bytes nodes send each other per batch of rows', async () => {
+    const [rows] = await db.run({ sql: "SELECT current_setting('yb_fetch_size_limit') AS size" });
+    expect(rows[0]!.size).toBe('4MB');
+  });
+
   it('isolates a bad row in a batch: the rest commit and it is named', async () => {
     const groups = Array.from({ length: 300 }, (_, i) => {
       const g = new YugabyteMutationGroup();
