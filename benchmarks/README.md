@@ -61,7 +61,7 @@ Data and scripts: [`savings-2`](savings-2/), with every question in [`summary.md
 
 ## How the agent tests work
 
-- **Agent:** a coding agent on one commercial model, with a new context for each run. The model is not named here.
+- **Agent:** a coding agent on Claude Sonnet (the `sonnet` alias; the tool did not show the exact version), with a new context for each run.
 - **Same moment:** the ways of asking one question ran at the same time, six runs at once.
 - **Instructions:** the runs with Symbolspan got the text of its own agent skill. `prompt.mjs` prints the exact prompt.
 - **Lookups:** they went through `symbolspan explore`, which returns the same text as the MCP tool.
