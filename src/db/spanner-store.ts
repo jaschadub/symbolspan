@@ -1666,6 +1666,56 @@ export class SpannerStore implements GraphStore {
   }
 
   /**
+   * Files whose current stored source contains `text` (case-sensitive), and
+   * how many files have no current stored source to search. Scans the bodies
+   * in the database, so only paths travel.
+   */
+  async findFilesContaining(text: string): Promise<{ paths: string[]; withoutSource: number }> {
+    try {
+      const hits = await this.q<{ path: string }>(
+        `SELECT fc.path AS path FROM file_contents fc JOIN files f ON f.path = fc.path
+          WHERE STRPOS(fc.content, @text) > 0 AND fc.content_hash = f.content_hash`,
+        { text }
+      );
+      const missing = await this.q<{ c: number }>(
+        `SELECT COUNT(*) AS c FROM files f LEFT JOIN file_contents fc
+             ON fc.path = f.path AND fc.content_hash = f.content_hash AND fc.content IS NOT NULL
+          WHERE fc.path IS NULL`
+      );
+      return { paths: hits.map((r) => r.path), withoutSource: Number(missing[0]?.c ?? 0) };
+    } catch (err) {
+      // Pre-file_contents graph database: same degradation as getFileContents.
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!/table not found|file_contents/i.test(msg)) throw err;
+      const rows = await this.q<{ c: number }>('SELECT COUNT(*) AS c FROM files');
+      return { paths: [], withoutSource: Number(rows[0]?.c ?? 0) };
+    }
+  }
+
+  /**
+   * Where the graph itself mentions `text`: definitions and imports with it in
+   * their name, references by name that resolved to nothing in this repo, and
+   * edges to a definition called exactly `text`. The substitute for
+   * findFilesContaining on files without stored source.
+   */
+  async findRecordedUses(text: string): Promise<Array<{ filePath: string; line: number; name: string; kind: string }>> {
+    type Row = { file_path: string; line: number; name: string; kind: string };
+    const rows: Row[] = [];
+    for (const sql of [
+      `SELECT file_path, start_line AS line, name, kind FROM nodes
+        WHERE STRPOS(name, @text) > 0 AND kind != 'file'`,
+      `SELECT file_path, line, reference_name AS name, reference_kind AS kind FROM unresolved_refs
+        WHERE STRPOS(reference_name, @text) > 0`,
+      `SELECT s.file_path AS file_path, e.line AS line, t.name AS name, e.kind AS kind
+         FROM nodes t JOIN edges e ON e.target = t.id JOIN nodes s ON s.id = e.id
+        WHERE t.name = @text AND e.line IS NOT NULL AND e.kind != 'contains'`,
+    ]) {
+      rows.push(...await this.q<Row>(sql, { text })); // one at a time, over one connection
+    }
+    return rows.map((r) => ({ filePath: r.file_path, line: Number(r.line), name: r.name, kind: r.kind }));
+  }
+
+  /**
    * Write stored source bodies for the given files (E3 / task #54). One
    * batched write of single-row upserts, mirroring the slab stages. Rows
    * interleave in `files` (ON DELETE CASCADE), so they MUST be written AFTER

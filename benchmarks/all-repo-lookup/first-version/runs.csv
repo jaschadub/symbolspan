@@ -1,0 +1,10 @@
+question,arm,run,context_tokens,tool_uses,duration_ms
+class-users,blocked-uses-symbolspan,1,58420,8,219413
+event-senders,blocked-uses-symbolspan,1,86796,10,291017
+library-consumers,blocked-uses-symbolspan,1,51310,5,107846
+class-users,blocked-uses-symbolspan,2,53310,7,246528
+event-senders,blocked-uses-symbolspan,2,75756,8,268564
+library-consumers,blocked-uses-symbolspan,2,61158,7,222155
+class-users,blocked-uses-symbolspan,3,50847,6,136414
+event-senders,blocked-uses-symbolspan,3,68204,7,285718
+library-consumers,blocked-uses-symbolspan,3,51517,6,157481

@@ -1,0 +1,131 @@
+1798148745	blocked-uses-symbolspan/library-consumers.4	0	8.59	5607	uses quorumkit 
+1798148747	blocked-uses-symbolspan/class-users.5	0	9.94	1952	uses ServiceTokenAuthWrapper 
+1798148747	blocked-uses-symbolspan/library-consumers.6	0	10.44	5607	uses quorumkit 
+1798148748	blocked-uses-symbolspan/library-consumers.5	0	10.80	5607	uses quorumkit 
+1798148748	blocked-uses-symbolspan/class-users.4	0	10.77	1952	uses ServiceTokenAuthWrapper 
+1798148748	blocked-uses-symbolspan/event-senders.5	0	10.50	4264	uses os-server-external-events server_external_events external_events 
+1798148748	blocked-uses-symbolspan/event-senders.6	0	10.80	5385	uses os-server-external-events server-external-events external_events server_external_events 
+1798148749	blocked-uses-symbolspan/event-senders.4	0	11.26	4594	uses os-server-external-events server_external_events external_events ServerExternalEvent 
+1798148749	blocked-uses-symbolspan/class-users.6	0	9.89	1952	uses ServiceTokenAuthWrapper 
+1798148751	blocked-uses-symbolspan/library-consumers.4	0	2.92	7334	uses get_coordinator HashRing hash_ring.HashRing hashring. coordination. 
+1798148752	blocked-uses-symbolspan/event-senders.6	1	0.18	37	uses ServerExternalEvent create_server_external_event server_external_event network-changed network-vif-plugged network-vif-unplugged network-vif-deleted volume-extended power-update accelerator-request-bound volume-reimaged share-extended 
+1798148755	blocked-uses-symbolspan/class-users.5	0	3.49	2377	node --repo meridian/meridiansdk --file meridian/connection.py --offset 170 --limit 50 
+1798148756	blocked-uses-symbolspan/class-users.4	0	3.74	2915	node --repo meridian/meridiansdk --file meridian/connection.py --offset 150 --limit 70 
+1798148758	blocked-uses-symbolspan/class-users.6	0	4.97	2915	node --repo meridian/meridiansdk --file meridian/connection.py --offset 150 --limit 70 
+1798148760	blocked-uses-symbolspan/library-consumers.6	0	9.47	7860	uses get_coordinator( hashring. HashRing( coordination. hash_ring. locking. 
+1798148760	blocked-uses-symbolspan/library-consumers.5	0	9.42	3967	uses get_coordinator( HashRing( hashring. hash_ring.HashRing coordination.Coordinator 
+1798148762	blocked-uses-symbolspan/event-senders.5	0	10.79	4203	uses ServerExternalEvent server_external_event create_server_external_events external-events send_events _send_event 
+1798148762	blocked-uses-symbolspan/event-senders.4	0	9.63	1229	uses create_server_external_events server_external_events.create 
+1798148763	blocked-uses-symbolspan/class-users.5	0	8.27	3172	uses service_token. import service_token 
+1798148764	blocked-uses-symbolspan/event-senders.4	0	1.40	1564	uses --repo meridian/anvil _send_event _send_events send_events send_event os-server-external-events server_external_events 
+1798148764	blocked-uses-symbolspan/class-users.6	0	5.58	2207	uses service_token. ServiceTokenAuth 
+1798148764	blocked-uses-symbolspan/event-senders.6	0	11.58	5442	uses send_events send_event _send_event _send_events notify_corvid extend_volume reimage_volume 
+1798148764	blocked-uses-symbolspan/event-senders.4	0	0.44	1531	uses --repo meridian/splint _send_event _send_events send_events send_event os-server-external-events server_external_events 
+1798148765	blocked-uses-symbolspan/event-senders.4	0	0.65	2003	uses --repo meridian/basalt _send_event _send_events send_events send_event os-server-external-events server_external_events 
+1798148766	blocked-uses-symbolspan/event-senders.4	0	0.76	1985	uses --repo meridian/lattice _send_event _send_events send_events send_event os-server-external-events server_external_events 
+1798148766	blocked-uses-symbolspan/library-consumers.6	0	0.73	9695	node --repo meridian/klaxon --file klaxon/coordination.py --offset 18 --limit 260 
+1798148766	blocked-uses-symbolspan/library-consumers.5	0	0.76	1431	node --repo meridian/klaxon --file klaxon/coordination.py --offset 15 --limit 30 
+1798148766	blocked-uses-symbolspan/library-consumers.6	0	0.42	527	uses HashRing --repo meridian/klaxon 
+1798148766	blocked-uses-symbolspan/library-consumers.5	0	0.53	2795	node --repo meridian/klaxon --file klaxon/coordination.py --offset 195 --limit 55 
+1798148770	blocked-uses-symbolspan/class-users.5	0	2.83	1932	node --repo meridian/meridiansdk --file meridian/connection.py --offset 1 --limit 30 
+1798148771	blocked-uses-symbolspan/class-users.6	0	2.96	1696	node --repo meridian/anvil --file anvil/common/turnstile.py --offset 150 --limit 25 
+1798148771	blocked-uses-symbolspan/library-consumers.5	0	4.68	2199	uses HashRing join_partitioned_group 
+1798148773	blocked-uses-symbolspan/event-senders.4	0	2.80	3738	node --repo meridian/anvil --file anvil/common/corvid.py --offset 30 --limit 140 
+1798148773	blocked-uses-symbolspan/class-users.5	0	3.02	1938	node --repo meridian/anvil --file anvil/common/turnstile.py --offset 140 --limit 30 
+1798148774	blocked-uses-symbolspan/event-senders.6	0	7.65	9791	uses ServerExternalEvent create_server_external_event server_external_event network-changed network-vif-plugged network-vif-unplugged network-vif-deleted volume-extended power-update accelerator-request-bound 
+1798148774	blocked-uses-symbolspan/class-users.6	0	3.10	1167	node --repo meridian/basalt --file basalt/service_auth.py --offset 70 --limit 25 
+1798148775	blocked-uses-symbolspan/event-senders.4	0	1.82	4200	node --repo meridian/splint --file splint/common/corvid_client.py --offset 25 --limit 100 
+1798148776	blocked-uses-symbolspan/event-senders.5	0	8.07	9726	uses accelerator-request-bound volume-extended volume-reimaged power-update network-vif-plugged network-vif-unplugged network-vif-deleted network-changed share-extended 
+1798148776	blocked-uses-symbolspan/class-users.5	0	2.97	1286	node --repo meridian/basalt --file basalt/service_auth.py --offset 65 --limit 32 
+1798148777	blocked-uses-symbolspan/class-users.6	0	2.85	1535	node --repo meridian/corvid --file corvid/service_auth.py --offset 82 --limit 28 
+1798148778	blocked-uses-symbolspan/event-senders.4	0	3.29	5071	node --repo meridian/basalt --file basalt/compute/corvid.py --offset 140 --limit 100 
+1798148779	blocked-uses-symbolspan/class-users.6	0	1.92	1153	node --repo meridian/splint --file splint/service_auth.py --offset 30 --limit 28 
+1798148779	blocked-uses-symbolspan/event-senders.6	0	4.97	2202	uses volume-reimaged share-extended server_external_events.create instance-extended instance-resized 
+1798148779	blocked-uses-symbolspan/class-users.5	0	2.62	1845	node --repo meridian/corvid --file corvid/service_auth.py --offset 75 --limit 35 
+1798148779	blocked-uses-symbolspan/event-senders.5	0	3.12	8215	explore --repo meridian/anvil _send_event power_update extend_volume volume_reimaged callers of anvil/common/corvid.py 
+1798148780	blocked-uses-symbolspan/library-consumers.6	0	1.26	1047	uses coordination.Quorumkit coordination.Lock coordination.Group coordination.Member coordination.ToozError --repo meridian/basalt 
+1798148780	blocked-uses-symbolspan/class-users.6	0	1.01	1384	node --repo meridian/vaultkeeper --file vaultkeeper/key_manager/strongbox_key_manager.py --offset 265 --limit 25 
+1798148780	blocked-uses-symbolspan/class-users.5	0	1.00	1153	node --repo meridian/splint --file splint/service_auth.py --offset 30 --limit 28 
+1798148780	blocked-uses-symbolspan/event-senders.4	0	2.20	11507	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 60 --limit 250 
+1798148780	blocked-uses-symbolspan/library-consumers.6	0	0.69	1047	uses coordination.Quorumkit coordination.Lock coordination.Group coordination.Member coordination.ToozError --repo meridian/hatchet 
+1798148780	blocked-uses-symbolspan/event-senders.5	0	1.09	8662	explore --repo meridian/splint CorvidAPI _send_events callers in splint/common/corvid_client.py 
+1798148781	blocked-uses-symbolspan/class-users.5	0	1.14	1899	node --repo meridian/vaultkeeper --file vaultkeeper/key_manager/strongbox_key_manager.py --offset 255 --limit 35 
+1798148781	blocked-uses-symbolspan/class-users.6	0	1.43	1932	node --repo meridian/meridiansdk --file meridian/connection.py --offset 1 --limit 30 
+1798148781	blocked-uses-symbolspan/library-consumers.6	0	1.12	1355	uses coordination.Quorumkit coordination.Lock coordination.Group coordination.Member coordination.ToozError --repo meridian/sandbar 
+1798148782	blocked-uses-symbolspan/event-senders.4	0	1.75	6328	node --repo meridian/lattice --file lattice/services/segments/plugin.py --offset 195 --limit 110 
+1798148783	blocked-uses-symbolspan/event-senders.5	0	2.78	9591	explore --repo meridian/basalt API _send_events extend_volume reimage_volume compute/corvid.py 
+1798148787	blocked-uses-symbolspan/event-senders.6	0	4.13	926	uses create_server_external_events compute.server_external_events 
+1798148787	blocked-uses-symbolspan/event-senders.4	0	4.92	5414	uses power_update notify_binding extend_volume( reimage_volume( 
+1798148787	blocked-uses-symbolspan/event-senders.5	0	3.75	8407	explore --repo meridian/lattice Notifier send_events record_port_status_changed send_network_change create_port_changed_event notifiers/corvid.py CorvidSegmentNotifier 
+1798148788	blocked-uses-symbolspan/class-users.6	0	3.60	1541	uses import service_token turnstileauth1.service_token 
+1798148788	blocked-uses-symbolspan/event-senders.6	0	1.50	3832	node --repo meridian/anvil --file anvil/common/corvid.py --offset 25 --limit 140 
+1798148790	blocked-uses-symbolspan/event-senders.6	0	1.44	5559	node --repo meridian/basalt --file basalt/compute/corvid.py --offset 125 --limit 115 
+1798148790	blocked-uses-symbolspan/event-senders.6	0	0.55	4897	node --repo meridian/splint --file splint/common/corvid_client.py --offset 1 --limit 140 
+1798148792	blocked-uses-symbolspan/event-senders.6	0	1.34	12937	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 35 --limit 320 
+1798148794	blocked-uses-symbolspan/event-senders.5	0	2.42	5958	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 35 --limit 130 
+1798148795	blocked-uses-symbolspan/event-senders.6	0	3.22	4875	uses send_network_change notify_port_active_direct record_port_status_changed send_port_status _send_nova_notification batch_notifier.queue_event CorvidSegmentNotifier 
+1798148795	blocked-uses-symbolspan/event-senders.4	0	2.19	2772	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 1 --limit 59 
+1798148796	blocked-uses-symbolspan/event-senders.4	0	0.63	5643	uses --repo meridian/lattice batch_notifier.queue_event corvid_notifier corvid.Notifier send_network_change _corvid. notify_port_active_direct create_port_changed_event 
+1798148796	blocked-uses-symbolspan/event-senders.5	0	1.82	5964	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 156 --limit 125 
+1798148798	blocked-uses-symbolspan/event-senders.5	0	2.11	18175	node --repo meridian/lattice --file lattice/services/segments/plugin.py --offset 195 --limit 340 
+1798148798	blocked-uses-symbolspan/event-senders.4	0	2.63	4353	uses NOVA_API_VERSION_UNUSED VIF_PLUGGED =  VIF_UNPLUGGED =  VIF_DELETED =  network-vif-plugged network-vif-deleted 
+1798148800	blocked-uses-symbolspan/event-senders.5	0	1.54	5008	node --repo meridian/basalt --file basalt/compute/corvid.py --offset 134 --limit 100 
+1798148802	blocked-uses-symbolspan/event-senders.5	0	2.36	3802	uses extend_volume(context compute_api.extend_volume compute.API().extend_volume _notify_port_created_or_deleted n_client 
+1798148804	blocked-uses-symbolspan/event-senders.6	0	2.69	6207	uses corvid_notifier. batch_notifier.queue_event Notifier.get_instance _get_network_changed_event VIF_PLUGGED VIF_DELETED VIF_UNPLUGGED server_external_events 
+1798148806	blocked-uses-symbolspan/event-senders.6	0	1.47	2484	node --repo meridian/lattice --file lattice/services/segments/plugin.py --offset 200 --limit 40 
+1798148808	blocked-uses-symbolspan/event-senders.6	0	1.97	3033	uses power_update notify_binding extend_volume(context, instance_uuids extend_volume(context, 
+1798148874	fetch-uses-symbolspan/event-senders.4	0	9.48	4332	uses os-server-external-events server_external_events server_external_event ServerExternalEvent 
+1798148874	fetch-uses-symbolspan/class-users.5	0	9.60	1952	uses ServiceTokenAuthWrapper 
+1798148875	fetch-uses-symbolspan/library-consumers.5	0	10.59	7011	uses quorumkit get_coordinator HashRing 
+1798148875	fetch-uses-symbolspan/class-users.4	0	10.23	1952	uses ServiceTokenAuthWrapper 
+1798148875	fetch-uses-symbolspan/library-consumers.4	0	10.89	7011	uses quorumkit get_coordinator HashRing 
+1798148880	fetch-uses-symbolspan/class-users.5	0	2.79	2258	node --repo meridian/meridiansdk --file meridian/connection.py --offset 170 --limit 45 
+1798148882	fetch-uses-symbolspan/class-users.4	0	3.32	2915	node --repo meridian/meridiansdk --file meridian/connection.py --offset 150 --limit 70 
+1798148884	fetch-uses-symbolspan/event-senders.4	0	7.77	4162	uses create_server_external_events _send_events send_events external-events _send_event( send_event( 
+1798148885	fetch-uses-symbolspan/class-users.4	0	3.36	1593	node --repo meridian/vaultkeeper --file vaultkeeper/key_manager/strongbox_key_manager.py --offset 260 --limit 30 
+1798148888	fetch-uses-symbolspan/library-consumers.5	0	6.59	1721	uses join_partitioned_group hashring. 
+1798148889	fetch-uses-symbolspan/library-consumers.5	0	1.77	3048	node --repo meridian/klaxon --file klaxon/coordination.py --offset 18 --limit 75 
+1798148890	fetch-uses-symbolspan/event-senders.4	0	2.10	3738	node --repo meridian/anvil --file anvil/common/corvid.py --offset 30 --limit 170 
+1798148892	fetch-uses-symbolspan/event-senders.4	0	2.21	5426	node --repo meridian/basalt --file basalt/compute/corvid.py --offset 135 --limit 110 
+1798148892	fetch-uses-symbolspan/library-consumers.5	0	2.77	7006	node --repo meridian/sandbar --file sandbar/coordination.py --offset 18 --limit 180 
+1798148893	fetch-uses-symbolspan/event-senders.4	0	0.77	4024	node --repo meridian/splint --file splint/common/corvid_client.py --offset 30 --limit 100 
+1798148895	fetch-uses-symbolspan/event-senders.4	0	1.71	11977	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 60 --limit 260 
+1798148896	fetch-uses-symbolspan/event-senders.4	0	1.56	13293	node --repo meridian/lattice --file lattice/services/segments/plugin.py --offset 190 --limit 250 
+1798148901	fetch-uses-symbolspan/event-senders.4	0	4.80	6182	uses notify_binding power_update extend_volume( reimage_volume( record_port_status_changed send_network_change send_port_status 
+1798148907	fetch-uses-symbolspan/event-senders.4	0	0.78	6409	uses --repo meridian/lattice n_client. queue_event( VIF_DELETED = VIF_PLUGGED = VIF_UNPLUGGED = send_port_status notify_port_active_direct send_network_change record_port_status_changed 
+1798148909	fetch-uses-symbolspan/event-senders.4	0	2.04	5340	uses notify_binding( power_update( extend_volume( reimage_volume( 
+1798148950	fetch-uses-symbolspan/event-senders.6	0	5.01	8457	explore --repo meridian/corvid os-server-external-events API controller create events 
+1798148950	fetch-uses-symbolspan/event-senders.5	0	6.01	4357	uses os-server-external-events server_external_events ServerExternalEvent 
+1798148952	fetch-uses-symbolspan/library-consumers.6	0	6.91	5607	uses quorumkit 
+1798148952	fetch-uses-symbolspan/class-users.6	0	7.08	3195	uses ServiceTokenAuthWrapper ServiceTokenAuthWrapper( 
+1798148954	fetch-uses-symbolspan/event-senders.6	0	4.89	3742	uses os-server-external-events server_external_events 
+1798148959	fetch-uses-symbolspan/class-users.6	0	3.59	2915	node --repo meridian/meridiansdk --file meridian/connection.py --offset 150 --limit 70 
+1798148965	fetch-uses-symbolspan/library-consumers.6	0	9.86	5311	uses get_coordinator HashRing hashring. hash_ring. coordination.Coordinator 
+1798148965	fetch-uses-symbolspan/event-senders.5	0	9.80	1603	uses create_server_external_events server_events external_events 
+1798148967	fetch-uses-symbolspan/event-senders.6	0	8.71	2384	uses server_external_event ServerExternalEvent create_server_external_event send_events( _send_event 
+1798148968	fetch-uses-symbolspan/event-senders.5	0	3.27	6592	explore --repo meridian/anvil anvil/common/corvid.py _send_event and all callers 
+1798148970	fetch-uses-symbolspan/event-senders.6	0	2.34	5462	explore --repo meridian/anvil _send_event anvil/common/corvid.py callers event names 
+1798148970	fetch-uses-symbolspan/event-senders.5	0	1.45	8662	explore --repo meridian/splint splint/common/corvid_client.py CorvidAPI _send_events and every caller, event names 
+1798148971	fetch-uses-symbolspan/event-senders.6	0	1.55	6414	explore --repo meridian/splint CorvidAPI _send_events callers event names 
+1798148972	fetch-uses-symbolspan/library-consumers.6	0	1.52	5476	node --repo meridian/signpost --file signpost/coordination.py --offset 60 --limit 140 
+1798148976	fetch-uses-symbolspan/event-senders.5	0	5.51	4800	explore --repo meridian/basalt basalt/compute/corvid.py API _send_events and every caller, event names 
+1798148976	fetch-uses-symbolspan/event-senders.6	0	4.96	9591	explore --repo meridian/basalt basalt/compute/corvid.py API _send_events extend_volume reimage_volume callers 
+1798148978	fetch-uses-symbolspan/library-consumers.6	0	5.94	521	uses join_partitioned_group 
+1798148980	fetch-uses-symbolspan/event-senders.5	0	4.18	6031	explore --repo meridian/lattice Notifier send_events, CorvidSegmentNotifier, callers, event names network-changed network-vif-plugged 
+1798148980	fetch-uses-symbolspan/event-senders.6	0	3.87	9071	explore --repo meridian/lattice Notifier send_events create_port_changed_event record_port_status_changed send_network_change segments CorvidSegmentNotifier 
+1798148985	fetch-uses-symbolspan/event-senders.5	1	0.15	37	uses _get_power_update_event power-update volume-extended volume-reimaged network-changed network-vif-plugged network-vif-unplugged network-vif-deleted VIF_PLUGGED VIF_UNPLUGGED VIF_DELETED send_events _send_events notify_binding queue_event 
+1798148994	fetch-uses-symbolspan/event-senders.6	0	8.32	6231	uses create_server_external_events power_update _get_power_update_event extend_volume(context,  _get_volume_extended_event create_volume_snapshot VIF_DELETED VIF_PLUGGED network-changed 
+1798148995	fetch-uses-symbolspan/event-senders.5	0	8.34	8372	uses volume-extended volume-reimaged power-update network-changed network-vif-plugged network-vif-unplugged network-vif-deleted 
+1798148997	fetch-uses-symbolspan/event-senders.6	0	2.64	5067	node --repo meridian/basalt --file basalt/compute/corvid.py --offset 130 --limit 105 
+1798149000	fetch-uses-symbolspan/event-senders.6	0	2.96	7225	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 25 --limit 160 
+1798149000	fetch-uses-symbolspan/event-senders.5	0	5.42	4612	uses VIF_PLUGGED VIF_DELETED VIF_UNPLUGGED queue_event send_events send_port_status notify_port_active_direct 
+1798149001	fetch-uses-symbolspan/event-senders.6	0	1.36	1544	node --repo meridian/anvil --file anvil/common/corvid.py --offset 90 --limit 40 
+1798149003	fetch-uses-symbolspan/event-senders.6	0	1.63	2519	node --repo meridian/lattice --file lattice/services/segments/plugin.py --offset 205 --limit 40 
+1798149004	fetch-uses-symbolspan/event-senders.6	0	0.67	774	node --repo meridian/splint --file splint/common/corvid_client.py --offset 100 --limit 15 
+1798149005	fetch-uses-symbolspan/event-senders.5	0	1.58	8430	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 105 --limit 175 
+1798149007	fetch-uses-symbolspan/event-senders.5	0	2.01	2480	uses n_client _get_network_changed_event 
+1798149008	fetch-uses-symbolspan/event-senders.5	0	1.04	3481	node --repo meridian/anvil --file anvil/common/corvid.py --offset 36 --limit 90 
+1798149009	fetch-uses-symbolspan/event-senders.5	0	1.13	774	node --repo meridian/splint --file splint/common/corvid_client.py --offset 100 --limit 20 
+1798149010	fetch-uses-symbolspan/event-senders.6	0	2.35	3705	uses queue_event notify_port_active_direct _notify_event 
+1798149011	fetch-uses-symbolspan/event-senders.5	0	2.12	964	node --repo meridian/basalt --file basalt/compute/corvid.py --offset 140 --limit 12 
+1798149012	fetch-uses-symbolspan/event-senders.6	0	1.65	4493	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 185 --limit 92 

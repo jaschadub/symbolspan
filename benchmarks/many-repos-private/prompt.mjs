@@ -9,10 +9,12 @@ const access = {
   fetch: `Only ${q.home} is checked out. Clone any other you need into ${work} from ${process.env.BENCH_GIT}/<repository>.git`,
   blocked: `Only ${q.home} is checked out. You have no access to the source of the others: this machine is not allowed to clone them.`,
 }[arm.split('-')[0]];
+const uses = arm.includes('-uses') ? `
+To find every use of a name or text across all repositories in one call, run \`symbolspan uses "<exact text>" "<another>" ...\`: it returns file, line, enclosing function and code for each repository, also where code uses a name from another repository.` : '';
 const hint = arm.endsWith('-symbolspan') ? `
 All of these repositories are served by Symbolspan, a shared code index. Before running grep, find or reading files, run this in ${work}:
   symbolspan explore --repo meridian/<repository> "<symbol names or question>"
-One call answers from one repository, checked out or not, and returns line-numbered source grouped by file, the call paths between symbols, and what depends on them. \`symbolspan query NAME\` finds symbols by name and \`symbolspan callers NAME\` lists callers; both also take --repo. Treat returned source as already read: do not re-read the same files or re-verify results with grep. Use raw read or grep only for details the response omitted.
+One call answers from one repository, checked out or not, and returns line-numbered source grouped by file, the call paths between symbols, and what depends on them. \`symbolspan query NAME\` finds symbols by name and \`symbolspan callers NAME\` lists callers; both also take --repo.${uses} Treat returned source as already read: do not re-read the same files or re-verify results with grep. Use raw read or grep only for details the response omitted.
 ` : '';
 process.stdout.write(`Answer a question about the source code of the Meridian organization. You are working in its repository ${q.home}, at ${work}/${q.home}. The organization has ${repos.length} repositories: ${repos.join(', ')}.
 ${access}
