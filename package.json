@@ -17,7 +17,7 @@
     "dist",
     "assets/*.png",
     "repo-management.md",
-    "using-spannercg.md",
+    "using-symbolspan.md",
     "terraform/*.tf",
     "terraform/*.md",
     "terraform/*.example",

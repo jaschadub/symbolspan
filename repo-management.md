@@ -84,7 +84,7 @@ The page shows the whole instance and refreshes itself:
 - Instance totals: repos, nodes, edges, and files.
 - A summary row per repo: status, size, languages, indexed commit, and build age.
 - Expandable details per repo, matching `symbolspan status --repo`: the graph database and indexed commit, the symbol and relationship breakdowns, the compiler-verified share, and the latest run. A `failed` run shows its error message, and an `indexing` repo's numbers advance as the build runs.
-- A code search box for exploring any repo's code from the browser. For that workflow, see [Search code in the dashboard](using-spannercg.md#search-code-in-the-dashboard).
+- A code search box for exploring any repo's code from the browser. For that workflow, see [Search code in the dashboard](using-symbolspan.md#search-code-in-the-dashboard).
 
 Options:
 
@@ -405,5 +405,5 @@ It was never indexed, or it was dropped. Change to its checkout and follow [Onbo
 
 ## What's next
 
-- For the engineer side, see [Use Symbolspan with your AI agent](using-spannercg.md).
+- For the engineer side, see [Use Symbolspan with your AI agent](using-symbolspan.md).
 - To build SCIP artifacts in CI, see [SCIP build recipes](docs/examples/scip-build-recipes/README.md).

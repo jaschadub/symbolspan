@@ -102,7 +102,7 @@ npx -y symbolspan setup --backend yugabyte --endpoint '<ENDPOINT>'    # Yugabyte
 
 The MCP server picks up the saved connection by itself; no restart is needed.
 
-For tool permissions, team-wide automatic setup, and what the plugin contains, see [Use Symbolspan with your AI agent](using-spannercg.md#install-as-an-agent-plugin-recommended).
+For tool permissions, team-wide automatic setup, and what the plugin contains, see [Use Symbolspan with your AI agent](using-symbolspan.md#install-as-an-agent-plugin-recommended).
 
 **Using other coding agents, or onboarding repos as the platform team?** Use the CLI installation below instead.
 
@@ -203,7 +203,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
 
    You get the same kind of answer, for a repo you never checked out. If your agent uses its generic tools instead, say "use spannercg" once.
 
-**Note:** That's the whole engineer setup. For agent configuration details, questions across repos, code search in the dashboard, and troubleshooting, see the detailed guide: [Use Symbolspan with your AI agent](using-spannercg.md).
+**Note:** That's the whole engineer setup. For agent configuration details, questions across repos, code search in the dashboard, and troubleshooting, see the detailed guide: [Use Symbolspan with your AI agent](using-symbolspan.md).
 
 ### Onboard repos as the platform team
 
@@ -532,7 +532,7 @@ export SPANNERCG_YUGABYTE_PASSWORD=...   # from your CI's secret store
 The quick start above covers the main path. The guides cover the rest:
 
 - [Manage repos on the shared instance](repo-management.md): onboarding many repos, syncing from CI, dropping and re-adding a repo, the live dashboard, and troubleshooting. For the platform team.
-- [Use Symbolspan with your AI agent](using-spannercg.md): agent configuration, questions across repos, code search in the dashboard, and troubleshooting. For every engineer.
+- [Use Symbolspan with your AI agent](using-symbolspan.md): agent configuration, questions across repos, code search in the dashboard, and troubleshooting. For every engineer.
 - [SCIP build recipes](docs/examples/scip-build-recipes/README.md): how to build compiler-exact index artifacts in CI for each language.
 - [Test findings](benchmarks/README.md): what we measured, including that Symbolspan did not save an AI agent tokens or time but did let it answer questions about code it could not fetch, with the data to repeat it. For anyone evaluating it.
 - [How the YugabyteDB backend is tested](docs/yugabytedb-testing.md): test suites, failure and scale results, known gaps, and how to run it all. For contributors and anyone evaluating it.

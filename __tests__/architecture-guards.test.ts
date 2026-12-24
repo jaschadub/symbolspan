@@ -199,7 +199,7 @@ describe('architecture guards (§5.2.4)', () => {
   });
 
   it('src/ and documentation files contain zero removed SPANNERCG_REGISTRY_{PROJECT,INSTANCE,ENDPOINT}, :9010, or host.docker.internal references', () => {
-    const docFiles = ['README.md', 'using-spannercg.md', 'repo-management.md', 'CHANGELOG.md'];
+    const docFiles = ['README.md', 'using-symbolspan.md', 'repo-management.md', 'CHANGELOG.md'];
     const violations: string[] = [];
     for (const doc of docFiles) {
       const content = fs.readFileSync(path.join(ROOT_DIR, doc), 'utf-8');
