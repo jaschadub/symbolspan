@@ -1,0 +1,55 @@
+diff --git a/src/index.ts b/src/index.ts
+index 1da956a..441ea8d 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -2425,6 +2425,7 @@ export class CodeGraph {
+         repoId: regCfg.repoId, jobId: newJobId(),
+         kind: 'index',
+         targetSha, artifactCarried: carriedScip || Boolean(opts?.noScip),
++        checkedHead: priorSha,
+       });
+       tlog(`[push-timing] registry claim: ${Date.now() - tClaim}ms`);
+       if (!claim.claimed) {
+@@ -2434,6 +2435,9 @@ export class CodeGraph {
+             `wait for it, or if it is known-dead its heartbeat will expire and the next run takes over.`
+           );
+         }
++        if (claim.reason === 'head-moved') {
++          throw new Error(`Another indexing run for '${regCfg.repoId}' just finished. Run the command again.`);
++        }
+         throw new ScipGuardError(
+           `Repo '${regCfg.repoId}' is artifact-configured (a SCIP-carrying index completed before), but this run has no ` +
+           `SCIP coverage — publishing would silently downgrade the remote codebase knowledge. Re-run with --scip, ` +
+diff --git a/src/registry/job-ledger.ts b/src/registry/job-ledger.ts
+index 3536304..968df42 100644
+--- a/src/registry/job-ledger.ts
++++ b/src/registry/job-ledger.ts
+@@ -33,7 +33,7 @@ export interface JobHandle {
+ 
+ export type ClaimResult =
+   | { claimed: true; handle: JobHandle; adopted: boolean; plannedHeal: string[] }
+-  | { claimed: false; reason: 'writer-active' | 'artifact-required' };
++  | { claimed: false; reason: 'writer-active' | 'artifact-required' | 'head-moved' };
+ 
+ export const DEFAULT_JOB_TTL_MS = 300_000;
+ 
+@@ -64,6 +64,8 @@ export class JobLedger {
+     artifactCarried: boolean;
+     artifactUri?: string;
+     corpusHash?: string;
++    /** The head_sha that the caller checked its commit against. */
++    checkedHead?: string | null;
+   }): Promise<ClaimResult> {
+     const { repoId, jobId, kind, targetSha, artifactCarried, artifactUri, corpusHash } = opts;
+     const ttlMs = this.ttlMs;
+@@ -84,6 +86,10 @@ export class JobLedger {
+         txn.end();
+         return { claimed: false, reason: 'artifact-required' };
+       }
++      if (opts.checkedHead !== undefined && opts.checkedHead !== repo.head_sha) {
++        txn.end();
++        return { claimed: false, reason: 'head-moved' };
++      }
+       // NOTE on F16 (older-sha refusal): the registry cannot ORDER git shas
+       // — ancestry lives in git topology it does not have. The guard
+       // belongs to the DISPATCHER, which chose the sha and can consult the
