@@ -1,12 +1,12 @@
 {
-  "name": "@google-cloud/spannercg",
+  "name": "symbolspan",
   "version": "0.1.19",
-  "description": "Code intelligence and knowledge graph for any codebase, served from Google Cloud Spanner or local Spanner Omni — shared, compiler-accurate code context for AI agents over MCP.",
+  "description": "Code intelligence and knowledge graph for any codebase, served from Google Cloud Spanner, local Spanner Omni or YugabyteDB — shared, compiler-accurate code context for AI agents over MCP.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/cloudspannerecosystem/spannercg.git"
+    "url": "git+https://github.com/jaschadub/symbolspan.git"
   },
-  "homepage": "https://github.com/cloudspannerecosystem/spannercg#readme",
+  "homepage": "https://github.com/jaschadub/symbolspan#readme",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {

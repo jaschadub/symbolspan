@@ -65,6 +65,12 @@ function getVersion(): string {
   }
 }
 
+/** What to install globally: this checkout when run from one, else the published package. */
+function installSource(): string {
+  const root = path.resolve(__dirname, '..', '..');
+  return fs.existsSync(path.join(root, '.git')) ? JSON.stringify(root) : 'symbolspan';
+}
+
 export interface RunInstallerOptions {
   /** Comma-separated target list, or `auto` / `all` / `none`. */
   target?: string;
@@ -124,11 +130,11 @@ export async function runInstallerWithOptions(opts: RunInstallerOptions): Promis
       try {
         // Generous bound (slow networks / cold npm cache) — but bounded, so a
         // wedged npm can't hang the interactive installer forever (#1139).
-        execSync('npm install -g @google-cloud/spannercg', { stdio: 'pipe', windowsHide: true, timeout: 120_000 });
+        execSync(`npm install -g ${installSource()}`, { stdio: 'pipe', windowsHide: true, timeout: 120_000 });
         s.stop('Installed spannercg CLI on PATH');
       } catch {
         s.stop('Could not install (permission denied)');
-        clack.log.warn('Try: sudo npm install -g @google-cloud/spannercg');
+        clack.log.warn(`Try: sudo npm install -g ${installSource()}`);
       }
     } else {
       clack.log.info('Skipped CLI install — agents will not be able to launch the MCP server without it');
@@ -506,7 +512,7 @@ export async function runUninstaller(opts: RunUninstallerOptions): Promise<void>
         if (result.npm === 'removed') {
           clack.log.success('Removed the npm global package (npm uninstall -g).');
         } else if (result.npm === 'failed') {
-          clack.log.warn('npm uninstall failed — run `npm uninstall -g @google-cloud/spannercg` yourself (EACCES usually means it needs sudo).');
+          clack.log.warn('npm uninstall failed — run `npm uninstall -g symbolspan` yourself (EACCES usually means it needs sudo).');
         }
         for (const p of result.leftovers) {
           clack.log.warn(`Could not remove ${tildify(p)} — delete it manually${process.platform === 'win32' ? ' after this window closes' : ''}.`);
@@ -516,7 +522,7 @@ export async function runUninstaller(opts: RunUninstallerOptions): Promise<void>
           clack.log.info('If your PATH still lists a spannercg bin directory, remove that entry from your user PATH.');
         }
       } else {
-        clack.log.info('Kept the CLI. Remove it later with `spannercg uninstall` or `npm uninstall -g @google-cloud/spannercg`.');
+        clack.log.info('Kept the CLI. Remove it later with `spannercg uninstall` or `npm uninstall -g symbolspan`.');
       }
     }
   }

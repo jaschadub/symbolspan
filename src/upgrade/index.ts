@@ -16,7 +16,7 @@
  *     canonical installer script (single source of truth) so the download /
  *     version-resolution / PATH logic never drifts between first-install and
  *     upgrade.
- *   - **npm** — installed via `npm i -g @google-cloud/spannercg`. Upgrading
+ *   - **npm** — installed via `npm i -g symbolspan`. Upgrading
  *     shells out to npm.
  *   - **npx** — ephemeral; nothing to upgrade (next `npx` fetches latest).
  *   - **source** — a git checkout running its own `dist/`; `git pull` + rebuild.
@@ -38,8 +38,8 @@ import * as https from 'https';
 import { spawnSync } from 'child_process';
 import { ansiColorsEnabled } from '../ui/color';
 
-export const REPO = 'cloudspannerecosystem/spannercg';
-export const NPM_PACKAGE = '@google-cloud/spannercg';
+export const REPO = 'jaschadub/symbolspan';
+export const NPM_PACKAGE = 'symbolspan';
 const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/main`;
 export const INSTALL_SH_URL = `${RAW_BASE}/install.sh`;
 
@@ -328,6 +328,12 @@ export function reindexAdvisory(): string {
   ].join('\n');
 }
 
+function adviseSourceUpgrade(root: string, deps: UpgradeDeps): number {
+  deps.warn(`Running from a source checkout at ${root}.`);
+  deps.log(c.dim('Upgrade it with: git pull && npm run build'));
+  return 0;
+}
+
 /**
  * Returns the process exit code (0 = success / nothing to do, 1 = failure).
  */
@@ -339,6 +345,7 @@ export async function runUpgrade(opts: UpgradeOptions, deps: UpgradeDeps): Promi
   try {
     latest = normalizeVersion(opts.version || (await deps.resolveLatest()));
   } catch (err) {
+    if (method.kind === 'source') return adviseSourceUpgrade(method.root, deps); // needs no release
     deps.error(err instanceof Error ? err.message : String(err));
     return 1;
   }
@@ -384,9 +391,7 @@ export async function runUpgrade(opts: UpgradeOptions, deps: UpgradeDeps): Promi
       deps.log(c.dim(`Force a fresh fetch with: npx ${NPM_PACKAGE}@latest`));
       return 0;
     case 'source':
-      deps.warn(`Running from a source checkout at ${method.root}.`);
-      deps.log(c.dim('Upgrade it with: git pull && npm run build'));
-      return 0;
+      return adviseSourceUpgrade(method.root, deps);
     default:
       deps.error(`Couldn’t determine how SpannerCG was installed (${method.reason}).`);
       deps.log(c.dim(`Reinstall manually — see https://github.com/${REPO}#install`));
