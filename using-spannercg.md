@@ -24,7 +24,7 @@ You never index anything. You read graphs that the platform team already publish
 
 ## How your agent uses Symbolspan
 
-Your agent gets one tool, `spannercg_explore`. The tool takes a question or a few symbol names and returns the relevant source code, the call paths between the symbols, and a list of what depends on them. One call usually replaces a long chain of file reads and searches. A second tool, `spannercg_list_repos`, lets the agent list every repo on the instance.
+Your agent gets one tool, `spannercg_explore`. The tool takes a question or a few symbol names and returns the most relevant source code, the call paths between the symbols, and a list of what depends on them. Long functions are cut to the relevant lines, with every cut marked. A second tool, `spannercg_list_repos`, lets the agent list every repo on the instance.
 
 You don't call these tools yourself. The agent picks them up automatically after you configure it.
 
@@ -343,6 +343,7 @@ symbolspan daemon
 | `--no-permissions` | `install` | Skip the auto-allow permission list (Claude Code only). |
 | `--repo NAME` | `explore`, `status`, `query`, `node`, `callers`, `callees`, `impact`, `files`, `affected` | Query another repo on the instance, no checkout needed. |
 | `--json` | `repos`, `status`, `query` | Machine-readable output. |
+| `SPANNERCG_EXPLORE_DETAIL` | environment | Set to `full` for longer lookups with more of the surrounding code. In [our tests](benchmarks/README.md#do-shorter-lookups-fix-that), agents used 24% to 30% more tokens with it. |
 | `SPANNERCG_MCP_TOOLS` | environment | Expose more MCP tools to agents, such as `explore,node,search,callers`. The default is `explore` only. |
 
 Your connection settings live in `~/.config/spannercg/config.json` (`%APPDATA%\spannercg` on Windows). The file holds coordinates only; credentials stay with gcloud.

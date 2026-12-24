@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Collects the setup commands that were run one by one. Not run as a whole.
-# Needs: a symbolspan checkout at fa7efab (current) and one with shorter-lookups.patch applied (short), both built,
+# Needs: a symbolspan checkout at fa7efab (current) and one at ca23af1 (short), both built,
 # and YugabyteDB from the repo: YB_MASTER_MB=768 YB_TSERVER_MB=4096 scripts/ci/yugabyte-start.sh 2025.2.9.1-b3 1
 set -euo pipefail
 : "${BENCH_ROOT:?folder for the test projects}" "${SYMBOLSPAN_CURRENT_JS:?.../dist/bin/codegraph.js of the current version}"
