@@ -185,7 +185,7 @@ Open an onboarded repo in your agent and ask about the code. Symbolspan is stron
 
 > "Where is retry handled for outbound webhooks?"
 
-A good answer quotes the relevant functions, spells out the call chain between them, and lists what depends on them. The agent gets there in one or two `spannercg_explore` calls instead of reading files one by one.
+A good answer quotes the relevant functions, spells out the call chain between them, and lists what depends on them.
 
 **Note:** The graph reflects the last commit the platform team indexed, not your working tree. Your uncommitted changes are not in it. To see how fresh a repo's graph is, run `symbolspan repos`.
 

@@ -209,7 +209,7 @@ export async function runInstallerWithOptions(opts: RunInstallerOptions): Promis
     } else {
       const ans = await clack.confirm({
         message:
-          'Front-load Symbolspan on “how / where / trace” prompts? Auto-injects structural context so answers need fewer steps (adds a moment to those prompts; Claude Code only).',
+          'Front-load Symbolspan on “how / where / trace” prompts? Auto-injects structural context (adds a moment to those prompts; Claude Code only).',
         initialValue: true,
       });
       if (clack.isCancel(ans)) {
