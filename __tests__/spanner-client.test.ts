@@ -14,6 +14,7 @@ import {
   SPANNERCG_USER_AGENT,
   createSpannerClient,
   loadSpannerClient,
+  loadSpannerModule,
   checkOmniHealth,
   ensureOmniHealthy,
   ensureProfileHealthy,
@@ -749,5 +750,25 @@ describe('checkOmniHealth & ensureOmniHealthy (/grpc.health.v1.Health/Check)', (
       project: 'default',
       instance: 'default',
     });
+  });
+});
+
+describe('YugabyteDB profiles', () => {
+  const endpoint = 'postgresql://yugabyte@localhost:5433';
+
+  it('are chosen by a postgresql:// endpoint, without loading the Spanner SDK', () => {
+    const mod = {
+      Spanner: class { constructor() { throw new Error('the Spanner SDK was used'); } } as never,
+      MutationGroup: class {} as never,
+    };
+    for (const url of [endpoint, endpoint.replace('postgresql', 'postgres')]) {
+      expect(loadSpannerClient(mod, undefined, url).profile).toMatchObject({ backend: 'yugabyte' });
+    }
+  });
+
+  it('get their own module, which only builds mutation groups', () => {
+    const mod = loadSpannerModule({ backend: 'yugabyte', endpoint });
+    expect(new mod.MutationGroup()).toBeTruthy();
+    expect(() => new mod.Spanner({} as never)).toThrow(/createSpannerClient/);
   });
 });
