@@ -130,7 +130,7 @@ Platform teams onboarding repositories (`setup`, `census`, `index`, `sync`) — 
    npm i -g symbolspan
    ```
 
-   If you have upstream's `@google-cloud/spannercg`, uninstall it first: both provide the `spannercg` command, and only `symbolspan` supports YugabyteDB. The `symbolspan` command needs version 0.1.20 or later; 0.1.19 has it only as `spannercg`.
+   If you have upstream's `@google-cloud/spannercg`, uninstall it first: both provide the `spannercg` command, and only `symbolspan` supports YugabyteDB.
 
 3. Confirm that it resolves:
 

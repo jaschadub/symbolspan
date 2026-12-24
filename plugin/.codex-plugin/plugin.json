@@ -1,6 +1,6 @@
 {
   "name": "symbolspan",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "description": "Shared code graph on Google Spanner or YugabyteDB: verbatim source, call paths, and blast radius in one call.",
   "author": {
     "name": "The Symbolspan Authors",

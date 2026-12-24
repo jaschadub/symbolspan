@@ -71,8 +71,8 @@ Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/span
 After installing, ask your agent to **"Set up Symbolspan"** (or invoke `/symbolspan-setup` in Antigravity, `/symbolspan:symbolspan-setup` in Claude Code, or `/skill:symbolspan-setup` in Pi). It asks whether your team uses Google Spanner or YugabyteDB and connects this machine. In sandboxed environments like Codex, run one of these once in your own terminal instead:
 
 ```bash
-npx -y symbolspan@0.1.19 connect                                             # Google Spanner
-npx -y symbolspan@0.1.19 setup --backend yugabyte --endpoint '<ENDPOINT>'    # YugabyteDB
+npx -y symbolspan@0.1.20 connect                                             # Google Spanner
+npx -y symbolspan@0.1.20 setup --backend yugabyte --endpoint '<ENDPOINT>'    # YugabyteDB
 ```
 
 The MCP server picks up the saved connection by itself; no restart is needed.

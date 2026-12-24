@@ -23,7 +23,7 @@ If the current repository has neither `spannercg.json` nor `.spannercg/` and the
 2. **Trace a flow from A to B** — pass the endpoint symbol names in a single `spannercg_explore` query (for example, `submitPayment writeLedgerEntry`) instead of reconstructing the path by hand.
 3. **Query a repository you have not cloned** — call `spannercg_list_repos` to see what the shared instance serves, then call `spannercg_explore` with `repo: "<repo-id>"`.
 4. **Query a sub-project or second local checkout** — pass its directory path as `projectPath`.
-5. **CLI fallback (when MCP tools are unavailable)** — run `npx -y symbolspan@0.1.19 explore "<symbol names or question>"`.
+5. **CLI fallback (when MCP tools are unavailable)** — run `npx -y symbolspan@0.1.20 explore "<symbol names or question>"`.
 
 ## Handling tool output
 

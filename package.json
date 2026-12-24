@@ -1,6 +1,6 @@
 {
   "name": "symbolspan",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "description": "Code intelligence and knowledge graph for any codebase, served from Google Cloud Spanner, local Spanner Omni or YugabyteDB — shared, compiler-accurate code context for AI agents over MCP.",
   "repository": {
     "type": "git",
