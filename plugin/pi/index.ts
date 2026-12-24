@@ -35,7 +35,7 @@ export default function symbolspan(pi: PiApi): void {
   pi.registerMcpServer('spannercg', {
     ...launch,
     description: 'Shared code graph: source, call paths and blast radius for onboarded repositories',
-    // By default Pi hides MCP tools behind scripts; the model should see these two.
+    // By default Pi hides MCP tools behind scripts; the model should see these.
     exposure: 'direct',
   });
 }

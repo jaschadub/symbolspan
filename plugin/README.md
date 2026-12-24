@@ -8,7 +8,7 @@ Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/span
 
 ## What's included
 
-- **MCP server (`spannercg`):** launches `symbolspan` (`serve --mcp`) via `npx`, exposing `spannercg_explore` and `spannercg_list_repos`.
+- **MCP server (`spannercg`):** launches `symbolspan` (`serve --mcp`) via `npx`, exposing `spannercg_explore`, `spannercg_uses` and `spannercg_list_repos`.
 - **Skills:**
   - `symbolspan` — teaches the agent and subagents when to query the code graph vs. built-in tools.
   - `symbolspan-setup` — walks you through one-time connection setup to your team's database.
@@ -71,8 +71,8 @@ Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/span
 After installing, ask your agent to **"Set up Symbolspan"** (or invoke `/symbolspan-setup` in Antigravity, `/symbolspan:symbolspan-setup` in Claude Code, or `/skill:symbolspan-setup` in Pi). It asks whether your team uses Google Spanner or YugabyteDB and connects this machine. In sandboxed environments like Codex, run one of these once in your own terminal instead:
 
 ```bash
-npx -y symbolspan@0.1.20 connect                                             # Google Spanner
-npx -y symbolspan@0.1.20 setup --backend yugabyte --endpoint '<ENDPOINT>'    # YugabyteDB
+npx -y symbolspan@0.1.21 connect                                             # Google Spanner
+npx -y symbolspan@0.1.21 setup --backend yugabyte --endpoint '<ENDPOINT>'    # YugabyteDB
 ```
 
 The MCP server picks up the saved connection by itself; no restart is needed.
@@ -82,6 +82,7 @@ The MCP server picks up the saved connection by itself; no restart is needed.
 - *"How does a payment request reach the database?"*
 - *"What depends on `OrderService.reserve`, and what breaks if I change it?"*
 - *"Which repositories are indexed on our Symbolspan instance?"*
+- *"Which of our repositories use `ReservationService`?"*
 - *"In `acme/inventory`, how does a stock reservation get released when an order is cancelled?"*
 
 ## Documentation & License

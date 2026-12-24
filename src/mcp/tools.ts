@@ -50,7 +50,7 @@ import { scanDynamicDispatch } from './dynamic-boundaries';
 import { createSourceProvider, type SourceProvider } from './source-provider';
 import { compactExploreEnabled, renderCompactExplore } from './compact-explore';
 import { RepoRouter, RegistryUnavailableError, type RepoInfo } from './repo-router';
-import { AttachResolutionError } from '../db/attach-resolver';
+import { AttachResolutionError, resolveRegistryCoords } from '../db/attach-resolver';
 import { getUpdateNotice } from '../upgrade/update-check';
 
 /**
@@ -884,16 +884,29 @@ function withRequiredProjectPath(defs: ToolDefinition[]): ToolDefinition[] {
   });
 }
 
+/** Whether this machine is connected to a shared instance. Reads config only, no network. */
+function hasSharedInstanceCoords(): boolean {
+  try {
+    return resolveRegistryCoords() !== null;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Allowlist-filtered tool definitions WITHOUT an engine — the static surface the
  * proxy answers `tools/list` with before any project is open. Mirrors
- * `ToolHandler.getTools()` in the no-SpannerCG case (the dynamic per-repo budget
+ * `ToolHandler.getTools()`, including the instance tools when this machine is
+ * connected to a shared instance: most clients ask only once, so a tool missing
+ * here is never offered inside an onboarded repo (the dynamic per-repo budget
  * note in a description only adds once `cg` is loaded; the schemas are static).
  */
 export function getStaticTools(): ToolDefinition[] {
   const raw = process.env.SPANNERCG_MCP_TOOLS;
   if (!raw || !raw.trim()) {
-    return tools.filter(t => DEFAULT_MCP_TOOLS.has(t.name.replace(/^spannercg_/, '')));
+    const instance = hasSharedInstanceCoords();
+    return tools.filter(t =>
+      DEFAULT_MCP_TOOLS.has(t.name.replace(/^spannercg_/, '')) || (instance && INSTANCE_TOOLS.has(t.name)));
   }
   const allow = new Set(raw.split(',').map(s => s.trim().replace(/^spannercg_/, '')).filter(Boolean));
   return allow.size ? tools.filter(t => allow.has(t.name.replace(/^spannercg_/, ''))) : tools;

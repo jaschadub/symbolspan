@@ -25,6 +25,7 @@ import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
+import { clearAttachCaches } from '../src/db/attach-resolver';
 import { ToolHandler, getStaticTools, tools, type ToolDefinition } from '../src/mcp/tools';
 import { CodeGraph } from '../src';
 
@@ -60,6 +61,25 @@ describe('Read-only annotations on the spannercg MCP tools (#1018)', () => {
     const got = getStaticTools();
     expect(got.map((t) => t.name).sort()).toEqual(tools.map((t) => t.name).sort());
     for (const tool of got) expectReadOnly(tool);
+  });
+
+  it('the static proxy surface offers the instance tools only on a connected machine', () => {
+    // Inside an onboarded repo the proxy's answer is the only one the agent gets.
+    delete process.env[ENV];
+    const names = () => getStaticTools().map((t) => t.name).sort();
+    const backend = process.env.SPANNERCG_SPANNER_BACKEND;
+    try {
+      delete process.env.SPANNERCG_SPANNER_BACKEND;
+      clearAttachCaches();
+      expect(names()).toEqual(['spannercg_explore']);
+      process.env.SPANNERCG_SPANNER_BACKEND = 'yugabyte';
+      clearAttachCaches();
+      expect(names()).toEqual(['spannercg_explore', 'spannercg_list_repos', 'spannercg_uses']);
+    } finally {
+      if (backend === undefined) delete process.env.SPANNERCG_SPANNER_BACKEND;
+      else process.env.SPANNERCG_SPANNER_BACKEND = backend;
+      clearAttachCaches();
+    }
   });
 
   it('the no-default-project surface keeps annotations through the schema clone', async () => {

@@ -25,6 +25,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixes
 
+- Agents opened inside an onboarded repo are now offered the tools for other repos (`spannercg_list_repos`, `spannercg_uses`). Before, they saw them only outside one.
+
 - `symbolspan explore --repo <name>` from a folder without a project reuses the repo the background process already has open. It used to reopen it on every call, which took 8 to 17 seconds each time on large repos.
 
 - `symbolspan status --repo <name>` reads only that repo instead of every repo on the instance.

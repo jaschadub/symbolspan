@@ -24,7 +24,7 @@ You never index anything. You read graphs that the platform team already publish
 
 ## How your agent uses Symbolspan
 
-Your agent gets one tool, `spannercg_explore`. The tool takes a question or a few symbol names and returns the most relevant source code, the call paths between the symbols, and a list of what depends on them. Long functions are cut to the relevant lines, with every cut marked. A second tool, `spannercg_list_repos`, lets the agent list every repo on the instance. A third, `spannercg_uses` (in releases after 0.1.20), finds every use of a name across all of them.
+Your agent gets one tool, `spannercg_explore`. The tool takes a question or a few symbol names and returns the most relevant source code, the call paths between the symbols, and a list of what depends on them. Long functions are cut to the relevant lines, with every cut marked. A second tool, `spannercg_list_repos`, lets the agent list every repo on the instance. A third, `spannercg_uses`, finds every use of a name across all of them.
 
 You don't call these tools yourself. The agent picks them up automatically after you configure it.
 
@@ -34,7 +34,7 @@ Install the **Symbolspan plugin** (recommended for Antigravity, Claude Code, Cod
 
 ### Install as an agent plugin (recommended)
 
-The plugin bundles the MCP server and two skills (`symbolspan` and `symbolspan-setup`), plus short agent rules for Antigravity. The tools keep the names `spannercg_explore` and `spannercg_list_repos`.
+The plugin bundles the MCP server and two skills (`symbolspan` and `symbolspan-setup`), plus short agent rules for Antigravity. The tools keep the names `spannercg_explore`, `spannercg_uses` and `spannercg_list_repos`.
 
 - **Antigravity:**
 
@@ -238,7 +238,7 @@ Every repo on the instance is queryable from anywhere, including repos you never
 
    Every read command accepts `--repo`: `query`, `node`, `callers`, `callees`, `impact`, `files`, and `affected` all answer from any repo on the instance the same way.
 
-4. To find every use of a class, function, package, event name or URL path in all repos at once (in releases after 0.1.20):
+4. To find every use of a class, function, package, event name or URL path in all repos at once:
 
    ```bash
    symbolspan uses ReservationService "reservation.released"
