@@ -21,6 +21,10 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixes
 
+- `symbolspan status --repo <name>` reads only that repo instead of every repo on the instance.
+
+- A `sync` without local state, as in CI, no longer saves totals and file order for only the files it pulled. `symbolspan status` could show 0 symbols for a healthy repo, and search ranking could change slightly.
+
 - `symbolspan status` and the dashboard read at most 8 repos at a time instead of all at once, and the dashboard re-reads only repos that changed. With about 220 repos on YugabyteDB, the old behavior used up the cluster's connections, showed most repos as empty and made running uploads fail.
 
 - On YugabyteDB, a command that finds every node's connection slots taken waits up to 30 seconds for one instead of failing at once.

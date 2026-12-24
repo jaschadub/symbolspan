@@ -18,7 +18,7 @@ today, and passes. `PublishProtocolFixed.cfg` shows that the full promise holds 
 
 ```
 covered:
-  - src/index.ts 2c360883b876
+  - src/index.ts 12e89ab5d73e
     > const regStore = await RegistryStore.openOrCreate(regCfg);
     > const priorSha = await regStore.getRepoHeadSha(regCfg.repoId);
     > const claim = await ledger.claim({

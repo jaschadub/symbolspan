@@ -2,7 +2,7 @@
 
 # Symbolspan
 
-**One shared code graph for your whole team, on the database you choose: Google Cloud Spanner or YugabyteDB.** The platform team indexes each repo once and publishes its graph to one shared database. Every engineer's AI agent then reads that same graph: no local indexing, no per-repo setup. Ask how something works and get the exact source, the call paths, and the blast radius in one call, for repos you cloned and repos you never did.
+**One shared code graph for your whole team, on the database you choose: Google Cloud Spanner or YugabyteDB.** The platform team indexes each repo once and publishes its graph to one shared database. Every engineer's AI agent then reads that same graph: no local indexing, no per-repo setup. Ask how something works and get the exact source, the call paths, and the blast radius, for repos you cloned and repos you never did.
 
 | Database | Choose it when | Set up |
 |---|---|---|
@@ -506,6 +506,16 @@ export SPANNERCG_YUGABYTE_PASSWORD=...   # from your CI's secret store
 - A NUL character or an unpaired surrogate in source text is stored as `U+FFFD`, because PostgreSQL text cannot hold them.
 - Job history older than 90 days is removed when a writer opens the catalog, not by a background policy.
 - The Terraform template covers Google Cloud only.
+
+**Sizing.** Each repo is its own database, so the number of repos matters as well as their size. These are measurements from one 3-node cluster holding 353 small and medium repos, so leave headroom:
+
+| Resource | Plan for |
+|---|---|
+| Master memory (`--memory_limit_hard_bytes` in `--master_flags`) | About 2 MB per repo, on top of 256 MB. Uploads stall when it runs out. |
+| Tablet server memory (`--memory_limit_hard_bytes` in `--tserver_flags`) | 1 GB for every 145 repos. YugabyteDB refuses new tables beyond that. |
+| Disk | About 40 MB per repo on each node, mostly write-ahead log. Large repos need more. |
+
+[How the backend is tested](docs/yugabytedb-testing.md) has the full results, and lists what has not been tested.
 
 **Large repositories.** The largest one tested is the Linux kernel (72,571 files, 2.1M symbols, 6.7M relationships) on a 3-node cluster sharing one 4-core machine: 28 minutes for the first upload, and 6 seconds to publish a one-file change. By default every new process downloads all symbols to build an exact search index, which took 77 seconds and 1.4 GB of memory for that repository. Set `SPANNERCG_NO_SEARCH_SHIM=1` to search in the database instead (4 seconds); results may be ranked slightly differently.
 

@@ -13,6 +13,7 @@ All results are from December 2026, on YugabyteDB 2025.2.9.1. The 3-node cluster
 | `__tests__/*-omni.test.ts` | Upstream's Spanner integration suites, run unchanged against YugabyteDB: publishing, crash recovery, concurrent writers, cross-repo questions, `drop-repo`. |
 | `yugabyte/driver.test.ts` | The driver: transactions, conflicts, bad rows in a batch, lost connections, a full node, and graph and search queries compared with a plain walk of the same data. |
 | `yugabyte/journey.test.ts` | The real CLI: setup, index, status, explore, sync, an outage and recovery, drop, re-index. |
+| `yugabyte/publish-retry.test.ts` | A publish that fails halfway, then a retry: no calls between files may be lost. |
 | `yugabyte/many-repos.test.ts` | 45 repos on one cluster, more than one node can serve if `status` reads them all at once. |
 | `yugabyte/failover.test.ts` | Kills one of 3 nodes under load (3-node run only). Nothing may be lost or applied twice. |
 
@@ -22,7 +23,34 @@ The query translation, endpoint parsing and error messages are unit tests in `__
 
 ### Many repos
 
-Being measured.
+353 real npm and PyPI packages, 1.35 million symbols in total, each in its own database on one 3-node cluster, uploaded four at a time. All 353 loaded with no failed uploads, and `status` read every one back.
+
+| With all 353 loaded | Result |
+|---|---|
+| `explore` in one repo | About 1 second |
+| `repos` | 0.3 seconds |
+| `status --repo` | 0.7 seconds |
+| `status` over all repos | 33 to 35 seconds, at most 11 connections per node |
+| Upload of one more small repo, nothing else running | 9 seconds |
+| Dropping a database | About 45 seconds |
+| Memory per node | 2.2 to 3.1 GB |
+| Disk per node | 14 GB. On the node measured, 7 GB was the write-ahead log and 2.3 GB was data. |
+
+During the load, average upload time grew from about 20 to 47 seconds. The machine was also running builds and other tests then, so that growth is not a clean measurement of the cluster.
+
+Two earlier attempts failed at 220 to 230 repos. The causes, and what fixed them:
+
+| Cause | Fix |
+|---|---|
+| `status` opened every repo at once, 8 connections each. Nodes ran out of connections, most repos showed as empty, and running uploads failed. | It now reads 8 repos at a time with one connection each. A client that finds a node full waits up to 30 seconds and tries other nodes. |
+| YugabyteDB's usage report, sent every 15 minutes, keeps a connection open to every database. | Start every node with `--callhome=false`. |
+| The master process reached its 512 MB memory limit, so creating a database stalled until it timed out. | Give it more memory: see [sizing](../README.md#use-yugabytedb-instead-of-spanner). The final run used 1.25 GB for the master and 2.75 GB for the tablet server. |
+
+The run also showed that a `sync` without local state, which is what CI does, saved totals for only the files it had pulled, so `status` could show 0 symbols for a healthy repo. This affected Spanner as well and is fixed.
+
+### Publishing while things fail
+
+[`verify/publish-protocol`](../verify/publish-protocol/VERIFY.md) holds a TLA+ model of publishing with crashes, errors and competing writers, and tests that replay its steps against the real code. It led to four fixes, which `yugabyte/publish-retry.test.ts` covers in part. Two problems remain open. Both need a run that goes silent for more than 5 minutes, such as on a laptop that sleeps, while someone else publishes the same repo: when it wakes, it can overwrite part of the newer graph, or its commit stamp. The model check is not part of CI.
 
 ### Losing a node
 
