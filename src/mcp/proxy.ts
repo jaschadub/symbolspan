@@ -59,7 +59,7 @@ const LOG_ATTACH_ENV = 'SPANNERCG_MCP_LOG_ATTACH';
 export function logAttachedDaemon(socketPath: string, hello: DaemonHello): void {
   if (process.env[LOG_ATTACH_ENV] !== '1') return;
   process.stderr.write(
-    `[SpannerCG MCP] Attached to shared daemon on ${socketPath} (pid ${hello.pid}, v${hello.spannercg}).\n`
+    `[Symbolspan MCP] Attached to shared daemon on ${socketPath} (pid ${hello.pid}, v${hello.spannercg}).\n`
   );
 }
 
@@ -113,7 +113,7 @@ export async function runProxy(
 
   if (hello.spannercg !== expectedVersion) {
     process.stderr.write(
-      `[SpannerCG MCP] Found a daemon on ${socketPath} but version (${hello.spannercg}) ` +
+      `[Symbolspan MCP] Found a daemon on ${socketPath} but version (${hello.spannercg}) ` +
       `differs from ours (${expectedVersion}); falling back to direct mode.\n`
     );
     socket.destroy();
@@ -163,7 +163,7 @@ export async function connectWithHello(
     // A daemon IS up but it's the wrong version — definitive, not a "not yet".
     // Don't poll; the caller serves in-process so we never run stale-vs-new.
     process.stderr.write(
-      `[SpannerCG MCP] Found a daemon on ${socketPath} but version (${hello.spannercg}) ` +
+      `[Symbolspan MCP] Found a daemon on ${socketPath} but version (${hello.spannercg}) ` +
       `differs from ours (${expectedVersion}); serving this session in-process.\n`
     );
     socket.destroy();
@@ -274,7 +274,7 @@ export async function runLocalHandshakeProxy(deps: LocalHandshakeDeps): Promise<
     } else if (id !== undefined && msg.method !== 'initialize') {
       // A request we can't serve in-process (and the daemon is gone) — answer
       // with an error rather than let the host hang on a reply that won't come.
-      writeClient({ jsonrpc: '2.0', id, error: { code: -32603, message: 'SpannerCG daemon unavailable' } });
+      writeClient({ jsonrpc: '2.0', id, error: { code: -32603, message: 'Symbolspan daemon unavailable' } });
     }
     // initialize already answered locally; notifications (initialized) need no reply.
   };
@@ -334,7 +334,7 @@ export async function runLocalHandshakeProxy(deps: LocalHandshakeDeps): Promise<
   // only the backstop's listener exists.
   armStartupHandshakeTimeout(() => {
     process.stderr.write(
-      '[SpannerCG MCP] No MCP traffic since startup; assuming an abandoned launch and shutting down (#1185). ' +
+      '[Symbolspan MCP] No MCP traffic since startup; assuming an abandoned launch and shutting down (#1185). ' +
       'Tune with SPANNERCG_STARTUP_HANDSHAKE_TIMEOUT_MS (0 disables).\n'
     );
     shutdown();
@@ -382,7 +382,7 @@ export async function runLocalHandshakeProxy(deps: LocalHandshakeDeps): Promise<
       try { daemonSocket?.destroy(); } catch { /* ignore */ }
       daemonSocket = null;
       process.stderr.write(
-        `[SpannerCG MCP] Shared daemon connection lost; serving this session in-process (degraded), re-serving ${inflight.size} in-flight request(s).\n`
+        `[Symbolspan MCP] Shared daemon connection lost; serving this session in-process (degraded), re-serving ${inflight.size} in-flight request(s).\n`
       );
       const orphaned = [...inflight.values()];
       inflight.clear();
@@ -398,7 +398,7 @@ export async function runLocalHandshakeProxy(deps: LocalHandshakeDeps): Promise<
     pending.length = 0;
   } else if (!shuttingDown) {
     daemonStatus = 'failed';
-    process.stderr.write('[SpannerCG MCP] Shared daemon unavailable; serving this session in-process (degraded).\n');
+    process.stderr.write('[Symbolspan MCP] Shared daemon unavailable; serving this session in-process (degraded).\n');
     const buffered = pending.splice(0);
     for (const line of buffered) await handleLocally(line);
   }
@@ -425,7 +425,7 @@ function startPpidWatchdogNoSocket(onDeath: () => void): void {
       isAlive: isProcessAliveLocal,
     });
     if (reason) {
-      process.stderr.write(`[SpannerCG MCP] Parent process exited (${reason}); shutting down.\n`);
+      process.stderr.write(`[Symbolspan MCP] Parent process exited (${reason}); shutting down.\n`);
       onDeath();
     }
   }, pollMs);
@@ -525,7 +525,7 @@ function pipeUntilClose(socket: net.Socket): Promise<void> {
     socket.on('end', () => done());
     socket.on('close', () => done());
     socket.on('error', (err) => {
-      process.stderr.write(`[SpannerCG MCP] daemon socket error: ${err.message}\n`);
+      process.stderr.write(`[Symbolspan MCP] daemon socket error: ${err.message}\n`);
       done();
     });
   });
@@ -556,7 +556,7 @@ function startPpidWatchdog(socket: net.Socket): void {
       isAlive: isProcessAliveLocal,
     });
     if (reason) {
-      process.stderr.write(`[SpannerCG MCP] Parent process exited (${reason}); shutting down.\n`);
+      process.stderr.write(`[Symbolspan MCP] Parent process exited (${reason}); shutting down.\n`);
       try { socket.destroy(); } catch { /* ignore */ }
       process.exit(0);
     }

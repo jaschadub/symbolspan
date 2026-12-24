@@ -13,7 +13,7 @@
  * graceful-degrade path when a repo's graph DB is unreachable.
  */
 import { describe, it, expect } from 'vitest';
-import { buildPortalData, type PortalSources, type GraphSample } from '../src/portal/collect';
+import { buildPortalData, sampleThroughCache, type GraphSampleCache, type PortalSources, type GraphSample } from '../src/portal/collect';
 import type { RegistryRepoRow, RegistryJobRow } from '../src/registry/registry-store';
 import type { GraphStats } from '../src/types';
 
@@ -163,6 +163,38 @@ describe('buildPortalData', () => {
     const data = await buildPortalData(sources({ listRecentJobs: async () => [] }));
     expect(data.repos[0]!.status).toBe('never');
     expect(data.repos[0]!.freshness.indexedAtMs).toBeNull();
+  });
+
+  it('reads a few repos at a time and keeps their order', async () => {
+    const ids = Array.from({ length: 50 }, (_, i) => `acme/r${i}`);
+    let reading = 0;
+    let most = 0;
+    const data = await buildPortalData(sources({
+      listRepos: async () => ids.map((repo_id) => repoRow({ repo_id })),
+      sampleGraph: async (repo) => {
+        most = Math.max(most, ++reading);
+        await new Promise((r) => setTimeout(r, repo.repo_id.length % 3));
+        reading--;
+        return sample();
+      },
+    }));
+    expect(data.repos.map((r) => r.identity.repoId)).toEqual(ids);
+    expect(most).toBe(8);
+  });
+
+  it('reuses a graph sample until the repo changes, and not while it is being written or after a failure', async () => {
+    const cache: GraphSampleCache = new Map();
+    let reads = 0;
+    const read = (over: Partial<RegistryRepoRow> = {}, result: GraphSample | null = sample()) =>
+      sampleThroughCache(repoRow(over), cache, async () => { reads++; return result; });
+    await read({ active_job_id: 'j' });
+    await read({}, null);
+    await read();
+    expect(reads).toBe(3);
+    expect(await read()).not.toBeNull();
+    expect(reads).toBe(3);
+    await read({ updated_at: '2026-08-21T11:30:00.000Z' });
+    expect(reads).toBe(4);
   });
 
   it('hydrates the active job timeline and tolerates an events failure', async () => {

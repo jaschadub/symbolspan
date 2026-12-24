@@ -487,7 +487,7 @@ export function formatStaleFooter(stale: PendingFile[]): string {
  */
 export function formatDegradedBanner(reason: string | null): string {
   return (
-    '⚠️ SpannerCG auto-sync is DISABLED — live file watching stopped, so the index is ' +
+    '⚠️ Symbolspan auto-sync is DISABLED — live file watching stopped, so the index is ' +
     'frozen and any file edited since then is stale here. Read files directly to confirm ' +
     'current content before relying on it.' +
     (reason ? `\n  Reason: ${reason}` : '')
@@ -1003,7 +1003,7 @@ export class ToolHandler {
       ]);
       if (outcome === 'timeout') {
         process.stderr.write(
-          `[SpannerCG MCP] Catch-up reconcile still running after ${timeoutMs}ms; serving this tool call now and finishing the reconcile in the background (#905). ` +
+          `[Symbolspan MCP] Catch-up reconcile still running after ${timeoutMs}ms; serving this tool call now and finishing the reconcile in the background (#905). ` +
           `Set SPANNERCG_CATCHUP_GATE_TIMEOUT_MS=0 to always wait for it.\n`
         );
       }
@@ -1166,7 +1166,7 @@ export class ToolHandler {
         const searched = this.defaultProjectHint ?? process.cwd();
         const attachHint = this.defaultOpenFailure ? `\n${this.defaultOpenFailure}\n` : '';
         throw new NotIndexedError(
-          'No SpannerCG project is loaded for this session.\n' + attachHint +
+          'No Symbolspan project is loaded for this session.\n' + attachHint +
           `Searched for a .spannercg/ directory starting from: ${searched}\n` +
           'Either the server root has no index of its own (e.g. a monorepo where only ' +
           "sub-projects are indexed), or the MCP client launched the server outside your " +
@@ -1176,7 +1176,7 @@ export class ToolHandler {
           '(any project that has a .spannercg/ — including a sub-project of a monorepo)\n' +
           '  • Or add --path to the server\'s MCP config args: ["serve", "--mcp", "--path", "/absolute/path/to/your/project"]\n' +
           'If a project simply has no index, use your built-in tools (Read/Grep/Glob) for THAT ' +
-          "project (the user can run 'spannercg index' there to enable it) — you can still query " +
+          "project (the user can run 'symbolspan index' there to enable it) — you can still query " +
           'other indexed projects by projectPath in the same session.'
         );
       }
@@ -1212,7 +1212,7 @@ export class ToolHandler {
         `The project at ${projectPath} isn't indexed with spannercg (no .spannercg/ directory found ` +
         'walking up from it), so spannercg cannot query it. Use your built-in tools (Read/Grep/Glob) ' +
         "for that codebase instead, and don't call spannercg for it again this session. " +
-        "Indexing is the user's decision — they can run 'spannercg index' in that project to enable it."
+        "Indexing is the user's decision — they can run 'symbolspan index' in that project to enable it."
       );
     }
 
@@ -1283,7 +1283,7 @@ export class ToolHandler {
       throw new RepoGuidanceError(
         `Cross-repo queries aren't available here — this spannercg server isn't bound to a shared ` +
         `instance. Query the local project (omit \`repo\`), or point the server at an instance ` +
-        `(run \`spannercg setup\` or \`spannercg connect\` on this machine, or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni).`
+        `(run \`symbolspan setup\` or \`symbolspan connect\` on this machine, or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).`
       );
     }
     let res;
@@ -1346,7 +1346,7 @@ export class ToolHandler {
     try {
       if (cg.reopenIfReplaced()) {
         process.stderr.write(
-          '[SpannerCG MCP] The index was replaced on disk (e.g. a git worktree ' +
+          '[Symbolspan MCP] The index was replaced on disk (e.g. a git worktree ' +
           'recreated at the same path); reopened the live database in place.\n'
         );
       }
@@ -4678,7 +4678,7 @@ export class ToolHandler {
     const normalize = (p: string) => p.replace(/\\/g, '/').replace(/^(?:\.?\/+)+/, '').replace(/\/+$/, '');
     const wantLower = normalize(fileArg).toLowerCase();
     const allFiles = await cg.getFiles();
-    if (allFiles.length === 0) return this.textResult('No files indexed. Run `spannercg index` first.');
+    if (allFiles.length === 0) return this.textResult('No files indexed. Run `symbolspan index` first.');
 
     let resolved = allFiles.find((f) => f.path.toLowerCase() === wantLower);
     let candidates: typeof allFiles = [];
@@ -4698,7 +4698,7 @@ export class ToolHandler {
     }
     if (!resolved) {
       return this.textResult(
-        `No indexed file matches "${fileArg}". SpannerCG indexes source files; configs/docs it doesn't parse won't appear — Read those directly.`,
+        `No indexed file matches "${fileArg}". Symbolspan indexes source files; configs/docs it doesn't parse won't appear — Read those directly.`,
       );
     }
 
@@ -4968,7 +4968,7 @@ export class ToolHandler {
     const mismatch = await this.worktreeMismatchFor(args.projectPath as string | undefined);
 
     const lines: string[] = [
-      '**SpannerCG Status**',
+      '**Symbolspan Status**',
       '',
     ];
     if (mismatch) {
@@ -5016,7 +5016,7 @@ export class ToolHandler {
       lines.push(
         `**Pending resolution:** ⚠ ${pendingRefs} references from an interrupted ` +
         `index run — some caller/impact edges are missing until the next sync ` +
-        `(any file change triggers it, or run \`spannercg sync\`)`
+        `(any file change triggers it, or run \`symbolspan sync\`)`
       );
     }
 
@@ -5081,7 +5081,7 @@ export class ToolHandler {
     const allFiles = await cg.getFiles();
 
     if (allFiles.length === 0) {
-      return this.textResult('No files indexed. Run `spannercg index` first.');
+      return this.textResult('No files indexed. Run `symbolspan index` first.');
     }
 
     // Filter by path prefix. Stored paths are project-relative POSIX (e.g.

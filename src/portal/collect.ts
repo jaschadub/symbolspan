@@ -30,10 +30,12 @@ import {
   type RegistryJobEventRow,
 } from '../registry/registry-store';
 import { SpannerStore } from '../db/spanner-store';
+import { matchRepo } from './text-status';
 import {
   DEFAULT_OMNI_ENDPOINT,
   fromConnectionProfile,
-  isOmniConfig,
+  isEndpointConfig,
+  type SpannerCoordsLike,
   toConnectionProfile,
   type SpannerBackendKind,
 } from '../db/connection-profile';
@@ -262,10 +264,27 @@ async function buildRepo(row: RegistryRepoRow, src: PortalSources): Promise<Repo
   };
 }
 
+/** Repos read at the same time. Each one is its own database with its own
+ *  connections, so reading hundreds at once exhausts the server. */
+const REPO_CONCURRENCY = 8;
+
+async function buildRepos(rows: RegistryRepoRow[], src: PortalSources): Promise<RepoSummary[]> {
+  const repos: RepoSummary[] = new Array(rows.length);
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    while (next < rows.length) {
+      const i = next++;
+      repos[i] = await buildRepo(rows[i]!, src);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(REPO_CONCURRENCY, rows.length) }, worker));
+  return repos;
+}
+
 /** Assemble the whole snapshot from injected reads. Pure of any Spanner client. */
 export async function buildPortalData(src: PortalSources): Promise<PortalData> {
   const rows = await src.listRepos();
-  const repos = await Promise.all(rows.map((r) => buildRepo(r, src)));
+  const repos = await buildRepos(rows, src);
 
   const reposByStatus = {
     indexing: 0, healthy: 0, stale: 0, failed: 0, never: 0, wedged: 0,
@@ -279,15 +298,15 @@ export async function buildPortalData(src: PortalSources): Promise<PortalData> {
     totalBytes += repo.scale.indexedBytes;
   }
 
-  const isOmni = isOmniConfig(src.instance);
+  const byEndpoint = isEndpointConfig(src.instance);
   const instance: InstanceSummary = {
-    backend: isOmni ? 'omni' : 'cloud',
-    ...(isOmni ? { endpoint: src.instance.endpoint ?? DEFAULT_OMNI_ENDPOINT } : {}),
-    project: isOmni ? null : (src.instance.project ?? '—'),
+    backend: src.instance.backend ?? 'cloud',
+    ...(byEndpoint ? { endpoint: src.instance.endpoint ?? DEFAULT_OMNI_ENDPOINT } : {}),
+    project: byEndpoint ? null : (src.instance.project ?? '—'),
     instance: src.instance.instance,
     registryDatabase: src.instance.registryDatabase,
-    edition: src.instance.edition ?? (isOmni ? 'OMNI' : null),
-    processingUnits: isOmni ? null : (src.instance.processingUnits ?? null),
+    edition: src.instance.edition ?? editionLabel(src.instance),
+    processingUnits: byEndpoint ? null : (src.instance.processingUnits ?? null),
     repoCount: repos.length,
     totalNodes,
     totalEdges,
@@ -299,29 +318,63 @@ export async function buildPortalData(src: PortalSources): Promise<PortalData> {
   return { instance, repos, generatedAtMs: src.nowMs };
 }
 
+function editionLabel(cfg: SpannerCoordsLike): string | null {
+  if (cfg.backend === 'omni') return 'OMNI';
+  return cfg.backend === 'yugabyte' ? 'YUGABYTEDB' : null;
+}
+
+/** Graph samples by graph database, with the `updated_at` they were read at.
+ *  A push changes its repo's `updated_at`, so an unchanged one is still good. */
+export type GraphSampleCache = Map<string, { updatedAt: string; sample: GraphSample }>;
+
+/** Read a repo's sample, unless `cache` already has it for this `updated_at`. */
+export async function sampleThroughCache(
+  repo: RegistryRepoRow,
+  cache: GraphSampleCache | undefined,
+  read: (repo: RegistryRepoRow) => Promise<GraphSample | null>,
+): Promise<GraphSample | null> {
+  const hit = cache?.get(repo.graph_database);
+  if (hit && hit.updatedAt === repo.updated_at) return hit.sample;
+  const sample = await read(repo);
+  // A repo being written now is read again next time.
+  if (sample && !repo.active_job_id) cache?.set(repo.graph_database, { updatedAt: repo.updated_at, sample });
+  return sample;
+}
+
 /** Real adapter: open the registry + a graph store per repo, sample each, and
  *  build the snapshot. `nowMs` is injected so the caller stamps a single clock
- *  across the whole snapshot. */
+ *  across the whole snapshot. Pass the same `samples` to repeated calls to
+ *  read only the repos that changed in between. With `onlyRepo`, no other
+ *  repo's graph is opened: the snapshot holds the repo that `matchRepo` finds
+ *  for that name, or every repo without its graph numbers if none matches. */
 export async function collectPortalData(
-  cfg: { registry: RegistryConfig; project: string | null; nowMs: number },
+  cfg: { registry: RegistryConfig; project: string | null; nowMs: number; samples?: GraphSampleCache; onlyRepo?: string },
 ): Promise<PortalData> {
   const registry = RegistryStore.open(cfg.registry);
-  const isOmni = isOmniConfig(cfg.registry);
+  const byEndpoint = isEndpointConfig(cfg.registry);
+  let readGraphs = true;
   const sources: PortalSources = {
     instance: {
-      backend: isOmni ? 'omni' : 'cloud',
-      endpoint: isOmni ? (cfg.registry.endpoint ?? DEFAULT_OMNI_ENDPOINT) : null,
-      project: isOmni ? null : cfg.project,
+      backend: cfg.registry.backend,
+      endpoint: byEndpoint ? (cfg.registry.endpoint ?? DEFAULT_OMNI_ENDPOINT) : null,
+      project: byEndpoint ? null : cfg.project,
       instance: cfg.registry.instance,
       registryDatabase: cfg.registry.database ?? 'codegraph-registry',
-      edition: isOmni ? 'OMNI' : null,
+      edition: editionLabel(cfg.registry),
       processingUnits: null,
     },
     nowMs: cfg.nowMs,
-    listRepos: () => registry.listRepos(),
+    listRepos: async () => {
+      const rows = await registry.listRepos();
+      if (cfg.onlyRepo === undefined) return rows;
+      const m = matchRepo(rows.map((row) => ({ identity: { repoId: row.repo_id }, row })), cfg.onlyRepo);
+      readGraphs = m.ok;
+      return m.ok ? [m.repo.row] : rows;
+    },
     listRecentJobs: (repoId) => registry.listRecentJobs(repoId),
     getJobEvents: (repoId, jobId) => registry.getJobEvents(repoId, jobId),
-    sampleGraph: (repo) => sampleGraphDb(repo, cfg.registry),
+    sampleGraph: async (repo) =>
+      readGraphs ? sampleThroughCache(repo, cfg.samples, (r) => sampleGraphDb(r, cfg.registry)) : null,
   };
   try {
     return await buildPortalData(sources);
@@ -343,15 +396,25 @@ async function sampleGraphDb(
       ...fromConnectionProfile(toConnectionProfile(reg)),
       database: repo.graph_database,
     });
+    // On YugabyteDB each of these at once would open its own connection, and
+    // the first connections to a database cost more than the queries do.
+    let previous: Promise<unknown> = Promise.resolve();
+    const read = <T>(query: () => Promise<T>): Promise<T> => {
+      if (reg.backend !== 'yugabyte') return query();
+      const result = previous.then(query);
+      previous = result.catch(() => undefined);
+      return result;
+    };
+    const s = store;
     const [stats, unresolvedRefs, unresolvedDistinct, topUnresolvedRefs, prov, dominant, indexedAtMs, schemaRaw] = await Promise.all([
-      store.getStats(),
-      store.getUnresolvedReferencesCount().catch(() => null),
-      store.getUnresolvedDistinctCount().catch(() => null),
-      store.getTopUnresolvedRefNames(10).catch(() => [] as Array<{ name: string; count: number }>),
-      store.getEdgeProvenanceCounts(['calls', 'references']).catch(() => [] as Array<{ provenance: string; count: number }>),
-      store.getDominantFile().catch(() => null),
-      store.getLastIndexedAt().catch(() => null),
-      store.getMetadata('schema_version').catch(() => null),
+      read(() => s.getStats()),
+      read(() => s.getUnresolvedReferencesCount()).catch(() => null),
+      read(() => s.getUnresolvedDistinctCount()).catch(() => null),
+      read(() => s.getTopUnresolvedRefNames(10)).catch(() => [] as Array<{ name: string; count: number }>),
+      read(() => s.getEdgeProvenanceCounts(['calls', 'references'])).catch(() => [] as Array<{ provenance: string; count: number }>),
+      read(() => s.getDominantFile()).catch(() => null),
+      read(() => s.getLastIndexedAt()).catch(() => null),
+      read(() => s.getMetadata('schema_version')).catch(() => null),
     ]);
     return {
       stats,

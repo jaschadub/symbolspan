@@ -565,13 +565,13 @@ variable "sync_install_cli_at_runtime" {
 }
 
 variable "sync_spannercg_package" {
-  description = "npm package installed when `sync_install_cli_at_runtime = true`. Official releases are published as `@google-cloud/spannercg`; the legacy unscoped `spannercg` package (0.1.6 and earlier) expects different environment variables and is not supported."
+  description = "npm package installed when `sync_install_cli_at_runtime = true`. Official releases are published as `symbolspan`; the legacy unscoped `spannercg` package (0.1.6 and earlier) expects different environment variables and is not supported."
   type        = string
-  default     = "@google-cloud/spannercg"
+  default     = "symbolspan"
 
   validation {
     condition     = can(regex("^(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$", var.sync_spannercg_package))
-    error_message = "sync_spannercg_package must be a valid npm package name (e.g. `@google-cloud/spannercg`)."
+    error_message = "sync_spannercg_package must be a valid npm package name (e.g. `symbolspan`)."
   }
 }
 

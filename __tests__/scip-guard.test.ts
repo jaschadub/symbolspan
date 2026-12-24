@@ -700,7 +700,7 @@ describe('scip-guard real lifecycle', () => {
     await first.indexAll({ scipIndexPath: scip });
     first.destroy();
 
-    const cli = await CodeGraph.open(dir);     // `spannercg sync --scip` process
+    const cli = await CodeGraph.open(dir);     // `symbolspan sync --scip` process
     const watcher = await CodeGraph.open(dir); // MCP daemon watcher / git-hook `sync --quiet`
     cleanups.push(() => cli.destroy());
     cleanups.push(() => watcher.destroy());

@@ -59,11 +59,12 @@ describe('agent plugin manifests and assets (plugin/)', () => {
       'plugin/.antigravity-plugin/plugin.json',
       'plugin/.claude-plugin/plugin.json',
       'plugin/.codex-plugin/plugin.json',
+      'plugin/.cursor-plugin/plugin.json',
       'plugin/gemini-extension.json',
     ];
     for (const rel of manifests) {
       const data = readJson(rel);
-      expect(data.name, `${rel}: name`).toBe('spannercg');
+      expect(data.name, `${rel}: name`).toBe('symbolspan');
       expect(data.version, `${rel}: version must match package.json`).toBe(expectedVersion);
       expect(typeof data.description, `${rel}: description`).toBe('string');
       expect(data.description.length, `${rel}: description length`).toBeGreaterThan(20);
@@ -73,6 +74,7 @@ describe('agent plugin manifests and assets (plugin/)', () => {
   it('pins npx launches to the exact package.json version across all MCP configs', () => {
     const mcpSpecs: Array<{ file: string; getServer: (d: Record<string, any>) => any; expectType?: string }> = [
       { file: 'plugin/mcp.json', getServer: (d) => d.mcpServers?.spannercg, expectType: 'stdio' },
+      { file: 'plugin/.mcp.json', getServer: (d) => d.mcpServers?.spannercg },
       { file: 'plugin/mcp_config.json', getServer: (d) => d.mcpServers?.spannercg },
       { file: 'plugin/.claude-plugin/plugin.json', getServer: (d) => d.mcpServers?.spannercg },
       { file: 'plugin/.codex-plugin/.mcp.json', getServer: (d) => d.mcpServers?.spannercg },
@@ -175,22 +177,59 @@ describe('agent plugin manifests and assets (plugin/)', () => {
 
   it('provides valid self-hosted Claude and Codex marketplace catalogs pointing to ./plugin', () => {
     const claudeMp = readJson('.claude-plugin/marketplace.json');
-    expect(claudeMp.name).toBe('spannercg');
+    expect(claudeMp.name).toBe('symbolspan');
     expect(claudeMp.plugins).toHaveLength(1);
-    expect(claudeMp.plugins[0].name).toBe('spannercg');
+    expect(claudeMp.plugins[0].name).toBe('symbolspan');
     expect(claudeMp.plugins[0].source).toBe('./plugin');
     // Avoid duplicate version warning when plugin/.claude-plugin/plugin.json declares version
     expect(claudeMp.plugins[0].version).toBeUndefined();
 
     const codexMp = readJson('.agents/plugins/marketplace.json');
-    expect(codexMp.name).toBe('spannercg');
+    expect(codexMp.name).toBe('symbolspan');
     expect(codexMp.plugins).toHaveLength(1);
-    expect(codexMp.plugins[0].name).toBe('spannercg');
+    expect(codexMp.plugins[0].name).toBe('symbolspan');
     expect(codexMp.plugins[0].source).toEqual({ source: 'local', path: './plugin' });
     expect(codexMp.plugins[0].policy).toEqual({
       installation: 'AVAILABLE',
       authentication: 'ON_INSTALL',
     });
+  });
+
+  it('gives Cursor a manifest that passes the workspace path and points to ./plugin', () => {
+    const cursor = readJson('plugin/.cursor-plugin/plugin.json');
+    // Cursor starts MCP servers outside the workspace.
+    expect(cursor.mcpServers.spannercg.args).toEqual([
+      '-y', expectedPkgRef, 'serve', '--mcp', '--path', '${workspaceFolder}',
+    ]);
+    // Its schema allows only name and email here.
+    expect(Object.keys(cursor.author)).toEqual(['name']);
+    expect(fs.existsSync(path.join(PLUGIN_DIR, cursor.logo))).toBe(true);
+
+    const marketplace = readJson('.cursor-plugin/marketplace.json');
+    expect(marketplace.plugins).toHaveLength(1);
+    expect(marketplace.plugins[0]).toMatchObject({ name: 'symbolspan', source: 'plugin' });
+  });
+
+  it('declares and publishes the Pi extension and skills', async () => {
+    for (const rel of [...pkg.pi.extensions, ...pkg.pi.skills]) {
+      const clean = rel.replace(/^\.\//, '');
+      expect(fs.existsSync(path.join(ROOT, clean)), rel).toBe(true);
+      expect(pkg.files.some((f: string) => clean.startsWith(f)), `${rel} must be in "files"`).toBe(true);
+    }
+    const { default: extension } = await import('../plugin/pi/index');
+    const servers: Record<string, any> = {};
+    extension({ registerMcpServer: (name, config) => { servers[name] = config; } });
+    expect(servers.spannercg.args.slice(-2)).toEqual(['serve', '--mcp']);
+    expect(servers.spannercg.exposure).toBe('direct');
+  });
+
+  it('covers both databases in the setup skill', () => {
+    const skill = readText('plugin/skills/symbolspan-setup/SKILL.md');
+    expect(skill).toContain(`${expectedPkgRef} connect`);
+    expect(skill).toContain(`${expectedPkgRef} setup --backend yugabyte`);
+    expect(skill.match(/^## Step \S+/gm)).toEqual([
+      '## Step 1', '## Step 2', '## Step 3A', '## Step 3B', '## Step 3C', '## Step 4',
+    ]);
   });
 
   it('ships valid skills, rules, context file, README, and matching MIT LICENSE', () => {
@@ -200,7 +239,7 @@ describe('agent plugin manifests and assets (plugin/)', () => {
       .filter((d) => d.isDirectory())
       .map((d) => d.name)
       .sort();
-    expect(skillFolders).toEqual(['spannercg', 'spannercg-setup']);
+    expect(skillFolders).toEqual(['symbolspan', 'symbolspan-setup']);
 
     for (const folder of skillFolders) {
       expect(folder).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
@@ -211,10 +250,10 @@ describe('agent plugin manifests and assets (plugin/)', () => {
     }
 
     // Setup skill references the pinned package version
-    expect(readText('plugin/skills/spannercg-setup/SKILL.md')).toContain(expectedPkgRef);
+    expect(readText('plugin/skills/symbolspan-setup/SKILL.md')).toContain(expectedPkgRef);
 
     // Always-on Antigravity rule & Gemini context file stay conditional and concise
-    for (const ctxFile of ['plugin/rules/AGENTS.md', 'plugin/SPANNERCG.md']) {
+    for (const ctxFile of ['plugin/rules/AGENTS.md', 'plugin/SYMBOLSPAN.md']) {
       const content = readText(ctxFile);
       expect(content).toContain('spannercg_explore');
       expect(content).toContain('spannercg.json');
@@ -231,9 +270,11 @@ describe('agent plugin manifests and assets (plugin/)', () => {
   });
 
   it('avoids colliding multi-agent files inside plugin/', () => {
-    // Claude MCP config lives inline in plugin/.claude-plugin/plugin.json so
-    // Antigravity does not warn on an unused plugin/.mcp.json.
-    expect(fs.existsSync(path.join(PLUGIN_DIR, '.mcp.json'))).toBe(false);
+    // Grok Build's terminal agent starts a plugin's MCP server only from
+    // .mcp.json. Claude Code reads that file too, next to its inline config, so
+    // both must name the same server or it would start two.
+    const claude = readJson('plugin/.claude-plugin/plugin.json');
+    expect(readJson('plugin/.mcp.json').mcpServers).toEqual(claude.mcpServers);
     // hooks/hooks.json has incompatible schemas across Claude, Codex, and Gemini.
     expect(fs.existsSync(path.join(PLUGIN_DIR, 'hooks', 'hooks.json'))).toBe(false);
   });

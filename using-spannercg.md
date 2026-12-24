@@ -1,4 +1,4 @@
-# Use SpannerCG with your AI agent
+# Use Symbolspan with your AI agent
 
 This guide is for engineers who use the shared graph through an AI coding agent. It covers agent configuration, asking questions within and across repos, searching code in the dashboard, and verifying that everything works.
 
@@ -7,7 +7,7 @@ You never index anything. You read graphs that the platform team already publish
 ## Table of contents
 
 - [Prerequisites](#prerequisites)
-- [How your agent uses SpannerCG](#how-your-agent-uses-spannercg)
+- [How your agent uses Symbolspan](#how-your-agent-uses-symbolspan)
 - [Configure your agents](#configure-your-agents)
 - [Ask questions about a repo](#ask-questions-about-a-repo)
 - [Ask questions across repos](#ask-questions-across-repos)
@@ -18,11 +18,11 @@ You never index anything. You read graphs that the platform team already publish
 
 ## Prerequisites
 
-- Your platform team has onboarded repos to a shared Google Cloud Spanner instance (or you have indexed repos into a local Spanner Omni container on this machine). To check, run `spannercg repos`.
-- You configured this machine once with `spannercg connect` (for a team Cloud Spanner instance) or `spannercg setup --backend omni` (for a local Spanner Omni container on `localhost:15000`). The [quick start](README.md#get-started) covers both.
+- Your platform team has onboarded repos to a shared Google Cloud Spanner instance (or you have indexed repos into a local Spanner Omni container on this machine). To check, run `symbolspan repos`.
+- You configured this machine once with `symbolspan connect` (for a team Cloud Spanner instance) `symbolspan setup --backend omni` (for a local Spanner Omni container on `localhost:15000`), or `symbolspan setup --backend yugabyte` (for a [YugabyteDB cluster](README.md#use-yugabytedb-instead-of-spanner)). The [quick start](README.md#get-started) covers all three.
 - You use an agent that supports MCP, such as Claude Code, Cursor, Codex CLI, opencode, Hermes Agent, Gemini CLI, Antigravity, or Kiro.
 
-## How your agent uses SpannerCG
+## How your agent uses Symbolspan
 
 Your agent gets one tool, `spannercg_explore`. The tool takes a question or a few symbol names and returns the relevant source code, the call paths between the symbols, and a list of what depends on them. One call usually replaces a long chain of file reads and searches. A second tool, `spannercg_list_repos`, lets the agent list every repo on the instance.
 
@@ -30,37 +30,67 @@ You don't call these tools yourself. The agent picks them up automatically after
 
 ## Configure your agents
 
-You can configure your agents either by installing the **SpannerCG plugin** (recommended for Antigravity, Claude Code, Codex, and team-wide rollouts) or via the **CLI installer** (`spannercg install`, for other coding agents).
+Install the **Symbolspan plugin** (recommended for Antigravity, Claude Code, Codex, Cursor/Grok Build and Pi), or use the **CLI installer** (`symbolspan install`) for other coding agents. Both work with Google Spanner and YugabyteDB.
 
 ### Install as an agent plugin (recommended)
 
-Installing the plugin bundles the SpannerCG MCP server, usage skills (`spannercg` and `spannercg-setup`), and conditional agent rules as one toggleable unit managed by your agent.
+The plugin bundles the MCP server and two skills (`symbolspan` and `symbolspan-setup`), plus short agent rules for Antigravity. The tools keep the names `spannercg_explore` and `spannercg_list_repos`.
 
 - **Antigravity:**
 
   ```bash
-  agy plugin install https://github.com/cloudspannerecosystem/spannercg/plugin
+  agy plugin install https://github.com/jaschadub/symbolspan/plugin
   ```
 
 - **Claude Code:**
 
   ```bash
-  claude plugin marketplace add cloudspannerecosystem/spannercg
-  claude plugin install spannercg@spannercg
+  claude plugin marketplace add jaschadub/symbolspan
+  claude plugin install symbolspan@symbolspan
   ```
 
-  When running as a Claude Code plugin, tools are namespaced under `mcp__plugin_spannercg_spannercg__*`. To avoid first-use approval prompts, add `"mcp__plugin_spannercg_spannercg__*"` to `permissions.allow` in `~/.claude/settings.json` (or `.claude/settings.json`).
+  To avoid first-use approval prompts, add `"mcp__plugin_symbolspan_spannercg__*"` to `permissions.allow` in `~/.claude/settings.json` (or `.claude/settings.json`).
 
 - **Codex:**
 
   ```bash
-  codex plugin marketplace add cloudspannerecosystem/spannercg
-  codex plugin add spannercg@spannercg
+  codex plugin marketplace add jaschadub/symbolspan
+  codex plugin add symbolspan@symbolspan
   ```
 
-After installing, ask your agent to **"Set up SpannerCG"** (or invoke `/spannercg-setup` in Antigravity or `/spannercg:spannercg-setup` in Claude Code) to check your `gcloud` credentials and connect to your team's Spanner instance. In sandboxed agents like Codex, run `npx -y @google-cloud/spannercg connect` once in your terminal instead. SpannerCG hot-reloads `~/.config/spannercg/config.json` automatically — no agent restart needed.
+- **Cursor, now called Grok Build.** In its terminal agent:
 
-> **Avoid duplicate servers:** if you previously configured SpannerCG with `spannercg install`, run `spannercg uninstall` before installing the plugin so the agent doesn't launch two SpannerCG servers.
+  ```bash
+  grok plugin install jaschadub/symbolspan#plugin
+  ```
+
+  In the desktop app, copy the plugin into its local plugin folder, then run **Developer: Reload Window**:
+
+  ```bash
+  git clone --depth 1 https://github.com/jaschadub/symbolspan
+  mkdir -p ~/.cursor/plugins/local && cp -r symbolspan/plugin ~/.cursor/plugins/local/symbolspan
+  ```
+
+  On Teams and Enterprise plans, an admin can instead add this repository once for everyone, under **Dashboard → Plugins & MCPs → New marketplace → Import from a repository**.
+
+- **Pi:**
+
+  ```bash
+  pi install npm:symbolspan
+  ```
+
+  This needs a Pi version with built-in MCP support.
+
+After installing, ask your agent to **"Set up Symbolspan"** (or invoke `/symbolspan-setup` in Antigravity, `/symbolspan:symbolspan-setup` in Claude Code, or `/skill:symbolspan-setup` in Pi). It asks whether your team uses Google Spanner or YugabyteDB and connects this machine. In sandboxed environments like Codex, run one of these once in your own terminal instead:
+
+```bash
+npx -y symbolspan connect                                             # Google Spanner
+npx -y symbolspan setup --backend yugabyte --endpoint '<ENDPOINT>'    # YugabyteDB
+```
+
+The MCP server picks up the saved connection by itself; no restart is needed.
+
+> **Avoid duplicate servers:** if you configured an agent with `symbolspan install`, or installed upstream's Symbolspan plugin, remove that first (`symbolspan uninstall`, or your agent's plugin manager), or the agent may launch two servers.
 
 #### Roll out automatically across a team repo (Claude Code)
 
@@ -69,27 +99,27 @@ Platform teams that commit `spannercg.json` can also commit a `.claude/settings.
 ```json
 {
   "extraKnownMarketplaces": {
-    "spannercg": {
+    "symbolspan": {
       "source": {
         "source": "github",
-        "repo": "cloudspannerecosystem/spannercg"
+        "repo": "jaschadub/symbolspan"
       }
     }
   },
   "enabledPlugins": {
-    "spannercg@spannercg": true
+    "symbolspan@symbolspan": true
   }
 }
 ```
 
 ### Install via the CLI (other coding agents)
 
-`spannercg connect` offers to configure your agents at the end. If you accepted, skip to [Verify your setup](#verify-your-setup).
+`symbolspan connect` offers to configure your agents at the end. If you accepted, skip to [Verify your setup](#verify-your-setup).
 
 1. Run the installer:
 
    ```bash
-   spannercg install
+   symbolspan install
    ```
 
    The installer lists the agents it detected, with the installed ones preselected.
@@ -107,12 +137,12 @@ For scripted installs, use flags instead of prompts: `--target claude,cursor` na
 
 ### Configure an agent that isn't detected
 
-Any MCP-capable agent can use SpannerCG. The server is the command `spannercg serve --mcp` over stdio.
+Any MCP-capable agent can use Symbolspan. The server is the command `symbolspan serve --mcp` over stdio.
 
 To see a ready-to-paste configuration, print one for a known agent:
 
 ```bash
-spannercg install --print-config claude
+symbolspan install --print-config claude
 ```
 
 The output is similar to the following:
@@ -131,21 +161,21 @@ The output is similar to the following:
 }
 ```
 
-Adapt this block to your agent's MCP configuration format, then restart the agent. For a TOML example, run `spannercg install --print-config codex`.
+Adapt this block to your agent's MCP configuration format, then restart the agent. For a TOML example, run `symbolspan install --print-config codex`.
 
 ### Uninstall
 
 To remove the server from every configured agent, run the following command:
 
 ```bash
-spannercg uninstall
+symbolspan uninstall
 ```
 
-Project graphs and your machine configuration are left untouched. To remove the CLI itself, run `npm uninstall -g @google-cloud/spannercg`.
+Project graphs and your machine configuration are left untouched. To remove the CLI itself, run `npm uninstall -g symbolspan`.
 
 ## Ask questions about a repo
 
-Open an onboarded repo in your agent and ask about the code. SpannerCG is strongest on questions about structure and flow, where the answer is a path through the code:
+Open an onboarded repo in your agent and ask about the code. Symbolspan is strongest on questions about structure and flow, where the answer is a path through the code:
 
 > "How does a payment request reach the database?"
 
@@ -155,9 +185,9 @@ Open an onboarded repo in your agent and ask about the code. SpannerCG is strong
 
 > "Where is retry handled for outbound webhooks?"
 
-A good answer quotes the relevant functions, spells out the call chain between them, and lists what depends on them. The agent gets there in one or two `spannercg_explore` calls instead of reading files one by one.
+A good answer quotes the relevant functions, spells out the call chain between them, and lists what depends on them.
 
-**Note:** The graph reflects the last commit the platform team indexed, not your working tree. Your uncommitted changes are not in it. To see how fresh a repo's graph is, run `spannercg repos`.
+**Note:** The graph reflects the last commit the platform team indexed, not your working tree. Your uncommitted changes are not in it. To see how fresh a repo's graph is, run `symbolspan repos`.
 
 **Note:** In a repo that isn't onboarded, nothing breaks. The agent falls back to its built-in file tools.
 
@@ -166,10 +196,10 @@ A good answer quotes the relevant functions, spells out the call chain between t
 The same engine works without an agent:
 
 ```bash
-spannercg explore "how does a stock reservation get released"
+symbolspan explore "how does a stock reservation get released"
 ```
 
-The command prints the relevant symbols' source, grouped by file, with the call path first. Related commands: `spannercg query NAME` finds symbols by name, and `spannercg node SYMBOL` prints one symbol's source with its callers and callees.
+The command prints the relevant symbols' source, grouped by file, with the call path first. Related commands: `symbolspan query NAME` finds symbols by name, and `symbolspan node SYMBOL` prints one symbol's source with its callers and callees.
 
 ## Ask questions across repos
 
@@ -178,7 +208,7 @@ Every repo on the instance is queryable from anywhere, including repos you never
 1. List the available repos:
 
    ```bash
-   spannercg repos
+   symbolspan repos
    ```
 
    The output is similar to the following:
@@ -202,8 +232,8 @@ Every repo on the instance is queryable from anywhere, including repos you never
 3. To do the same from the terminal, pass `--repo`:
 
    ```bash
-   spannercg explore ReservationService release --repo inventory
-   spannercg status --repo inventory
+   symbolspan explore ReservationService release --repo inventory
+   symbolspan status --repo inventory
    ```
 
    Every read command accepts `--repo`: `query`, `node`, `callers`, `callees`, `impact`, `files`, and `affected` all answer from any repo on the instance the same way.
@@ -215,16 +245,16 @@ Every repo on the instance is queryable from anywhere, including repos you never
 To browse a codebase yourself, without phrasing anything as a question, start the dashboard:
 
 ```bash
-spannercg status --dashboard
+symbolspan status --dashboard
 ```
 
 Open the printed URL, `http://127.0.0.1:7317/`, and pick a repo.
 
-![Code search in the SpannerCG dashboard, showing the call-chain graph for a searched symbol](assets/dashboard-code-search.png)
+![Code search in the Symbolspan dashboard, showing the call-chain graph for a searched symbol](assets/dashboard-code-search.png)
 
-- Type a symbol name in the search box. Autocomplete suggests symbols as you type, and results show source snippets from the graph.
+- Type a symbol name in the search box, or press `/` to jump to it. Autocomplete suggests symbols as you type, and results show source snippets from the graph.
 - Click a result to open the full file at the match.
-- Open the **Graph** tab to see the symbol's call chain as a diagram, with arrows from caller to callee. Right-click a caller to expand one more level of callers, and click any node to open its file.
+- Open the **Graph** tab to see the symbol's call chain as a diagram, with arrows from caller to callee. Click **+** on a caller to expand one more level of callers, and click any node to open its file.
 
 The dashboard reads the same graphs your agent reads, so it's also a direct way to see what the agent sees. It's only reachable from your own machine.
 
@@ -235,7 +265,7 @@ Run these checks in order. Each one isolates a different part of the chain.
 1. Confirm that this machine can reach the instance:
 
    ```bash
-   spannercg repos
+   symbolspan repos
    ```
 
    A repo list means your credentials and network are fine. An error here is a connection problem; see [Troubleshoot](#troubleshoot).
@@ -243,7 +273,7 @@ Run these checks in order. Each one isolates a different part of the chain.
 2. Confirm that the graph answers:
 
    ```bash
-   spannercg explore "how does checkout work"
+   symbolspan explore "how does checkout work"
    ```
 
    Source blocks in the output mean the graph side works end to end. Any remaining problem is agent wiring.
@@ -258,7 +288,7 @@ In order of likelihood:
 
 1. The session is older than the install. Restart the agent.
 2. The agent needs a nudge. Say "use spannercg" once; it sticks for the session.
-3. The agent isn't configured. Run `spannercg install` and check that the agent is listed as configured.
+3. The agent isn't configured. Run `symbolspan install` and check that the agent is listed as configured.
 
 ### Tool calls fail with a credentials error
 
@@ -274,11 +304,11 @@ You're missing the reader role. Ask your platform team for `roles/spanner.databa
 
 ### The agent reads files one by one in a repo that should be indexed
 
-Run `spannercg repos` and check that the repo is listed. If it's missing, ask your platform team to onboard it. If it's listed, check that your checkout carries the repo's identity: a committed `repoId` in `spannercg.json`, or a git origin that matches the indexed name. Cloud coordinates come from your machine's `spannercg connect` settings, never from the repo.
+Run `symbolspan repos` and check that the repo is listed. If it's missing, ask your platform team to onboard it. If it's listed, check that your checkout carries the repo's identity: a committed `repoId` in `spannercg.json`, or a git origin that matches the indexed name. Cloud coordinates come from your machine's `symbolspan connect` settings, never from the repo.
 
 ### Answers describe code that has changed
 
-The graph is as fresh as its last build. Check the indexed commit with `spannercg repos`, and ask your platform team to sync the repo. Most teams sync automatically on merge.
+The graph is as fresh as its last build. Check the indexed commit with `symbolspan repos`, and ask your platform team to sync the repo. Most teams sync automatically on merge.
 
 ### The dashboard can't reach the remote codebase knowledge
 
@@ -286,14 +316,22 @@ Same causes as the first two checks in [Verify your setup](#verify-your-setup): 
 
 ### `Could not connect to local Spanner Omni (omni @ localhost:15000) (ECONNREFUSED)`
 
-If this machine is configured for local Spanner Omni (`backend: 'omni'`), verify that the local container is running (`docker ps`) or start it with `docker start spannercg-omni` (see [Run locally with Spanner Omni instead of Cloud Spanner](README.md#run-locally-with-spanner-omni-instead-of-cloud-spanner)). If `Database "…" is missing on local Spanner Omni` appears after a container recreation, the previous container was started without `-v spannercg-omni:/spanner`; re-run `spannercg setup --backend omni` and `spannercg index`.
+If this machine is configured for local Spanner Omni (`backend: 'omni'`), verify that the local container is running (`docker ps`) or start it with `docker start spannercg-omni` (see [Run locally with Spanner Omni instead of Cloud Spanner](README.md#run-locally-with-spanner-omni-instead-of-cloud-spanner)). If `Database "…" is missing on local Spanner Omni` appears after a container recreation, the previous container was started without `-v spannercg-omni:/spanner`; re-run `symbolspan setup --backend omni` and `symbolspan index`.
+
+### `Could not reach YugabyteDB` or `YugabyteDB rejected the login`
+
+Check that the cluster is running and its YSQL port (default 5433) is reachable from this machine. For a rejected login, set `SPANNERCG_YUGABYTE_PASSWORD` where your agent starts, or use `~/.pgpass`. See [Use YugabyteDB instead of Spanner](README.md#use-yugabytedb-instead-of-spanner).
+
+### `YugabyteDB … has no free connections`
+
+Every node has reached its connection limit (300 by default), and none came free within 30 seconds. If it happens while little is running, the nodes were probably started without `--callhome=false`; see [Use YugabyteDB instead of Spanner](README.md#use-yugabytedb-instead-of-spanner).
 
 ### Background helper processes accumulate
 
-SpannerCG keeps a small helper process per project so answers are fast. Helpers exit on their own when idle. To list or stop them, run:
+Symbolspan keeps a small helper process per project so answers are fast. Helpers exit on their own when idle. To list or stop them, run:
 
 ```bash
-spannercg daemon
+symbolspan daemon
 ```
 
 ## Reference

@@ -81,10 +81,10 @@ run "runner_installs_configured_package" {
   assert {
     condition = (
       strcontains(google_cloud_run_v2_job.sync[0].template[0].template[0].containers[0].command[2], "SPANNERCG_CLI_PACKAGE") &&
-      contains([for e in google_cloud_run_v2_job.sync[0].template[0].template[0].containers[0].env : "${e.name}=${coalesce(e.value, "-")}"], "SPANNERCG_CLI_PACKAGE=@google-cloud/spannercg") &&
+      contains([for e in google_cloud_run_v2_job.sync[0].template[0].template[0].containers[0].env : "${e.name}=${coalesce(e.value, "-")}"], "SPANNERCG_CLI_PACKAGE=symbolspan") &&
       !contains([for e in google_cloud_run_v2_job.sync[0].template[0].template[0].containers[0].env : e.name], "SPANNERCG_REGISTRY_PROJECT")
     )
-    error_message = "Cloud Run job must install @google-cloud/spannercg and must not set removed SPANNERCG_REGISTRY_* variables"
+    error_message = "Cloud Run job must install symbolspan and must not set removed SPANNERCG_REGISTRY_* variables"
   }
 }
 

@@ -187,14 +187,14 @@ export interface Logger {
 export const defaultLogger: Logger = {
   debug(message: string, context?: Record<string, unknown>): void {
     if (process.env.SPANNERCG_DEBUG) {
-      console.debug(`[SpannerCG] ${message}`, context ?? '');
+      console.debug(`[Symbolspan] ${message}`, context ?? '');
     }
   },
   warn(message: string, context?: Record<string, unknown>): void {
-    console.warn(`[SpannerCG] ${message}`, context ?? '');
+    console.warn(`[Symbolspan] ${message}`, context ?? '');
   },
   error(message: string, context?: Record<string, unknown>): void {
-    console.error(`[SpannerCG] ${message}`, context ?? '');
+    console.error(`[Symbolspan] ${message}`, context ?? '');
   },
 };
 

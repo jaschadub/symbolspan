@@ -1,15 +1,16 @@
 {
-  "name": "@google-cloud/spannercg",
+  "name": "symbolspan",
   "version": "0.1.19",
-  "description": "Code intelligence and knowledge graph for any codebase, served from Google Cloud Spanner or local Spanner Omni — shared, compiler-accurate code context for AI agents over MCP.",
+  "description": "Code intelligence and knowledge graph for any codebase, served from Google Cloud Spanner, local Spanner Omni or YugabyteDB — shared, compiler-accurate code context for AI agents over MCP.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/cloudspannerecosystem/spannercg.git"
+    "url": "git+https://github.com/jaschadub/symbolspan.git"
   },
-  "homepage": "https://github.com/cloudspannerecosystem/spannercg#readme",
+  "homepage": "https://github.com/jaschadub/symbolspan#readme",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
+    "symbolspan": "./dist/bin/codegraph.js",
     "spannercg": "./dist/bin/codegraph.js"
   },
   "files": [
@@ -22,13 +23,23 @@
     "terraform/*.example",
     "terraform/.gitignore",
     "terraform/modules/*/*.tf",
-    "terraform/modules/*/schemas/*.sql"
+    "terraform/modules/*/schemas/*.sql",
+    "plugin/pi",
+    "plugin/skills"
   ],
+  "pi": {
+    "extensions": [
+      "./plugin/pi/index.ts"
+    ],
+    "skills": [
+      "./plugin/skills"
+    ]
+  },
   "scripts": {
     "prepublishOnly": "npm run build",
     "build": "tsc && npm run copy-assets && node -e \"require('fs').chmodSync('dist/bin/codegraph.js', 0o755)\"",
     "preuninstall": "node dist/bin/uninstall.js",
-    "copy-assets": "node -e \"const fs=require('fs');fs.mkdirSync('dist/db',{recursive:true});fs.copyFileSync('src/db/schema.sql','dist/db/schema.sql');fs.copyFileSync('src/db/schema.spanner.sql','dist/db/schema.spanner.sql');fs.mkdirSync('dist/registry',{recursive:true});fs.copyFileSync('src/registry/schema.registry.sql','dist/registry/schema.registry.sql');fs.mkdirSync('terraform/modules/spannercg/schemas',{recursive:true});fs.copyFileSync('src/db/schema.spanner.sql','terraform/modules/spannercg/schemas/schema.spanner.sql');fs.copyFileSync('src/registry/schema.registry.sql','terraform/modules/spannercg/schemas/schema.registry.sql');fs.mkdirSync('dist/extraction/wasm',{recursive:true});fs.readdirSync('src/extraction/wasm').filter(f=>f.endsWith('.wasm')).forEach(f=>fs.copyFileSync('src/extraction/wasm/'+f,'dist/extraction/wasm/'+f))\"",
+    "copy-assets": "node -e \"const fs=require('fs');fs.mkdirSync('dist/db',{recursive:true});fs.copyFileSync('src/db/schema.sql','dist/db/schema.sql');fs.copyFileSync('src/db/schema.spanner.sql','dist/db/schema.spanner.sql');fs.mkdirSync('dist/db/yugabyte',{recursive:true});['schema.graph.sql','schema.registry.sql'].forEach(f=>fs.copyFileSync('src/db/yugabyte/'+f,'dist/db/yugabyte/'+f));fs.mkdirSync('dist/registry',{recursive:true});fs.copyFileSync('src/registry/schema.registry.sql','dist/registry/schema.registry.sql');fs.mkdirSync('terraform/modules/spannercg/schemas',{recursive:true});fs.copyFileSync('src/db/schema.spanner.sql','terraform/modules/spannercg/schemas/schema.spanner.sql');fs.copyFileSync('src/registry/schema.registry.sql','terraform/modules/spannercg/schemas/schema.registry.sql');fs.mkdirSync('dist/extraction/wasm',{recursive:true});fs.readdirSync('src/extraction/wasm').filter(f=>f.endsWith('.wasm')).forEach(f=>fs.copyFileSync('src/extraction/wasm/'+f,'dist/extraction/wasm/'+f))\"",
     "dev": "tsc --watch",
     "build:kernel": "bash scripts/build-kernel.sh",
     "cli": "npm run build && node dist/bin/codegraph.js",
@@ -48,7 +59,8 @@
     "code-context",
     "cloud-spanner",
     "tree-sitter",
-    "scip"
+    "scip",
+    "pi-package"
   ],
   "author": "The SpannerCG Authors",
   "license": "MIT",
@@ -60,6 +72,8 @@
     "fast-wrap-ansi": "^0.2.0",
     "ignore": "^7.0.5",
     "jsonc-parser": "^3.3.1",
+    "pg": "^8.23.1",
+    "pg-query-stream": "^4.17.1",
     "picomatch": "^4.0.3",
     "sisteransi": "^1.0.5",
     "tree-sitter-wasms": "^0.1.11",
@@ -68,6 +82,7 @@
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.0",
     "@types/node": "^20.19.30",
+    "@types/pg": "^8.23.1",
     "@types/picomatch": "^4.0.2",
     "@vitest/coverage-v8": "^2.1.9",
     "typescript": "^5.0.0",

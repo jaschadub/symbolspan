@@ -31,6 +31,7 @@ import type { RegistryRepoRow } from '../registry/registry-store';
 import {
   formatSpannerBackendLabel,
   fromConnectionProfile,
+  isEndpointConfig,
   isOmniConfig,
   toConnectionProfile,
 } from '../db/connection-profile';
@@ -136,7 +137,7 @@ export class RepoRouter {
 
   /** The instance the router serves, for display (`omni @ <endpoint>` on Omni). */
   get instanceLabel(): string {
-    return isOmniConfig(this.reg) ? formatSpannerBackendLabel(this.reg) : this.reg.instance;
+    return isEndpointConfig(this.reg) ? formatSpannerBackendLabel(this.reg) : this.reg.instance;
   }
 
   /** Kick off a background list fetch so the served-repo list is warm by the

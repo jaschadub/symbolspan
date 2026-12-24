@@ -25,7 +25,7 @@
  * tools (node/search/callers/…) stay defined and are re-enablable via
  * SPANNERCG_MCP_TOOLS, but they are NOT listed to agents, so don't name them.
  */
-export const SERVER_INSTRUCTIONS = `# SpannerCG — code intelligence over an indexed knowledge graph
+export const SERVER_INSTRUCTIONS = `# Symbolspan — code intelligence over an indexed knowledge graph
 
 Use \`spannercg_explore\` BEFORE \`Read\` or \`Grep\` in onboarded repositories (\`spannercg.json\` or \`.spannercg/\`) — both for questions and before editing. It is Read-equivalent: one call returns verbatim, line-numbered source (\`<n>\\t<line>\`, safe to \`Edit\` from) grouped by file, PLUS call paths (including dynamic dispatch like callbacks, React re-render, and JSX children) and blast-radius dependents. Pass \`repo\` to query another repo on the shared instance, or \`spannercg_list_repos\` to list them.
 
@@ -42,12 +42,12 @@ Use \`spannercg_explore\` BEFORE \`Read\` or \`Grep\` in onboarded repositories 
 - **Don't reconstruct flows by hand** — pass both endpoints to \`spannercg_explore\`.
 - **Check staleness banners after edits:**
   - "⚠️ Some files referenced below were edited since the last index sync…" → \`Read\` only the listed files; still trust unflagged files.
-  - "⚠️ SpannerCG auto-sync is DISABLED…" → live watching stopped (whole index is frozen); \`Read\` files directly until resolved.
+  - "⚠️ Symbolspan auto-sync is DISABLED…" → live watching stopped (whole index is frozen); \`Read\` files directly until resolved.
   - "⚠ changed on disk after the last index sync" (common with \`projectPath\`) → if full current source is shown, trust it as a Read; if source is omitted, \`Read\` that file directly (line numbers referencing it may have shifted).
 
 ## Limitations
 
-- If a tool reports a project isn't indexed (no \`spannercg.json\` or \`.spannercg/\`), stop calling spannercg for that project for the rest of the session and use built-in tools. Indexing is the user's decision — never run \`spannercg index\` yourself.
+- If a tool reports a project isn't indexed (no \`spannercg.json\` or \`.spannercg/\`), stop calling spannercg for that project for the rest of the session and use built-in tools. Indexing is the user's decision — never run \`symbolspan index\` yourself.
 - Local index lags file writes by ~1s; without SCIP, cross-file resolution is best-effort. Use the compiler, tests, and linter for live correctness checks.
 `;
 
@@ -60,13 +60,13 @@ Use \`spannercg_explore\` BEFORE \`Read\` or \`Grep\` in onboarded repositories 
  * tools afterward). Instead of an "inactive" note, this variant tells the agent
  * spannercg works **per project** and across served repos.
  */
-export const SERVER_INSTRUCTIONS_NO_ROOT_INDEX = `# SpannerCG — available (per-project and cross-repo)
+export const SERVER_INSTRUCTIONS_NO_ROOT_INDEX = `# Symbolspan — available (per-project and cross-repo)
 
-SpannerCG serves a pre-computed code graph: one \`spannercg_explore\` call returns verbatim, line-numbered source PLUS call paths and blast-radius dependents — replacing a grep + Read loop in one round-trip.
+Symbolspan serves a pre-computed code graph: one \`spannercg_explore\` call returns verbatim, line-numbered source PLUS call paths and blast-radius dependents — replacing a grep + Read loop in one round-trip.
 
 This server started outside an indexed root (no \`spannercg.json\` or \`.spannercg/\` here), so there is no default local project — but tools work per project and across your shared instance:
 
 - **Another local project or monorepo package** with \`spannercg.json\` or \`.spannercg/\`: pass its path as \`projectPath\` to \`spannercg_explore\`.
 - **Repositories served on your shared instance**: call \`spannercg_list_repos\`, or pass \`repo\` to \`spannercg_explore\`.
-- **Unindexed projects**: use built-in tools (Read/Grep/Glob). Indexing is the user's decision — never run \`spannercg index\` yourself.
+- **Unindexed projects**: use built-in tools (Read/Grep/Glob). Indexing is the user's decision — never run \`symbolspan index\` yourself.
 `;

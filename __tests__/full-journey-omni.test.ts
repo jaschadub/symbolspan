@@ -191,7 +191,7 @@ describeOmni('clean-room full journey (Omni): setup → census → index → syn
     expect(allStderr).not.toMatch(/Could not load the default credentials|metadata\.google\.internal|MetricsTracer/i);
   });
 
-  it('1/6 — spannercg setup --backend omni fails cleanly on unreachable port, then bootstraps a brand-new catalog DB and is idempotent on re-run', async () => {
+  it('1/6 — symbolspan setup --backend omni fails cleanly on unreachable port, then bootstraps a brand-new catalog DB and is idempotent on re-run', async () => {
     // 1a. Real CLI against a closed loopback port fails non-zero, prints --network host docker run, and leaves no config.json (m11):
     let unreachOut = '';
     let unreachCode = 0;
@@ -343,7 +343,7 @@ describeOmni('clean-room full journey (Omni): setup → census → index → syn
     expect(exploreRes.content[0]?.text).toContain('receiptFor');
   }, 120_000);
 
-  it('4/6 — live spannercg sync updates repos.updated_at and active RepoRouter serves new symbol immediately without restart', async () => {
+  it('4/6 — live symbolspan sync updates repos.updated_at and active RepoRouter serves new symbol immediately without restart', async () => {
     fs.writeFileSync(
       path.join(writerDir, 'src', 'billing.ts'),
       'export function chargeCard(amount: number): string {\n  return receiptFor(amount);\n}\n' +
@@ -437,7 +437,7 @@ describeOmni('clean-room full journey (Omni): setup → census → index → syn
     expect(recoveredDefaultTtl.content[0]?.text).toContain('refundCard');
   }, 90_000);
 
-  it('6/6 — spannercg drop-repo --yes drops the graph DB (with Omni zombie-burn) and allows same-name re-index with zero ghost symbols', async () => {
+  it('6/6 — symbolspan drop-repo --yes drops the graph DB (with Omni zombie-burn) and allows same-name re-index with zero ghost symbols', async () => {
     router?.closeAll();
     router = null;
     defaultTtlRouter?.closeAll();

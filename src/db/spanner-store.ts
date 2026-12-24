@@ -65,6 +65,8 @@ import {
 import { SpannerBackendError } from '../errors';
 import { isLowValueFile } from './queries';
 import { SearchShim, ShimNodeRow } from './search-shim';
+import { getYugabyteGraphDDL } from './yugabyte/client';
+import { YugabyteQueries } from './yugabyte/queries';
 
 /**
  * Spanner caps every index key at 8,192 BYTES (table and secondary index
@@ -358,7 +360,7 @@ export class SpannerStore implements GraphStore {
         // "spannercg is broken" (measured: it turned sub-second explores
         // into multi-minute ones before anyone knew why).
         console.error(
-          '[SpannerCG] Search-index build FAILED — falling back to server-side approximate search ' +
+          '[Symbolspan] Search-index build FAILED — falling back to server-side approximate search ' +
           '(slower on small instances; ranking may differ from local indexes). Reason: ' +
           (e instanceof Error ? e.message : String(e))
         );
@@ -409,7 +411,14 @@ export class SpannerStore implements GraphStore {
     private readonly client: SpannerClient,
     private readonly db: SpannerDatabase,
     private readonly profile: SpannerConnectionProfile
-  ) {}
+  ) {
+    this.ysql = profile.backend === 'yugabyte'
+      ? new YugabyteQueries((sql, params) => this.q(sql, params))
+      : null;
+  }
+
+  /** Native queries for the YugabyteDB backend; null on Spanner. */
+  private readonly ysql: YugabyteQueries | null;
 
   private async ensureReady(): Promise<void> {
     await ensureProfileHealthy(this.profile);
@@ -421,8 +430,8 @@ export class SpannerStore implements GraphStore {
 
   /** Open a store on an EXISTING project database. */
   static open(opts: SpannerStoreOptions): SpannerStore {
-    const mod = loadSpannerModule();
     const profile = toConnectionProfile(opts);
+    const mod = loadSpannerModule(profile);
     const client = createSpannerClient(profile, { mod });
     const db = client.instance(profile.instance).database(opts.database);
     return new SpannerStore(mod, client, db, profile);
@@ -434,15 +443,17 @@ export class SpannerStore implements GraphStore {
    * minutes); `spannercg init --backend spanner` owns the UX for that.
    */
   static async create(opts: SpannerStoreOptions): Promise<SpannerStore> {
-    const mod = loadSpannerModule();
     const profile = toConnectionProfile(opts);
+    const mod = loadSpannerModule(profile);
     const client = createSpannerClient(profile, { mod });
     const db = client.instance(profile.instance).database(opts.database);
     await ensureProfileHealthy(profile);
     // Validated: both Google Cloud Spanner and Spanner Omni accept the full
     // schema including TOKENLIST columns and search index in a single DDL.
     try {
-      const [, operation] = await db.create({ schema: getSpannerSchemaDDL() });
+      const [, operation] = await db.create({
+        schema: profile.backend === 'yugabyte' ? getYugabyteGraphDDL() : getSpannerSchemaDDL(),
+      });
       await operation.promise();
     } catch (err) {
       recordProfileRpcError(profile, err);
@@ -474,7 +485,7 @@ export class SpannerStore implements GraphStore {
    */
   async addSplitPoints(table: string, keys: string[][]): Promise<number> {
     const points = keys.filter((k) => k.length > 0);
-    if (points.length === 0) return 0;
+    if (points.length === 0 || this.ysql) return 0; // YugabyteDB splits tablets itself
     await this.ensureReady();
     const admin = this.client.getDatabaseAdminClient?.();
     const database = this.db.formattedName_;
@@ -1135,6 +1146,13 @@ export class SpannerStore implements GraphStore {
       params.langs = languages;
     }
 
+    if (this.ysql) {
+      const hits = await this.ysql.fullText<SpannerNodeRow>(
+        NODE_COLS, terms, query, { sql: filter, params }, ftsLimit, offset
+      );
+      return hits.map((row) => ({ node: rowToNode(row), score: row.score }));
+    }
+
     try {
       const rows = await this.q<SpannerNodeRow & { score: number }>(
         `SELECT ${NODE_COLS},
@@ -1184,7 +1202,7 @@ export class SpannerStore implements GraphStore {
     // too. Measured on the 100-PU dev instance, 16 terms: 561ms for this
     // one query vs 1,152ms for 16 parallel singles — and it removes 15 RPCs.
     // Set SPANNERCG_SEARCH_UNION=0 to fall back to independent queries.
-    if (process.env.SPANNERCG_SEARCH_UNION === '0') {
+    if (this.ysql || process.env.SPANNERCG_SEARCH_UNION === '0') {
       const lists = await Promise.all(
         safe.map((qy) => this.searchNodes(qy, options).catch(() => [] as SearchResult[]))
       );
@@ -1979,7 +1997,8 @@ export class SpannerStore implements GraphStore {
     }
   }
 
-  private async computeStats(): Promise<GraphStats> {
+  /** The totals, counted now rather than read from the last push. */
+  async computeStats(): Promise<GraphStats> {
     // Four independent aggregate scans — issued together; the by-kind scans
     // also cover the totals, and the whole result is cached (see getStats).
     const [counts, nodeKindRows, edgeKindRows, langRows] = await Promise.all([
@@ -2092,7 +2111,8 @@ export class SpannerStore implements GraphStore {
     return p;
   }
 
-  private async computeDominantFile(): Promise<{ filePath: string; edgeCount: number; nextEdgeCount: number } | null> {
+  /** Expensive on a large graph: `getDominantFile` reads the stored answer. */
+  async computeDominantFile(): Promise<{ filePath: string; edgeCount: number; nextEdgeCount: number } | null> {
     const rows = await this.q<{ file_path: string; edge_count: number }>(
       `SELECT n.file_path AS file_path, COUNT(*) AS edge_count
        FROM edges e
@@ -2297,6 +2317,7 @@ export class SpannerStore implements GraphStore {
     limit: number
   ): Promise<Array<{ name: string; matches: number }>> {
     if (variants.length === 0) return [];
+    if (this.ysql) return this.ysql.segmentCoOccurrence(variants, minWords, limit);
     // Fold variants back to their original word inside SQL, same as SQLite
     // (#1146) — via an UNNEST(STRUCT) join instead of a CASE ladder.
     const rows = await this.q<{ name: string; matches: number }>(
@@ -2367,8 +2388,9 @@ export class SpannerStore implements GraphStore {
     // atomic units using idempotent mutations (`upsert`/`deleteRows`/`update`),
     // so parallel chunks cannot interleave into wrong state — and callers
     // already sequence dependent stages (nodes→edges→files) across separate
-    // batchWrite calls. Default 1 preserves historical behavior.
-    const CONCURRENCY = SpannerStore.envConcurrency('SPANNERCG_BATCHWRITE_CONCURRENCY', 1);
+    // batchWrite calls. Default 1 preserves historical behavior. YugabyteDB
+    // commits a request piece by piece, so one at a time leaves it mostly idle.
+    const CONCURRENCY = SpannerStore.envConcurrency('SPANNERCG_BATCHWRITE_CONCURRENCY', this.ysql ? 4 : 1);
     // Requests are bounded by BYTES as well as by group count: Spanner rejects
     // any request over 100MiB, and count alone says nothing about size — a
     // stored-source push of ~24KB average file bodies (roslyn) built a ~237MB
@@ -2852,6 +2874,10 @@ export class SpannerStore implements GraphStore {
     sinkIds: string[]
   ): Promise<Array<{ sink: string; hops: number; pathIds: string[] }>> {
     if (sinkIds.length === 0) return [];
+    if (this.ysql) {
+      const found = await this.ysql.flowWitnesses([seedId], sinkIds);
+      return found.map(({ sink, hops, pathIds }) => ({ sink, hops, pathIds }));
+    }
     const rows = await this.q<{ sink: string; hops: number; pj: unknown }>(
       `GRAPH cg_graph
        MATCH p = ANY SHORTEST (a:Symbol WHERE a.id = @a)-[e:Ref WHERE e.kind = 'calls']->{1,7}(b:Symbol WHERE b.id IN UNNEST(@sinks) AND b.id <> @a)
@@ -2886,6 +2912,10 @@ export class SpannerStore implements GraphStore {
     const out = new Map<string, Array<{ sink: string; hops: number; pathIds: string[] }>>();
     for (const id of seedIds) out.set(id, []);
     if (seedIds.length === 0 || sinkIds.length === 0) return out;
+    if (this.ysql) {
+      for (const { seed, ...w } of await this.ysql.flowWitnesses(seedIds, sinkIds)) out.get(seed)?.push(w);
+      return out;
+    }
     const rows = await this.q<{ seed: string; sink: string; hops: number; pj: unknown }>(
       `GRAPH cg_graph
        MATCH p = ANY SHORTEST (a:Symbol WHERE a.id IN UNNEST(@seeds))-[e:Ref WHERE e.kind = 'calls']->{1,7}(b:Symbol WHERE b.id IN UNNEST(@sinks))
@@ -2915,6 +2945,7 @@ export class SpannerStore implements GraphStore {
    */
   async gqlNeighborhoodIdsMulti(ids: string[]): Promise<string[]> {
     if (ids.length === 0) return [];
+    if (this.ysql) return [...new Set([...ids, ...(await this.ysql.neighborhoodIds(ids))])];
     const H = '@{FORCE_INDEX=_BASE_TABLE}';
     const legs = [
       `MATCH TRAIL (a:Symbol WHERE a.id IN UNNEST(@ids))-[${H}e:Ref]->(n:Symbol) RETURN DISTINCT n.id`,
@@ -2940,6 +2971,7 @@ export class SpannerStore implements GraphStore {
    * measured 10-15s on hub anchors, this form 165-900ms).
    */
   async gqlNeighborhoodIds(id: string): Promise<string[]> {
+    if (this.ysql) return (await this.ysql.neighborhoodIds([id])).filter((n) => n !== id);
     const H = '@{FORCE_INDEX=_BASE_TABLE}';
     const legs = [
       `MATCH TRAIL (a:Symbol WHERE a.id = @id)-[${H}e:Ref]->(n:Symbol) RETURN DISTINCT n.id`,
@@ -2970,6 +3002,7 @@ ${leg}`, { id }).catch(() => []))
     kinds: EdgeKind[],
     maxDepth: number
   ): Promise<string[]> {
+    if (this.ysql) return this.ysql.directedClosureIds(id, direction, kinds, maxDepth);
     const pat =
       direction === 'outgoing'
         ? `(a:Symbol WHERE a.id = @id)-[e:Ref WHERE e.kind IN UNNEST(@kinds)]->{1,${intLit(maxDepth)}}(n:Symbol)`

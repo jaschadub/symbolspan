@@ -15,10 +15,11 @@
  * Copy matches the CLI's plain-language voice: the shared graph is "remote
  * codebase knowledge", `scip` edges are "compiler-verified", and the section
  * questions ("Is this current?", "How much can I trust the answers?") are the
- * ones a user actually asks. Brand is SpannerCG throughout.
+ * ones a user actually asks. Brand is Symbolspan throughout;
+ * the command is still `spannercg`.
  */
 
-import { formatSpannerBackendLabel, isOmniConfig } from '../db/connection-profile';
+import { formatSpannerBackendLabel, isEndpointConfig, type SpannerBackendKind } from '../db/connection-profile';
 import { bytesLabel, countLabel } from './metrics';
 import type { PortalData, RepoStatus, RepoSummary } from './types';
 
@@ -37,6 +38,20 @@ const STATUS_META: Record<RepoStatus, { label: string; meaning: string }> = {
   wedged: { label: 'Wedged', meaning: 'a run is stuck — its heartbeat expired' },
 };
 
+/** The mark in plugin/assets/logo.svg, inlined because the page loads no assets. */
+const LOGO = '<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="8 8 112 112" width="34" height="34" aria-hidden="true">'
+  + '<rect x="8" y="8" width="112" height="112" rx="26" fill="#1d3a55"/>'
+  + '<g fill="none" stroke-linecap="round"><path d="M32 84 H96 M48 58 V84 M80 58 V84 M64 46 V84" stroke="#fff" stroke-opacity=".5" stroke-width="5"/>'
+  + '<path d="M32 84 C36 30 92 30 96 84" stroke="#35d0a5" stroke-width="9"/></g>'
+  + '<circle cx="32" cy="84" r="12" fill="#fff"/><circle cx="96" cy="84" r="12" fill="#fff"/><circle cx="64" cy="44" r="11" fill="#ff9a62"/></svg>';
+const FAVICON = `data:image/svg+xml,${encodeURIComponent(LOGO)}`;
+
+const BACKEND_NAME: Record<SpannerBackendKind, string> = {
+  cloud: 'Google Cloud Spanner',
+  omni: 'Spanner Omni',
+  yugabyte: 'YugabyteDB',
+};
+
 /** Problems first, then freshest activity. */
 const STATUS_ORDER: RepoStatus[] = ['wedged', 'failed', 'indexing', 'stale', 'healthy', 'never'];
 
@@ -53,10 +68,16 @@ function metric(value: string, label: string, opts: { emphasis?: boolean; tip?: 
     + `<span class="metric-val">${esc(value)}</span><span class="metric-lbl">${esc(label)}</span></div>`;
 }
 
-function statusChip(status: RepoStatus, count?: number): string {
+function statusChip(status: RepoStatus): string {
   const m = STATUS_META[status];
-  const n = count == null ? '' : `<span class="chip-n">${count}</span>`;
-  return `<span class="chip chip-${status}" title="${esc(m.meaning)}">${n}${esc(m.label)}</span>`;
+  return `<span class="chip chip-${status}" title="${esc(m.meaning)}">${esc(m.label)}</span>`;
+}
+
+/** A count that narrows the repo list to that status when clicked. */
+function statusFilter(status: RepoStatus, count: number): string {
+  const m = STATUS_META[status];
+  return `<button type="button" class="chip chip-${status}" data-status="${status}" aria-pressed="false" title="${esc(m.meaning)}">`
+    + `<span class="chip-n">${count}</span>${esc(m.label)}</button>`;
 }
 
 /** Friendly names for edge provenance — raw values are implementation-speak. */
@@ -66,11 +87,16 @@ const PROV_LABEL: Record<string, string> = {
   heuristic: 'synthesized',
 };
 
-function provenanceBar(prov: Array<{ provenance: string; count: number }>): string {
+/** Fixed order, so the same colour is in the same place on every card. */
+const PROV_ORDER = ['scip', 'tree-sitter', 'heuristic'];
+
+function provenanceBar(rows: Array<{ provenance: string; count: number }>): string {
+  const rank = (p: string) => { const i = PROV_ORDER.indexOf(p); return i < 0 ? PROV_ORDER.length : i; };
+  const prov = rows.filter((p) => p.count > 0).sort((a, b) => rank(a.provenance) - rank(b.provenance));
   const total = prov.reduce((s, p) => s + p.count, 0);
   if (!total) return '';
   const cls = (p: string) => (p === 'scip' ? 'prov-scip' : p === 'heuristic' ? 'prov-heur' : 'prov-ts');
-  const pctOf = (n: number) => `${((n / total) * 100).toFixed(1)}%`;
+  const pctOf = (n: number) => (n / total < 0.001 ? '<0.1%' : `${((n / total) * 100).toFixed(1)}%`);
   const segs = prov.map((p) =>
     `<span class="prov-seg ${cls(p.provenance)}" style="width:${((p.count / total) * 100).toFixed(2)}%"></span>`).join('');
   // A persistent legend beats a hover for discoverability; the instant hover
@@ -78,7 +104,7 @@ function provenanceBar(prov: Array<{ provenance: string; count: number }>): stri
   // metric (calls + references only), so green always equals the headline.
   const legend = prov.map((p) =>
     `<span class="lg-item"><span class="lg-dot ${cls(p.provenance)}"></span>${esc(PROV_LABEL[p.provenance] ?? p.provenance)} `
-    + `${pctOf(p.count)} <span class="lg-n">(${countLabel(p.count)})</span></span>`).join('');
+    + `${esc(pctOf(p.count))} <span class="lg-n">(${countLabel(p.count)})</span></span>`).join('');
   const TIP = 'How the call and reference relationships were established: compiler-verified comes from the SCIP '
     + 'artifact, syntax-matched from name resolution over the parse tree, synthesized bridges dynamic dispatch. '
     + 'Structural links (containment, imports) are excluded — a compiler index cannot produce them.';
@@ -133,12 +159,33 @@ function timelineStrip(repo: RepoSummary): string {
     + `${esc(job.kind)} · ${esc(job.targetShaShort)}${dur}${job.worker ? ` · ${esc(job.worker)}` : ''}</div>${when}${err}`;
 }
 
-function repoCard(repo: RepoSummary): string {
+/** Registry rows often carry no languages; the graph's own file counts do. */
+function languagesLabel(repo: RepoSummary): string {
+  const fromGraph = repo.scale.filesByLanguage.filter((l) => l.files > 0)
+    .sort((a, b) => b.files - a.files).map((l) => l.language);
+  const langs = fromGraph.length ? fromGraph : repo.identity.languages;
+  const more = langs.length > 4 ? ` +${langs.length - 4}` : '';
+  return langs.slice(0, 4).join(', ') + more;
+}
+
+function detailRow(label: string, value: string | null | undefined): string {
+  return value
+    ? `<div class="detail-row"><span class="detail-k">${label}</span><span class="detail-v mono">${esc(value)}</span></div>`
+    : '';
+}
+
+function repoCard(repo: RepoSummary, searchable: boolean): string {
   const { identity: id, freshness: fr, scale: sc, quality: ql, shape: sh } = repo;
-  const langs = id.languages.length ? id.languages.join(', ') : '—';
   const verified = pctLabel(ql.compilerVerifiedPct);
   const resolved = pctLabel(ql.refResolutionPct);
-  const heartbeat = fr.activeHeartbeatAgeSec != null ? ` · heartbeat ${fr.activeHeartbeatAgeSec}s ago` : '';
+  const sub = [
+    languagesLabel(repo),
+    fr.ageLabel ? `indexed ${fr.ageLabel}` : '',
+    fr.activeHeartbeatAgeSec != null ? `heartbeat ${fr.activeHeartbeatAgeSec}s ago` : '',
+  ].filter(Boolean).join(' · ');
+  const search = searchable
+    ? `<button type="button" class="card-search" data-search="${esc(id.repoId)}">Search code</button>`
+    : '';
   const dominant = sh.dominantFile
     ? `<div class="detail-row"><span class="detail-k">Busiest file</span><span class="detail-v mono">${esc(sh.dominantFile.path)} <span class="muted">(${countLabel(sh.dominantFile.edgeCount)} edges)</span></span></div>`
     : '';
@@ -165,20 +212,20 @@ function repoCard(repo: RepoSummary): string {
     unresolved = `<div class="detail-row">${label}<span class="detail-v">${value}</span></div>`;
   }
 
-  return `<article class="card card-${repo.status}">
+  return `<article class="card card-${repo.status}" data-repo="${esc(id.repoId.toLowerCase())}" data-status="${repo.status}">
   <header class="card-head">
     <div class="card-title">
-      <span class="status-dot dot-${repo.status}"></span>
       <span class="repo-id">${esc(id.repoId)}</span>
       ${statusChip(repo.status)}
+      ${search}
     </div>
-    <div class="card-sub muted">${esc(langs)}${fr.ageLabel ? ` · indexed ${esc(fr.ageLabel)}` : ''}${heartbeat}</div>
+    <div class="card-sub muted">${esc(sub)}</div>
   </header>
   <div class="metrics">
     ${metric(countLabel(sc.nodes), 'symbols')}
     ${metric(countLabel(sc.edges), 'relationships')}
     ${metric(countLabel(sc.files), 'files')}
-    ${metric(verified, 'SCIP-covered relationships', { emphasis: true, tip: 'Of the call and reference relationships — the only kinds a compiler index produces — the share covered by the SCIP index rather than inferred from syntax. Structural edges (containment, imports, inheritance) are excluded: SCIP never emits them, so counting them would only understate coverage.' })}
+    ${metric(verified, 'SCIP-covered', { emphasis: true, tip: 'Of the call and reference relationships — the only kinds a compiler index produces — the share covered by the SCIP index rather than inferred from syntax. Structural edges (containment, imports, inheritance) are excluded: SCIP never emits them, so counting them would only understate coverage.' })}
     ${metric(resolved, 'refs resolved')}
   </div>
   ${provenanceBar(ql.edgesByProvenance)}
@@ -187,10 +234,11 @@ function repoCard(repo: RepoSummary): string {
     <div class="detail-grid">
       <div class="detail-col">
         <h4>Identity</h4>
-        <div class="detail-row"><span class="detail-k">Graph database</span><span class="detail-v mono">${esc(id.graphDatabase)}</span></div>
-        <div class="detail-row"><span class="detail-k">Branch</span><span class="detail-v mono">${esc(id.defaultBranch ?? '—')}</span></div>
-        <div class="detail-row"><span class="detail-k">Indexed commit</span><span class="detail-v mono">${esc(fr.headShaShort ?? '—')}</span></div>
-        <div class="detail-row"><span class="detail-k">Extractor</span><span class="detail-v mono">${esc(id.extractorVersion ?? '—')} · ${esc(id.artifactPolicy)}</span></div>
+        ${detailRow('Graph database', id.graphDatabase)}
+        ${detailRow('Branch', id.defaultBranch)}
+        ${detailRow('Indexed commit', fr.headShaShort)}
+        ${detailRow('Extractor', id.extractorVersion)}
+        ${detailRow('SCIP artifact', id.artifactPolicy)}
         ${dominant}
         ${unresolved}
       </div>
@@ -211,8 +259,8 @@ function repoCard(repo: RepoSummary): string {
 const STYLE = `
 :root{
   --bg:#f6f7f9; --surface:#ffffff; --surface-2:#f0f2f5; --border:#e2e6ec;
-  --ink:#1a2230; --muted:#6a7688; --accent:#0e8a8a; --accent-ink:#0a6f6f;
-  --ok:#1a9a5b; --info:#2563c9; --warn:#c07a10; --bad:#d33a3a; --none:#8b95a6;
+  --ink:#1a2230; --muted:#5b6779; --accent:#00866a; --accent-ink:#006b55; --navy:#12263a; --syntax:#6a86dc;
+  --ok:#157f4a; --info:#2563c9; --warn:#a4620a; --bad:#d33a3a; --none:#667085;
   --shadow:0 1px 2px rgba(20,30,50,.06),0 2px 8px rgba(20,30,50,.05);
 }
 /* Deliberately a single light look (maintainer decision 2026-08-25): the
@@ -223,17 +271,27 @@ body{margin:0;background:var(--bg);color:var(--ink);
   -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
 .muted{color:var(--muted)}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
-header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:4px}
-.brand{font-size:22px;font-weight:700;letter-spacing:-.01em}
-.brand b{color:var(--accent-ink)}
-.tagline{color:var(--muted);font-size:13px}
-.gen{margin-left:auto;color:var(--muted);font-size:12px}
-.explore-bar{display:flex;gap:8px;margin:2px 0 14px}
-.explore-bar select,.explore-bar input,.explore-bar button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 10px}
+.mast{background:var(--navy);color:#fff}
+.mast-in,.wrap{max-width:1240px;margin:0 auto;padding-left:22px;padding-right:22px}
+.wrap{padding-top:0;padding-bottom:60px}
+.mast-in{padding-top:20px;padding-bottom:64px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font-family:inherit}
+header.top{display:flex;align-items:center;gap:12px}
+.logo{display:block;flex:0 0 auto}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.brand b{font-weight:700;color:#5fe0bd}
+.tagline{color:#b4c2d1;font-size:12.5px}
+.gen{margin-left:auto;color:#b4c2d1;font-size:12px;display:flex;align-items:center;gap:7px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#35d0a5}
+.explore-bar{display:flex;gap:8px;margin:14px 0}
+/* 16px text: smaller makes phones zoom the page on focus. */
+.explore-bar select,.explore-bar input,.explore-bar button{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid #cfd6df;border-radius:9px;padding:9px 12px}
+.explore-bar select{max-width:260px}
 .explore-bar input{flex:1;min-width:220px}
 .explore-bar input::placeholder{color:var(--muted)}
-.explore-bar button{cursor:pointer;font-weight:600;color:var(--accent-ink)}
+.explore-bar button{cursor:pointer;font-weight:600;color:#fff;background:var(--accent);border-color:var(--accent);padding:9px 20px}
+.explore-bar button:hover{background:var(--accent-ink)}
 .explore-bar button:disabled{opacity:.55;cursor:default}
 .explore-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:10px 14px;margin:0 0 16px}
 .explore-head{display:flex;align-items:center;justify-content:space-between;font-size:12.5px}
@@ -283,9 +341,15 @@ header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bott
 .cs-gzoom button{width:32px;height:32px;font:600 15px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--accent-ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer;box-shadow:var(--shadow)}
 .cs-gzoom button:hover{border-color:var(--accent)}
 .cs-graph-wrap .gn{cursor:pointer}
-.cs-graph-wrap .gn rect{fill:var(--surface-2);stroke:var(--border);stroke-width:1}
+.cs-graph-wrap svg{display:block;margin:0 auto}
+.cs-graph-wrap .gn rect{fill:var(--surface);stroke:#c5cdd8;stroke-width:1.2}
 .cs-graph-wrap .gn:hover rect{stroke:var(--accent)}
-.cs-graph-wrap .gn-root rect{fill:#e9f6f4;stroke:var(--accent);stroke-width:1.5}
+.cs-graph-wrap .gn-root rect{fill:#e6f5f0;stroke:var(--accent);stroke-width:1.8}
+.cs-graph-wrap .gx{cursor:pointer;outline:none}
+.cs-graph-wrap .gx circle{fill:var(--surface);stroke:var(--accent);stroke-width:1.4}
+.cs-graph-wrap .gx path{stroke:var(--accent-ink);stroke-width:1.8;stroke-linecap:round}
+.cs-graph-wrap .gx:hover circle,.cs-graph-wrap .gx:focus circle{fill:var(--accent)}
+.cs-graph-wrap .gx:hover path,.cs-graph-wrap .gx:focus path{stroke:#fff}
 .cs-graph-wrap .gt1{font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;fill:var(--ink)}
 .cs-graph-wrap .gt2{font:10.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:var(--muted)}
 .cs-graph-wrap .ge{fill:none;stroke:#8b95a6;stroke-width:1.2;opacity:.7}
@@ -297,15 +361,26 @@ header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bott
 .cs-gmenu button{font:inherit;font-size:12.5px;text-align:left;background:none;border:none;padding:8px 12px;cursor:pointer;color:var(--ink)}
 .cs-gmenu button:hover{background:var(--surface-2)}
 .cs-gmenu button:disabled{color:var(--muted);cursor:default}
-.inst-bar{display:flex;gap:22px;flex-wrap:wrap;align-items:center;
+.inst-bar{display:flex;gap:14px 28px;flex-wrap:wrap;align-items:center;
   background:var(--surface);border:1px solid var(--border);border-radius:12px;
-  padding:14px 18px;margin:16px 0 8px;box-shadow:var(--shadow)}
-.inst-id{font-weight:600}.inst-id .mono{font-weight:400;color:var(--muted)}
-.inst-metrics{display:flex;gap:20px;margin-left:auto;flex-wrap:wrap}
-.health{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 22px}
+  padding:16px 20px;margin:-44px 0 0;box-shadow:0 2px 4px rgba(18,38,58,.06),0 8px 24px rgba(18,38,58,.09)}
+.inst-name{font-weight:650;font-size:16px}
+.inst-addr{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.inst-metrics{display:flex;gap:28px;margin-left:auto;flex-wrap:wrap}
+.inst-metrics .metric-val{font-size:21px}
+.repos-bar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:24px 0 12px}
+.repos-bar h2{margin:0;font-size:16px;font-weight:650}
+.repos-bar input{margin-left:auto;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid #cfd6df;border-radius:8px;padding:6px 11px;width:240px}
+.health{display:flex;gap:6px;flex-wrap:wrap}
+button.chip{cursor:pointer;font-size:12.5px;padding:3px 11px}
+button.chip:hover{border-color:currentColor}
+button.chip[aria-pressed="true"]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
+.card[hidden],.empty[hidden]{display:none}
+.card-search{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--accent-ink);background:none;border:1px solid var(--border);border-radius:7px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.card-search:hover{border-color:var(--accent);background:var(--surface-2)}
 .metric{display:flex;flex-direction:column;gap:1px}
 .metric-val{font-size:17px;font-weight:650}
-.metric-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;max-width:120px;line-height:1.25}
+.metric-lbl{font-size:12px;color:var(--muted);line-height:1.3}
 .metric-emph .metric-val{color:var(--accent-ink)}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
   padding:2px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
@@ -315,39 +390,34 @@ header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bott
 .chip-stale{color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,transparent);border-color:color-mix(in srgb,var(--warn) 32%,transparent)}
 .chip-failed,.chip-wedged{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent);border-color:color-mix(in srgb,var(--bad) 32%,transparent)}
 .chip-never{color:var(--none);background:color-mix(in srgb,var(--none) 14%,transparent);border-color:color-mix(in srgb,var(--none) 30%,transparent)}
-.cards{display:grid;gap:14px}
+/* Two columns; an opened card takes the full row and the grid fills in around it. */
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));grid-auto-flow:dense}
+.card:has(.card-detail[open]){grid-column:1/-1}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;
-  padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--none)}
-.card-healthy::before{background:var(--ok)} .card-indexing::before{background:var(--info)}
-.card-stale::before{background:var(--warn)} .card-failed::before,.card-wedged::before{background:var(--bad)}
+  padding:16px 18px;box-shadow:var(--shadow);position:relative}
+.card-failed,.card-wedged{border-color:color-mix(in srgb,var(--bad) 45%,var(--border))}
 .card-head{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
 .card-title{display:flex;align-items:center;gap:9px}
-.status-dot{width:9px;height:9px;border-radius:50%;background:var(--none);flex:0 0 auto}
-.dot-healthy{background:var(--ok)} .dot-indexing{background:var(--info);animation:pulse 1.6s infinite}
-.dot-stale{background:var(--warn)} .dot-failed,.dot-wedged{background:var(--bad)}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.dot-indexing{animation:none}}
-.repo-id{font-weight:650;font-size:15px}
+.repo-id{font-weight:650;font-size:15.5px;overflow-wrap:anywhere}
 .card-sub{font-size:12.5px}
-.metrics{display:flex;gap:26px;flex-wrap:wrap;margin:2px 0 12px}
+.metrics{display:flex;gap:8px 24px;flex-wrap:wrap;margin:2px 0 14px}
 .prov-wrap{margin-bottom:6px}
-.prov-bar{display:flex;height:6px;border-radius:4px;overflow:hidden;background:var(--surface-2);margin-bottom:5px}
+.prov-bar{display:flex;gap:2px;height:7px;border-radius:4px;overflow:hidden;margin-bottom:7px}
 .prov-seg{display:block;height:100%}
-.prov-scip{background:var(--ok)} .prov-ts{background:var(--info)} .prov-heur{background:var(--warn)}
-.prov-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.prov-scip{background:var(--accent)} .prov-ts{background:var(--syntax)} .prov-heur{background:#c9720c}
+.prov-legend{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .lg-item{white-space:nowrap}
 .lg-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
-.lg-n{opacity:.75}
+.lg-n{opacity:.85}
 .card-detail{margin-top:8px;border-top:1px solid var(--border);padding-top:8px}
 .card-detail summary{cursor:pointer;color:var(--accent-ink);font-weight:600;font-size:12.5px;list-style:none}
 .card-detail summary::-webkit-details-marker{display:none}
-.card-detail summary::before{content:"▸ ";color:var(--muted)}
-.card-detail[open] summary::before{content:"▾ "}
-.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:12px}
-.detail-col h4,.tl-h{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.card-detail>summary::before{content:"▸ ";color:var(--muted)}
+.card-detail[open]>summary::before{content:"▾ "}
+.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:12px}
+.detail-col h4,.tl-h{margin:0 0 8px;font-size:12px;color:var(--muted)}
 .detail-row{display:flex;justify-content:space-between;gap:12px;padding:2px 0;font-size:13px;border-bottom:1px dotted var(--border)}
-.detail-k{color:var(--muted)} .detail-v{text-align:right}
+.detail-k{color:var(--muted)} .detail-v{text-align:right;min-width:0;overflow-wrap:anywhere}
 .info-tip{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-left:6px;border:1px solid var(--border);border-radius:50%;font-size:10px;line-height:1;color:var(--muted);cursor:help;vertical-align:1px}
 /* Styled hover tip — instant (0.1s), not the browser's ~1s native title delay.
    Opens upward within the card (the card is overflow:hidden, so it must stay in
@@ -365,7 +435,6 @@ header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bott
 .gaps summary::after{content:" ▸";color:var(--muted)}
 .gaps[open] summary::after{content:" ▾"}
 .gaps-list{margin-top:4px;display:flex;flex-direction:column;gap:1px}
-.gaps-list div{white-space:nowrap}
 .shape-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .shape-cols h5{margin:0 0 4px;font-size:11px;color:var(--muted);font-weight:600}
 .kinds{list-style:none;margin:0;padding:0}
@@ -384,8 +453,42 @@ header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bott
 .step.tip{text-decoration:underline dotted;text-underline-offset:2px}
 .empty{text-align:center;color:var(--muted);padding:50px 0}
 footer{margin-top:34px;color:var(--muted);font-size:12px;text-align:center}
-@media (max-width:640px){.detail-grid,.shape-cols{grid-template-columns:1fr}.inst-metrics{margin-left:0}}
+@media (max-width:640px){.wrap{overflow-x:clip}.detail-grid{grid-template-columns:minmax(0,1fr)}.inst-metrics{margin-left:0;gap:12px 24px}
+  header.top{flex-wrap:wrap}.top-name{flex:1;min-width:0}.gen{margin-left:0;width:100%}.explore-bar{flex-wrap:wrap}.explore-bar select{max-width:none;width:100%}
+  .explore-bar input{min-width:0}.repos-bar input{margin-left:0;width:100%}
+  .tip::after{max-width:min(300px,70vw)}}
 `;
+
+/** Narrow the cards by name and status. Kept for the browser session, because
+ *  the live page reloads itself when a repo changes. */
+const FILTER_JS = `<script>
+  (function(){
+    var input=document.getElementById('rf'), none=document.getElementById('rf0'), status='';
+    var cards=document.querySelectorAll('.card'), chips=document.querySelectorAll('button[data-status]');
+    function apply(){
+      var text=input.value.trim().toLowerCase(), shown=0, i;
+      for(i=0;i<cards.length;i++){
+        var c=cards[i];
+        c.hidden=c.getAttribute('data-repo').indexOf(text)<0||(!!status&&c.getAttribute('data-status')!==status);
+        if(!c.hidden) shown++;
+      }
+      for(i=0;i<chips.length;i++) chips[i].setAttribute('aria-pressed',String(chips[i].getAttribute('data-status')===status));
+      none.hidden=shown>0;
+      try{ sessionStorage.setItem('repo-filter',JSON.stringify([input.value,status])); }catch(e){}
+    }
+    try{
+      var saved=JSON.parse(sessionStorage.getItem('repo-filter')||'[]');
+      input.value=saved[0]||'';
+      // A status nobody has any more has no chip to turn it off with.
+      if(saved[1]&&document.querySelector('button[data-status="'+saved[1]+'"]')) status=saved[1];
+    }catch(e){}
+    input.addEventListener('input',apply);
+    chips.forEach(function(chip){ chip.addEventListener('click',function(){
+      var s=chip.getAttribute('data-status'); status=status===s?'':s; apply();
+    }); });
+    apply();
+  })();
+</script>`;
 
 /** Render the full portal page from a snapshot. Self-contained HTML. */
 export function renderPortal(data: PortalData, opts: { live?: boolean; search?: boolean } = {}): string {
@@ -394,8 +497,8 @@ export function renderPortal(data: PortalData, opts: { live?: boolean; search?: 
 
   const health = STATUS_ORDER
     .filter((s) => inst.reposByStatus[s] > 0)
-    .map((s) => statusChip(s, inst.reposByStatus[s]))
-    .join('') || '<span class="muted">no repositories yet</span>';
+    .map((s) => statusFilter(s, inst.reposByStatus[s]))
+    .join('');
 
   const sortedRepos = [...data.repos].sort((a, b) => {
     const d = STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status);
@@ -403,28 +506,28 @@ export function renderPortal(data: PortalData, opts: { live?: boolean; search?: 
     return (b.freshness.indexedAtMs ?? 0) - (a.freshness.indexedAtMs ?? 0);
   });
 
-  const cards = sortedRepos.length
-    ? `<div class="cards">${sortedRepos.map(repoCard).join('\n')}</div>`
-    : `<div class="empty">No repositories indexed on this instance yet.<br>`
-      + `Run <span class="mono">spannercg index</span> from a project to onboard it.</div>`;
-
-  const edition = inst.edition ? ` · ${esc(inst.edition)}` : '';
-  const pu = inst.processingUnits != null ? ` · ${inst.processingUnits} PU` : '';
-
   // Search bar — live dashboard only (the static snapshot has no server to
   // answer /api/search), and only when the server actually wired a runner.
   const searchable = !!opts.live && opts.search !== false && sortedRepos.length > 0;
+  const cards = sortedRepos.length
+    ? `<div class="cards">${sortedRepos.map((repo) => repoCard(repo, searchable)).join('\n')}</div>
+  <div id="rf0" class="empty" hidden>No repositories match.</div>`
+    : `<div class="empty">No repositories indexed on this instance yet.<br>`
+      + `Run <span class="mono">symbolspan index</span> from a project to onboard it.</div>`;
+
+  const pu = inst.processingUnits != null ? ` · ${inst.processingUnits} PU` : '';
+
   const exploreBar = searchable
     ? `<form id="xf" class="explore-bar" autocomplete="off">
-    <select id="xr" title="Repository">${sortedRepos.map((r) => `<option value="${esc(r.identity.repoId)}">${esc(r.identity.repoId)}</option>`).join('')}</select>
+    <select id="xr" aria-label="Repository to search">${sortedRepos.map((r) => `<option value="${esc(r.identity.repoId)}">${esc(r.identity.repoId)}</option>`).join('')}</select>
     <div class="ac-wrap">
-      <input id="xq" maxlength="200" placeholder="Search a symbol…" spellcheck="false">
+      <input id="xq" maxlength="200" aria-label="Symbol to search for" placeholder="Search a symbol…" spellcheck="false">
       <div id="xac" class="ac" hidden></div>
     </div>
     <button id="xgo" type="submit">Search</button>
   </form>
   <section id="xp" class="explore-panel" hidden>
-    <div class="explore-head"><span id="xs" class="muted"></span><button id="xx" class="explore-close" title="Close">×</button></div>
+    <div class="explore-head"><span id="xs" class="muted"></span><button id="xx" class="explore-close" title="Close" aria-label="Close">×</button></div>
     <div class="cs-tabs">
       <button id="xtr" class="cs-tab cs-tab-on" type="button">Results</button>
       <button id="xtg" class="cs-tab" type="button">Graph</button>
@@ -435,9 +538,9 @@ export function renderPortal(data: PortalData, opts: { live?: boolean; search?: 
       <div id="xgn" class="muted cs-gnote"></div>
       <div id="xgw" class="cs-graph-wrap"></div>
       <div class="cs-gzoom">
-        <button id="xzi" type="button" title="Zoom in">+</button>
-        <button id="xzo" type="button" title="Zoom out">−</button>
-        <button id="xzf" type="button" title="Fit everything in view">⤢</button>
+        <button id="xzi" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+        <button id="xzo" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+        <button id="xzf" type="button" title="Fit everything in view" aria-label="Fit everything in view">⤢</button>
       </div>
       <div id="xgtip" class="cs-gtip" hidden></div>
       <div id="xgmenu" class="cs-gmenu" hidden></div>
@@ -445,7 +548,7 @@ export function renderPortal(data: PortalData, opts: { live?: boolean; search?: 
   </section>
   <div id="xmodal" class="modal-back" hidden>
     <div class="modal">
-      <div class="modal-head"><span id="xmpath" class="mono"></span><button id="xmx" class="explore-close" title="Close (Esc)">×</button></div>
+      <div class="modal-head"><span id="xmpath" class="mono"></span><button id="xmx" class="explore-close" title="Close (Esc)" aria-label="Close">×</button></div>
       <div id="xmbody" class="modal-body"></div>
     </div>
   </div>`
@@ -545,6 +648,17 @@ export function renderPortal(data: PortalData, opts: { live?: boolean; search?: 
     }
     loadHint();
     r.addEventListener('change',loadHint);
+
+    // "Search code" on a card aims the search bar at that repo; "/" focuses it.
+    document.addEventListener('click',function(e){
+      var b=e.target.closest('.card-search'); if(!b) return;
+      if(r.value!==b.getAttribute('data-search')){ r.value=b.getAttribute('data-search'); q.value=''; loadHint(); }
+      q.focus(); q.scrollIntoView({block:'center'});
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+      e.preventDefault(); q.focus();
+    });
 
     // ---- syntax-aware line rendering (tiny heuristic tokenizer) ----
     var KW={};
@@ -662,7 +776,7 @@ export function renderPortal(data: PortalData, opts: { live?: boolean; search?: 
         if(j.files.length){
           o.innerHTML=filesHtml(j.files,j.symbol);
         }else if(j.sourceUnavailable&&j.definitions&&j.definitions.length){
-          var defs=j.definitions.map(function(d){return '<div class="cs-file"><div class="cs-fhead"><span class="cs-badge">definition</span><span class="cs-fname" data-p="'+escHtml(d.path)+'" data-l="'+(d.line||1)+'">'+escHtml(d.path)+':'+(d.line||1)+'</span></div></div>';}).join('');
+          var defs=j.definitions.map(function(d){return '<div class="cs-file"><div class="cs-path"><span class="cs-def">definition</span><span class="cs-fname" data-p="'+escHtml(d.path)+'" data-l="'+(d.line||1)+'">'+escHtml(d.path)+':'+(d.line||1)+'</span></div></div>';}).join('');
           o.innerHTML='<div class="muted cs-none">Stored source is not enabled for this repo (symbol-only mode). Showing indexed definitions \\u2014 switch to the Graph tab to inspect callers and references.</div>'+defs;
         }else{
           o.innerHTML='<div class="muted cs-none">No occurrences found'+(j.sourceUnavailable?' \\u2014 stored source is unavailable for this repo':'')+'.</div>';
@@ -797,7 +911,7 @@ export function renderPortal(data: PortalData, opts: { live?: boolean; search?: 
           line:j.root.line||1,recursive:j.recursive,isRoot:true};
         if(j.mode==='calls'){
           attach(j.root.id,j.callers);
-          xgn.textContent='Call chain \\u2014 arrows point from caller to callee. Right-click a caller to expand its own callers; click any node to open its file.'
+          xgn.textContent='Call chain \\u2014 arrows point from caller to callee. Click + on a caller to show its own callers, or click any node to open its file.'
             +(j.defCount>1?' (Callers aggregated across all '+j.defCount+' definitions of this name.)':'')
             +(j.truncated?' Showing the top callers only.':'');
         } else {
@@ -862,10 +976,17 @@ export function renderPortal(data: PortalData, opts: { live?: boolean; search?: 
             +(n2.count>1?' \\u00d7'+n2.count:'')+(n2.recursive?' \\u21ba':'')+'</text>'
             +(showFqn?'<text x="10" y="29" class="gt2">'+escHtml(trunc(n2.fqn,40))+'</text>':'')
             +'<text x="10" y="'+(showFqn?42:31)+'" class="gt2">'+escHtml(trunc(tailPath(n2.path),36))+':'+n2.line+'</text></g>';
+          if(!G.expanded[n2.id]) s+='<g class="gx" data-exp="'+escHtml(n2.id)+'" tabindex="0" role="button" aria-label="Show callers of '+escHtml(n2.name)+'"'
+            +' transform="translate('+(x+GW)+','+(y+GH/2)+')"><title>Show callers</title><circle r="9"/><path d="M-4 0H4M0 -4V4"/></g>';
         }
       }
       s+='</svg>';
       xgw.innerHTML=s;
+    }
+    function nodeBox(id){
+      var els=xgw.querySelectorAll('.gn');
+      for(var i=0;i<els.length;i++) if(els[i].getAttribute('data-id')===id) return els[i].getBoundingClientRect();
+      return {left:0,top:0};
     }
     async function expandNode(id){
       try{
@@ -876,16 +997,23 @@ export function renderPortal(data: PortalData, opts: { live?: boolean; search?: 
         if(!j.callers.length&&!j.recursive){ G.expanded[id]=true; G.nodes[id].noCallers=true; xgn.textContent='No callers found for '+G.nodes[id].name+'.'; draw(); return; }
         attach(id,j.callers);
         if(j.truncated) xgn.textContent='Showing the top callers of '+G.nodes[id].name+' only.';
-        var sl=xgw.scrollLeft, st=xgw.scrollTop; // keep the user's viewport + zoom
+        // The tree grows around the node, so hold that node still under the pointer.
+        var before=nodeBox(id);
         draw();
-        xgw.scrollLeft=sl; xgw.scrollTop=st;
+        var after=nodeBox(id);
+        xgw.scrollLeft+=after.left-before.left; xgw.scrollTop+=after.top-before.top;
       }catch(e){ xgn.textContent='expand failed: '+e; }
     }
     xgw.addEventListener('click',function(e){
       hideMenu();
+      var ex=e.target.closest('.gx'); if(ex&&G){ expandNode(ex.getAttribute('data-exp')); return; }
       var g=e.target.closest('.gn'); if(!g||!G) return;
       var nd=G.nodes[g.getAttribute('data-id')]; if(!nd) return;
       openFile(nd.path,nd.line);
+    });
+    xgw.addEventListener('keydown',function(e){
+      var ex=e.target.closest('.gx'); if(!ex||!G||(e.key!=='Enter'&&e.key!==' ')) return;
+      e.preventDefault(); expandNode(ex.getAttribute('data-exp'));
     });
     xgw.addEventListener('contextmenu',function(e){
       if(!G||G.mode!=='calls') return;
@@ -933,31 +1061,42 @@ export function renderPortal(data: PortalData, opts: { live?: boolean; search?: 
   })();
 </script>` : '';
 
-  const isOmni = isOmniConfig(inst);
-  const instDisplay = isOmni ? formatSpannerBackendLabel(inst) : inst.instance;
-  const instHeaderHtml = isOmni
-    ? `<span class="mono">${esc(instDisplay)}</span> <span class="muted mono">/ ${esc(inst.registryDatabase)}</span>${edition}${pu}`
-    : `${esc(inst.project ?? '—')} <span class="mono">/ ${esc(inst.instance)}</span>
-      <span class="muted mono">/ ${esc(inst.registryDatabase)}</span>${edition}${pu}`;
+  const byEndpoint = isEndpointConfig(inst);
+  const instDisplay = byEndpoint ? formatSpannerBackendLabel(inst) : inst.instance;
+  const backendName = BACKEND_NAME[inst.backend] ?? BACKEND_NAME.cloud;
+  // The database is named beside it, so the address drops the "yugabyte @ " prefix.
+  const address = (byEndpoint
+    ? [instDisplay.replace(/^\w+ @ /, ''), inst.registryDatabase]
+    : [inst.project ?? '—', inst.instance, inst.registryDatabase]).join(' / ');
+  // "OMNI" and "YUGABYTEDB" only repeat the database's name.
+  const edition = !byEndpoint && inst.edition ? ` · ${esc(inst.edition)}` : '';
 
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SpannerCG — ${esc(instDisplay)}</title>
+<title>Symbolspan — ${esc(instDisplay)}</title>
+<link rel="icon" href="${FAVICON}">
 <style>${STYLE}</style>
 </head>
 <body>
-<div class="wrap">
+<div class="mast"><div class="mast-in">
   <header class="top">
-    <div class="brand">Spanner<b>CG</b></div>
-    <div class="tagline">remote codebase knowledge${opts.live ? ' · live' : ''}</div>
-    <div class="gen">snapshot ${esc(genIso)} UTC</div>
+    ${LOGO}
+    <div class="top-name">
+      <div class="brand">Symbol<b>span</b></div>
+      <div class="tagline">Remote codebase knowledge for your team and its agents</div>
+    </div>
+    <div class="gen">${opts.live ? '<span class="live-dot"></span>Live · ' : ''}snapshot ${esc(genIso)} UTC</div>
   </header>
-
+</div></div>
+<main class="wrap">
   <div class="inst-bar">
-    <div class="inst-id">${instHeaderHtml}</div>
+    <div class="inst-id">
+      <div class="inst-name">${esc(backendName)}${edition}${pu}</div>
+      <div class="inst-addr mono">${esc(address)}</div>
+    </div>
     <div class="inst-metrics">
       ${metric(countLabel(inst.repoCount), 'repositories')}
       ${metric(countLabel(inst.totalNodes), 'symbols')}
@@ -969,12 +1108,17 @@ export function renderPortal(data: PortalData, opts: { live?: boolean; search?: 
 
   ${exploreBar}
 
-  <div class="health">${health}</div>
+  ${sortedRepos.length ? `<div class="repos-bar">
+    <h2>Repositories</h2>
+    <div class="health">${health}</div>
+    <input id="rf" type="search" aria-label="Filter repositories by name" placeholder="Filter by name…" autocomplete="off" spellcheck="false">
+  </div>` : ''}
 
   ${cards}
 
-  <footer>SpannerCG · one shared knowledge graph of your code, served from Cloud Spanner.</footer>
-</div>
+  <footer>Symbolspan · one shared knowledge graph of your code, served from ${esc(backendName)}.</footer>
+</main>
+${sortedRepos.length ? FILTER_JS : ''}
 ${liveJs}
 </body>
 </html>`;

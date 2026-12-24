@@ -9,7 +9,7 @@
 
 /**
  * Synchronize the version from root `package.json` into all agent plugin
- * manifests, pinned `@google-cloud/spannercg@<version>` npx invocations,
+ * manifests, pinned `symbolspan@<version>` npx invocations,
  * and `plugin/LICENSE`.
  *
  * Usage:
@@ -40,16 +40,20 @@ const JSON_MANIFESTS_WITH_VERSION = [
   'plugin/.antigravity-plugin/plugin.json',
   'plugin/.claude-plugin/plugin.json',
   'plugin/.codex-plugin/plugin.json',
+  'plugin/.cursor-plugin/plugin.json',
   'plugin/gemini-extension.json',
 ];
 
 const FILES_WITH_NPX_PIN = [
+  'plugin/.mcp.json',
   'plugin/mcp.json',
   'plugin/mcp_config.json',
   'plugin/.claude-plugin/plugin.json',
   'plugin/.codex-plugin/.mcp.json',
+  'plugin/.cursor-plugin/plugin.json',
   'plugin/gemini-extension.json',
-  'plugin/skills/spannercg-setup/SKILL.md',
+  'plugin/skills/symbolspan-setup/SKILL.md',
+  'plugin/skills/symbolspan/SKILL.md',
   'plugin/README.md',
 ];
 

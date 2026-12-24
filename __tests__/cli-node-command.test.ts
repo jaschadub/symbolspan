@@ -40,7 +40,7 @@ function runNode(cwd: string, extraArgs: string[]): { stdout: string; stderr: st
   }
 }
 
-describe('spannercg node — argument handling (#1044)', () => {
+describe('symbolspan node — argument handling (#1044)', () => {
   let tempDir: string;
 
   beforeEach(async () => {
@@ -87,7 +87,7 @@ describe('spannercg node — argument handling (#1044)', () => {
   });
 });
 
-describe('spannercg node — symbol pinned to a file includes the body (#1284)', () => {
+describe('symbolspan node — symbol pinned to a file includes the body (#1284)', () => {
   let tempDir: string;
 
   beforeEach(async () => {

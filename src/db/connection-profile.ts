@@ -15,8 +15,15 @@
 
 import * as fs from 'fs';
 import { globalConfigPath } from '../setup/global-config';
+import { DEFAULT_YUGABYTE_ENDPOINT, parseYugabyteEndpoint } from './yugabyte/endpoint';
 
-export type SpannerBackendKind = 'cloud' | 'omni';
+export type SpannerBackendKind = 'cloud' | 'omni' | 'yugabyte';
+
+export function isBackendKind(v: unknown): v is SpannerBackendKind {
+  return v === 'cloud' || v === 'omni' || v === 'yugabyte';
+}
+
+const EXPECTED_BACKENDS = 'expected "cloud", "omni" or "yugabyte"';
 
 export type SpannerConnectionProfile =
   | {
@@ -26,6 +33,13 @@ export type SpannerConnectionProfile =
     }
   | {
       readonly backend: 'omni';
+      readonly endpoint: string;
+      readonly project: 'default';
+      readonly instance: 'default';
+    }
+  | {
+      readonly backend: 'yugabyte';
+      /** Canonical `postgresql://` URL. Never contains a password. */
       readonly endpoint: string;
       readonly project: 'default';
       readonly instance: 'default';
@@ -167,7 +181,7 @@ export function parseOmniEndpoint(raw: string): ParsedOmniEndpoint {
   if (!isAllowedLoopback) {
     throw new SpannerConfigError(
       `Invalid Spanner Omni endpoint "${raw}": host "${rawHost}" is not a local loopback address. ` +
-      'Spanner Omni in SpannerCG is supported for local single-machine use only (localhost, 127.0.0.0/8, or ::1). ' +
+      'Spanner Omni in Symbolspan is supported for local single-machine use only (localhost, 127.0.0.0/8, or ::1). ' +
       'For shared or remote deployments, use Google Cloud Spanner.'
     );
   }
@@ -224,7 +238,7 @@ export function resolveConnectionProfile(
     if (val) {
       throw new SpannerConfigError(
         `${key} has been removed. Configure Spanner using the single SPANNERCG_SPANNER_* namespace ` +
-        '(SPANNERCG_SPANNER_BACKEND=cloud|omni, SPANNERCG_SPANNER_INSTANCE, SPANNERCG_SPANNER_PROJECT, or SPANNERCG_SPANNER_ENDPOINT).'
+        '(SPANNERCG_SPANNER_BACKEND=cloud|omni|yugabyte, SPANNERCG_SPANNER_INSTANCE, SPANNERCG_SPANNER_PROJECT, or SPANNERCG_SPANNER_ENDPOINT).'
       );
     }
   }
@@ -238,12 +252,20 @@ export function resolveConnectionProfile(
   const hasLayer1Env = Boolean(envBackend || envEndpoint || envProject || envInstance);
 
   if (hasLayer1Env) {
-    if (envBackend !== undefined && envBackend !== 'cloud' && envBackend !== 'omni') {
+    if (envBackend !== undefined && !isBackendKind(envBackend)) {
       throw new SpannerConfigError(
-        `Invalid SPANNERCG_SPANNER_BACKEND="${envBackend}": expected "cloud" or "omni".`
+        `Invalid SPANNERCG_SPANNER_BACKEND="${envBackend}": ${EXPECTED_BACKENDS}.`
       );
     }
     const backend: SpannerBackendKind = envBackend ?? 'cloud';
+
+    if (backend === 'yugabyte') {
+      return {
+        profile: toConnectionProfile({ backend, endpoint: envEndpoint, project: envProject, instance: envInstance }),
+        source: 'env',
+        ...(envRegistryDb ? { registryDatabase: envRegistryDb } : {}),
+      };
+    }
 
     if (backend === 'omni') {
       if (envProject && envProject !== 'default') {
@@ -271,7 +293,7 @@ export function resolveConnectionProfile(
 
     if (envEndpoint) {
       throw new SpannerConfigError(
-        'SPANNERCG_SPANNER_ENDPOINT requires SPANNERCG_SPANNER_BACKEND=omni (Cloud Spanner connects via SPANNERCG_SPANNER_INSTANCE).'
+        'SPANNERCG_SPANNER_ENDPOINT requires SPANNERCG_SPANNER_BACKEND=omni or yugabyte (Cloud Spanner connects via SPANNERCG_SPANNER_INSTANCE).'
       );
     }
     if (!envInstance) {
@@ -305,13 +327,13 @@ export function resolveConnectionProfile(
       rawObj = parsed as Record<string, unknown>;
     } else {
       process.stderr.write(
-        `[spannercg] Warning: ignoring malformed config file at ${cfgPath} (expected a JSON object). Run \`spannercg setup --reconfigure\`.\n`
+        `[spannercg] Warning: ignoring malformed config file at ${cfgPath} (expected a JSON object). Run \`symbolspan setup --reconfigure\`.\n`
       );
       return null;
     }
   } catch {
     process.stderr.write(
-      `[spannercg] Warning: ignoring corrupt JSON in ${cfgPath}. Run \`spannercg setup --reconfigure\`.\n`
+      `[spannercg] Warning: ignoring corrupt JSON in ${cfgPath}. Run \`symbolspan setup --reconfigure\`.\n`
     );
     return null;
   }
@@ -327,22 +349,30 @@ export function resolveConnectionProfile(
     return null;
   }
 
-  if (rawBackend !== undefined && rawBackend !== 'cloud' && rawBackend !== 'omni') {
+  if (rawBackend !== undefined && !isBackendKind(rawBackend)) {
     throw new SpannerConfigError(
-      `Invalid backend "${rawBackend}" in ${cfgPath}: expected "cloud" or "omni". Run \`spannercg setup --reconfigure\`.`
+      `Invalid backend "${rawBackend}" in ${cfgPath}: ${EXPECTED_BACKENDS}. Run \`symbolspan setup --reconfigure\`.`
     );
   }
 
   const backend: SpannerBackendKind = rawBackend ?? 'cloud';
+  if (backend === 'yugabyte') {
+    const registryDatabase = envRegistryDb || fileRegistryDb || undefined;
+    return {
+      profile: toConnectionProfile({ backend, endpoint: rawEndpoint, project: rawProject, instance: rawInstance }),
+      source: 'file',
+      ...(registryDatabase ? { registryDatabase } : {}),
+    };
+  }
   if (backend === 'omni') {
     if (rawProject && rawProject !== 'default') {
       throw new SpannerConfigError(
-        `Malformed Spanner Omni config in ${cfgPath}: project "${rawProject}" must be omitted or "default". Run \`spannercg setup --reconfigure\`.`
+        `Malformed Spanner Omni config in ${cfgPath}: project "${rawProject}" must be omitted or "default". Run \`symbolspan setup --reconfigure\`.`
       );
     }
     if (rawInstance && rawInstance !== 'default') {
       throw new SpannerConfigError(
-        `Malformed Spanner Omni config in ${cfgPath}: instance "${rawInstance}" must be omitted or "default". Run \`spannercg setup --reconfigure\`.`
+        `Malformed Spanner Omni config in ${cfgPath}: instance "${rawInstance}" must be omitted or "default". Run \`symbolspan setup --reconfigure\`.`
       );
     }
     const parsed = parseOmniEndpoint(rawEndpoint ?? DEFAULT_OMNI_ENDPOINT);
@@ -361,12 +391,12 @@ export function resolveConnectionProfile(
 
   if (rawEndpoint) {
     throw new SpannerConfigError(
-      `Malformed Spanner config in ${cfgPath}: "endpoint" is set without "backend": "omni". Run \`spannercg setup --reconfigure\`.`
+      `Malformed Spanner config in ${cfgPath}: "endpoint" is set without "backend": "omni". Run \`symbolspan setup --reconfigure\`.`
     );
   }
   if (!rawInstance) {
     throw new SpannerConfigError(
-      `Incomplete Cloud Spanner config in ${cfgPath}: "instance" is required. Run \`spannercg setup --reconfigure\`.`
+      `Incomplete Cloud Spanner config in ${cfgPath}: "instance" is required. Run \`symbolspan setup --reconfigure\`.`
     );
   }
   const registryDatabase = envRegistryDb || fileRegistryDb || undefined;
@@ -396,11 +426,25 @@ export interface SpannerCoordsLike {
  */
 export function toConnectionProfile(cfg: SpannerCoordsLike): SpannerConnectionProfile {
   const backend: SpannerBackendKind = cfg.backend ?? 'cloud';
-  if (backend !== 'cloud' && backend !== 'omni') {
-    throw new SpannerConfigError(`Invalid Spanner backend "${String(backend)}": expected "cloud" or "omni".`);
+  if (!isBackendKind(backend)) {
+    throw new SpannerConfigError(`Invalid Spanner backend "${String(backend)}": ${EXPECTED_BACKENDS}.`);
   }
   if (backend === 'cloud' && cfg.endpoint) {
-    throw new SpannerConfigError('Spanner "endpoint" requires backend: "omni".');
+    throw new SpannerConfigError('Spanner "endpoint" requires backend: "omni" or "yugabyte".');
+  }
+  if (backend === 'yugabyte') {
+    const stray = [cfg.gcpProjectId ?? cfg.project, cfg.instance].find((v) => v && v !== 'default');
+    if (stray) {
+      throw new SpannerConfigError(
+        `YugabyteDB connects by endpoint only; remove the Google Cloud project/instance setting "${stray}".`
+      );
+    }
+    return {
+      backend: 'yugabyte',
+      endpoint: parseYugabyteEndpoint(cfg.endpoint ?? DEFAULT_YUGABYTE_ENDPOINT).normalized,
+      project: 'default',
+      instance: 'default',
+    };
   }
   if (backend === 'omni') {
     const project = cfg.gcpProjectId ?? cfg.project;
@@ -447,9 +491,9 @@ export function fromConnectionProfile(
   database?: string;
   endpoint?: string;
 } {
-  if (profile.backend === 'omni') {
+  if (profile.backend !== 'cloud') {
     return {
-      backend: 'omni',
+      backend: profile.backend,
       gcpProjectId: 'default',
       instance: 'default',
       ...(database !== undefined ? { database } : {}),
@@ -472,8 +516,20 @@ export function isOmniConfig(cfg: SpannerCoordsLike | null | undefined): boolean
   return Boolean(cfg && cfg.backend === 'omni');
 }
 
+/** Narrow whether a coordinate/config object targets YugabyteDB. */
+export function isYugabyteConfig(cfg: SpannerCoordsLike | null | undefined): boolean {
+  return Boolean(cfg && cfg.backend === 'yugabyte');
+}
+
+/** True for backends addressed by endpoint rather than by a Google Cloud
+ *  project and instance (Spanner Omni and YugabyteDB). */
+export function isEndpointConfig(cfg: SpannerCoordsLike | null | undefined): boolean {
+  return isOmniConfig(cfg) || isYugabyteConfig(cfg);
+}
+
 /**
  * Format a human-readable backend label:
+ * - YugabyteDB: `yugabyte @ db.example.com:5433`
  * - Omni: `omni @ localhost:15000`
  * - Cloud: `instance <id>` (or just `<id>` when `bareInstance` is set)
  * Never throws when called from error-reporting paths.
@@ -488,9 +544,14 @@ export function formatSpannerBackendLabel(
     if (profile.backend === 'omni') {
       return `omni @ ${profile.endpoint}`;
     }
+    if (profile.backend === 'yugabyte') {
+      return `yugabyte @ ${parseYugabyteEndpoint(profile.endpoint).address}`;
+    }
     return opts?.bareInstance ? profile.instance : `instance ${profile.instance}`;
   } catch {
     const raw = cfgOrProfile as SpannerCoordsLike;
+    // Unparseable, so possibly carrying a password: never echo it.
+    if (raw.backend === 'yugabyte') return 'yugabyte @ (invalid endpoint)';
     if (raw.backend === 'omni' || raw.endpoint) {
       return `omni @ ${raw.endpoint || DEFAULT_OMNI_ENDPOINT}`;
     }
@@ -526,9 +587,9 @@ export function parsePushWorkerProfile(raw: string | undefined): SpannerConnecti
     throw new SpannerConfigError('Invalid SPANNERCG_PUSHW_PROFILE payload: expected a JSON object.');
   }
   const obj = parsed as Record<string, unknown>;
-  if (obj.backend !== 'cloud' && obj.backend !== 'omni') {
+  if (!isBackendKind(obj.backend)) {
     throw new SpannerConfigError(
-      `Invalid backend in SPANNERCG_PUSHW_PROFILE: expected "cloud" or "omni", got "${String(obj.backend)}".`
+      `Invalid backend in SPANNERCG_PUSHW_PROFILE: ${EXPECTED_BACKENDS}, got "${String(obj.backend)}".`
     );
   }
   return toConnectionProfile({

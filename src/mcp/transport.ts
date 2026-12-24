@@ -391,7 +391,7 @@ export class SocketTransport extends LineBasedJsonRpcTransport {
     this.socket.on('close', () => this.handleSocketClose());
     this.socket.on('error', (err) => {
       // Don't crash the daemon over a broken pipe; just shut this connection.
-      process.stderr.write(`[SpannerCG daemon] socket error: ${err.message}\n`);
+      process.stderr.write(`[Symbolspan daemon] socket error: ${err.message}\n`);
       this.handleSocketClose();
     });
     // The daemon's hello reader hands the socket over PAUSED (so the unshifted

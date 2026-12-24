@@ -57,7 +57,7 @@ async function graphCounts(dir: string): Promise<{ nodes: number; edges: number 
   }
 }
 
-describe('spannercg index — full re-index keeps the graph populated (#874)', () => {
+describe('symbolspan index — full re-index keeps the graph populated (#874)', () => {
   let tempDir: string;
 
   beforeEach(() => {
@@ -134,7 +134,7 @@ describe('spannercg index — full re-index keeps the graph populated (#874)', (
  * away. The fix discards (unlinks) the database files and re-initializes a fresh
  * one — O(1) regardless of size — so `index` recovers any prior state.
  */
-describe('spannercg index — recovers a stale/oversized prior index (#1067)', () => {
+describe('symbolspan index — recovers a stale/oversized prior index (#1067)', () => {
   let tempDir: string;
   const dbPath = (dir: string) => path.join(dir, '.spannercg', 'spannercg.db');
 

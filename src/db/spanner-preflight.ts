@@ -30,6 +30,7 @@ import type { SpannerBackendConfig } from './spanner-config';
 import {
   formatSpannerBackendLabel,
   isOmniConfig,
+  isYugabyteConfig,
   toConnectionProfile,
   type SpannerBackendKind,
 } from './connection-profile';
@@ -39,6 +40,8 @@ import {
   recordProfileRpcError,
 } from './spanner-client';
 import { SpannerStore } from './spanner-store';
+import { classifyYugabyteError } from './yugabyte/guidance';
+import { YUGABYTE_LOGIN_REJECTED } from './yugabyte/errors';
 
 export interface SpannerPreflightResult {
   /** Network checks ran (false when skipped via env). */
@@ -65,6 +68,8 @@ const GRPC = { DEADLINE_EXCEEDED: 4, NOT_FOUND: 5, PERMISSION_DENIED: 7, UNAUTHE
 export function authErrorHint(err: unknown): string | null {
   const code = (err as { grpcCode?: number; code?: number })?.grpcCode ?? (err as { code?: number })?.code;
   const msg = err instanceof Error ? err.message : String(err);
+  // The YugabyteDB driver's message already says what to do.
+  if (msg.startsWith(YUGABYTE_LOGIN_REJECTED)) return msg;
   // Expired sign-in / org reauth session policy: the OAuth token endpoint
   // returns invalid_grant / invalid_rapt, surfaced by the gRPC auth plugin as
   // "Getting metadata from plugin failed". The client cannot refresh this on
@@ -84,6 +89,7 @@ export function classifySpannerError(
   err: unknown,
   cfg: { backend?: SpannerBackendKind; gcpProjectId?: string; instance: string; database?: string; endpoint?: string }
 ): string {
+  if (isYugabyteConfig(cfg)) return classifyYugabyteError(err, cfg);
   const isOmni = isOmniConfig(cfg);
   if (!isOmni) {
     const authHint = authErrorHint(err);
@@ -109,7 +115,7 @@ export function classifySpannerError(
   }
   if (code === GRPC.NOT_FOUND) {
     if (isOmni) {
-      return `Database "${cfg.database ?? 'default'}" is missing on local Spanner Omni (${label}) — local Omni storage may have been reset if run without a \`-v\` volume; re-run \`spannercg setup\` and \`spannercg index\`.`;
+      return `Database "${cfg.database ?? 'default'}" is missing on local Spanner Omni (${label}) — local Omni storage may have been reset if run without a \`-v\` volume; re-run \`symbolspan setup\` and \`symbolspan index\`.`;
     }
     return `Spanner instance "${cfg.instance}" was not found${project}. Check the instance id (and project id — the client used ${cfg.gcpProjectId ? `"${cfg.gcpProjectId}"` : 'the ADC default project'}).`;
   }

@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@google-cloud/spannercg@0.1.19",
+        "symbolspan@0.1.19",
         "serve",
         "--mcp"
       ],
@@ -15,6 +15,9 @@
         "SPANNERCG_SPANNER_INSTANCE",
         "SPANNERCG_SPANNER_ENDPOINT",
         "SPANNERCG_REGISTRY_DATABASE",
+        "SPANNERCG_YUGABYTE_PASSWORD",
+        "PGPASSWORD",
+        "PGPASSFILE",
         "XDG_CONFIG_HOME"
       ]
     }

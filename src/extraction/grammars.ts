@@ -433,7 +433,7 @@ export async function loadGrammarsForLanguages(languages: Language[], wasmBytes?
       languageCache.set(lang, language);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      console.warn(`[SpannerCG] Failed to load ${lang} grammar — parsing will be unavailable: ${message}`);
+      console.warn(`[Symbolspan] Failed to load ${lang} grammar — parsing will be unavailable: ${message}`);
       unavailableGrammarErrors.set(lang, message);
     }
   }

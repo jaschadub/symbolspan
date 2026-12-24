@@ -90,12 +90,12 @@ export function installFatalHandlers(deps: FatalHandlerDeps = {}): void {
   const write = deps.write ?? writeStderr;
 
   target.on('uncaughtException', (error: unknown) => {
-    write(`[SpannerCG] Uncaught exception: ${describeFatal(error)}\n`);
+    write(`[Symbolspan] Uncaught exception: ${describeFatal(error)}\n`);
     exit(1);
   });
 
   target.on('unhandledRejection', (reason: unknown) => {
-    write(`[SpannerCG] Unhandled rejection: ${describeFatal(reason)}\n`);
+    write(`[Symbolspan] Unhandled rejection: ${describeFatal(reason)}\n`);
     exit(1);
   });
 }

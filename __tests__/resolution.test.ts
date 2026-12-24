@@ -913,7 +913,7 @@ from ..services import auth_service
   });
 
   describe('Integration Tests', () => {
-    it('should create resolver from SpannerCG instance', async () => {
+    it('should create resolver from Symbolspan instance', async () => {
       // Create a simple TypeScript project
       fs.writeFileSync(
         path.join(tempDir, 'package.json'),

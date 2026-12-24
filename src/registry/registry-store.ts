@@ -38,6 +38,8 @@ import {
   type SpannerMutationGroup,
   type SpannerRwTransaction,
 } from '../db/spanner-client';
+import { getYugabyteRegistryDDL } from '../db/yugabyte/client';
+import { PRUNE_EXPIRED_JOBS_SQL } from '../db/yugabyte/queries';
 import {
   toConnectionProfile,
   type SpannerBackendKind,
@@ -213,8 +215,8 @@ export class RegistryStore {
   }
 
   static open(cfg: RegistryConfig): RegistryStore {
-    const mod = loadSpannerModule();
     const profile = toConnectionProfile(cfg);
+    const mod = loadSpannerModule(profile);
     const client = createSpannerClient(profile, { mod });
     const db = client.instance(profile.instance).database(cfg.database ?? REGISTRY_DEFAULT_DATABASE);
     return new RegistryStore(mod, client, db, profile);
@@ -222,13 +224,15 @@ export class RegistryStore {
 
   /** Create the registry database (schema included) and open a store on it. */
   static async create(cfg: RegistryConfig): Promise<RegistryStore> {
-    const mod = loadSpannerModule();
     const profile = toConnectionProfile(cfg);
+    const mod = loadSpannerModule(profile);
     const client = createSpannerClient(profile, { mod });
     const db = client.instance(profile.instance).database(cfg.database ?? REGISTRY_DEFAULT_DATABASE);
     await ensureProfileHealthy(profile);
     try {
-      const [, operation] = await db.create({ schema: getRegistrySchemaDDL() });
+      const [, operation] = await db.create({
+        schema: profile.backend === 'yugabyte' ? getYugabyteRegistryDDL() : getRegistrySchemaDDL(),
+      });
       await operation.promise();
     } catch (err) {
       recordProfileRpcError(profile, err);
@@ -243,12 +247,19 @@ export class RegistryStore {
     const store = RegistryStore.open(cfg);
     try {
       await store.q('SELECT 1 AS one FROM repos LIMIT 1');
+      // Spanner expires old jobs itself (ROW DELETION POLICY). Best effort.
+      if (store.profile.backend === 'yugabyte') await store.q(PRUNE_EXPIRED_JOBS_SQL).catch(() => undefined);
       return store;
     } catch (err) {
       const code = (err as { code?: number }).code;
       if (code !== 5) throw err;
       await store.close().catch(() => undefined);
-      return RegistryStore.create(cfg);
+      try {
+        return await RegistryStore.create(cfg);
+      } catch (createErr) {
+        if ((createErr as { code?: number }).code !== 6) throw createErr; // ALREADY_EXISTS: another process won
+        return RegistryStore.open(cfg);
+      }
     }
   }
 

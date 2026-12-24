@@ -25,7 +25,10 @@
 import {
   DEFAULT_OMNI_ENDPOINT,
   formatSpannerBackendLabel,
+  isBackendKind,
+  isEndpointConfig,
   parseOmniEndpoint,
+  toConnectionProfile,
   type SpannerBackendKind,
   type SpannerConnectionProfile,
 } from '../db/connection-profile';
@@ -59,7 +62,7 @@ export interface SetupCliFlags {
 }
 
 export type SetupFlagValidation =
-  | { ok: true; mode?: 'connect' | 'provision' | 'omni' }
+  | { ok: true; mode?: 'connect' | 'provision' | 'omni' | 'yugabyte' }
   | { ok: false; error: string };
 
 /**
@@ -68,10 +71,10 @@ export type SetupFlagValidation =
  */
 export function validateSetupFlags(flags: SetupCliFlags): SetupFlagValidation {
   const backend = flags.backend?.trim().toLowerCase();
-  if (backend !== undefined && backend !== '' && backend !== 'cloud' && backend !== 'omni') {
+  if (backend !== undefined && backend !== '' && !isBackendKind(backend)) {
     return {
       ok: false,
-      error: `Invalid --backend="${flags.backend}". Expected "cloud" or "omni".`,
+      error: `Invalid --backend="${flags.backend}". Expected "cloud", "omni" or "yugabyte".`,
     };
   }
   const hasCloudFlags = Boolean(
@@ -79,6 +82,20 @@ export function validateSetupFlags(flags: SetupCliFlags): SetupFlagValidation {
   );
   const hasEndpoint = Boolean(flags.endpoint?.trim());
 
+  if (backend === 'yugabyte') {
+    if (hasCloudFlags) {
+      return {
+        ok: false,
+        error: 'Cannot combine --backend yugabyte with Cloud flags (--project, --instance, --provision). Use --endpoint.',
+      };
+    }
+    try {
+      toConnectionProfile({ backend, endpoint: flags.endpoint?.trim() || undefined });
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    }
+    return { ok: true, mode: 'yugabyte' };
+  }
   if (backend === 'omni' && hasCloudFlags) {
     return {
       ok: false,
@@ -214,7 +231,7 @@ export async function runOmniSetup(deps: OmniSetupDeps): Promise<OmniSetupResult
 
   const existing = deps.readConfig();
   const existingIsCloud =
-    existing.backend === 'cloud' || Boolean(existing.instance && existing.backend !== 'omni');
+    existing.backend === 'cloud' || Boolean(existing.instance && !isEndpointConfig(existing));
   const existingIsOmni = existing.backend === 'omni' && Boolean(existing.endpoint);
 
   if (existingIsCloud) {
@@ -300,7 +317,7 @@ export async function runOmniSetup(deps: OmniSetupDeps): Promise<OmniSetupResult
       const notReadyMsg =
         `Local Spanner Omni at ${normalizedEndpoint} is running but not ready yet ` +
         `(still NOT_SERVING after ${Math.round(startupWaitMs / 1000)}s).\n` +
-        `Check \`docker logs spannercg-omni\` and re-run \`spannercg setup\` once it finishes starting.`;
+        `Check \`docker logs spannercg-omni\` and re-run \`symbolspan setup\` once it finishes starting.`;
       prompt.error(notReadyMsg);
       return {
         status: 'not-serving',
@@ -315,7 +332,7 @@ export async function runOmniSetup(deps: OmniSetupDeps): Promise<OmniSetupResult
         : '';
     const guidance =
       `${health.message}\n\n` +
-      `Start local Spanner Omni with Docker (minimum 4 vCPUs and a named volume for persistence), then re-run \`spannercg setup\`:\n` +
+      `Start local Spanner Omni with Docker (minimum 4 vCPUs and a named volume for persistence), then re-run \`symbolspan setup\`:\n` +
       `  ${dockerCommand.replace(/\n/g, '\n  ')}${portNote}`;
     prompt.error(guidance);
     prompt.note?.(dockerCommand, 'Start Spanner Omni locally');
@@ -388,7 +405,7 @@ export async function runOmniSetup(deps: OmniSetupDeps): Promise<OmniSetupResult
     if (doInstall === true) await deps.installAgents();
   }
 
-  prompt.outro('Ready. Index a repo locally:  cd <repo> && spannercg index');
+  prompt.outro('Ready. Index a repo locally:  cd <repo> && symbolspan index');
   return {
     status: 'complete',
     config,

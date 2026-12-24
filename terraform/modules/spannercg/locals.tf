@@ -306,7 +306,7 @@ locals {
     delete cleanEnv.SPANNERCG_GIT_TOKEN;
 
     if (cleanEnv.SPANNERCG_INSTALL_CLI === '1') {
-      const cliPackage = cleanEnv.SPANNERCG_CLI_PACKAGE || '@google-cloud/spannercg';
+      const cliPackage = cleanEnv.SPANNERCG_CLI_PACKAGE || 'symbolspan';
       const npmArgs = ['install', '-g', '--no-fund', '--no-audit', `$${cliPackage}@$${cleanEnv.SPANNERCG_CLI_VERSION}`];
       if (cleanEnv.SPANNERCG_NPM_REGISTRY) {
         npmArgs.push('--registry', cleanEnv.SPANNERCG_NPM_REGISTRY);

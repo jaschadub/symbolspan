@@ -40,7 +40,7 @@ async function pragmaValue(raw: unknown, key: string): unknown {
   return row;
 }
 
-describe('SpannerCG Foundation', () => {
+describe('Symbolspan Foundation', () => {
   let tempDir: string;
 
   beforeEach(async () => {

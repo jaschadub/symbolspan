@@ -96,7 +96,7 @@ describe('authErrorHint / classifySpannerError (pure)', () => {
     const notFound = classifySpannerError({ code: 5, message: 'NOT_FOUND' }, omniCfg);
     expect(notFound).toContain('omni @ localhost:15000');
     expect(notFound).toContain('without a `-v` volume');
-    expect(notFound).toContain('spannercg setup');
+    expect(notFound).toContain('symbolspan setup');
 
     const unavailable = classifySpannerError({ code: 14, message: '14 UNAVAILABLE: ECONNREFUSED' }, omniCfg);
     expect(unavailable).toContain('omni @ localhost:15000');

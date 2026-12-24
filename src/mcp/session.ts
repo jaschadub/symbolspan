@@ -365,11 +365,11 @@ export class MCPSession {
       if (rootPath) {
         target = rootPath;
       } else {
-        process.stderr.write('[SpannerCG MCP] Client returned no workspace roots; falling back to process cwd.\n');
+        process.stderr.write('[Symbolspan MCP] Client returned no workspace roots; falling back to process cwd.\n');
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      process.stderr.write(`[SpannerCG MCP] roots/list request failed (${msg}); falling back to process cwd.\n`);
+      process.stderr.write(`[Symbolspan MCP] roots/list request failed (${msg}); falling back to process cwd.\n`);
     }
     await this.engine.ensureInitialized(target);
   }

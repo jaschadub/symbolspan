@@ -1,0 +1,119 @@
+# How the YugabyteDB backend is tested
+
+This page is for contributors, and for anyone deciding whether to rely on the backend. It lists what is tested and how, the results so far, and what nobody has tested yet. To set the backend up, see [Use YugabyteDB instead of Spanner](../README.md#use-yugabytedb-instead-of-spanner).
+
+All results are from December 2026, on YugabyteDB 2025.2.9.1. The 3-node clusters ran in Docker on one machine with 4 CPU cores and 16 GB of memory, which also ran the clients. Read the timings as an upper bound for that small setup, not as what a real cluster does.
+
+## What runs on every change
+
+[`yugabyte.yml`](../.github/workflows/yugabyte.yml) runs these on 1 node and again on 3 nodes, and fails if any suite is skipped:
+
+| Suite | What it checks |
+|---|---|
+| `__tests__/*-omni.test.ts` | Upstream's Spanner integration suites, run unchanged against YugabyteDB: publishing, crash recovery, concurrent writers, cross-repo questions, `drop-repo`. |
+| `yugabyte/driver.test.ts` | The driver: transactions, conflicts, bad rows in a batch, lost connections, a full node, and graph and search queries compared with a plain walk of the same data. |
+| `yugabyte/journey.test.ts` | The real CLI: setup, index, status, explore, sync, an outage and recovery, drop, re-index. |
+| `yugabyte/publish-retry.test.ts` | A publish that fails halfway, then a retry: no calls between files may be lost. |
+| `yugabyte/many-repos.test.ts` | 45 repos on one cluster, more than one node can serve if `status` reads them all at once. |
+| `yugabyte/failover.test.ts` | Kills one of 3 nodes under load (3-node run only). Nothing may be lost or applied twice. |
+
+The query translation, endpoint parsing and error messages are unit tests in `__tests__/yugabyte-dialect.test.ts`, part of `npm test`.
+
+## Results from larger manual tests
+
+### Many repos
+
+353 real npm and PyPI packages, 1.35 million symbols in total, each in its own database on one 3-node cluster, uploaded four at a time. All 353 loaded with no failed uploads, and `status` read every one back.
+
+| With all 353 loaded | Result |
+|---|---|
+| `explore` in one repo | About 1 second |
+| `repos` | 0.3 seconds |
+| `status --repo` | 0.7 seconds |
+| `status` over all repos | 33 to 35 seconds, at most 11 connections per node |
+| Upload of one more small repo, nothing else running | 9 seconds |
+| Dropping a database | About 45 seconds |
+| Memory per node | 2.2 to 3.1 GB |
+| Disk per node | 14 GB. On the node measured, 7 GB was the write-ahead log and 2.3 GB was data. |
+
+During the load, average upload time grew from about 20 to 47 seconds. The machine was also running builds and other tests then, so that growth is not a clean measurement of the cluster.
+
+Two earlier attempts failed at 220 to 230 repos. The causes, and what fixed them:
+
+| Cause | Fix |
+|---|---|
+| `status` opened every repo at once, 8 connections each. Nodes ran out of connections, most repos showed as empty, and running uploads failed. | It now reads 8 repos at a time with one connection each. A client that finds a node full waits up to 30 seconds and tries other nodes. |
+| YugabyteDB's usage report, sent every 15 minutes, keeps a connection open to every database. | Start every node with `--callhome=false`. |
+| The master process reached its 512 MB memory limit, so creating a database stalled until it timed out. | Give it more memory: see [sizing](../README.md#use-yugabytedb-instead-of-spanner). The final run used 1.25 GB for the master and 2.75 GB for the tablet server. |
+
+The run also showed that a `sync` without local state, which is what CI does, saved totals for only the files it had pulled, so `status` could show 0 symbols for a healthy repo. This affected Spanner as well and is fixed.
+
+### Publishing while things fail
+
+[`verify/publish-protocol`](../verify/publish-protocol/VERIFY.md) holds a TLA+ model of publishing with crashes, errors and competing writers, and tests that replay its steps against the real code. It led to four fixes, which `yugabyte/publish-retry.test.ts` covers in part. Two problems remain open. Both need a run that goes silent for more than 5 minutes, such as on a laptop that sleeps, while someone else publishes the same repo: when it wakes, it can overwrite part of the newer graph, or its commit stamp. The model check is not part of CI.
+
+### Losing a node
+
+On 3 nodes with 3 copies of the data, with reads, transactions and uploads running:
+
+| Node 3 is | Result |
+|---|---|
+| Killed, or cut off from the network | No writes lost. Work moves to the other nodes. |
+| Frozen (accepts connections, never answers) | No writes lost. Work continues after about 25 seconds. |
+
+### Large repos
+
+| Repo | Size | Result |
+|---|---|---|
+| Django | 3,031 files | First upload in 41 seconds, on 1 node |
+| Kubernetes | 2.5 million rows | First upload in 7 minutes, on 3 nodes; contents match the local index |
+| Linux kernel | 72,571 files, 2.1M symbols, 6.7M relationships | First upload in 28 minutes, one-file publish in 6 seconds, on 3 nodes; contents match |
+
+### Same answers as a local index
+
+On Express, `explore` gave the same output from YugabyteDB as from a local index, for all 6 questions tried.
+
+## What is not tested
+
+- Nodes on separate machines, or across regions. Every cluster so far ran on one machine.
+- More than one YugabyteDB version.
+- Managed YugabyteDB (Aeon).
+- Many engineers querying at the same time.
+- Upstream's long random-failure run (`registry-chaos-omni.test.ts`) on YugabyteDB.
+- A real Cloud Spanner instance after the changes made for this backend. Code shared with Spanner is covered by unit tests and by the integration suites on Spanner Omni, which [`ci.yml`](../.github/workflows/ci.yml) runs on two Omni releases.
+
+## Run the tests yourself
+
+You need Docker and Node.js 22.16 or later.
+
+1. Build, and start a cluster of 1 or 3 nodes on ports 5433 to 5435:
+
+   ```bash
+   npm ci && npm run build
+   scripts/ci/yugabyte-start.sh 2025.2.9.1-b3 3
+   export SPANNERCG_YUGABYTE_ENDPOINT=localhost:5433,localhost:5434,localhost:5435
+   ```
+
+2. Run the integration suites. They take 5 to 10 minutes, and create and drop only their own `cg-*` databases:
+
+   ```bash
+   npx vitest run -c vitest.yugabyte.config.ts
+   ```
+
+3. Run the ones that are left out by default:
+
+   ```bash
+   # Kill a node under load
+   SPANNERCG_YUGABYTE_STOPPABLE_NODE=spannercg-yb3 \
+     npx vitest run -c vitest.yugabyte.config.ts __tests__/yugabyte/failover.test.ts
+
+   # More repos
+   SPANNERCG_YUGABYTE_MANY_REPOS=300 \
+     npx vitest run -c vitest.yugabyte.config.ts __tests__/yugabyte/many-repos.test.ts
+   ```
+
+4. Remove the cluster:
+
+   ```bash
+   docker rm -fv spannercg-yb1 spannercg-yb2 spannercg-yb3 && docker network rm spannercg-yb
+   ```

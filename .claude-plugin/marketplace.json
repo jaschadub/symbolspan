@@ -1,22 +1,23 @@
 {
-  "name": "spannercg",
+  "name": "symbolspan",
   "owner": {
-    "name": "The SpannerCG Authors"
+    "name": "The Symbolspan Authors"
   },
   "metadata": {
-    "description": "Shared code intelligence and knowledge graph served from Google Cloud Spanner."
+    "description": "Shared code intelligence and knowledge graph served from Google Spanner or YugabyteDB."
   },
   "plugins": [
     {
-      "name": "spannercg",
+      "name": "symbolspan",
       "source": "./plugin",
-      "description": "Shared code graph on Cloud Spanner: verbatim source, call paths, and blast radius in one call.",
+      "description": "Shared code graph on Google Spanner or YugabyteDB: verbatim source, call paths, and blast radius in one call.",
       "category": "development",
-      "homepage": "https://github.com/cloudspannerecosystem/spannercg#readme",
-      "repository": "https://github.com/cloudspannerecosystem/spannercg",
+      "homepage": "https://github.com/jaschadub/symbolspan#readme",
+      "repository": "https://github.com/jaschadub/symbolspan",
       "license": "MIT",
       "keywords": [
         "spanner",
+        "yugabytedb",
         "code-graph",
         "code-intelligence",
         "mcp"

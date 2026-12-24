@@ -7,7 +7,7 @@
  */
 
 /**
- * Portal renderer — pure `PortalData` -> HTML. Asserts the SpannerCG brand and
+ * Portal renderer — pure `PortalData` -> HTML. Asserts the Symbolspan brand and
  * plain-language copy are present, the numbers render, untrusted repo strings
  * are HTML-escaped (no XSS via repo id / file path), and live mode injects the
  * self-refresh poller.
@@ -61,12 +61,12 @@ async function makeData(over: { repoId?: string; dominantPath?: string; events?:
 }
 
 describe('renderPortal', () => {
-  it('renders the SpannerCG brand, plain-language copy, and the numbers', async () => {
+  it('renders the Symbolspan brand, plain-language copy, and the numbers', async () => {
     const html = renderPortal(await makeData());
     expect(html).toContain('<!doctype html>');
-    expect(html).toContain('Spanner<b>CG</b>');
-    expect(html).toContain('remote codebase knowledge');
-    expect(html).toContain('SCIP-covered relationships');
+    expect(html).toContain('Symbol<b>span</b>');
+    expect(html).toContain('Remote codebase knowledge');
+    expect(html).toContain('>SCIP-covered<');
     // The old metric LABEL stays gone (the bar legend/tip may use the phrase in prose).
     expect(html).not.toContain('>compiler-verified<');
     // The ratio bar explains itself: instant hover tip + persistent legend.
@@ -126,7 +126,8 @@ describe('renderPortal', () => {
     const live = renderPortal(data, { live: true });
     const stat = renderPortal(data);
     expect(live).toContain("fetch('/api/state.json'");
-    expect(live).toContain('· live');
+    expect(live).toContain('Live · snapshot');
+    expect(stat).not.toContain('Live · snapshot');
     expect(stat).not.toContain('/api/state.json');
   });
 
@@ -144,6 +145,7 @@ describe('renderPortal', () => {
     expect(live).toContain('id="xtg"');  // Graph tab
     expect(live).toContain('id="xgw"');  // graph canvas
     expect(live).toContain('id="xgmenu"'); // right-click expansion menu
+    expect(live).toContain('class="gx"');  // + button on a caller: the same expansion
     // zoomable canvas: fit-by-default plus buttons and pinch support
     expect(live).toContain('id="xzi"');
     expect(live).toContain('id="xzf"');
@@ -183,10 +185,10 @@ describe('renderPortal', () => {
     };
     const html = renderPortal(empty);
     expect(html).toContain('No repositories indexed on this instance yet');
-    expect(html).toContain('spannercg index');
+    expect(html).toContain('symbolspan index');
   });
 
-  it('renders local Spanner Omni instance bar as "omni @ <endpoint> / <catalog> · OMNI" without synthetic project', async () => {
+  it('renders local Spanner Omni instance bar as "Spanner Omni" with its endpoint and catalog, without synthetic project', async () => {
     const data = await makeData();
     data.instance.backend = 'omni';
     data.instance.endpoint = 'localhost:15000';
@@ -195,9 +197,61 @@ describe('renderPortal', () => {
     data.instance.edition = 'OMNI';
 
     const html = renderPortal(data);
-    expect(html).toContain('<title>SpannerCG — omni @ localhost:15000</title>');
-    expect(html).toContain('omni @ localhost:15000');
-    expect(html).toContain('· OMNI');
-    expect(html).not.toContain('/ default</span>');
+    expect(html).toContain('<title>Symbolspan — omni @ localhost:15000</title>');
+    expect(html).toContain('<div class="inst-name">Spanner Omni</div>');
+    expect(html).toContain('>localhost:15000 / codegraph-registry</div>');
+    expect(html).not.toContain('/ default');
+  });
+
+  it('names the database it runs on, not always Spanner', async () => {
+    const cloud = await makeData();
+    cloud.instance.edition = 'Enterprise';
+    const spanner = renderPortal(cloud);
+    expect(spanner).toContain('<div class="inst-name">Google Cloud Spanner · Enterprise</div>');
+    expect(spanner).toContain('>acme-prod / cg-omni / codegraph-registry</div>');
+    expect(spanner).toContain('served from Google Cloud Spanner.');
+
+    const yb = await makeData();
+    yb.instance.backend = 'yugabyte';
+    yb.instance.endpoint = 'postgresql://cg_writer@yb1.example.com:5433,yb2.example.com:5433/yugabyte?sslmode=disable';
+    yb.instance.project = null;
+    yb.instance.instance = 'default';
+    yb.instance.edition = 'YUGABYTEDB';
+    const html = renderPortal(yb);
+    expect(html).toContain('<div class="inst-name">YugabyteDB</div>');
+    expect(html).toContain('>yb1.example.com:5433,yb2.example.com:5433 / codegraph-registry</div>');
+    expect(html).toContain('served from YugabyteDB.');
+    expect(html).not.toContain('Cloud Spanner');
+  });
+
+  it('lets the reader filter repos by name and status, also in a snapshot file', async () => {
+    const html = renderPortal(await makeData({ repoId: 'Acme/App' }));
+    expect(html).toContain('id="rf"');
+    expect(html).toContain('data-repo="acme/app" data-status="healthy"');
+    expect(html).toMatch(/<button type="button" class="chip chip-healthy" data-status="healthy"/);
+    // Aiming the search bar needs the live server.
+    expect(html).not.toContain('data-search="');
+    expect(renderPortal(await makeData(), { live: true })).toContain('data-search="acme/app"');
+  });
+
+  it('lists languages from the graph when the registry has none, and skips empty details', async () => {
+    const data = await makeData();
+    data.repos[0]!.identity.languages = [];
+    data.repos[0]!.identity.defaultBranch = null;
+    const html = renderPortal(data);
+    expect(html).toContain('typescript · indexed 57m ago');
+    expect(html).not.toContain('>Branch<');
+    expect(html).toContain('>Graph database<');
+  });
+
+  it('shows how relationships were found in a fixed order, without rounding a share to zero', async () => {
+    const data = await makeData();
+    data.repos[0]!.quality.edgesByProvenance = [
+      { provenance: 'heuristic', count: 1 }, { provenance: 'tree-sitter', count: 8000 }, { provenance: 'scip', count: 21000 },
+    ];
+    const legend = renderPortal(data).split('<div class="prov-legend">')[1]!;
+    expect(legend.indexOf('compiler-verified')).toBeLessThan(legend.indexOf('syntax-matched'));
+    expect(legend.indexOf('syntax-matched')).toBeLessThan(legend.indexOf('synthesized'));
+    expect(legend).toContain('synthesized &lt;0.1%');
   });
 });

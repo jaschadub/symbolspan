@@ -17,7 +17,7 @@
  * portal collector's injectable fixtures.
  */
 
-import { formatSpannerBackendLabel, isOmniConfig } from '../db/connection-profile';
+import { formatSpannerBackendLabel, isEndpointConfig } from '../db/connection-profile';
 import type { PortalData, RepoSummary } from './types';
 
 const fmt = (n: number | null | undefined): string =>
@@ -73,14 +73,14 @@ export function renderInstanceStatus(
   } = {}
 ): string {
   const { instance, repos } = data;
-  const isOmni = isOmniConfig(instance);
-  const instLabel = isOmni ? formatSpannerBackendLabel(instance) : instance.instance;
+  const byEndpoint = isEndpointConfig(instance);
+  const instLabel = byEndpoint ? formatSpannerBackendLabel(instance) : instance.instance;
   const lines: string[] = [];
   lines.push('');
-  lines.push('SpannerCG Status — shared instance');
+  lines.push('Symbolspan Status — shared instance');
   lines.push('');
   lines.push(
-    isOmni
+    byEndpoint
       ? `Instance:  ${instLabel}`
       : `Instance:  ${instance.instance}${instance.project && instance.project !== '—' ? `   (project ${instance.project})` : ''}`
   );
@@ -98,7 +98,7 @@ export function renderInstanceStatus(
 
   if (repos.length === 0) {
     lines.push('No repos are indexed on this instance yet.');
-    lines.push('Onboard one from its checkout:  spannercg index');
+    lines.push('Onboard one from its checkout:  symbolspan index');
   } else {
     const sorted = [...repos].sort((a, b) => b.scale.nodes - a.scale.nodes);
     const widths = OVERVIEW_COLUMNS.map((c) =>
@@ -117,9 +117,9 @@ export function renderInstanceStatus(
     // the caller knows one so every line is copy-pastable.
     const name = opts.exampleRepo ?? sorted[0]?.identity.repoId ?? '<name>';
     const explore: Array<[string, string]> = [
-      [`spannercg status --repo ${name}`, 'one repo in detail'],
-      ['spannercg status --dashboard', 'interactive portal — code search & call-graph exploration (--html <file> writes a shareable page)'],
-      [`spannercg explore "<symbols>" --repo ${name}`, 'ask about the code from the terminal'],
+      [`symbolspan status --repo ${name}`, 'one repo in detail'],
+      ['symbolspan status --dashboard', 'interactive portal — code search & call-graph exploration (--html <file> writes a shareable page)'],
+      [`symbolspan explore "<symbols>" --repo ${name}`, 'ask about the code from the terminal'],
     ];
     const cmdWidth = Math.max(...explore.map(([c]) => c.length));
     lines.push('');
@@ -136,15 +136,15 @@ export function renderInstanceStatus(
   return lines.join('\n');
 }
 
-export type RepoMatch =
-  | { ok: true; repo: RepoSummary }
+export type RepoMatch<T = RepoSummary> =
+  | { ok: true; repo: T }
   | { ok: false; reason: 'unknown' | 'ambiguous'; names: string[] };
 
 /**
  * Lenient repo-name resolution, mirroring the MCP router's spirit: exact id,
  * else exact tail segment, else unique substring — all case-insensitive.
  */
-export function matchRepo(repos: RepoSummary[], name: string): RepoMatch {
+export function matchRepo<T extends { identity: { repoId: string } }>(repos: T[], name: string): RepoMatch<T> {
   const q = name.toLowerCase();
   const ids = repos.map((r) => r.identity.repoId);
   const exact = repos.filter((r) => r.identity.repoId.toLowerCase() === q);
@@ -166,7 +166,7 @@ export function renderRepoDetail(repo: RepoSummary, data: PortalData): string {
   const { identity, freshness, scale, quality, jobs, status } = repo;
   const lines: string[] = [];
   lines.push('');
-  lines.push(`SpannerCG Status — ${identity.repoId}`);
+  lines.push(`Symbolspan Status — ${identity.repoId}`);
   lines.push('');
   lines.push(`Status:            ${status}`);
   lines.push(`Built:             ${freshness.ageLabel ?? '—'}${freshness.headShaShort ? `   (commit ${freshness.headShaShort})` : ''}`);
@@ -178,13 +178,13 @@ export function renderRepoDetail(repo: RepoSummary, data: PortalData): string {
   // Where this repo's knowledge physically lives — the full Spanner address
   // (maintainer requirement: project + instance + database together, so the
   // repo card is self-sufficient for gcloud/console lookups).
-  const isOmni = isOmniConfig(data.instance);
-  const instLabel = isOmni ? formatSpannerBackendLabel(data.instance) : data.instance.instance;
+  const byEndpoint = isEndpointConfig(data.instance);
+  const instLabel = byEndpoint ? formatSpannerBackendLabel(data.instance) : data.instance.instance;
   lines.push('Location:');
-  if (!isOmni && data.instance.project && data.instance.project !== '—') {
+  if (!byEndpoint && data.instance.project && data.instance.project !== '—') {
     lines.push(`  GCP project:      ${data.instance.project}`);
   }
-  lines.push(`  Spanner instance: ${instLabel}`);
+  lines.push(`  ${data.instance.backend === 'yugabyte' ? 'Database server: ' : 'Spanner instance:'} ${instLabel}`);
   lines.push(`  Graph database:   ${identity.graphDatabase}`);
   lines.push('');
   lines.push('Scale:');

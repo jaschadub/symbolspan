@@ -35,7 +35,7 @@ function query(cwd: string, extraArgs: string[]): string {
   });
 }
 
-describe('spannercg query — score rendering (#1045)', () => {
+describe('symbolspan query — score rendering (#1045)', () => {
   let tempDir: string;
 
   beforeEach(async () => {

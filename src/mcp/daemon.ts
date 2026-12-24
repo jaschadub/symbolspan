@@ -248,7 +248,7 @@ export class Daemon {
       bound = await bindFirstUsableSocket(candidates, listen, {
         onRelocate: (from, to, code) =>
           process.stderr.write(
-            `[SpannerCG daemon] Socket ${from} unusable (${code}); relocating to ${to}.\n`
+            `[Symbolspan daemon] Socket ${from} unusable (${code}); relocating to ${to}.\n`
           ),
       });
     } catch (err) {
@@ -298,7 +298,7 @@ export class Daemon {
     registerDaemon({ root: this.projectRoot, ...lock });
 
     process.stderr.write(
-      `[SpannerCG daemon] Listening on ${this.socketPath} (pid ${process.pid}, v${CodeGraphPackageVersion}). Idle timeout ${this.idleTimeoutMs}ms.\n`
+      `[Symbolspan daemon] Listening on ${this.socketPath} (pid ${process.pid}, v${CodeGraphPackageVersion}). Idle timeout ${this.idleTimeoutMs}ms.\n`
     );
 
     // No clients yet: arm the idle timer immediately so a daemon that nobody
@@ -339,7 +339,7 @@ export class Daemon {
       clearInterval(this.clientSweepTimer);
       this.clientSweepTimer = null;
     }
-    process.stderr.write(`[SpannerCG daemon] Shutting down (${reason}; clients=${this.clients.size}).\n`);
+    process.stderr.write(`[Symbolspan daemon] Shutting down (${reason}; clients=${this.clients.size}).\n`);
     for (const session of [...this.clients]) {
       try { session.stop(); } catch { /* best-effort */ }
     }
@@ -497,7 +497,7 @@ export class Daemon {
       const peers = this.clientPeers.get(session);
       if (!peers || !peerIsDead(peers, isAlive)) continue;
       process.stderr.write(
-        `[SpannerCG daemon] Reaping client with dead peer (pid ${peers.pid}); clients=${this.clients.size - 1}.\n`
+        `[Symbolspan daemon] Reaping client with dead peer (pid ${peers.pid}); clients=${this.clients.size - 1}.\n`
       );
       try { session.stop(); } catch { /* best-effort */ }
       this.dropClient(session);

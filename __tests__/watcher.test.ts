@@ -708,14 +708,14 @@ describe('FileWatcher', () => {
     });
   });
 
-  describe('SpannerCG integration', () => {
+  describe('Symbolspan integration', () => {
     let cg: CodeGraph;
 
     afterEach(async () => {
       if (cg) cg.close();
     });
 
-    it('should watch and unwatch via SpannerCG API', async () => {
+    it('should watch and unwatch via Symbolspan API', async () => {
       cg = CodeGraph.initSync(testDir, {
         config: { include: ['**/*.ts'], exclude: [] },
       });

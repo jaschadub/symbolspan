@@ -5097,7 +5097,7 @@ end`;
     const code = `object frmMain: TfrmMain
   Left = 0
   Top = 0
-  Caption = 'SpannerCG DFM Fixture'
+  Caption = 'Symbolspan DFM Fixture'
   ClientHeight = 480
   ClientWidth = 640
   OnCreate = FormCreate

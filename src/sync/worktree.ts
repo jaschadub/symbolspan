@@ -133,11 +133,11 @@ export function detectWorktreeIndexMismatch(
 /** One-line-per-fact warning describing a detected mismatch. */
 export function worktreeMismatchWarning(m: WorktreeIndexMismatch): string {
   return (
-    `This SpannerCG index belongs to a different git working tree.\n` +
+    `This Symbolspan index belongs to a different git working tree.\n` +
     `  Running in: ${m.worktreeRoot}\n` +
     `  Index from: ${m.indexRoot}\n` +
     `Results reflect that tree's code (often a different branch), not this worktree — ` +
-    `symbols changed only here are missing. Run "spannercg index" in this worktree ` +
+    `symbols changed only here are missing. Run "symbolspan index" in this worktree ` +
     `for a worktree-local index.`
   );
 }
@@ -149,9 +149,9 @@ export function worktreeMismatchWarning(m: WorktreeIndexMismatch): string {
  */
 export function worktreeMismatchNotice(m: WorktreeIndexMismatch): string {
   return (
-    `⚠ SpannerCG results below come from a different git worktree (${m.indexRoot}), ` +
+    `⚠ Symbolspan results below come from a different git worktree (${m.indexRoot}), ` +
     `not where you're working (${m.worktreeRoot}) — they may reflect another branch, ` +
-    `and symbols changed only here are missing. Run "spannercg index" here for a ` +
+    `and symbols changed only here are missing. Run "symbolspan index" here for a ` +
     `worktree-local index.`
   );
 }

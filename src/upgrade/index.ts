@@ -16,7 +16,7 @@
  *     canonical installer script (single source of truth) so the download /
  *     version-resolution / PATH logic never drifts between first-install and
  *     upgrade.
- *   - **npm** — installed via `npm i -g @google-cloud/spannercg`. Upgrading
+ *   - **npm** — installed via `npm i -g symbolspan`. Upgrading
  *     shells out to npm.
  *   - **npx** — ephemeral; nothing to upgrade (next `npx` fetches latest).
  *   - **source** — a git checkout running its own `dist/`; `git pull` + rebuild.
@@ -38,8 +38,8 @@ import * as https from 'https';
 import { spawnSync } from 'child_process';
 import { ansiColorsEnabled } from '../ui/color';
 
-export const REPO = 'cloudspannerecosystem/spannercg';
-export const NPM_PACKAGE = '@google-cloud/spannercg';
+export const REPO = 'jaschadub/symbolspan';
+export const NPM_PACKAGE = 'symbolspan';
 const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/main`;
 export const INSTALL_SH_URL = `${RAW_BASE}/install.sh`;
 
@@ -274,7 +274,7 @@ export async function resolveLatestVersion(repo = REPO, timeoutMs = 12000): Prom
     /* fall through to error */
   }
   throw new Error(
-    'could not resolve the latest version from GitHub. Check your network, or pin a version: `spannercg upgrade <version>`.'
+    'could not resolve the latest version from GitHub. Check your network, or pin a version: `symbolspan upgrade <version>`.'
   );
 }
 
@@ -322,10 +322,16 @@ export function reindexAdvisory(): string {
   return [
     c.dim('Your existing project indexes keep working, but were built by the previous version.'),
     c.dim('To pick up this version’s extraction improvements, refresh each project:'),
-    `  ${c.cyan('spannercg sync')}        ${c.dim('# incremental, fast')}`,
-    `  ${c.cyan('spannercg index -f')}    ${c.dim('# full rebuild')}`,
-    c.dim('(`spannercg status` flags any index that predates the engine you’re running.)'),
+    `  ${c.cyan('symbolspan sync')}        ${c.dim('# incremental, fast')}`,
+    `  ${c.cyan('symbolspan index -f')}    ${c.dim('# full rebuild')}`,
+    c.dim('(`symbolspan status` flags any index that predates the engine you’re running.)'),
   ].join('\n');
+}
+
+function adviseSourceUpgrade(root: string, deps: UpgradeDeps): number {
+  deps.warn(`Running from a source checkout at ${root}.`);
+  deps.log(c.dim('Upgrade it with: git pull && npm run build'));
+  return 0;
 }
 
 /**
@@ -339,19 +345,20 @@ export async function runUpgrade(opts: UpgradeOptions, deps: UpgradeDeps): Promi
   try {
     latest = normalizeVersion(opts.version || (await deps.resolveLatest()));
   } catch (err) {
+    if (method.kind === 'source') return adviseSourceUpgrade(method.root, deps); // needs no release
     deps.error(err instanceof Error ? err.message : String(err));
     return 1;
   }
 
   const currentDisplay = normalizeVersion(currentVersion);
-  deps.log(`${c.bold('SpannerCG')}  current ${c.cyan(currentDisplay)}  ${opts.version ? 'target' : 'latest'} ${c.cyan(latest)}`);
+  deps.log(`${c.bold('Symbolspan')}  current ${c.cyan(currentDisplay)}  ${opts.version ? 'target' : 'latest'} ${c.cyan(latest)}`);
 
   const updateAvailable = isUpdateAvailable(currentVersion, latest);
 
   if (opts.check) {
     if (updateAvailable) {
       deps.log(c.yellow(`An update is available: ${currentDisplay} → ${latest}`));
-      deps.log(c.dim('Run `spannercg upgrade` to install it.'));
+      deps.log(c.dim('Run `symbolspan upgrade` to install it.'));
     } else {
       deps.log(c.green(`You’re on the latest version (${currentDisplay}).`));
     }
@@ -360,7 +367,7 @@ export async function runUpgrade(opts: UpgradeOptions, deps: UpgradeDeps): Promi
 
   if (!updateAvailable && !opts.force && !opts.version) {
     deps.log(c.green(`Already up to date (${currentDisplay}).`));
-    deps.log(c.dim('Use `--force` to reinstall, or `spannercg upgrade <version>` to change versions.'));
+    deps.log(c.dim('Use `--force` to reinstall, or `symbolspan upgrade <version>` to change versions.'));
     return 0;
   }
 
@@ -384,11 +391,9 @@ export async function runUpgrade(opts: UpgradeOptions, deps: UpgradeDeps): Promi
       deps.log(c.dim(`Force a fresh fetch with: npx ${NPM_PACKAGE}@latest`));
       return 0;
     case 'source':
-      deps.warn(`Running from a source checkout at ${method.root}.`);
-      deps.log(c.dim('Upgrade it with: git pull && npm run build'));
-      return 0;
+      return adviseSourceUpgrade(method.root, deps);
     default:
-      deps.error(`Couldn’t determine how SpannerCG was installed (${method.reason}).`);
+      deps.error(`Couldn’t determine how Symbolspan was installed (${method.reason}).`);
       deps.log(c.dim(`Reinstall manually — see https://github.com/${REPO}#install`));
       return 1;
   }
@@ -422,7 +427,7 @@ export async function runUpgrade(opts: UpgradeOptions, deps: UpgradeDeps): Promi
         /* a refresh hiccup must not fail the upgrade */
       }
     } else {
-      deps.log(c.dim('Skipped refreshing agent instructions/config — run `spannercg install --refresh` once the PATH is fixed.'));
+      deps.log(c.dim('Skipped refreshing agent instructions/config — run `symbolspan install --refresh` once the PATH is fixed.'));
     }
   }
   return code;
@@ -475,11 +480,11 @@ function reportResolvedVersion(latest: string, deps: UpgradeDeps): VersionProbe 
       break;
     case 'mismatch':
       deps.warn(`Installed ${latest}, but the \`spannercg\` this terminal resolves still reports an older version.`);
-      deps.log(c.dim('Another SpannerCG install earlier on your PATH is shadowing the one just upgraded.'));
+      deps.log(c.dim('Another Symbolspan install earlier on your PATH is shadowing the one just upgraded.'));
       deps.log(c.dim('Find every copy with `which -a spannercg` (Windows: `where spannercg`) and remove or upgrade the stale one.'));
       break;
     case 'inconclusive':
-      deps.log(c.dim('Open a new terminal if `spannercg --version` looks unchanged (PATH cache).'));
+      deps.log(c.dim('Open a new terminal if `symbolspan --version` looks unchanged (PATH cache).'));
       break;
   }
   return probe;
@@ -509,7 +514,7 @@ function selfHealInstalledSurfaces(deps: UpgradeDeps): void {
     ? deps.run('cmd.exe', ['/d', '/s', '/c', 'spannercg install --refresh'])
     : deps.run('spannercg', ['install', '--refresh']);
   if (code !== 0) {
-    deps.warn('Could not refresh the installed agent surfaces — run `spannercg install --refresh` manually.');
+    deps.warn('Could not refresh the installed agent surfaces — run `symbolspan install --refresh` manually.');
   }
 }
 
@@ -525,7 +530,7 @@ async function selfHealPromptHook(deps: UpgradeDeps): Promise<void> {
   const res = writePromptHookEntry('global');
   if (res.action === 'created' || res.action === 'updated') {
     deps.log(
-      c.dim('Enabled the SpannerCG front-load hook for Claude Code (structural prompts). Disable any time: SPANNERCG_NO_PROMPT_HOOK=1'),
+      c.dim('Enabled the Symbolspan front-load hook for Claude Code (structural prompts). Disable any time: SPANNERCG_NO_PROMPT_HOOK=1'),
     );
   }
 }
@@ -592,7 +597,7 @@ export function buildWindowsUpgradeScript(bundleRoot: string, version: string, a
     `Copy-Item -Path (Join-Path $src '*') -Destination $dest -Recurse -Force`,
     `Get-ChildItem -Path $dest -Filter 'node.exe.old-*' -ErrorAction SilentlyContinue | ForEach-Object { try { Remove-Item $_.FullName -Force -ErrorAction Stop } catch {} }`,
     `Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue`,
-    `Write-Host "Installed SpannerCG ${version} to $dest"`,
+    `Write-Host "Installed Symbolspan ${version} to $dest"`,
   ].join(';');
 }
 

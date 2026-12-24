@@ -1,11 +1,11 @@
 {
-  "name": "spannercg",
+  "name": "symbolspan",
   "interface": {
-    "displayName": "SpannerCG"
+    "displayName": "Symbolspan"
   },
   "plugins": [
     {
-      "name": "spannercg",
+      "name": "symbolspan",
       "source": {
         "source": "local",
         "path": "./plugin"

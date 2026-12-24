@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "spannercg": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "symbolspan@0.1.19",
+        "serve",
+        "--mcp"
+      ]
+    }
+  }
+}

@@ -73,7 +73,7 @@ describe('No-default-project requires projectPath in the schema (#993)', () => {
     // ignores `required` still gets the nudge, never a session-souring isError.
     const res = await new ToolHandler(null).execute('spannercg_explore', { query: 'anything' });
     expect(res.isError).toBeUndefined();
-    expect(res.content[0]!.text).toMatch(/No SpannerCG project is loaded/);
+    expect(res.content[0]!.text).toMatch(/No Symbolspan project is loaded/);
     expect(res.content[0]!.text).toMatch(/projectPath/);
   });
 });
@@ -106,7 +106,7 @@ describe('A default project keeps projectPath OPTIONAL (#993)', () => {
     const res = await new ToolHandler(cg).execute('spannercg_explore', { query: 'processPayment' });
     expect(res.isError).toBeUndefined();
     // Resolved against the default project — not the no-default guidance.
-    expect(res.content[0]!.text).not.toMatch(/No SpannerCG project is loaded/);
+    expect(res.content[0]!.text).not.toMatch(/No Symbolspan project is loaded/);
     expect(res.content[0]!.text).toMatch(/processPayment/);
   });
 });

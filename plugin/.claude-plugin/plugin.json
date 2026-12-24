@@ -1,17 +1,18 @@
 {
-  "name": "spannercg",
-  "displayName": "SpannerCG",
+  "name": "symbolspan",
+  "displayName": "Symbolspan",
   "version": "0.1.19",
-  "description": "Shared code graph on Cloud Spanner: verbatim source, call paths, and blast radius in one call.",
+  "description": "Shared code graph on Google Spanner or YugabyteDB: verbatim source, call paths, and blast radius in one call.",
   "author": {
-    "name": "The SpannerCG Authors",
-    "url": "https://github.com/cloudspannerecosystem/spannercg"
+    "name": "The Symbolspan Authors",
+    "url": "https://github.com/jaschadub/symbolspan"
   },
-  "homepage": "https://github.com/cloudspannerecosystem/spannercg#readme",
-  "repository": "https://github.com/cloudspannerecosystem/spannercg",
+  "homepage": "https://github.com/jaschadub/symbolspan#readme",
+  "repository": "https://github.com/jaschadub/symbolspan",
   "license": "MIT",
   "keywords": [
     "spanner",
+    "yugabytedb",
     "code-graph",
     "code-intelligence",
     "mcp"
@@ -21,7 +22,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@google-cloud/spannercg@0.1.19",
+        "symbolspan@0.1.19",
         "serve",
         "--mcp"
       ]

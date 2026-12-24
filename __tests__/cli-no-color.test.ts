@@ -114,7 +114,7 @@ describe('CLI color handling (#1281)', () => {
     expect(out).toContain('alpha');
   });
 
-  it('piped `spannercg index` emits plain per-phase lines: no ANSI, no \\r rewrites', () => {
+  it('piped `symbolspan index` emits plain per-phase lines: no ANSI, no \\r rewrites', () => {
     const out = run(['index'], colorEnv(), tempDir);
     expect(out).not.toMatch(ANSI);
     expect(out).not.toContain('\r');

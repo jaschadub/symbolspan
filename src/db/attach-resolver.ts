@@ -280,7 +280,7 @@ export async function resolveAttachBackend(
   if (!coords) {
     return remember({
       ok: false, reason: 'no-coords',
-      detail: 'No shared-instance coordinates on this machine — run `spannercg setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni).',
+      detail: 'No shared-instance coordinates on this machine — run `symbolspan setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).',
     });
   }
 
@@ -302,7 +302,7 @@ export async function resolveAttachBackend(
     return remember({
       ok: false, reason: 'repo-not-registered',
       detail: `"${repoId}" is not indexed on the shared instance (${instanceLabel}). ` +
-        `A platform writer onboards it with \`spannercg index\`; until then use your local tools here.`,
+        `A platform writer onboards it with \`symbolspan index\`; until then use your local tools here.`,
     });
   }
 

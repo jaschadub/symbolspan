@@ -254,8 +254,8 @@ export class FileLock {
         // Treat locks older than the timeout as stale, regardless of PID
         if (lockAge < FileLock.STALE_TIMEOUT_MS && !isNaN(pid) && this.isProcessAlive(pid)) {
           throw new Error(
-            `SpannerCG database is locked by another process (PID ${pid}). ` +
-            `If this is stale, run 'spannercg unlock' or delete ${this.lockPath}`
+            `Symbolspan database is locked by another process (PID ${pid}). ` +
+            `If this is stale, run 'symbolspan unlock' or delete ${this.lockPath}`
           );
         }
 
@@ -278,8 +278,8 @@ export class FileLock {
       if (err.code === 'EEXIST') {
         // Race condition: another process grabbed the lock between our check and write
         throw new Error(
-          'SpannerCG database is locked by another process. ' +
-          `If this is stale, run 'spannercg unlock' or delete ${this.lockPath}`
+          'Symbolspan database is locked by another process. ' +
+          `If this is stale, run 'symbolspan unlock' or delete ${this.lockPath}`
         );
       }
       throw err;

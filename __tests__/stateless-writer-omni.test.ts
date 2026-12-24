@@ -244,6 +244,11 @@ describeOmni('level 2: stateless incremental sync (integration)', () => {
       const remote = await store.dumpGraphForVerification();
       expect(remote.nodes).toEqual(freshNodes);
       expect(remote.edges).toEqual(freshEdges);
+
+      // The saved totals describe the whole repo, not the part that was pulled.
+      const stamped = JSON.parse((await store.getMetadata('agg_graph_stats'))!);
+      expect(stamped).toMatchObject({ nodeCount: freshNodes.length, edgeCount: freshEdges.length, fileCount: 3 });
+      expect(JSON.parse((await store.getMetadata('agg_file_order'))!)).toEqual(['b.ts', 'a.ts', 'd.ts']);
     } finally {
       await store?.dropDatabase().catch(() => undefined);
       await store?.close().catch(() => undefined);

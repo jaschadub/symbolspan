@@ -1,0 +1,81 @@
+# Use of this source code is governed by an MIT-style
+# license that can be found in the LICENSE file or at
+# https://opensource.org/licenses/MIT.
+
+# Kept apart from ci.yml so that merging upstream changes never conflicts.
+name: YugabyteDB
+
+on:
+  push:
+    branches: [main, yugabyte-backend]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yugabyte-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: YugabyteDB Integration (${{ matrix.nodes }} node${{ matrix.nodes > 1 && 's' || '' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        nodes: [1, 3]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies & build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Start YugabyteDB
+        run: bash scripts/ci/yugabyte-start.sh 2025.2.9.1-b3 ${{ matrix.nodes }}
+
+      - name: Run the YugabyteDB and retargeted Omni suites
+        env:
+          SPANNERCG_YUGABYTE_ENDPOINT: ${{ matrix.nodes == 1 && 'localhost:5433' || 'localhost:5433,localhost:5434,localhost:5435' }}
+        run: |
+          npx vitest run -c vitest.yugabyte.config.ts \
+            --reporter=default --reporter=json --outputFile=yugabyte-results.json
+
+      - name: Check that every suite ran
+        run: node scripts/ci/yugabyte-gate.cjs yugabyte-results.json
+
+      - name: Keep reading and writing while a node is killed
+        if: matrix.nodes == 3
+        env:
+          SPANNERCG_YUGABYTE_ENDPOINT: localhost:5433,localhost:5434,localhost:5435
+          SPANNERCG_YUGABYTE_STOPPABLE_NODE: spannercg-yb3
+        run: npx vitest run -c vitest.yugabyte.config.ts __tests__/yugabyte/failover.test.ts
+
+      - name: Collect YugabyteDB logs on failure
+        if: failure()
+        run: |
+          for c in $(docker ps -a --filter name=spannercg-yb --format '{{.Names}}'); do
+            docker logs "$c" > "$c.log" 2>&1 || true
+            docker cp "$c:/root/var/logs" "$c-logs" || true
+          done
+
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yugabyte-diagnostics-${{ matrix.nodes }}
+          path: |
+            yugabyte-results.json
+            spannercg-yb*
+          if-no-files-found: ignore

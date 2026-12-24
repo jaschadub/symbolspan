@@ -148,7 +148,7 @@ describe('out-of-repo ephemeral scratch directory', () => {
     expect(fs.readdirSync(childTmp).filter((f) => f.startsWith('spannercg-scratch-'))).toEqual([]);
   }, 90_000);
 
-  it('attach-only clone with machine config refuses `spannercg sync` instead of silently becoming a writer', () => {
+  it('attach-only clone with machine config refuses `symbolspan sync` instead of silently becoming a writer', () => {
     const repoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-attach-sync-'));
     const xdgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-attach-xdg-'));
     cleanupDirs.push(repoDir, xdgDir);
@@ -185,7 +185,7 @@ describe('out-of-repo ephemeral scratch directory', () => {
       stderr = typeof e.stderr === 'string' ? e.stderr : (e.stderr?.toString('utf8') ?? '');
     }
     expect(exitCode).toBe(1);
-    expect(stderr).toMatch(/SpannerCG not initialized/i);
+    expect(stderr).toMatch(/Symbolspan not initialized/i);
     expect(fs.readdirSync(repoDir).sort()).toEqual(['a.ts', 'spannercg.json']);
   }, 60_000);
 

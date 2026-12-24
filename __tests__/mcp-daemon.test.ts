@@ -166,7 +166,7 @@ function readDaemonLog(root: string): string {
 }
 
 function countListeningLines(root: string): number {
-  return readDaemonLog(root).split('\n').filter((l) => l.includes('[SpannerCG daemon] Listening on')).length;
+  return readDaemonLog(root).split('\n').filter((l) => l.includes('[Symbolspan daemon] Listening on')).length;
 }
 
 function killTree(...procs: ChildProcessWithoutNullStreams[]): void {

@@ -1,8 +1,20 @@
-# SpannerCG
+<img src="https://raw.githubusercontent.com/jaschadub/symbolspan/main/assets/logo.png" alt="Symbolspan logo" width="96" height="96" />
 
-**One shared code graph for your whole team, served from Google Cloud Spanner.** The platform team indexes each repo once and publishes its graph to a shared Spanner instance. Every engineer's AI agent then reads that same graph: no local indexing, no per-repo setup. Ask how something works and get the exact source, the call paths, and the blast radius in one call, for repos you cloned and repos you never did. Local deployment on a single machine is also supported via [Spanner Omni](#run-locally-with-spanner-omni-instead-of-cloud-spanner).
+# Symbolspan
 
-<img src="https://raw.githubusercontent.com/cloudspannerecosystem/spannercg/main/assets/dashboard-repo-details.png" alt="SpannerCG dashboard showing every repo on the shared instance, with one repo's details expanded" width="900" />
+**One shared code graph for your whole team, on the database you choose: Google Cloud Spanner or YugabyteDB.** The platform team indexes each repo once and publishes its graph to one shared database. Every engineer's AI agent then reads that same graph: no local indexing, no per-repo setup. Ask how something works and get the exact source, the call paths, and the blast radius, for repos you cloned and repos you never did.
+
+| Database | Choose it when | Set up |
+|---|---|---|
+| **Google Cloud Spanner** | Your team is on Google Cloud and wants a managed service. | [Quick start](#get-started) |
+| **YugabyteDB** | You want to run it yourself, on any cloud or your own machines, with no Google Cloud account. | [Use YugabyteDB](#use-yugabytedb-instead-of-spanner) |
+| **Spanner Omni** | You want Spanner on one machine, for trying it out or working locally. | [Run locally](#run-locally-with-spanner-omni-instead-of-cloud-spanner) |
+
+The commands and agent tools are the same on all three.
+
+Symbolspan is [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) with a choice of database. Spanner support is unchanged and follows upstream. The command is `symbolspan`, and `spannercg` still works as an alias. Settings, config paths and agent tool names keep the `spannercg` name, so existing setups keep working and upstream changes merge cleanly.
+
+<img src="assets/dashboard-repo-details.png" alt="Symbolspan dashboard showing every repo on the shared instance, with one repo's details expanded" width="900" />
 
 ## Table of contents
 
@@ -14,18 +26,19 @@
   - [Onboard repos as the platform team](#onboard-repos-as-the-platform-team)
   - [Configure your agents](#configure-your-agents)
   - [Run locally with Spanner Omni instead of Cloud Spanner](#run-locally-with-spanner-omni-instead-of-cloud-spanner)
+  - [Use YugabyteDB instead of Spanner](#use-yugabytedb-instead-of-spanner)
 - [Documentation](#documentation)
 - [Language support](#language-support)
 - [License](#license)
 
 ## The two roles
 
-SpannerCG serves one shared code graph to a whole team. Which commands you run depends on which side of that graph you're on:
+Symbolspan serves one shared code graph to a whole team. Which commands you run depends on which side of that graph you're on:
 
 | | Platform team: runs the graph | Individual engineer: uses the graph |
 |---|---|---|
 | **Goal** | Onboard repos and keep their graphs fresh on the shared instance. | Get accurate answers in your agent about any onboarded repo. |
-| **One-time setup** | `spannercg setup` provisions or verifies the instance. | Install the SpannerCG plugin (or run `spannercg connect`) to connect to your team's instance. |
+| **One-time setup** | `symbolspan setup` provisions or verifies the instance. | Install the Symbolspan plugin (or run `symbolspan connect`) to connect to your team's instance. |
 | **Per repo** | `census`, then `index` to publish; `sync` to keep fresh. | Nothing. Open the repo; your agent attaches automatically. |
 | **Indexing** | Yes, with a SCIP artifact for compiler-verified references. | Never. Reads the published graph. |
 | **What's committed** | A small `spannercg.json`: the repo ID and exclude patterns, never cloud coordinates. | Nothing. You clone what the platform team set up. |
@@ -33,35 +46,63 @@ SpannerCG serves one shared code graph to a whole team. Which commands you run d
 
 ## Get started
 
-Every step is one command plus what you should see. SpannerCG runs on Node.js 22.16 or later.
+Every step is one command plus what you should see. The steps below use Google Cloud Spanner; on YugabyteDB, install the CLI and then follow [Use YugabyteDB instead of Spanner](#use-yugabytedb-instead-of-spanner). Symbolspan runs on Node.js 22.16 or later.
 
 ### Install as an agent plugin (recommended for engineers)
 
-If your platform team already runs a shared SpannerCG instance, install SpannerCG directly as a plugin in **Antigravity**, **Claude Code**, or **Codex**:
+If your platform team already runs a shared instance, on Spanner or YugabyteDB, install the Symbolspan plugin in your agent:
 
 - **Antigravity:**
 
   ```bash
-  agy plugin install https://github.com/cloudspannerecosystem/spannercg/plugin
+  agy plugin install https://github.com/jaschadub/symbolspan/plugin
   ```
 
 - **Claude Code:**
 
   ```bash
-  claude plugin marketplace add cloudspannerecosystem/spannercg
-  claude plugin install spannercg@spannercg
+  claude plugin marketplace add jaschadub/symbolspan
+  claude plugin install symbolspan@symbolspan
   ```
 
 - **Codex:**
 
   ```bash
-  codex plugin marketplace add cloudspannerecosystem/spannercg
-  codex plugin add spannercg@spannercg
+  codex plugin marketplace add jaschadub/symbolspan
+  codex plugin add symbolspan@symbolspan
   ```
 
-After installing, open your agent and ask it to **"Set up SpannerCG"** (or invoke `/spannercg-setup` in Antigravity or `/spannercg:spannercg-setup` in Claude Code) to verify Google Cloud credentials and connect to your team's Spanner instance. You can also run `npx -y @google-cloud/spannercg connect` once in your terminal (recommended in sandboxed environments like Codex). SpannerCG hot-reloads `~/.config/spannercg/config.json` automatically — no restart required.
+- **Cursor, now called Grok Build.** In its terminal agent:
 
-For Claude Code tool permissions and team-wide automatic repo setup, see [Use SpannerCG with your AI agent](using-spannercg.md#install-as-an-agent-plugin-recommended).
+  ```bash
+  grok plugin install jaschadub/symbolspan#plugin
+  ```
+
+  In the desktop app, copy the plugin into its local plugin folder, then run **Developer: Reload Window**:
+
+  ```bash
+  git clone --depth 1 https://github.com/jaschadub/symbolspan
+  mkdir -p ~/.cursor/plugins/local && cp -r symbolspan/plugin ~/.cursor/plugins/local/symbolspan
+  ```
+
+  On Teams and Enterprise plans, an admin can instead add this repository once for everyone, under **Dashboard → Plugins & MCPs → New marketplace → Import from a repository**.
+
+- **Pi:**
+
+  ```bash
+  pi install npm:symbolspan
+  ```
+
+After installing, ask your agent to **"Set up Symbolspan"** (or invoke `/symbolspan-setup` in Antigravity, `/symbolspan:symbolspan-setup` in Claude Code, or `/skill:symbolspan-setup` in Pi). It asks whether your team uses Google Spanner or YugabyteDB and connects this machine. In sandboxed environments like Codex, run one of these once in your own terminal instead:
+
+```bash
+npx -y symbolspan connect                                             # Google Spanner
+npx -y symbolspan setup --backend yugabyte --endpoint '<ENDPOINT>'    # YugabyteDB
+```
+
+The MCP server picks up the saved connection by itself; no restart is needed.
+
+For tool permissions, team-wide automatic setup, and what the plugin contains, see [Use Symbolspan with your AI agent](using-spannercg.md#install-as-an-agent-plugin-recommended).
 
 **Using other coding agents, or onboarding repos as the platform team?** Use the CLI installation below instead.
 
@@ -86,13 +127,15 @@ Platform teams onboarding repositories (`setup`, `census`, `index`, `sync`) — 
 2. Install the CLI:
 
    ```bash
-   npm i -g @google-cloud/spannercg
+   npm i -g symbolspan
    ```
+
+   If you have upstream's `@google-cloud/spannercg`, uninstall it first: both provide the `spannercg` command, and only `symbolspan` supports YugabyteDB. The `symbolspan` command needs version 0.1.20 or later; 0.1.19 has it only as `spannercg`.
 
 3. Confirm that it resolves:
 
    ```bash
-   spannercg --version
+   symbolspan --version
    ```
 
 ### Connect as an individual engineer
@@ -103,7 +146,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
 
    ```bash
    gcloud auth application-default login
-   spannercg connect
+   symbolspan connect
    ```
 
    The output is similar to the following. Your answers follow the `│` marks:
@@ -126,7 +169,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
    ●  Connected — 12 repositories are served from this instance.
    ●  Saved to ~/.config/spannercg/config.json. Repos that commit a "repoId" now attach automatically.
    │
-   ◆  Add the spannercg server to your coding agents now?
+   ◆  Add the symbolspan server to your coding agents now?
    │  Yes
    │
    └  Done — open any onboarded repo in your agent and just ask.
@@ -141,7 +184,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
 3. Ask about repos you haven't cloned. List what the instance serves:
 
    ```bash
-   spannercg repos
+   symbolspan repos
    ```
 
    The output is similar to the following:
@@ -160,21 +203,21 @@ Your platform team has onboarded the repos. Your whole setup is one command.
 
    You get the same kind of answer, for a repo you never checked out. If your agent uses its generic tools instead, say "use spannercg" once.
 
-**Note:** That's the whole engineer setup. For agent configuration details, questions across repos, code search in the dashboard, and troubleshooting, see the detailed guide: [Use SpannerCG with your AI agent](using-spannercg.md).
+**Note:** That's the whole engineer setup. For agent configuration details, questions across repos, code search in the dashboard, and troubleshooting, see the detailed guide: [Use Symbolspan with your AI agent](using-spannercg.md).
 
 ### Onboard repos as the platform team
 
-1. Provision the shared instance once. SpannerCG runs on a Spanner Enterprise edition instance that autoscales between 1 and 3 nodes (to provision the instance, catalog database, IAM, keyless CI, and an optional scheduled sync job with Terraform instead, see [Deploy SpannerCG with Terraform](terraform/README.md)):
+1. Provision the shared instance once. Symbolspan runs on a Spanner Enterprise edition instance that autoscales between 1 and 3 nodes (to provision the instance, catalog database, IAM, keyless CI, and an optional scheduled sync job with Terraform instead, see [Deploy Symbolspan with Terraform](terraform/README.md)):
 
    ```bash
    gcloud auth application-default login
-   spannercg setup
+   symbolspan setup
    ```
 
    The output is similar to the following. Your answers follow the `│` marks:
 
    ```
-   ┌  spannercg setup
+   ┌  symbolspan setup
    │
    ◆  What do you want to do?
    │  Provision or manage the shared instance
@@ -199,14 +242,14 @@ Your platform team has onboarded the repos. Your whole setup is one command.
    │
    ◆  Configuration complete — Saved to ~/.config/spannercg/config.json
    │
-   └  Ready. Onboard a repo:  cd <repo> && spannercg census  then  spannercg index --scip <artifact>
+   └  Ready. Onboard a repo:  cd <repo> && symbolspan census  then  symbolspan index --scip <artifact>
    ```
 
 2. Scope the corpus before you index. `census` classifies the repo's files and excludes the test fixtures that would degrade answer accuracy:
 
    ```bash
    cd your-project
-   spannercg census
+   symbolspan census
    ```
 
    The output is similar to the following:
@@ -234,7 +277,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
 3. Build the graph and publish it. Use [SCIP](https://github.com/scip-code/scip) indexes from your CI build; they make symbol references compiler-exact. Pass one `--scip` per compiler toolchain:
 
    ```bash
-   spannercg index --scip ci-artifacts/scip-java.scip --scip ci-artifacts/scip-python.scip
+   symbolspan index --scip ci-artifacts/scip-java.scip --scip ci-artifacts/scip-python.scip
    ```
 
    The output is similar to the following:
@@ -259,7 +302,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
    └  Done
    ```
 
-   **Note:** `spannercg index` also works without `--scip`; symbol references then resolve by best-effort name matching until you add an artifact. To produce the artifacts, see [SCIP build recipes](docs/examples/scip-build-recipes/README.md).
+   **Note:** `symbolspan index` also works without `--scip`; symbol references then resolve by best-effort name matching until you add an artifact. To produce the artifacts, see [SCIP build recipes](docs/examples/scip-build-recipes/README.md).
 
 4. Commit the repo ID that `index` wrote. The committed ID is how engineers get access: when they ask questions in a clone, their coding agent reads it to find the repo's knowledge on the shared instance. The file carries only the repo's name and your corpus settings, never a project, instance, or database name:
 
@@ -272,7 +315,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
 5. Keep it fresh. After changes merge, sync transfers only the changed files:
 
    ```bash
-   spannercg sync
+   symbolspan sync
    ```
 
    The output is similar to the following:
@@ -290,7 +333,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
 6. See the instance. List what's indexed:
 
    ```bash
-   spannercg repos
+   symbolspan repos
    ```
 
    The output is similar to the following:
@@ -306,17 +349,17 @@ Your platform team has onboarded the repos. Your whole setup is one command.
    To watch it live instead, start the dashboard:
 
    ```bash
-   spannercg status --dashboard
+   symbolspan status --dashboard
    ```
 
-   The output is `SpannerCG status dashboard is live at http://127.0.0.1:7317/`. The page refreshes itself:
+   The output is `Symbolspan status dashboard is live at http://127.0.0.1:7317/`. The page refreshes itself:
 
-   <img src="https://raw.githubusercontent.com/cloudspannerecosystem/spannercg/main/assets/dashboard.png" alt="SpannerCG status dashboard" width="880" />
+   <img src="assets/dashboard.png" alt="Symbolspan status dashboard" width="880" />
 
 7. Remove a repo when its graph is no longer needed:
 
    ```bash
-   spannercg drop-repo acme/payments-service
+   symbolspan drop-repo acme/payments-service
    ```
 
    The command shows what it will delete and asks you to type the repo ID to confirm. Pass `--yes` in scripts. The output is similar to the following:
@@ -342,17 +385,17 @@ Your platform team has onboarded the repos. Your whole setup is one command.
    │
    ◆  Kept your corpus settings (1 exclude pattern) — a re-index will use them.
    │
-   └  Re-index anytime:  spannercg index
+   └  Re-index anytime:  symbolspan index
    ```
 
 **Note:** These six steps cover one repo's happy path. For syncing from CI, dropping and re-adding repos, monitoring, and troubleshooting, see the detailed guide: [Manage repos on the shared instance](repo-management.md).
 
 ### Configure your agents
 
-`spannercg connect` offers this step at the end. To run it separately:
+`symbolspan connect` offers this step at the end. To run it separately:
 
 ```bash
-spannercg install
+symbolspan install
 ```
 
 The installer lists the detected agents — Claude Code, Cursor, Codex CLI, opencode, Hermes Agent, Gemini CLI, Antigravity, and Kiro — and marks each one configured. Restart your agent session afterward; agents read MCP configuration at session start.
@@ -362,14 +405,14 @@ To confirm that it works, ask your agent a "how does X work?" question and check
 To remove the server from every agent it was installed into:
 
 ```bash
-spannercg uninstall
+symbolspan uninstall
 ```
 
-Project graphs and your machine configuration are left untouched. To remove the CLI itself, run `npm uninstall -g @google-cloud/spannercg`.
+Project graphs and your machine configuration are left untouched. To remove the CLI itself, run `npm uninstall -g symbolspan`.
 
 ### Run locally with Spanner Omni instead of Cloud Spanner
 
-To run SpannerCG entirely on your own machine without a Google Cloud project, `gcloud`, or ADC credentials, use **Spanner Omni** in Docker (see the [Spanner Omni setup guide](https://docs.cloud.google.com/spanner-omni/setup) and [editions and licensing overview](https://docs.cloud.google.com/spanner-omni/editions-overview)). Spanner Omni mode is intended for local single-machine experimentation and development; for shared team or enterprise production deployments, use Google Cloud Spanner:
+To run Symbolspan entirely on your own machine without a Google Cloud project, `gcloud`, or ADC credentials, use **Spanner Omni** in Docker (see the [Spanner Omni setup guide](https://docs.cloud.google.com/spanner-omni/setup) and [editions and licensing overview](https://docs.cloud.google.com/spanner-omni/editions-overview)). Spanner Omni mode is intended for local single-machine experimentation and development; for shared team or enterprise production deployments, use Google Cloud Spanner:
 
 1. Start the local Spanner Omni container with `--network host`, `--cpus=4`, and a named Docker volume (`-v spannercg-omni:/spanner`) so your catalog and graph databases persist across container restarts:
 
@@ -383,38 +426,116 @@ To run SpannerCG entirely on your own machine without a Google Cloud project, `g
    - **macOS:** See the [Spanner Omni setup documentation](https://docs.cloud.google.com/spanner-omni/setup). If you run the container under Docker Desktop, host networking (opt-in, Docker Desktop 4.34+: **Settings -> Resources -> Network -> Enable host networking**) is required.
    - **CPU & memory sizing:** The example above uses `--cpus=4` (Spanner Omni recommends 4 GB of RAM per vCPU, or 16 GB at `--cpus=4`; use `--cpus=2` on memory-constrained workstations). For edition and licensing details, see the [Spanner Omni editions overview](https://docs.cloud.google.com/spanner-omni/editions-overview).
 
-2. Configure this machine for local Spanner Omni (or run `spannercg setup` interactively and choose **Use local Spanner Omni**):
+2. Configure this machine for local Spanner Omni (or run `symbolspan setup` interactively and choose **Use local Spanner Omni**):
 
    ```bash
    # Default local Spanner Omni gRPC port (localhost:15000)
-   spannercg setup --backend omni
+   symbolspan setup --backend omni
 
    # Or specify a custom local loopback port (for example, localhost:15001)
-   spannercg setup --backend omni --endpoint localhost:15001
+   symbolspan setup --backend omni --endpoint localhost:15001
    ```
 
-   `setup` verifies that the target endpoint is healthy (`SERVING`), bootstraps the local `codegraph-registry` catalog database, saves `{ "backend": "omni", "endpoint": "localhost:15000", "registryDatabase": "codegraph-registry" }` (or your custom `--endpoint`) to `~/.config/spannercg/config.json`, and offers to wire MCP into your local coding agents. To switch an already-configured machine to a different local port later, pass `--reconfigure` (for example, `spannercg setup --backend omni --endpoint localhost:15001 --reconfigure`).
+   `setup` verifies that the target endpoint is healthy (`SERVING`), bootstraps the local `codegraph-registry` catalog database, saves `{ "backend": "omni", "endpoint": "localhost:15000", "registryDatabase": "codegraph-registry" }` (or your custom `--endpoint`) to `~/.config/spannercg/config.json`, and offers to wire MCP into your local coding agents. To switch an already-configured machine to a different local port later, pass `--reconfigure` (for example, `symbolspan setup --backend omni --endpoint localhost:15001 --reconfigure`).
 
 3. Index and manage repositories locally on your machine:
 
    ```bash
    cd your-project
-   spannercg census
-   spannercg index --store-source
+   symbolspan census
+   symbolspan index --store-source
    ```
 
-   From then on, `spannercg sync`, `spannercg repos`, `spannercg status --dashboard`, `spannercg drop-repo`, and `spannercg_explore` in your coding agent all work against `omni @ localhost:15000`.
-   - **Note on `drop-repo` with Spanner Omni:** Because Spanner Omni executes `DropDatabase` lazily in the background, `spannercg drop-repo` verifies that the wiped database is clean and retains an empty database shell (`graph: verified clean (<db> — empty database shell kept for re-index on Omni)`) so an immediate `spannercg index` on the same repo can re-index cleanly without racing a background drop.
-   - **Note for SpannerCG contributors:** Running the `*-omni.test.ts` integration suites against a local container (`SPANNERCG_OMNI_ENDPOINT=127.0.0.1:15000`) creates and drops only run-scoped temporary databases (`cg-*`) in `afterAll`, leaving your local `codegraph-registry` and indexed repos untouched.
+   From then on, `symbolspan sync`, `symbolspan repos`, `symbolspan status --dashboard`, `symbolspan drop-repo`, and `spannercg_explore` in your coding agent all work against `omni @ localhost:15000`.
+   - **Note on `drop-repo` with Spanner Omni:** Because Spanner Omni executes `DropDatabase` lazily in the background, `symbolspan drop-repo` verifies that the wiped database is clean and retains an empty database shell (`graph: verified clean (<db> — empty database shell kept for re-index on Omni)`) so an immediate `symbolspan index` on the same repo can re-index cleanly without racing a background drop.
+   - **Note for Symbolspan contributors:** Running the `*-omni.test.ts` integration suites against a local container (`SPANNERCG_OMNI_ENDPOINT=127.0.0.1:15000`) creates and drops only run-scoped temporary databases (`cg-*`) in `afterAll`, leaving your local `codegraph-registry` and indexed repos untouched.
+
+### Use YugabyteDB instead of Spanner
+
+Symbolspan can keep the shared graph in [YugabyteDB](https://github.com/yugabyte/yugabyte-db) through its PostgreSQL-compatible YSQL API. No Google Cloud project or credentials are involved. Tested with YugabyteDB 2025.2 (PostgreSQL 15); earlier versions are not supported.
+
+1. Have a cluster. For a local one:
+
+   ```bash
+   docker run -d --name spannercg-yugabyte --hostname yugabyte -p 127.0.0.1:5433:5433 -v spannercg-yugabyte:/root/var \
+     yugabytedb/yugabyte:2025.2.9.1-b3 bin/yugabyted start --background=false --callhome=false \
+     --tserver_flags=yb_enable_read_committed_isolation=true
+   ```
+
+   **Pass `--callhome=false` on every node you start with `yugabyted`**, here and in production. Otherwise its usage report opens a connection to every database every 15 minutes and keeps it. Each repo is a database, so at a few hundred repos no connections are left for anyone else.
+
+2. Point this machine at it (or choose **Use a YugabyteDB cluster** in `symbolspan setup`):
+
+   ```bash
+   symbolspan setup --backend yugabyte                          # localhost:5433, user yugabyte
+   symbolspan setup --backend yugabyte \
+     --endpoint 'postgresql://cg_writer@yb1.example.com:5433,yb2.example.com:5433,yb3.example.com:5433?sslrootcert=/etc/ssl/yb-ca.crt'
+   ```
+
+   `setup` creates the `codegraph-registry` catalog database if it is missing and saves the endpoint to `~/.config/spannercg/config.json`.
+
+   On an engineer's machine, run the same command with a read-only user (see **Privileges** below). `symbolspan connect` is for Cloud Spanner only.
+
+3. Add the server to your coding agents with `symbolspan install`.
+
+4. Use every other command as usual: `symbolspan index --store-source`, `sync`, `status`, `drop-repo`, and `spannercg_explore` in your agent.
+
+**Clusters.** List several nodes in the endpoint, separated by commas. Connections are spread over them, and when a node fails the work moves to the others: reads and unfinished transactions are repeated, and a node that stops responding is given up after about 20 seconds. With only one node listed, or behind a load balancer, the same retries apply but there is nowhere else to go until that address answers again. The cluster itself needs a replication factor of 3 to survive losing a node.
+
+**Passwords** are never accepted in the endpoint or saved. Set `SPANNERCG_YUGABYTE_PASSWORD` or `PGPASSWORD`, or use `~/.pgpass`.
+
+**TLS** is off for loopback addresses and `sslmode=verify-full` everywhere else. Override it in the endpoint with `sslmode=disable`, `require`, `verify-ca` or `verify-full`, and name a private CA with `sslrootcert`.
+
+**Privileges.** Each repo gets its own database, so the user that runs `index` needs `CREATEDB`. Engineers need only `CONNECT`, and `SELECT` on the tables. To let `cg_reader` read every repo, including ones added later:
+
+```sql
+CREATE ROLE cg_reader LOGIN PASSWORD '...';
+GRANT pg_read_all_data TO cg_reader;
+```
+
+**CI.** Set these instead of running `setup`, then run `symbolspan sync --store-source` after each merge:
+
+```bash
+export SPANNERCG_SPANNER_BACKEND=yugabyte
+export SPANNERCG_SPANNER_ENDPOINT='postgresql://cg_writer@yb1.example.com:5433,yb2.example.com:5433'
+export SPANNERCG_YUGABYTE_PASSWORD=...   # from your CI's secret store
+```
+
+**Differences from Spanner:**
+
+- A NUL character or an unpaired surrogate in source text is stored as `U+FFFD`, because PostgreSQL text cannot hold them.
+- Job history older than 90 days is removed when a writer opens the catalog, not by a background policy.
+- The Terraform template covers Google Cloud only.
+
+**Sizing.** Each repo is its own database, so the number of repos matters as well as their size. These are measurements from one 3-node cluster holding 353 small and medium repos, so leave headroom:
+
+| Resource | Plan for |
+|---|---|
+| Master memory (`--memory_limit_hard_bytes` in `--master_flags`) | About 2 MB per repo, on top of 256 MB. Uploads stall when it runs out. |
+| Tablet server memory (`--memory_limit_hard_bytes` in `--tserver_flags`) | 1 GB for every 145 repos. YugabyteDB refuses new tables beyond that. |
+| Disk | About 40 MB per repo on each node, mostly write-ahead log. Large repos need more. |
+
+[How the backend is tested](docs/yugabytedb-testing.md) has the full results, and lists what has not been tested.
+
+**Large repositories.** The largest one tested is the Linux kernel (72,571 files, 2.1M symbols, 6.7M relationships) on a 3-node cluster sharing one 4-core machine: 28 minutes for the first upload, and 6 seconds to publish a one-file change. By default every new process downloads all symbols to build an exact search index, which took 77 seconds and 1.4 GB of memory for that repository. Set `SPANNERCG_NO_SEARCH_SHIM=1` to search in the database instead (4 seconds); results may be ranked slightly differently.
+
+| Variable | Purpose |
+|---|---|
+| `SPANNERCG_YUGABYTE_POOL_SIZE` | Connections per database and process (default 8). |
+| `SPANNERCG_BATCHWRITE_CONCURRENCY` | Batches uploaded at the same time (default 4 on YugabyteDB, at most 32). |
+| `SPANNERCG_YUGABYTE_COLOCATION=off` | Give each table its own tablets in databases created from now on, for repos too big for one tablet. |
+
+**Testing.** [How the YugabyteDB backend is tested](docs/yugabytedb-testing.md) has the results so far, what is untested, and how to run the tests.
 
 ## Documentation
 
 The quick start above covers the main path. The guides cover the rest:
 
 - [Manage repos on the shared instance](repo-management.md): onboarding many repos, syncing from CI, dropping and re-adding a repo, the live dashboard, and troubleshooting. For the platform team.
-- [Use SpannerCG with your AI agent](using-spannercg.md): agent configuration, questions across repos, code search in the dashboard, and troubleshooting. For every engineer.
+- [Use Symbolspan with your AI agent](using-spannercg.md): agent configuration, questions across repos, code search in the dashboard, and troubleshooting. For every engineer.
 - [SCIP build recipes](docs/examples/scip-build-recipes/README.md): how to build compiler-exact index artifacts in CI for each language.
-- [Deploy SpannerCG with Terraform](terraform/README.md): Infrastructure as Code for the shared Enterprise instance, catalog database, optional pre-created repo databases, IAM, keyless CI (Workload Identity Federation), and an optional Cloud Run + Cloud Scheduler sync job. For the platform team.
+- [How the YugabyteDB backend is tested](docs/yugabytedb-testing.md): test suites, failure and scale results, known gaps, and how to run it all. For contributors and anyone evaluating it.
+- [Deploy Symbolspan with Terraform](terraform/README.md): Infrastructure as Code for the shared Enterprise instance, catalog database, optional pre-created repo databases, IAM, keyless CI (Workload Identity Federation), and an optional Cloud Run + Cloud Scheduler sync job. For the platform team.
 
 ## Language support
 
@@ -424,13 +545,13 @@ TypeScript · JavaScript · ArkTS · Python · Go · Rust · Java · C# · VB.NE
 
 Compiler-verified accuracy through `--scip` is available for TypeScript/JavaScript, Python, Java, Kotlin, C#, Go, Rust, Ruby, and C/C++. Every other language indexes with best-effort reference resolution.
 
-Multi-language repos index into one graph across all their languages. Pass a separate SCIP artifact per language, such as `spannercg index --scip scip-java.scip --scip scip-python.scip`, so each language gets compiler-verified accuracy.
+Multi-language repos index into one graph across all their languages. Pass a separate SCIP artifact per language, such as `symbolspan index --scip scip-java.scip --scip scip-python.scip`, so each language gets compiler-verified accuracy.
 
 ## License
 
 Licensed under the [MIT License](LICENSE).
 
-SpannerCG is based on and derived from [CodeGraph](https://github.com/colbymchenry/codegraph) by Colby Mchenry, originally released under the MIT License. Both copyright notices are preserved in [LICENSE](LICENSE).
+Symbolspan is based on and derived from [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) by Google LLC, which is based on and derived from [CodeGraph](https://github.com/colbymchenry/codegraph) by Colby Mchenry, originally released under the MIT License. All copyright notices are preserved in [LICENSE](LICENSE).
 
 ## Security & Terms
 

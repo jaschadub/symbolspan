@@ -1,0 +1,16 @@
+{
+  "name": "symbolspan",
+  "owner": {
+    "name": "The Symbolspan Authors"
+  },
+  "metadata": {
+    "description": "Shared code intelligence and knowledge graph served from Google Spanner or YugabyteDB."
+  },
+  "plugins": [
+    {
+      "name": "symbolspan",
+      "source": "plugin",
+      "description": "Shared code graph on Google Spanner or YugabyteDB: verbatim source, call paths, and blast radius in one call."
+    }
+  ]
+}

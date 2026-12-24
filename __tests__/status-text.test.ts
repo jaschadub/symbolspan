@@ -108,8 +108,8 @@ describe('renderInstanceStatus', () => {
     // One streamlined Explore block: repo detail, portal, terminal Q&A —
     // with a REAL repo name substituted (largest repo when no cwd match).
     expect(out).toContain('Explore:');
-    expect(out).toContain('spannercg status --repo acme/');
-    expect(out).toContain('spannercg status --dashboard');
+    expect(out).toContain('symbolspan status --repo acme/');
+    expect(out).toContain('symbolspan status --dashboard');
     expect(out).toContain('code search & call-graph exploration');
     expect(out).toContain('--repo acme/'); // no <name> placeholder when repos exist
   });
@@ -117,8 +117,8 @@ describe('renderInstanceStatus', () => {
   it('substitutes the caller-supplied example repo into the Explore commands', async () => {
     const data = await buildPortalData(sources());
     const out = renderInstanceStatus(data, { exampleRepo: 'acme/valkey' });
-    expect(out).toContain('spannercg status --repo acme/valkey');
-    expect(out).toContain('spannercg explore "<symbols>" --repo acme/valkey');
+    expect(out).toContain('symbolspan status --repo acme/valkey');
+    expect(out).toContain('symbolspan explore "<symbols>" --repo acme/valkey');
   });
 
   it('appends the local-directory bridge note when given', async () => {
@@ -131,7 +131,7 @@ describe('renderInstanceStatus', () => {
     const data = await buildPortalData(sources({ listRepos: async () => [] }));
     const out = renderInstanceStatus(data);
     expect(out).toContain('No repos are indexed on this instance yet');
-    expect(out).toContain('spannercg index');
+    expect(out).toContain('symbolspan index');
   });
 
   it('survives an unreachable graph db (sample null) without throwing', async () => {

@@ -1,6 +1,6 @@
 # Manage repos on the shared instance
 
-This guide is for the platform team that operates the shared SpannerCG instance. It covers the lifecycle of an indexed repo: onboarding, syncing, monitoring, and removal.
+This guide is for the platform team that operates the shared Symbolspan instance. It covers the lifecycle of an indexed repo: onboarding, syncing, monitoring, and removal.
 
 If you haven't created an instance or indexed your first repo yet, complete the [quick start](README.md#get-started) first.
 
@@ -20,7 +20,8 @@ If you haven't created an instance or indexed your first repo yet, complete the 
 
 ## Prerequisites
 
-- You completed the [quick start](README.md#get-started): the shared instance exists, and this machine is configured through `spannercg setup`.
+- You completed the [quick start](README.md#get-started): the shared instance exists, and this machine is configured through `symbolspan setup`.
+- On YugabyteDB: this machine is set up as in [Use YugabyteDB instead of Spanner](README.md#use-yugabytedb-instead-of-spanner), with a user that has `CREATEDB`. The two Google Cloud items below don't apply.
 - You are signed in to Google Cloud: `gcloud auth application-default login`.
 - Your account has the `roles/spanner.databaseUser` role on the instance. Creating new databases also requires `roles/spanner.databaseAdmin`.
 
@@ -30,10 +31,10 @@ These terms appear throughout the command output:
 
 | Term | Meaning |
 |---|---|
-| Shared instance | The one Spanner instance that serves your whole team. |
-| Machine config | The connection settings that `spannercg setup` or `spannercg connect` saves on each machine. This is the only place cloud coordinates (project, instance, catalog database) live. Every command reads them from here, or from `SPANNERCG_*` environment variables in CI. |
+| Shared instance | The one Spanner instance, or YugabyteDB cluster, that serves your whole team. |
+| Machine config | The connection settings that `symbolspan setup` or `symbolspan connect` saves on each machine. This is the only place cloud coordinates (project, instance, catalog database) live. Every command reads them from here, or from `SPANNERCG_*` environment variables in CI. |
 | Graph database | Each indexed repo gets one database on the instance. The name is `cg-` plus the repo ID: repo `acme/payments-service` gets database `cg-acme-payments-service`. |
-| Catalog | One small database on the instance that lists every indexed repo and where its graph database lives. `spannercg status` and `spannercg repos` read it. Some command output calls its records the registry. |
+| Catalog | One small database on the instance that lists every indexed repo and where its graph database lives. `symbolspan status` and `symbolspan repos` read it. Some command output calls its records the registry. |
 | `spannercg.json` | A small file committed in each repo. It carries only the repo's identity (`repoId`) and your exclude patterns — never a project, instance, or database name. |
 
 ## Onboard repos
@@ -43,13 +44,13 @@ To onboard a repo, run the following commands from its checkout:
 1. Analyze the repo and apply the recommended exclude patterns:
 
    ```bash
-   spannercg census
+   symbolspan census
    ```
 
 2. Build the graph and publish it to the instance:
 
    ```bash
-   spannercg index --scip SCIP_FILE
+   symbolspan index --scip SCIP_FILE
    ```
 
    Replace `SCIP_FILE` with the path to a [SCIP](https://github.com/sourcegraph/scip) index from your CI build. Repeat `--scip` once per compiler toolchain; a mixed Java and Python repo passes two. The flag also accepts a directory that holds all the artifacts. To build them, see [SCIP build recipes](docs/examples/scip-build-recipes/README.md).
@@ -64,25 +65,25 @@ Repeat these steps for each repo. All repos share the one instance, and engineer
 
 **Note:** The repo ID defaults to the repo's git origin name, such as `acme/payments-service`, or to the folder name when there is no origin. `index` confirms it once and writes it to `spannercg.json`. Cloud coordinates are never written to the repo; every command reads them from the machine config.
 
-**Note:** `spannercg index` works without `--scip`, but symbol references then resolve by best-effort name matching instead of compiler-verified data. Answer quality may vary. For the full output of each onboarding command, see the [quick start](README.md#get-started).
+**Note:** `symbolspan index` works without `--scip`, but symbol references then resolve by best-effort name matching instead of compiler-verified data. Answer quality may vary. For the full output of each onboarding command, see the [quick start](README.md#get-started).
 
 ## View every repo in the dashboard
 
 The dashboard is the quickest way to inspect the instance. To start it, run the following command from any directory:
 
 ```bash
-spannercg status --dashboard
+symbolspan status --dashboard
 ```
 
-The output is `SpannerCG status dashboard is live at http://127.0.0.1:7317/`. Open that URL in a browser.
+The output is `Symbolspan status dashboard is live at http://127.0.0.1:7317/`. Open that URL in a browser. Type in the filter box to find a repo by name, or click a status to show only the repos in it.
 
-![SpannerCG dashboard showing every repo on the instance, with one repo's details expanded](assets/dashboard-repo-details.png)
+![Symbolspan dashboard showing every repo on the instance, with one repo's details expanded](assets/dashboard-repo-details.png)
 
 The page shows the whole instance and refreshes itself:
 
 - Instance totals: repos, nodes, edges, and files.
 - A summary row per repo: status, size, languages, indexed commit, and build age.
-- Expandable details per repo, matching `spannercg status --repo`: the graph database and indexed commit, the symbol and relationship breakdowns, the compiler-verified share, and the latest run. A `failed` run shows its error message, and an `indexing` repo's numbers advance as the build runs.
+- Expandable details per repo, matching `symbolspan status --repo`: the graph database and indexed commit, the symbol and relationship breakdowns, the compiler-verified share, and the latest run. A `failed` run shows its error message, and an `indexing` repo's numbers advance as the build runs.
 - A code search box for exploring any repo's code from the browser. For that workflow, see [Search code in the dashboard](using-spannercg.md#search-code-in-the-dashboard).
 
 Options:
@@ -95,13 +96,13 @@ Options:
 For scripts or a quick check without a browser, the same view is available as text. Run the following command from any directory:
 
 ```bash
-spannercg status
+symbolspan status
 ```
 
 The output is similar to the following:
 
 ```
-SpannerCG Status — shared instance
+Symbolspan Status — shared instance
 
 Instance:  spanner-code-knowledge   (project acme-prod)
 Catalog:   spannercg-reg
@@ -114,9 +115,9 @@ acme/checkout-web      healthy  802    9,311   30,542  91%       1d ago  9f8e7d6
 acme/inventory         healthy  463    5,120   15,894  88%       3d ago  55aa01b2  go
 
 Explore:
-  spannercg status --repo acme/payments-service                 one repo in detail
-  spannercg status --dashboard                                  interactive portal — code search & call-graph exploration (--html <file> writes a shareable page)
-  spannercg explore "<symbols>" --repo acme/payments-service    ask about the code from the terminal
+  symbolspan status --repo acme/payments-service                 one repo in detail
+  symbolspan status --dashboard                                  interactive portal — code search & call-graph exploration (--html <file> writes a shareable page)
+  symbolspan explore "<symbols>" --repo acme/payments-service    ask about the code from the terminal
 ```
 
 The `STATUS` column shows each repo's health:
@@ -128,18 +129,18 @@ The `STATUS` column shows each repo's health:
 | `stale` | The graph was built long ago. Sync the repo. |
 | `failed` | The last build failed. See [Troubleshoot repo management](#troubleshoot-repo-management). |
 | `never` | The repo is registered but no build has completed yet. |
-| `wedged` | A build stopped without finishing. Rerun `spannercg sync`. |
+| `wedged` | A build stopped without finishing. Rerun `symbolspan sync`. |
 
-For a compact list, run `spannercg repos`. Both commands accept `--json` for scripts and monitors.
+For a compact list, run `symbolspan repos`. Both commands accept `--json` for scripts and monitors.
 
-When you run `spannercg status` inside an onboarded checkout, the output adds a line that points at that repo's row. In a checkout that isn't onboarded yet, it points at `spannercg index` instead.
+When you run `symbolspan status` inside an onboarded checkout, the output adds a line that points at that repo's row. In a checkout that isn't onboarded yet, it points at `symbolspan index` instead.
 
 ## Inspect one repo
 
 To see one repo's details, run the following command:
 
 ```bash
-spannercg status --repo REPO_ID
+symbolspan status --repo REPO_ID
 ```
 
 Replace `REPO_ID` with the repo's ID or any unambiguous part of it. For example, `--repo payments` matches `acme/payments-service`. You don't need a checkout of the repo.
@@ -147,7 +148,7 @@ Replace `REPO_ID` with the repo's ID or any unambiguous part of it. For example,
 The output is similar to the following:
 
 ```
-SpannerCG Status — acme/payments-service
+Symbolspan Status — acme/payments-service
 
 Status:            healthy
 Built:             2h ago   (commit 6787b7c5)
@@ -193,7 +194,7 @@ Syncing updates a repo's graph after changes merge. Only the changed files trans
 2. Sync, passing SCIP artifacts for the same toolchains that you index with:
 
    ```bash
-   spannercg sync --scip SCIP_FILE
+   symbolspan sync --scip SCIP_FILE
    ```
 
    Replace `SCIP_FILE` with the latest artifact from your CI build. The artifact must be built from the same commit that you're syncing; an artifact left over from an earlier build describes older code.
@@ -218,10 +219,10 @@ Most teams run sync as a CI job on every merge to the main branch, so the graph 
 
 ```bash
 # CI job on merge: transfers only the delta, leaves nothing on the runner
-spannercg sync --scip SCIP_FILE
+symbolspan sync --scip SCIP_FILE
 ```
 
-First-time onboarding works from CI the same way: run `spannercg census --yes` to apply the recommended excludes without prompts, then `spannercg index --scip SCIP_FILE`. The runner needs no machine config: set the `SPANNERCG_SPANNER_*` and `SPANNERCG_REGISTRY_*` environment variables to point the job at the instance (env-pinned runs with no `.spannercg/` automatically run with `--no-local-state`, and you can pass `--no-local-state` explicitly on any configured machine to avoid leaving `.spannercg/` in the repo). See the [command reference](#command-reference).
+First-time onboarding works from CI the same way: run `symbolspan census --yes` to apply the recommended excludes without prompts, then `symbolspan index --scip SCIP_FILE`. The runner needs no machine config: set the `SPANNERCG_SPANNER_*` and `SPANNERCG_REGISTRY_*` environment variables to point the job at the instance (env-pinned runs with no `.spannercg/` automatically run with `--no-local-state`, and you can pass `--no-local-state` explicitly on any configured machine to avoid leaving `.spannercg/` in the repo). See the [command reference](#command-reference).
 
 ## Drop a repo
 
@@ -237,7 +238,7 @@ The committed `spannercg.json` is untouched. It holds only the repo ID and your 
 To drop a repo, run the following command:
 
 ```bash
-spannercg drop-repo REPO_ID
+symbolspan drop-repo REPO_ID
 ```
 
 The command shows what it will delete and asks you to type the repo ID to confirm. Pass `--yes` to skip the confirmation in scripts. The output is similar to the following:
@@ -267,10 +268,10 @@ The command shows what it will delete and asks you to type the repo ID to confir
 │
 ◆  Kept your corpus settings (1 exclude pattern) — a re-index will use them.
 │
-└  Re-index anytime:  spannercg index
+└  Re-index anytime:  symbolspan index
 ```
 
-**Note on local Spanner Omni:** Because Spanner Omni executes `DropDatabase` lazily in the background, `spannercg drop-repo` on a local Omni instance verifies that the database has 0 nodes and a `null` writer epoch, and keeps the verified-empty database shell (`graph: verified clean (<db> — empty database shell kept for re-index on Omni)`) so an immediate `spannercg index` on the same repo can re-index cleanly without racing a background drop.
+**Note on local Spanner Omni:** Because Spanner Omni executes `DropDatabase` lazily in the background, `symbolspan drop-repo` on a local Omni instance verifies that the database has 0 nodes and a `null` writer epoch, and keeps the verified-empty database shell (`graph: verified clean (<db> — empty database shell kept for re-index on Omni)`) so an immediate `symbolspan index` on the same repo can re-index cleanly without racing a background drop.
 
 ## Drop a repo and add it back
 
@@ -278,32 +279,32 @@ Dropping and re-indexing rebuilds a repo's graph from scratch. Use it when synci
 
 - Builds fail repeatedly, or the graph is corrupted.
 - You changed the exclude patterns and want the old corpus gone.
-- A SpannerCG upgrade added extraction improvements that a sync can't backfill.
+- A Symbolspan upgrade added extraction improvements that a sync can't backfill.
 
-To pick up new commits, use `spannercg sync` instead. It's faster, and readers never lose access.
+To pick up new commits, use `symbolspan sync` instead. It's faster, and readers never lose access.
 
 1. Optional: Confirm that a rebuild is required. Running `index` on a published repo refuses and shows both options:
 
    ```bash
-   spannercg index
+   symbolspan index
    ```
 
    ```
    ✖ "acme/payments-service" already has remote codebase knowledge (built from 6787b7c5fb4b).
-   ℹ To update it with your changes:   spannercg sync
-   ℹ To rebuild it from scratch:       spannercg drop-repo acme/payments-service   then   spannercg index
+   ℹ To update it with your changes:   symbolspan sync
+   ℹ To rebuild it from scratch:       symbolspan drop-repo acme/payments-service   then   symbolspan index
    ```
 
 2. Drop the repo:
 
    ```bash
-   spannercg drop-repo acme/payments-service
+   symbolspan drop-repo acme/payments-service
    ```
 
 3. Re-index. The kept repo ID and exclude patterns apply automatically, so there is nothing to reconfigure:
 
    ```bash
-   spannercg index --scip SCIP_FILE
+   symbolspan index --scip SCIP_FILE
    ```
 
    The output is similar to the following:
@@ -350,7 +351,7 @@ The instance ID or project ID is wrong. Check both against what `setup` created.
 
 ### `"REPO_ID" already has remote codebase knowledge`
 
-The repo is already indexed. To update it, run `spannercg sync`. To rebuild it, see [Drop a repo and add it back](#drop-a-repo-and-add-it-back).
+The repo is already indexed. To update it, run `symbolspan sync`. To rebuild it, see [Drop a repo and add it back](#drop-a-repo-and-add-it-back).
 
 ### `Another indexing run is active on … (heartbeat Ns ago)`
 
@@ -360,25 +361,27 @@ Another machine or CI job is indexing this repo now. Wait for it to finish. If t
 
 An earlier run was interrupted. Answer `Yes`. The build continues from where it stopped.
 
-### `spannercg status` shows a repo as `wedged`
+### `symbolspan status` shows a repo as `wedged`
 
-A run stopped without finishing and its heartbeat expired. Run `spannercg sync` from the repo's checkout. The new run takes over.
+A run stopped without finishing and its heartbeat expired. Run `symbolspan sync` from the repo's checkout. The new run takes over.
 
 ### Indexing reports a stale lock file
 
 A crashed indexing run on this machine left a stale lock behind. Remove it:
 
 ```bash
-spannercg unlock
+symbolspan unlock
 ```
 
 ### `No shared instance is configured on this machine`
 
-This machine never ran `spannercg setup`. Run it once. If the machine is already configured, `setup` confirms the settings instead of asking again. In CI, set `SPANNERCG_SPANNER_INSTANCE` (and `SPANNERCG_SPANNER_PROJECT` for Cloud Spanner, or `SPANNERCG_SPANNER_BACKEND=omni` for local Spanner Omni) instead.
+This machine never ran `symbolspan setup`. Run it once. If the machine is already configured, `setup` confirms the settings instead of asking again. In CI, set `SPANNERCG_SPANNER_INSTANCE` (and `SPANNERCG_SPANNER_PROJECT` for Cloud Spanner, or `SPANNERCG_SPANNER_BACKEND=omni` for local Spanner Omni) instead. For YugabyteDB, set `SPANNERCG_SPANNER_BACKEND=yugabyte`, `SPANNERCG_SPANNER_ENDPOINT` and `SPANNERCG_YUGABYTE_PASSWORD`.
 
 ### `Could not reach the shared instance`
 
 A network or VPN problem sits between you and Spanner (or for local Spanner Omni, the local `spannercg-omni` Docker container is stopped). Check connectivity (`docker ps` for local Omni), then rerun the command. The error names the specific fix when the cause is an expired sign-in or stopped local container.
+
+On YugabyteDB, check that the nodes are up and the YSQL port (default 5433) is reachable from this machine. If the message says there are no free connections, see [the YugabyteDB setup](README.md#use-yugabytedb-instead-of-spanner) for `--callhome=false`, or lower `SPANNERCG_YUGABYTE_POOL_SIZE` for your CI jobs.
 
 ### A repo is missing from the `status` table
 
@@ -388,7 +391,7 @@ It was never indexed, or it was dropped. Change to its checkout and follow [Onbo
 
 | Option | Commands | Purpose |
 |---|---|---|
-| `--backend <cloud\|omni>`, `--endpoint <host:port>`, `--project <id>`, `--instance <id>`, `--registry-db <name>`, `--provision` | `setup`, `connect` | Non-interactive setup and connection flags for Cloud Spanner or local Spanner Omni. |
+| `--backend <cloud\|omni\|yugabyte>`, `--endpoint <host:port>`, `--project <id>`, `--instance <id>`, `--registry-db <name>`, `--provision` | `setup`, `connect` | Non-interactive setup and connection flags for Cloud Spanner, local Spanner Omni or [YugabyteDB](README.md#use-yugabytedb-instead-of-spanner). |
 | `--yes` | `census`, `drop-repo` | Accept the recommended answer without prompts, for CI. |
 | `--scip PATH` | `index`, `sync` | Apply a CI-built SCIP artifact. Repeat once per compiler toolchain, or pass a directory that holds all the artifacts. |
 | `--verbose` | `index`, `sync` | Per-stage timing breakdown, for diagnosing a slow run. |
@@ -397,10 +400,10 @@ It was never indexed, or it was dropped. Change to its checkout and follow [Onbo
 | `--json` | `status`, `repos` | Machine-readable output. |
 | `--repo NAME` | `status` | One repo's details, no checkout needed. |
 | `--port N`, `--html [FILE]` | `status` | Dashboard port; one-time HTML snapshot. |
-| `SPANNERCG_SPANNER_BACKEND`, `SPANNERCG_SPANNER_ENDPOINT`, `SPANNERCG_SPANNER_PROJECT`, `SPANNERCG_SPANNER_INSTANCE` | environment | Layer 1 connection profile for CI or scripts (`cloud` or `omni`; setting any Layer 1 variable overrides `~/.config/spannercg/config.json` completely). |
+| `SPANNERCG_SPANNER_BACKEND`, `SPANNERCG_SPANNER_ENDPOINT`, `SPANNERCG_SPANNER_PROJECT`, `SPANNERCG_SPANNER_INSTANCE` | environment | Layer 1 connection profile for CI or scripts (`cloud`, `omni` or `yugabyte`; setting any Layer 1 variable overrides `~/.config/spannercg/config.json` completely). |
 | `SPANNERCG_SPANNER_DATABASE`, `SPANNERCG_REGISTRY_DATABASE`, `SPANNERCG_REGISTRY_REPO_ID` | environment | Layer 2 per-run target selectors (graph database, catalog database, and repo ID), applied atop either the env profile or `~/.config/spannercg/config.json`. |
 
 ## What's next
 
-- For the engineer side, see [Use SpannerCG with your AI agent](using-spannercg.md).
+- For the engineer side, see [Use Symbolspan with your AI agent](using-spannercg.md).
 - To build SCIP artifacts in CI, see [SCIP build recipes](docs/examples/scip-build-recipes/README.md).

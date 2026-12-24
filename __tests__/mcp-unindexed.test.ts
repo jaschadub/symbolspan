@@ -130,7 +130,7 @@ describe('No-root-index session policy', () => {
     // It steers the agent to target a project explicitly via projectPath...
     expect(instructions).toMatch(/projectPath/);
     expect(instructions).toMatch(/spannercg_explore/);
-    expect(instructions).toMatch(/spannercg index/);
+    expect(instructions).toMatch(/symbolspan index/);
     // ...but it is NOT the full single-project playbook (that's sent only when
     // the root itself is indexed — keeps the common case tight).
     expect(instructions).not.toMatch(/## How to query/);
@@ -215,7 +215,7 @@ describe('No-error policy on expected conditions', () => {
 
     expect(res.isError).toBeUndefined();
     expect(res.content[0]!.text).toMatch(/isn't indexed/);
-    expect(res.content[0]!.text).toMatch(/spannercg index/);
+    expect(res.content[0]!.text).toMatch(/symbolspan index/);
     expect(res.content[0]!.text).toMatch(/built-in tools/);
   });
 
@@ -223,7 +223,7 @@ describe('No-error policy on expected conditions', () => {
     const res = await new ToolHandler(null).execute('spannercg_search', { query: 'anything' });
 
     expect(res.isError).toBeUndefined();
-    expect(res.content[0]!.text).toMatch(/No SpannerCG project is loaded/);
+    expect(res.content[0]!.text).toMatch(/No Symbolspan project is loaded/);
     expect(res.content[0]!.text).toMatch(/projectPath/);
   });
 

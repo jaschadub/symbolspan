@@ -85,7 +85,7 @@ const SCOPED_SYNC_MAX_PENDING = 500;
 
 /** Actionable degrade message; both exhaustion paths share it verbatim. */
 const EXHAUSTION_REASON =
-  'OS watch/file limit exhausted; auto-sync disabled. Run `spannercg sync` ' +
+  'OS watch/file limit exhausted; auto-sync disabled. Run `symbolspan sync` ' +
   '(or install git sync hooks) to refresh the graph after changes.';
 
 /**
@@ -99,7 +99,7 @@ const INOTIFY_LIMIT_REASON =
   'watching now covers only part of the project, so edits in unwatched ' +
   'directories will not auto-sync. Raise the limit (e.g. `sudo sysctl ' +
   'fs.inotify.max_user_watches=1048576`, persisted in /etc/sysctl.d) and ' +
-  'restart, or run `spannercg sync` (or install git sync hooks) to refresh.';
+  'restart, or run `symbolspan sync` (or install git sync hooks) to refresh.';
 
 /**
  * True when an error is OS watch/file-descriptor exhaustion (EMFILE/ENFILE).
@@ -228,7 +228,7 @@ export interface WatchOptions {
  * external indexer can hit this every debounce cycle.
  */
 export class LockUnavailableError extends Error {
-  constructor(message = 'SpannerCG file lock unavailable; another process is writing') {
+  constructor(message = 'Symbolspan file lock unavailable; another process is writing') {
     super(message);
     this.name = 'LockUnavailableError';
   }
@@ -892,8 +892,8 @@ export class FileWatcher {
         });
         if (this.lockRetryCount > MAX_LOCK_RETRIES) {
           this.degrade(
-            'SpannerCG file lock held by another process past the retry budget; ' +
-              'auto-sync disabled. Run `spannercg sync` once the other writer finishes ' +
+            'Symbolspan file lock held by another process past the retry budget; ' +
+              'auto-sync disabled. Run `symbolspan sync` once the other writer finishes ' +
               '(or install git sync hooks) to refresh the graph.',
             { pendingFiles: this.pendingFiles.size, retryCount: this.lockRetryCount }
           );
@@ -917,8 +917,8 @@ export class FileWatcher {
         // clean sync resets the streak, so a transient hiccup never degrades.
         if (this.syncFailureRetryCount > MAX_SYNC_FAILURE_RETRIES) {
           this.degrade(
-            `SpannerCG auto-sync failed ${this.syncFailureRetryCount} times in a row; ` +
-              'auto-sync disabled. Run `spannercg sync` (or install git sync hooks) to ' +
+            `Symbolspan auto-sync failed ${this.syncFailureRetryCount} times in a row; ` +
+              'auto-sync disabled. Run `symbolspan sync` (or install git sync hooks) to ' +
               `refresh the graph after changes. Last error: ${error.message}`,
             { error: error.message, retryCount: this.syncFailureRetryCount }
           );
