@@ -425,12 +425,14 @@ SpannerCG can keep the shared graph in [YugabyteDB](https://github.com/yugabyte/
    ```bash
    spannercg setup --backend yugabyte                          # localhost:5433, user yugabyte
    spannercg setup --backend yugabyte \
-     --endpoint 'postgresql://cg_writer@yb.example.com:5433?sslrootcert=/etc/ssl/yb-ca.crt'
+     --endpoint 'postgresql://cg_writer@yb1.example.com:5433,yb2.example.com:5433,yb3.example.com:5433?sslrootcert=/etc/ssl/yb-ca.crt'
    ```
 
    `setup` creates the `codegraph-registry` catalog database if it is missing and saves the endpoint to `~/.config/spannercg/config.json`.
 
 3. Use every other command as usual: `spannercg index --store-source`, `sync`, `status`, `drop-repo`, and `spannercg_explore` in your agent.
+
+**Clusters.** List several nodes in the endpoint, separated by commas. Connections are spread over them, and when a node fails the work moves to the others: reads and unfinished transactions are repeated, and a node that stops responding is given up after about 20 seconds. With only one node listed, or behind a load balancer, the same retries apply but there is nowhere else to go until that address answers again. The cluster itself needs a replication factor of 3 to survive losing a node.
 
 **Passwords** are never accepted in the endpoint or saved. Set `SPANNERCG_YUGABYTE_PASSWORD` or `PGPASSWORD`, or use `~/.pgpass`.
 
@@ -440,7 +442,6 @@ SpannerCG can keep the shared graph in [YugabyteDB](https://github.com/yugabyte/
 
 **Differences from Spanner:**
 
-- The endpoint names one host. For failover, use a load balancer or a DNS name in front of the cluster.
 - A NUL character or an unpaired surrogate in source text is stored as `U+FFFD`, because PostgreSQL text cannot hold them.
 - Job history older than 90 days is removed when a writer opens the catalog, not by a background policy.
 - The Terraform template covers Google Cloud only.

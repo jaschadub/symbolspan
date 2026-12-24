@@ -2386,8 +2386,9 @@ export class SpannerStore implements GraphStore {
     // atomic units using idempotent mutations (`upsert`/`deleteRows`/`update`),
     // so parallel chunks cannot interleave into wrong state — and callers
     // already sequence dependent stages (nodes→edges→files) across separate
-    // batchWrite calls. Default 1 preserves historical behavior.
-    const CONCURRENCY = SpannerStore.envConcurrency('SPANNERCG_BATCHWRITE_CONCURRENCY', 1);
+    // batchWrite calls. Default 1 preserves historical behavior. YugabyteDB
+    // commits a request piece by piece, so one at a time leaves it mostly idle.
+    const CONCURRENCY = SpannerStore.envConcurrency('SPANNERCG_BATCHWRITE_CONCURRENCY', this.ysql ? 4 : 1);
     // Requests are bounded by BYTES as well as by group count: Spanner rejects
     // any request over 100MiB, and count alone says nothing about size — a
     // stored-source push of ~24KB average file bodies (roslyn) built a ~237MB
