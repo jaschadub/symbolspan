@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to SpannerCG are documented here.
+All notable changes to Symbolspan, and to SpannerCG before it, are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -17,7 +17,13 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **YugabyteDB** as an alternative to Spanner (`spannercg setup --backend yugabyte`): keep the shared graph in a YugabyteDB 2025.2+ cluster through its YSQL API, with no Google Cloud account. Every command and the MCP server work as on Spanner. See [Use YugabyteDB instead of Spanner](README.md#use-yugabytedb-instead-of-spanner).
 
+- This fork is now called **Symbolspan** (npm package name `symbolspan`, not published). The `spannercg` command, settings and files keep their names. `spannercg upgrade` and the installer no longer replace it with upstream's package.
+
 ### Fixes
+
+- `spannercg status` and the dashboard read at most 8 repos at a time instead of all at once, and the dashboard re-reads only repos that changed. With about 220 repos on YugabyteDB, the old behavior used up the cluster's connections, showed most repos as empty and made running uploads fail.
+
+- On YugabyteDB, a command that finds every node's connection slots taken waits up to 30 seconds for one instead of failing at once.
 
 - Renamed `--ephemeral` to `--no-local-state` on `spannercg index` and `spannercg sync` to clarify that the Spanner graph is persisted while only the temporary local scratch workspace is discarded (and no `.spannercg/` directory is created in the repo). `--ephemeral` remains supported as a hidden deprecated alias. `spannercg index --no-local-state` now also fails fast when no Spanner backend is configured instead of indexing into scratch and discarding the result, and the unused `SpannerBackendConfig.writerMode` field has been removed.
 

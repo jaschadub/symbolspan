@@ -21,6 +21,7 @@ If you haven't created an instance or indexed your first repo yet, complete the 
 ## Prerequisites
 
 - You completed the [quick start](README.md#get-started): the shared instance exists, and this machine is configured through `spannercg setup`.
+- On YugabyteDB: this machine is set up as in [Use YugabyteDB instead of Spanner](README.md#use-yugabytedb-instead-of-spanner), with a user that has `CREATEDB`. The two Google Cloud items below don't apply.
 - You are signed in to Google Cloud: `gcloud auth application-default login`.
 - Your account has the `roles/spanner.databaseUser` role on the instance. Creating new databases also requires `roles/spanner.databaseAdmin`.
 
@@ -30,7 +31,7 @@ These terms appear throughout the command output:
 
 | Term | Meaning |
 |---|---|
-| Shared instance | The one Spanner instance that serves your whole team. |
+| Shared instance | The one Spanner instance, or YugabyteDB cluster, that serves your whole team. |
 | Machine config | The connection settings that `spannercg setup` or `spannercg connect` saves on each machine. This is the only place cloud coordinates (project, instance, catalog database) live. Every command reads them from here, or from `SPANNERCG_*` environment variables in CI. |
 | Graph database | Each indexed repo gets one database on the instance. The name is `cg-` plus the repo ID: repo `acme/payments-service` gets database `cg-acme-payments-service`. |
 | Catalog | One small database on the instance that lists every indexed repo and where its graph database lives. `spannercg status` and `spannercg repos` read it. Some command output calls its records the registry. |
@@ -379,6 +380,8 @@ This machine never ran `spannercg setup`. Run it once. If the machine is already
 ### `Could not reach the shared instance`
 
 A network or VPN problem sits between you and Spanner (or for local Spanner Omni, the local `spannercg-omni` Docker container is stopped). Check connectivity (`docker ps` for local Omni), then rerun the command. The error names the specific fix when the cause is an expired sign-in or stopped local container.
+
+On YugabyteDB, check that the nodes are up and the YSQL port (default 5433) is reachable from this machine. If the message says there are no free connections, see [the YugabyteDB setup](README.md#use-yugabytedb-instead-of-spanner) for `--callhome=false`, or lower `SPANNERCG_YUGABYTE_POOL_SIZE` for your CI jobs.
 
 ### A repo is missing from the `status` table
 

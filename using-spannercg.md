@@ -19,7 +19,7 @@ You never index anything. You read graphs that the platform team already publish
 ## Prerequisites
 
 - Your platform team has onboarded repos to a shared Google Cloud Spanner instance (or you have indexed repos into a local Spanner Omni container on this machine). To check, run `spannercg repos`.
-- You configured this machine once with `spannercg connect` (for a team Cloud Spanner instance) or `spannercg setup --backend omni` (for a local Spanner Omni container on `localhost:15000`). The [quick start](README.md#get-started) covers both.
+- You configured this machine once with `spannercg connect` (for a team Cloud Spanner instance) `spannercg setup --backend omni` (for a local Spanner Omni container on `localhost:15000`), or `spannercg setup --backend yugabyte` (for a [YugabyteDB cluster](README.md#use-yugabytedb-instead-of-spanner)). The [quick start](README.md#get-started) covers all three.
 - You use an agent that supports MCP, such as Claude Code, Cursor, Codex CLI, opencode, Hermes Agent, Gemini CLI, Antigravity, or Kiro.
 
 ## How your agent uses SpannerCG
@@ -33,6 +33,8 @@ You don't call these tools yourself. The agent picks them up automatically after
 You can configure your agents either by installing the **SpannerCG plugin** (recommended for Antigravity, Claude Code, Codex, and team-wide rollouts) or via the **CLI installer** (`spannercg install`, for other coding agents).
 
 ### Install as an agent plugin (recommended)
+
+> **On YugabyteDB, use the [CLI installer](#install-via-the-cli-other-coding-agents) instead.** The plugin runs upstream's npm package, which has no YugabyteDB support.
 
 Installing the plugin bundles the SpannerCG MCP server, usage skills (`spannercg` and `spannercg-setup`), and conditional agent rules as one toggleable unit managed by your agent.
 
@@ -141,7 +143,7 @@ To remove the server from every configured agent, run the following command:
 spannercg uninstall
 ```
 
-Project graphs and your machine configuration are left untouched. To remove the CLI itself, run `npm uninstall -g @google-cloud/spannercg`.
+Project graphs and your machine configuration are left untouched. To remove the CLI itself, run `npm uninstall -g symbolspan`.
 
 ## Ask questions about a repo
 
@@ -291,6 +293,10 @@ If this machine is configured for local Spanner Omni (`backend: 'omni'`), verify
 ### `Could not reach YugabyteDB` or `YugabyteDB rejected the login`
 
 Check that the cluster is running and its YSQL port (default 5433) is reachable from this machine. For a rejected login, set `SPANNERCG_YUGABYTE_PASSWORD` where your agent starts, or use `~/.pgpass`. See [Use YugabyteDB instead of Spanner](README.md#use-yugabytedb-instead-of-spanner).
+
+### `YugabyteDB … has no free connections`
+
+Every node has reached its connection limit (300 by default), and none came free within 30 seconds. If it happens while little is running, the nodes were probably started without `--callhome=false`; see [Use YugabyteDB instead of Spanner](README.md#use-yugabytedb-instead-of-spanner).
 
 ### Background helper processes accumulate
 

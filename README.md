@@ -1,8 +1,18 @@
-# SpannerCG
+# Symbolspan
 
-**One shared code graph for your whole team, served from Google Cloud Spanner.** The platform team indexes each repo once and publishes its graph to a shared Spanner instance. Every engineer's AI agent then reads that same graph: no local indexing, no per-repo setup. Ask how something works and get the exact source, the call paths, and the blast radius in one call, for repos you cloned and repos you never did. Local deployment on a single machine is also supported via [Spanner Omni](#run-locally-with-spanner-omni-instead-of-cloud-spanner).
+**One shared code graph for your whole team, on the database you choose: Google Cloud Spanner or YugabyteDB.** The platform team indexes each repo once and publishes its graph to one shared database. Every engineer's AI agent then reads that same graph: no local indexing, no per-repo setup. Ask how something works and get the exact source, the call paths, and the blast radius in one call, for repos you cloned and repos you never did.
 
-<img src="https://raw.githubusercontent.com/cloudspannerecosystem/spannercg/main/assets/dashboard-repo-details.png" alt="SpannerCG dashboard showing every repo on the shared instance, with one repo's details expanded" width="900" />
+| Database | Choose it when | Set up |
+|---|---|---|
+| **Google Cloud Spanner** | Your team is on Google Cloud and wants a managed service. | [Quick start](#get-started) |
+| **YugabyteDB** | You want to run it yourself, on any cloud or your own machines, with no Google Cloud account. | [Use YugabyteDB](#use-yugabytedb-instead-of-spanner) |
+| **Spanner Omni** | You want Spanner on one machine, for trying it out or working locally. | [Run locally](#run-locally-with-spanner-omni-instead-of-cloud-spanner) |
+
+The commands and agent tools are the same on all three.
+
+Symbolspan is [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) with a choice of database. Spanner support is unchanged and follows upstream. The command is still `spannercg`, and its settings and guides keep that name, so upstream changes merge cleanly.
+
+<img src="https://raw.githubusercontent.com/jaschadub/symbolspan/main/assets/dashboard-repo-details.png" alt="Symbolspan dashboard showing every repo on the shared instance, with one repo's details expanded" width="900" />
 
 ## Table of contents
 
@@ -21,7 +31,7 @@
 
 ## The two roles
 
-SpannerCG serves one shared code graph to a whole team. Which commands you run depends on which side of that graph you're on:
+Symbolspan serves one shared code graph to a whole team. Which commands you run depends on which side of that graph you're on:
 
 | | Platform team: runs the graph | Individual engineer: uses the graph |
 |---|---|---|
@@ -34,11 +44,13 @@ SpannerCG serves one shared code graph to a whole team. Which commands you run d
 
 ## Get started
 
-Every step is one command plus what you should see. SpannerCG runs on Node.js 22.16 or later.
+Every step is one command plus what you should see. The steps below use Google Cloud Spanner; on YugabyteDB, install the CLI and then follow [Use YugabyteDB instead of Spanner](#use-yugabytedb-instead-of-spanner). Symbolspan runs on Node.js 22.16 or later.
 
 ### Install as an agent plugin (recommended for engineers)
 
-If your platform team already runs a shared SpannerCG instance, install SpannerCG directly as a plugin in **Antigravity**, **Claude Code**, or **Codex**:
+> **On YugabyteDB, skip this section** and [install the CLI](#install-the-cli-platform-team-and-other-coding-agents). The plugin comes from upstream and runs upstream's npm package, which has no YugabyteDB support.
+
+If your platform team already runs a shared SpannerCG instance on Spanner, install SpannerCG directly as a plugin in **Antigravity**, **Claude Code**, or **Codex**:
 
 - **Antigravity:**
 
@@ -84,11 +96,16 @@ Platform teams onboarding repositories (`setup`, `census`, `index`, `sync`) — 
 
    With Homebrew, run `brew install node` (or `brew upgrade node`) instead.
 
-2. Install the CLI:
+2. Install the CLI from source. Symbolspan is not on npm; upstream's `@google-cloud/spannercg` package is, but without YugabyteDB support:
 
    ```bash
-   npm i -g @google-cloud/spannercg
+   git clone https://github.com/jaschadub/symbolspan.git
+   cd symbolspan
+   npm ci && npm run build
+   npm install -g .
    ```
+
+   The command runs from this checkout, so keep it. To update, run `git pull && npm ci && npm run build` there.
 
 3. Confirm that it resolves:
 
@@ -312,7 +329,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
 
    The output is `SpannerCG status dashboard is live at http://127.0.0.1:7317/`. The page refreshes itself:
 
-   <img src="https://raw.githubusercontent.com/cloudspannerecosystem/spannercg/main/assets/dashboard.png" alt="SpannerCG status dashboard" width="880" />
+   <img src="https://raw.githubusercontent.com/jaschadub/symbolspan/main/assets/dashboard.png" alt="Symbolspan status dashboard" width="880" />
 
 7. Remove a repo when its graph is no longer needed:
 
@@ -366,7 +383,7 @@ To remove the server from every agent it was installed into:
 spannercg uninstall
 ```
 
-Project graphs and your machine configuration are left untouched. To remove the CLI itself, run `npm uninstall -g @google-cloud/spannercg`.
+Project graphs and your machine configuration are left untouched. To remove the CLI itself, run `npm uninstall -g symbolspan`.
 
 ### Run locally with Spanner Omni instead of Cloud Spanner
 
@@ -416,9 +433,11 @@ SpannerCG can keep the shared graph in [YugabyteDB](https://github.com/yugabyte/
 
    ```bash
    docker run -d --name spannercg-yugabyte --hostname yugabyte -p 127.0.0.1:5433:5433 -v spannercg-yugabyte:/root/var \
-     yugabytedb/yugabyte:2025.2.9.1-b3 bin/yugabyted start --background=false \
+     yugabytedb/yugabyte:2025.2.9.1-b3 bin/yugabyted start --background=false --callhome=false \
      --tserver_flags=yb_enable_read_committed_isolation=true
    ```
+
+   **Pass `--callhome=false` on every node you start with `yugabyted`**, here and in production. Otherwise its usage report opens a connection to every database every 15 minutes and keeps it. Each repo is a database, so at a few hundred repos no connections are left for anyone else.
 
 2. Point this machine at it (or choose **Use a YugabyteDB cluster** in `spannercg setup`):
 
@@ -430,7 +449,11 @@ SpannerCG can keep the shared graph in [YugabyteDB](https://github.com/yugabyte/
 
    `setup` creates the `codegraph-registry` catalog database if it is missing and saves the endpoint to `~/.config/spannercg/config.json`.
 
-3. Use every other command as usual: `spannercg index --store-source`, `sync`, `status`, `drop-repo`, and `spannercg_explore` in your agent.
+   On an engineer's machine, run the same command with a read-only user (see **Privileges** below). `spannercg connect` is for Cloud Spanner only.
+
+3. Add the server to your coding agents with `spannercg install`.
+
+4. Use every other command as usual: `spannercg index --store-source`, `sync`, `status`, `drop-repo`, and `spannercg_explore` in your agent.
 
 **Clusters.** List several nodes in the endpoint, separated by commas. Connections are spread over them, and when a node fails the work moves to the others: reads and unfinished transactions are repeated, and a node that stops responding is given up after about 20 seconds. With only one node listed, or behind a load balancer, the same retries apply but there is nowhere else to go until that address answers again. The cluster itself needs a replication factor of 3 to survive losing a node.
 
@@ -438,14 +461,26 @@ SpannerCG can keep the shared graph in [YugabyteDB](https://github.com/yugabyte/
 
 **TLS** is off for loopback addresses and `sslmode=verify-full` everywhere else. Override it in the endpoint with `sslmode=disable`, `require`, `verify-ca` or `verify-full`, and name a private CA with `sslrootcert`.
 
-**Privileges.** Each repo gets its own database, so the user that runs `index` needs `CREATEDB`. Engineers need only `CONNECT`, and `SELECT` on the tables.
+**Privileges.** Each repo gets its own database, so the user that runs `index` needs `CREATEDB`. Engineers need only `CONNECT`, and `SELECT` on the tables. To let `cg_reader` read every repo, including ones added later:
+
+```sql
+CREATE ROLE cg_reader LOGIN PASSWORD '...';
+GRANT pg_read_all_data TO cg_reader;
+```
+
+**CI.** Set these instead of running `setup`, then run `spannercg sync --store-source` after each merge:
+
+```bash
+export SPANNERCG_SPANNER_BACKEND=yugabyte
+export SPANNERCG_SPANNER_ENDPOINT='postgresql://cg_writer@yb1.example.com:5433,yb2.example.com:5433'
+export SPANNERCG_YUGABYTE_PASSWORD=...   # from your CI's secret store
+```
 
 **Differences from Spanner:**
 
 - A NUL character or an unpaired surrogate in source text is stored as `U+FFFD`, because PostgreSQL text cannot hold them.
 - Job history older than 90 days is removed when a writer opens the catalog, not by a background policy.
 - The Terraform template covers Google Cloud only.
-- Not yet tested: hundreds of repositories on one cluster.
 
 **Large repositories.** The largest one tested is the Linux kernel (72,571 files, 2.1M symbols, 6.7M relationships) on a 3-node cluster sharing one 4-core machine: 28 minutes for the first upload, and 6 seconds to publish a one-file change. By default every new process downloads all symbols to build an exact search index, which took 77 seconds and 1.4 GB of memory for that repository. Set `SPANNERCG_NO_SEARCH_SHIM=1` to search in the database instead (4 seconds); results may be ranked slightly differently.
 
@@ -455,7 +490,7 @@ SpannerCG can keep the shared graph in [YugabyteDB](https://github.com/yugabyte/
 | `SPANNERCG_BATCHWRITE_CONCURRENCY` | Batches uploaded at the same time (default 4 on YugabyteDB, at most 32). |
 | `SPANNERCG_YUGABYTE_COLOCATION=off` | Give each table its own tablets in databases created from now on, for repos too big for one tablet. |
 
-**Contributors:** run the integration tests, which include the Spanner Omni suites, with `npm run build && SPANNERCG_YUGABYTE_ENDPOINT=localhost:5433 npx vitest run -c vitest.yugabyte.config.ts`. They create and drop only their own `cg-*` databases.
+**Testing.** [How the YugabyteDB backend is tested](docs/yugabytedb-testing.md) has the results so far, what is untested, and how to run the tests.
 
 ## Documentation
 
@@ -464,6 +499,7 @@ The quick start above covers the main path. The guides cover the rest:
 - [Manage repos on the shared instance](repo-management.md): onboarding many repos, syncing from CI, dropping and re-adding a repo, the live dashboard, and troubleshooting. For the platform team.
 - [Use SpannerCG with your AI agent](using-spannercg.md): agent configuration, questions across repos, code search in the dashboard, and troubleshooting. For every engineer.
 - [SCIP build recipes](docs/examples/scip-build-recipes/README.md): how to build compiler-exact index artifacts in CI for each language.
+- [How the YugabyteDB backend is tested](docs/yugabytedb-testing.md): test suites, failure and scale results, known gaps, and how to run it all. For contributors and anyone evaluating it.
 - [Deploy SpannerCG with Terraform](terraform/README.md): Infrastructure as Code for the shared Enterprise instance, catalog database, optional pre-created repo databases, IAM, keyless CI (Workload Identity Federation), and an optional Cloud Run + Cloud Scheduler sync job. For the platform team.
 
 ## Language support
@@ -480,7 +516,7 @@ Multi-language repos index into one graph across all their languages. Pass a sep
 
 Licensed under the [MIT License](LICENSE).
 
-SpannerCG is based on and derived from [CodeGraph](https://github.com/colbymchenry/codegraph) by Colby Mchenry, originally released under the MIT License. Both copyright notices are preserved in [LICENSE](LICENSE).
+Symbolspan is based on and derived from [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) by Google LLC, which is based on and derived from [CodeGraph](https://github.com/colbymchenry/codegraph) by Colby Mchenry, originally released under the MIT License. All copyright notices are preserved in [LICENSE](LICENSE).
 
 ## Security & Terms
 

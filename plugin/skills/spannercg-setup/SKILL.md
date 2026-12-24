@@ -26,6 +26,7 @@ SpannerCG requires Node.js `>= 22.16.0` (or `>= 24.0.0`). If the version is olde
 Ask the user which backend they are connecting to (unless they already told you):
 - **Shared Google Cloud Spanner instance** (most common for engineers — go to Step 3A).
 - **Local Spanner Omni container** on this machine (no GCP project needed — go to Step 3B).
+- **YugabyteDB cluster** (no GCP project needed — go to Step 3C).
 
 ## Step 3A — Connect to a shared Google Cloud Spanner instance
 
@@ -85,6 +86,20 @@ Ask the user which backend they are connecting to (unless they already told you)
    ```
 
    Pass `--endpoint <host:port>` if using a port other than `localhost:15000`.
+
+## Step 3C — Connect to a YugabyteDB cluster
+
+The npm package that the plugin runs has no YugabyteDB support, so this needs the Symbolspan CLI installed from source (https://github.com/jaschadub/symbolspan#install-the-cli-platform-team-and-other-coding-agents).
+
+1. Ask for the endpoint: `host:5433`, or `postgresql://USER@host1:5433,host2:5433`. Never put a password in it. The password goes in `SPANNERCG_YUGABYTE_PASSWORD` or `~/.pgpass`, which the user sets themselves.
+
+2. Save and verify the connection:
+
+   ```bash
+   spannercg setup --backend yugabyte --endpoint '<ENDPOINT>'
+   ```
+
+3. Run `spannercg install` so that the agent launches this CLI. If the SpannerCG plugin is installed, remove it, or the agent runs both. Then restart the agent session and continue with Step 4.
 
 ## Step 4 — Verify live reload
 
