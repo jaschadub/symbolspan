@@ -554,8 +554,6 @@ Licensed under the [MIT License](LICENSE).
 
 Symbolspan is based on and derived from [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) by Google LLC, which is based on and derived from [CodeGraph](https://github.com/colbymchenry/codegraph) by Colby Mchenry, originally released under the MIT License. All copyright notices are preserved in [LICENSE](LICENSE).
 
-## Security & Terms
-
-Eligibility for the [Google Open Source Software Vulnerability Rewards Program](https://bughunters.google.com/open-source-security) is determined by the [Google Open Source Software Vulnerability Reward Program Rules](https://bughunters.google.com/about/rules/open-source/google-open-source-software-vulnerability-reward-program-rules).
+## Terms
 
 Use of Google Cloud Spanner is subject to the [Google Cloud Terms of Service](https://cloud.google.com/terms/).
