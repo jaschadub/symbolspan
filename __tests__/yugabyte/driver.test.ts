@@ -7,7 +7,7 @@
 /** The YugabyteDB driver and native queries against a live cluster. */
 
 import type * as net from 'net';
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { createSpannerClient, type SpannerDatabase } from '../../src/db/spanner-client';
 import { SpannerStore } from '../../src/db/spanner-store';
 import { getYugabyteGraphDDL } from '../../src/db/yugabyte/client';
@@ -252,8 +252,11 @@ describeYugabyte('YugabyteDB driver', () => {
   });
 
   it('waits for a connection slot instead of failing when the node is full', async () => {
-    const ddl = (sql: string): Promise<unknown> =>
-      (db as unknown as { updateSchema(statements: string[]): Promise<unknown> }).updateSchema([sql]);
+    // Role changes touch every database's catalog, so they can conflict with other suites.
+    const ddl = (sql: string): Promise<unknown> => vi.waitFor(
+      () => (db as unknown as { updateSchema(statements: string[]): Promise<unknown> }).updateSchema([sql]),
+      { timeout: 20_000, interval: 250 },
+    );
     const role = `cg_it_slots_${suffix.replace('-', '_')}`;
     const { hosts: [host], sslMode } = parseYugabyteEndpoint(omniProfile().endpoint);
     const connect = (): SpannerDatabase =>
