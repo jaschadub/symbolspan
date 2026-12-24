@@ -23,6 +23,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixes
 
+- `symbolspan explore --repo <name>` from a folder without a project reuses the repo the background process already has open. It used to reopen it on every call, which took 8 to 17 seconds each time on large repos.
+
 - `symbolspan status --repo <name>` reads only that repo instead of every repo on the instance.
 
 - A `sync` without local state, as in CI, no longer saves totals and file order for only the files it pulled. `symbolspan status` could show 0 symbols for a healthy repo, and search ranking could change slightly.
