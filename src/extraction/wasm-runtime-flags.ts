@@ -157,7 +157,7 @@ export function relaunchWithWasmRuntimeFlagsIfNeeded(
     // Log one warning line and continue in-process rather than bricking the CLI
     // if a future V8 removes or renames `--liftoff-only`.
     process.stderr.write(
-      `[SpannerCG] Warning: Node ${process.version} rejected WASM runtime flags (${WASM_RUNTIME_FLAGS.join(' ')}); continuing in-process.\n`
+      `[Symbolspan] Warning: Node ${process.version} rejected WASM runtime flags (${WASM_RUNTIME_FLAGS.join(' ')}); continuing in-process.\n`
     );
     return;
   }

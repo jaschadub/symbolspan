@@ -317,7 +317,7 @@ export async function runOmniSetup(deps: OmniSetupDeps): Promise<OmniSetupResult
       const notReadyMsg =
         `Local Spanner Omni at ${normalizedEndpoint} is running but not ready yet ` +
         `(still NOT_SERVING after ${Math.round(startupWaitMs / 1000)}s).\n` +
-        `Check \`docker logs spannercg-omni\` and re-run \`spannercg setup\` once it finishes starting.`;
+        `Check \`docker logs spannercg-omni\` and re-run \`symbolspan setup\` once it finishes starting.`;
       prompt.error(notReadyMsg);
       return {
         status: 'not-serving',
@@ -332,7 +332,7 @@ export async function runOmniSetup(deps: OmniSetupDeps): Promise<OmniSetupResult
         : '';
     const guidance =
       `${health.message}\n\n` +
-      `Start local Spanner Omni with Docker (minimum 4 vCPUs and a named volume for persistence), then re-run \`spannercg setup\`:\n` +
+      `Start local Spanner Omni with Docker (minimum 4 vCPUs and a named volume for persistence), then re-run \`symbolspan setup\`:\n` +
       `  ${dockerCommand.replace(/\n/g, '\n  ')}${portNote}`;
     prompt.error(guidance);
     prompt.note?.(dockerCommand, 'Start Spanner Omni locally');
@@ -405,7 +405,7 @@ export async function runOmniSetup(deps: OmniSetupDeps): Promise<OmniSetupResult
     if (doInstall === true) await deps.installAgents();
   }
 
-  prompt.outro('Ready. Index a repo locally:  cd <repo> && spannercg index');
+  prompt.outro('Ready. Index a repo locally:  cd <repo> && symbolspan index');
   return {
     status: 'complete',
     config,

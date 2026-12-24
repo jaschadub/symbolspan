@@ -79,14 +79,14 @@ describe('installFatalHandlers', () => {
   it('logs a bounded line and exits non-zero on an uncaught exception', () => {
     const { target, writes, exits } = harness();
     target.emit('uncaughtException', new RangeError('kaboom'));
-    expect(writes).toEqual(['[SpannerCG] Uncaught exception: RangeError: kaboom\n']);
+    expect(writes).toEqual(['[Symbolspan] Uncaught exception: RangeError: kaboom\n']);
     expect(exits).toEqual([1]);
   });
 
   it('logs a bounded line and exits non-zero on an unhandled rejection', () => {
     const { target, writes, exits } = harness();
     target.emit('unhandledRejection', 'promise went sideways');
-    expect(writes).toEqual(['[SpannerCG] Unhandled rejection: promise went sideways\n']);
+    expect(writes).toEqual(['[Symbolspan] Unhandled rejection: promise went sideways\n']);
     expect(exits).toEqual([1]);
   });
 
@@ -102,7 +102,7 @@ describe('installFatalHandlers', () => {
 
     // Must not throw or hang: the handler renders message-only and exits.
     expect(() => target.emit('uncaughtException', err)).not.toThrow();
-    expect(writes).toEqual(['[SpannerCG] Uncaught exception: Error: wedged\n']);
+    expect(writes).toEqual(['[Symbolspan] Uncaught exception: Error: wedged\n']);
     expect(exits).toEqual([1]);
   });
 });

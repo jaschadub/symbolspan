@@ -51,7 +51,7 @@ function runStatusJson(cwd: string): Record<string, unknown> {
   return JSON.parse(line);
 }
 
-describe('spannercg status --json — CI fields (#329)', () => {
+describe('symbolspan status --json — CI fields (#329)', () => {
   let tempDir: string;
 
   beforeEach(() => {

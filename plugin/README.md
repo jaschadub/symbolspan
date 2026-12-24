@@ -4,7 +4,7 @@
 
 This plugin connects your AI coding agent (Antigravity, Claude Code, Codex, Cursor/Grok Build, Pi, or any [Agent Plugins](https://agent-plugins.org)–compatible client) to Symbolspan over MCP. Ask how a feature works, trace call paths across functions and dynamic dispatch, or check blast radius before editing — in one call, for repositories you cloned and repositories you never checked out.
 
-Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) and keeps its `spannercg` command, tool names, and config directory.
+Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) and keeps its tool names and config directory. The command is `symbolspan`; `spannercg` still works as an alias.
 
 ## What's included
 

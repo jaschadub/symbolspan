@@ -292,8 +292,8 @@ export function renderCensus(r: CensusReport, opts?: { wrote?: boolean; palette?
 
   lines.push('', 'Next:');
   if (r.recommendedExcludes.length && !opts?.wrote) {
-    lines.push('  spannercg census --yes          # apply the excludes above');
+    lines.push('  symbolspan census --yes          # apply the excludes above');
   }
-  lines.push('  spannercg index --scip <artifact>   # build the graph (with SCIP for the languages above)');
+  lines.push('  symbolspan index --scip <artifact>   # build the graph (with SCIP for the languages above)');
   return lines.join('\n');
 }

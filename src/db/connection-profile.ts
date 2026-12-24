@@ -181,7 +181,7 @@ export function parseOmniEndpoint(raw: string): ParsedOmniEndpoint {
   if (!isAllowedLoopback) {
     throw new SpannerConfigError(
       `Invalid Spanner Omni endpoint "${raw}": host "${rawHost}" is not a local loopback address. ` +
-      'Spanner Omni in SpannerCG is supported for local single-machine use only (localhost, 127.0.0.0/8, or ::1). ' +
+      'Spanner Omni in Symbolspan is supported for local single-machine use only (localhost, 127.0.0.0/8, or ::1). ' +
       'For shared or remote deployments, use Google Cloud Spanner.'
     );
   }
@@ -327,13 +327,13 @@ export function resolveConnectionProfile(
       rawObj = parsed as Record<string, unknown>;
     } else {
       process.stderr.write(
-        `[spannercg] Warning: ignoring malformed config file at ${cfgPath} (expected a JSON object). Run \`spannercg setup --reconfigure\`.\n`
+        `[spannercg] Warning: ignoring malformed config file at ${cfgPath} (expected a JSON object). Run \`symbolspan setup --reconfigure\`.\n`
       );
       return null;
     }
   } catch {
     process.stderr.write(
-      `[spannercg] Warning: ignoring corrupt JSON in ${cfgPath}. Run \`spannercg setup --reconfigure\`.\n`
+      `[spannercg] Warning: ignoring corrupt JSON in ${cfgPath}. Run \`symbolspan setup --reconfigure\`.\n`
     );
     return null;
   }
@@ -351,7 +351,7 @@ export function resolveConnectionProfile(
 
   if (rawBackend !== undefined && !isBackendKind(rawBackend)) {
     throw new SpannerConfigError(
-      `Invalid backend "${rawBackend}" in ${cfgPath}: ${EXPECTED_BACKENDS}. Run \`spannercg setup --reconfigure\`.`
+      `Invalid backend "${rawBackend}" in ${cfgPath}: ${EXPECTED_BACKENDS}. Run \`symbolspan setup --reconfigure\`.`
     );
   }
 
@@ -367,12 +367,12 @@ export function resolveConnectionProfile(
   if (backend === 'omni') {
     if (rawProject && rawProject !== 'default') {
       throw new SpannerConfigError(
-        `Malformed Spanner Omni config in ${cfgPath}: project "${rawProject}" must be omitted or "default". Run \`spannercg setup --reconfigure\`.`
+        `Malformed Spanner Omni config in ${cfgPath}: project "${rawProject}" must be omitted or "default". Run \`symbolspan setup --reconfigure\`.`
       );
     }
     if (rawInstance && rawInstance !== 'default') {
       throw new SpannerConfigError(
-        `Malformed Spanner Omni config in ${cfgPath}: instance "${rawInstance}" must be omitted or "default". Run \`spannercg setup --reconfigure\`.`
+        `Malformed Spanner Omni config in ${cfgPath}: instance "${rawInstance}" must be omitted or "default". Run \`symbolspan setup --reconfigure\`.`
       );
     }
     const parsed = parseOmniEndpoint(rawEndpoint ?? DEFAULT_OMNI_ENDPOINT);
@@ -391,12 +391,12 @@ export function resolveConnectionProfile(
 
   if (rawEndpoint) {
     throw new SpannerConfigError(
-      `Malformed Spanner config in ${cfgPath}: "endpoint" is set without "backend": "omni". Run \`spannercg setup --reconfigure\`.`
+      `Malformed Spanner config in ${cfgPath}: "endpoint" is set without "backend": "omni". Run \`symbolspan setup --reconfigure\`.`
     );
   }
   if (!rawInstance) {
     throw new SpannerConfigError(
-      `Incomplete Cloud Spanner config in ${cfgPath}: "instance" is required. Run \`spannercg setup --reconfigure\`.`
+      `Incomplete Cloud Spanner config in ${cfgPath}: "instance" is required. Run \`symbolspan setup --reconfigure\`.`
     );
   }
   const registryDatabase = envRegistryDb || fileRegistryDb || undefined;

@@ -85,7 +85,7 @@ export function probeRemedy(r: Extract<ProbeResult, { ok: false }>, coords: Regi
     case 'NOT_FOUND': {
       const omni = isOmniConfig(coords);
       if (omni) {
-        return `Database "${coords.database ?? REGISTRY_DEFAULT_DATABASE}" is missing on local Spanner Omni (${formatSpannerBackendLabel(coords)}) — local Omni storage may have been reset if run without a \`-v\` volume; re-run \`spannercg setup\` and \`spannercg index\`.`;
+        return `Database "${coords.database ?? REGISTRY_DEFAULT_DATABASE}" is missing on local Spanner Omni (${formatSpannerBackendLabel(coords)}) — local Omni storage may have been reset if run without a \`-v\` volume; re-run \`symbolspan setup\` and \`symbolspan index\`.`;
       }
       return `No registry database "${coords.database ?? REGISTRY_DEFAULT_DATABASE}" exists on instance ` +
         `"${coords.instance}" — check the instance and registry-database names with your platform team.`;
@@ -240,7 +240,7 @@ export async function runEngineerSetup(deps: EngineerSetupDeps): Promise<Enginee
   const accounts = await prompt.task('Checking Google Cloud credentials…', () => deps.activeAccounts());
   if (accounts.length === 0) {
     prompt.error('No active Google Cloud credentials. Run both:\n' +
-      '  gcloud auth login\n  gcloud auth application-default login\nthen re-run `spannercg setup`.');
+      '  gcloud auth login\n  gcloud auth application-default login\nthen re-run `symbolspan setup`.');
     return { status: 'auth-required' };
   }
 

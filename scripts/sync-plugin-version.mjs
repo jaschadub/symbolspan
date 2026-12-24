@@ -53,6 +53,7 @@ const FILES_WITH_NPX_PIN = [
   'plugin/.cursor-plugin/plugin.json',
   'plugin/gemini-extension.json',
   'plugin/skills/symbolspan-setup/SKILL.md',
+  'plugin/skills/symbolspan/SKILL.md',
   'plugin/README.md',
 ];
 

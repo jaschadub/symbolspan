@@ -13,7 +13,7 @@ license: MIT
 
 Guide the user through connecting this machine to their Symbolspan database. Run the steps in order and stop if a prerequisite is missing.
 
-The command-line tool, MCP tools, and config directory are named `spannercg`, after the project Symbolspan is built on.
+The command is `symbolspan` (`spannercg` is an alias for it). The MCP tools and config directory are named `spannercg`, after the project Symbolspan is built on.
 
 ## Step 1 — Check Node.js
 

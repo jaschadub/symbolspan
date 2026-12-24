@@ -35,7 +35,7 @@ function affected(cwd: string, arg: string): string[] {
   return out.split('\n').map((s) => s.trim()).filter(Boolean);
 }
 
-describe('spannercg affected — input path normalization (#825)', () => {
+describe('symbolspan affected — input path normalization (#825)', () => {
   let tempDir: string;
 
   beforeEach(async () => {

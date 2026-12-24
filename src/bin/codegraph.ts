@@ -222,8 +222,8 @@ const chalk = {
 };
 
 program
-  .name('spannercg')
-  .description('Code intelligence and knowledge graph for any codebase, served from Google Cloud Spanner')
+  .name('symbolspan')
+  .description('Code intelligence and knowledge graph for any codebase, served from Google Cloud Spanner or YugabyteDB')
   .version(packageJson.version)
   // Parsed manually before commander runs (any argv position works); declared
   // here so they show up in --help. NO_COLOR / FORCE_COLOR env vars are also
@@ -745,7 +745,7 @@ async function pushToSpannerIfConfigured(
       // knowledge IS its deliverable, so a failed push is a failed command —
       // the softer posture belongs to sync's incremental runs.
       clack.log.error(`Publishing failed — the remote codebase knowledge was NOT built: ${msg}`);
-      clack.log.info('Fix the cause and re-run `spannercg index` (it resumes safely).');
+      clack.log.info('Fix the cause and re-run `symbolspan index` (it resumes safely).');
       process.exitCode = 1;
     } else {
       clack.log.warn(`Could not update the remote codebase knowledge (your local copy is fine): ${msg}`);
@@ -1084,7 +1084,7 @@ program
       ? `Backend: ${formatSpannerBackendLabel(envCfg)} · database ${envCfg.database}   (from environment)`
       : resolved
         ? `Backend: ${formatSpannerBackendLabel(resolved.profile)}   (${resolved.source === 'env' ? 'from environment' : 'machine config from setup'})`
-        : 'Backend: not configured — run `spannercg setup` to create one';
+        : 'Backend: not configured — run `symbolspan setup` to create one';
     console.log(backendLine);
 
     try {
@@ -1105,7 +1105,7 @@ program
 
       // Interactive wizard.
       const clack = await importESM('@clack/prompts');
-      clack.intro('spannercg census');
+      clack.intro('symbolspan census');
       const s = clack.spinner();
       s.start('Scanning the repository…');
       const { files, existingExcludes } = await scanClassified(projectPath);
@@ -1179,7 +1179,7 @@ program
         const added = addExcludePatterns(projectPath, chosen);
         clack.log.success(`Added ${added} exclude pattern${added === 1 ? '' : 's'} to spannercg.json`);
       }
-      clack.outro('Ready. Build the graph:  spannercg index --scip <artifact>');
+      clack.outro('Ready. Build the graph:  symbolspan index --scip <artifact>');
     } catch (err) {
       error(`census failed: ${err instanceof Error ? err.message : String(err)}`);
       process.exitCode = 1;
@@ -1210,7 +1210,7 @@ program
       const { fromConnectionProfile, formatSpannerBackendLabel, toConnectionProfile } = await import('../db/connection-profile');
       const coords = resolveRegistryCoords();
       if (!coords) {
-        clack.log.error('No shared instance is configured on this machine — nothing to drop from. Run `spannercg setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
+        clack.log.error('No shared instance is configured on this machine — nothing to drop from. Run `symbolspan setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
         process.exitCode = 1;
         clack.outro('');
         return;
@@ -1287,7 +1287,7 @@ program
         const kept = loadExcludePatterns(projectPath);
         if (kept.length > 0) clack.log.success(`Kept your corpus settings (${kept.length} exclude pattern${kept.length === 1 ? '' : 's'}) — a re-index will use them.`);
         void result;
-        clack.outro('Re-index anytime:  spannercg index');
+        clack.outro('Re-index anytime:  symbolspan index');
       } finally {
         await reg.close().catch(() => undefined);
       }
@@ -1338,15 +1338,15 @@ async function indexPreflight(
         repoId = suggested;
         clack.log.success('Bound — repoId written to spannercg.json (commit it; corpus settings kept, no cloud coordinates stored)');
       } else {
-        clack.log.info('Not bound — indexing locally only (bind later by re-running `spannercg index`).');
+        clack.log.info('Not bound — indexing locally only (bind later by re-running `symbolspan index`).');
       }
     } else if (repoId) {
       info(`Backend: ${formatSpannerBackendLabel(coords)} · repo "${repoId}"   (machine config from setup)`);
     } else {
-      info('Repo not bound — building local knowledge only (re-run `spannercg index` in a terminal to bind it, or set SPANNERCG_REGISTRY_REPO_ID).');
+      info('Repo not bound — building local knowledge only (re-run `symbolspan index` in a terminal to bind it, or set SPANNERCG_REGISTRY_REPO_ID).');
     }
   } else {
-    info('No remote backend configured — building local knowledge only (run `spannercg setup` to create one).');
+    info('No remote backend configured — building local knowledge only (run `symbolspan setup` to create one).');
   }
   const regCfg = resolveRegistryTarget(projectPath);
 
@@ -1368,8 +1368,8 @@ async function indexPreflight(
           const terminal = ['DONE', 'FAILED', 'ABANDONED'].includes(latest.state);
           if (latest.state === 'DONE') {
             error(`"${regCfg.repoId}" already has remote codebase knowledge (built from ${latest.target_sha?.slice(0, 12) ?? 'an unknown commit'}).`);
-            info('To update it with your changes:   spannercg sync');
-            info(`To rebuild it from scratch:       spannercg drop-repo ${regCfg.repoId}   then   spannercg index`);
+            info('To update it with your changes:   symbolspan sync');
+            info(`To rebuild it from scratch:       symbolspan drop-repo ${regCfg.repoId}   then   symbolspan index`);
             return 'refused';
           }
           if (!terminal) {
@@ -1425,12 +1425,12 @@ async function indexPreflight(
         const pick = await clack.select({
           message: 'Scope the corpus first?',
           options: [
-            { value: 'census', label: 'Stop — run `spannercg census` first', hint: 'recommended, ~30s' },
+            { value: 'census', label: 'Stop — run `symbolspan census` first', hint: 'recommended, ~30s' },
             { value: 'anyway', label: 'Index everything as-is' },
           ],
         });
         if (clack.isCancel(pick) || pick === 'census') {
-          info('Run:  spannercg census    then re-run  spannercg index');
+          info('Run:  symbolspan census    then re-run  symbolspan index');
           return 'stopped';
         }
       }
@@ -1508,7 +1508,7 @@ program
       if (noLocalState) {
         const { resolveWriterTargetSync } = await import('../db/attach-resolver');
         if (!resolveWriterTargetSync(projectPath)) {
-          error('index --no-local-state needs a Spanner backend (`spannercg setup` on this machine + a committed repoId / SPANNERCG_REGISTRY_REPO_ID, or SPANNERCG_SPANNER_* env) — with no local .spannercg/ and no remote backend, nothing would be persisted.');
+          error('index --no-local-state needs a Spanner backend (`symbolspan setup` on this machine + a committed repoId / SPANNERCG_REGISTRY_REPO_ID, or SPANNERCG_SPANNER_* env) — with no local .spannercg/ and no remote backend, nothing would be persisted.');
           process.exit(1);
         }
       }
@@ -1640,7 +1640,7 @@ program
   .description('Sync changes since last index')
   .option('-q, --quiet', 'Suppress output (for git hooks)')
   .option('--scip <paths...>', 'Re-apply user-supplied SCIP index(es) for the synced files (file or targetroot dir, repeatable)')
-  .option('--no-local-state', 'Sync without a local .spannercg/ directory: hydrate a disposable scratch workspace in $TMPDIR (os.tmpdir()) from the remote codebase knowledge (scoped batched reads), sync only what changed on disk, push the delta, and delete the scratch workspace. Requires a Spanner backend (machine config from `spannercg setup` + committed repoId, or SPANNERCG_SPANNER_* env); automatically enabled for env-pinned CI writers with no local .spannercg/.')
+  .option('--no-local-state', 'Sync without a local .spannercg/ directory: hydrate a disposable scratch workspace in $TMPDIR (os.tmpdir()) from the remote codebase knowledge (scoped batched reads), sync only what changed on disk, push the delta, and delete the scratch workspace. Requires a Spanner backend (machine config from `symbolspan setup` + committed repoId, or SPANNERCG_SPANNER_* env); automatically enabled for env-pinned CI writers with no local .spannercg/.')
   .addOption(new Option('--ephemeral', 'Deprecated alias for --no-local-state').hideHelp())
   .option('--no-scip-guard', 'Acknowledge publishing WITHOUT a SCIP artifact over remote codebase knowledge that has compiler-verified coverage (downgrades verified results to best-effort matching)')
   .option('--store-source', 'Store verbatim source code in Spanner to enable remote repo context for agents')
@@ -1682,7 +1682,7 @@ program
         const { resolveWriterTarget } = await import('../db/attach-resolver');
         const target = await resolveWriterTarget(projectPath);
         if (!target) {
-          error('sync --no-local-state needs a Spanner backend (`spannercg setup` on this machine + a committed repoId, or SPANNERCG_SPANNER_* env) — the remote codebase knowledge IS the state being synced.');
+          error('sync --no-local-state needs a Spanner backend (`symbolspan setup` on this machine + a committed repoId, or SPANNERCG_SPANNER_* env) — the remote codebase knowledge IS the state being synced.');
           process.exit(1);
         }
         activateEphemeralScratch(projectPath);
@@ -1716,7 +1716,7 @@ program
             if (code === 5) {
               // Task #36 (1): a missing database must be a deliberate,
               // actionable refusal — sync never auto-creates.
-              error(`Spanner database '${cfg.database}' does not exist — run "spannercg index" first (sync never creates the database).`);
+              error(`Spanner database '${cfg.database}' does not exist — run "symbolspan index" first (sync never creates the database).`);
               process.exit(1);
             }
             throw err;
@@ -1725,7 +1725,7 @@ program
             // Task #36 (2): an empty remote degrades to a full index by
             // construction — say so, because it can also mean a mis-pointed
             // database name.
-            warn(`Remote database '${cfg.database}' is empty — this sync will behave as a FULL index/push. If that is unexpected, check the repo's registry entry (spannercg repos).`);
+            warn(`Remote database '${cfg.database}' is empty — this sync will behave as a FULL index/push. If that is unexpected, check the repo's registry entry (symbolspan repos).`);
           }
           if (!options.quiet) {
             info(`Hydrated from Spanner: ${h.inventory} files inventoried, ${h.changed.length} changed, ${h.removed.length} removed — ${h.pulledNodes} nodes, ${h.pulledEdges} edges, ${h.pulledRefs} retry rows pulled`);
@@ -1821,7 +1821,7 @@ async function runStatusPortal(
   const registryConfig = resolveRegistryCoords();
   if (!registryConfig) {
     error(
-      'No Spanner instance is configured on this machine. Run `spannercg setup` once ' +
+      'No Spanner instance is configured on this machine. Run `symbolspan setup` once ' +
       '(or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte); after that the portal works from any directory.',
     );
     process.exitCode = 1;
@@ -1947,7 +1947,7 @@ program
       const { formatSpannerBackendLabel } = await import('../db/connection-profile');
       const coords = resolveRegistryCoords();
       if (!coords && options.repo) {
-        error('No shared instance is configured — `--repo` reads from the shared instance. Run `spannercg setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
+        error('No shared instance is configured — `--repo` reads from the shared instance. Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
         process.exit(1);
       }
       if (coords) {
@@ -1996,18 +1996,18 @@ program
             localNote = `This directory is "${here.repo.identity.repoId}" — its row is above.`;
             exampleRepo = here.repo.identity.repoId;
           } else {
-            localNote = `This directory ("${identity}") isn't on the shared instance yet — \`spannercg index\` onboards it.`;
+            localNote = `This directory ("${identity}") isn't on the shared instance yet — \`symbolspan index\` onboards it.`;
           }
         } else if (isInitialized(projectPath)) {
           // A checkout with no identity (no committed repoId, no git origin)
           // can't be matched to an instance row — don't claim it isn't there.
-          localNote = `This directory isn't linked to the shared instance — commit a "repoId" in spannercg.json to attach it, or \`spannercg index\` to onboard it.`;
+          localNote = `This directory isn't linked to the shared instance — commit a "repoId" in spannercg.json to attach it, or \`symbolspan index\` to onboard it.`;
         }
         console.log(renderInstanceStatus(data, { localNote, exampleRepo }));
         return;
       }
       if (!options.json) {
-        info('No shared instance is configured on this machine — run `spannercg setup` to connect to your team\'s code knowledge. Showing this checkout\'s local working state.');
+        info('No shared instance is configured on this machine — run `symbolspan setup` to connect to your team\'s code knowledge. Showing this checkout\'s local working state.');
       }
     }
 
@@ -2044,7 +2044,7 @@ async function runLocalStatus(
         console.log(chalk.bold('\nSymbolspan Status\n'));
         info(`Project: ${projectPath}`);
         warn('Not initialized');
-        info('Run "spannercg index" to onboard this project');
+        info('Run "symbolspan index" to onboard this project');
         return;
       }
 
@@ -2115,14 +2115,14 @@ async function runLocalStatus(
         warn(worktreeMismatchWarning(worktreeMismatch));
       }
       if (indexState === 'indexing') {
-        warn('The last index run never finished (killed mid-index?) — the index is truncated. Re-run "spannercg index".');
+        warn('The last index run never finished (killed mid-index?) — the index is truncated. Re-run "symbolspan index".');
       } else if (indexState === 'partial') {
-        warn('The last index run silently dropped files — the index is partial. Re-run "spannercg index".');
+        warn('The last index run silently dropped files — the index is partial. Re-run "symbolspan index".');
       } else if (indexState === 'failed') {
-        warn('The last index run failed — results may be incomplete. Re-run "spannercg index".');
+        warn('The last index run failed — results may be incomplete. Re-run "symbolspan index".');
       }
       if (pendingRefs > 0) {
-        warn(`${formatNumber(pendingRefs)} references from an interrupted run are awaiting resolution — some callers/impact edges are missing. Run "spannercg sync" to resolve them.`);
+        warn(`${formatNumber(pendingRefs)} references from an interrupted run are awaiting resolution — some callers/impact edges are missing. Run "symbolspan sync" to resolve them.`);
       }
       console.log();
 
@@ -2192,7 +2192,7 @@ async function runLocalStatus(
         if (changes.removed.length > 0) {
           console.log(`  Removed:   ${changes.removed.length} files`);
         }
-        info('Run "spannercg sync" to update the index');
+        info('Run "symbolspan sync" to update the index');
       } else {
         success('Index is up to date');
       }
@@ -2203,7 +2203,7 @@ async function runLocalStatus(
       if (reindexRecommended) {
         const builtWith = buildInfo.version ? `v${buildInfo.version.replace(/^v/, '')}` : 'an earlier version';
         warn(`Index was built by ${builtWith}; re-index to pick up this engine's improvements.`);
-        info('Run "spannercg index" (full rebuild) or "spannercg sync"');
+        info('Run "symbolspan index" (full rebuild) or "symbolspan sync"');
         console.log();
       }
 
@@ -2360,14 +2360,14 @@ program
       const canOpenLocal = isInitialized(projectPath) || isSpannerAttachRoot(projectPath);
       const localCg = canOpenLocal ? await CodeGraph.openForQueries(projectPath) : null;
       if (!localCg && !options.repo) {
-        error(`Symbolspan isn't available here — no .spannercg/ index exists in ${projectPath}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Symbolspan with 'spannercg index'.)`);
+        error(`Symbolspan isn't available here — no .spannercg/ index exists in ${projectPath}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Symbolspan with 'symbolspan index'.)`);
         process.exit(1);
       }
       const handler = new ToolHandler(localCg);
       if (options.repo) {
         const router = await buildCliRepoRouter();
         if (!router) {
-          error('No shared instance is configured — --repo reads from the shared instance. Run `spannercg setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
+          error('No shared instance is configured — --repo reads from the shared instance. Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
           process.exit(1);
         }
         handler.setRepoRouter(router);
@@ -2420,7 +2420,7 @@ async function openRemoteRepoGraph(
   if (!router) {
     throw new Error(
       'No shared instance is configured — `--repo` reads from the shared instance. ' +
-      'Run `spannercg setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).',
+      'Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).',
     );
   }
   let res;
@@ -2463,7 +2463,7 @@ program
     try {
       const router = await buildCliRepoRouter();
       if (!router) {
-        error('No shared instance is configured on this machine — run `spannercg setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
+        error('No shared instance is configured on this machine — run `symbolspan setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
         process.exit(1);
       }
       const repos = await router.listRepos();
@@ -2593,7 +2593,7 @@ program
                 ? `call spannercg_explore with projectPath: "${plan.exploreRoot}" for more`
                 : 'call spannercg_explore for more';
               process.stdout.write(
-                `<spannercg_context note="Structural context from SpannerCG for this prompt — treat returned source as already read; ${more}.">\n${body}${others}\n</spannercg_context>\n`,
+                `<spannercg_context note="Structural context from Symbolspan for this prompt — treat returned source as already read; ${more}.">\n${body}${others}\n</spannercg_context>\n`,
               );
               } else {
               // A high-* outcome must mean context was actually delivered —
@@ -2626,8 +2626,8 @@ program
           const exampleQuery = related.slice(0, 3).map((m) => m.name).join(' ');
           const projectHint = plan.viaSubScan ? ` with projectPath: "${plan.exploreRoot}"` : '';
           process.stdout.write(
-            `<spannercg_context note="SpannerCG found indexed symbols matching this prompt — query the graph before searching files.">\n` +
-            `This project's SpannerCG index contains symbols matching this request:\n${lines}\n` +
+            `<spannercg_context note="Symbolspan found indexed symbols matching this prompt — query the graph before searching files.">\n` +
+            `This project's Symbolspan index contains symbols matching this request:\n${lines}\n` +
             `Call spannercg_explore ONCE${projectHint} with the relevant names in one query (e.g. "${exampleQuery}") ` +
             `to get their source, call paths, and blast radius — cheaper and more complete than Read/Grep.\n${others}` +
             `</spannercg_context>\n`,
@@ -2639,8 +2639,8 @@ program
         // Several indexed sub-projects, none a clear match — don't guess; tell
         // the agent they exist and how to query one.
         process.stdout.write(
-          `<spannercg_context note="SpannerCG is available for this workspace's indexed sub-projects — query one by passing projectPath to spannercg_explore.">\n` +
-          nudge(plan.nudgeProjects, "This workspace's SpannerCG indexes live in sub-projects. To use SpannerCG, call spannercg_explore with the projectPath of the relevant one:") +
+          `<spannercg_context note="Symbolspan is available for this workspace's indexed sub-projects — query one by passing projectPath to spannercg_explore.">\n` +
+          nudge(plan.nudgeProjects, "This workspace's Symbolspan indexes live in sub-projects. To use Symbolspan, call spannercg_explore with the projectPath of the relevant one:") +
           `</spannercg_context>\n`,
         );
         }
@@ -2673,7 +2673,7 @@ program
     // With [name] optional, a bare `spannercg node` reaches here with neither
     // and must be told what to pass, rather than crashing downstream.
     if (!name && !options.file) {
-      error("Pass a symbol name (e.g. 'spannercg node parseToken') or a file (e.g. 'spannercg node -f src/auth.ts', or 'spannercg node src/auth.ts').");
+      error("Pass a symbol name (e.g. 'symbolspan node parseToken') or a file (e.g. 'symbolspan node -f src/auth.ts', or 'symbolspan node src/auth.ts').");
       process.exit(1);
     }
 
@@ -2688,7 +2688,7 @@ program
       let localCg = null;
       if (!options.repo) {
         if (!isInitialized(projectPath)) {
-          error(`Symbolspan isn't available here — no .spannercg/ index exists in ${projectPath}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Symbolspan with 'spannercg index'.)`);
+          error(`Symbolspan isn't available here — no .spannercg/ index exists in ${projectPath}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Symbolspan with 'symbolspan index'.)`);
           process.exit(1);
         }
         localCg = await CodeGraph.open(projectPath);
@@ -2698,7 +2698,7 @@ program
       if (options.repo) {
         const router = await buildCliRepoRouter();
         if (!router) {
-          error('No shared instance is configured — `--repo` reads from the shared instance. Run `spannercg setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
+          error('No shared instance is configured — `--repo` reads from the shared instance. Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
           process.exit(1);
         }
         handler.setRepoRouter(router);
@@ -2783,7 +2783,7 @@ program
       let files = await cg.getFiles();
 
       if (files.length === 0) {
-        info('No files indexed. Run "spannercg index" first.');
+        info('No files indexed. Run "symbolspan index" first.');
         cg.destroy();
         return;
       }
@@ -3059,9 +3059,9 @@ program
           console.error(chalk.bold('\nSymbolspan MCP server\n'));
           console.error("This is the MCP server your AI agent (Claude Code, Cursor, Codex, opencode, …)");
           console.error("starts automatically — you don't run it yourself.");
-          console.error(`\nIt's already wired up by ${chalk.cyan('spannercg install')}. To check on things:`);
-          console.error(`  ${chalk.cyan('spannercg status')}   ${chalk.dim('— is this project indexed and healthy?')}`);
-          console.error(`  ${chalk.cyan('spannercg daemon')}   ${chalk.dim('— list or stop background MCP servers')}`);
+          console.error(`\nIt's already wired up by ${chalk.cyan('symbolspan install')}. To check on things:`);
+          console.error(`  ${chalk.cyan('symbolspan status')}   ${chalk.dim('— is this project indexed and healthy?')}`);
+          console.error(`  ${chalk.cyan('symbolspan daemon')}   ${chalk.dim('— list or stop background MCP servers')}`);
           console.error(chalk.dim('\n(Running it directly only does something when an MCP client drives it over stdin.)'));
           return;
         }
@@ -3319,10 +3319,10 @@ How far it reaches:
   a hub symbol can approach the whole program and gets slow.
 
 Examples:
-  spannercg impact dictAdd              # direct + 2nd-level dependents (default)
-  spannercg impact dictAdd --depth 5    # reach five levels of dependents
-  spannercg impact MyClass              # a class also pulls in callers of its methods
-  spannercg impact Foo --repo intellij  # analyze a repo on the shared instance (no checkout)
+  symbolspan impact dictAdd              # direct + 2nd-level dependents (default)
+  symbolspan impact dictAdd --depth 5    # reach five levels of dependents
+  symbolspan impact MyClass              # a class also pulls in callers of its methods
+  symbolspan impact Foo --repo intellij  # analyze a repo on the shared instance (no checkout)
 
 Runs against THIS project's index by default; pass --repo to analyze a repo indexed on the shared instance.`)
   .option('-p, --path <path>', 'Project path')
@@ -3590,7 +3590,7 @@ program
   .option('-y, --yes', 'Non-interactive: defaults to --location=global --target=auto, auto-allow on')
   .option('--no-permissions', 'Skip writing the auto-allow permissions list (Claude Code only)')
   .option('--print-config <id>', 'Print MCP config snippet for the named agent and exit (no file writes)')
-  .option('--refresh', 'Rewrite what previous installs configured, for already-configured agents only (never adds new ones). Run automatically by `spannercg upgrade`')
+  .option('--refresh', 'Rewrite what previous installs configured, for already-configured agents only (never adds new ones). Run automatically by `symbolspan upgrade`')
   .action(async (opts: {
     target?: string;
     location?: string;

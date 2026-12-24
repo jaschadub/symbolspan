@@ -199,7 +199,7 @@ describe('daemon observability for watchdog kills (#1431)', () => {
 
   it('stamps log chunks with an ISO-8601 timestamp', () => {
     const iso = /^\[\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\] /;
-    expect(String(stampLogChunk('[SpannerCG daemon] Listening.\n'))).toMatch(iso);
+    expect(String(stampLogChunk('[Symbolspan daemon] Listening.\n'))).toMatch(iso);
     const stamped = stampLogChunk(Buffer.from('bytes\n'));
     expect(Buffer.isBuffer(stamped)).toBe(true);
     expect(String(stamped)).toMatch(iso);

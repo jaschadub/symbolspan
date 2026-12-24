@@ -140,7 +140,7 @@ function busyGuidance(waitedMs: number): ToolResult {
     content: [{
       type: 'text',
       text:
-        `SpannerCG is busy serving other concurrent requests right now (this call waited ${secs}s in the queue). ` +
+        `Symbolspan is busy serving other concurrent requests right now (this call waited ${secs}s in the queue). ` +
         `This is NOT an error and the index is fine — wait a few seconds and retry this exact call; it will return normally. ` +
         `If you can't wait, use your built-in tools for just this one step.`,
     }],

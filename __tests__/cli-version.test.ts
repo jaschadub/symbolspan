@@ -39,7 +39,7 @@ function run(args: string[]): string {
   }).trim();
 }
 
-describe('spannercg version affordances', () => {
+describe('symbolspan version affordances', () => {
   for (const spelling of ['version', '-v', '-version', '--version', '-V']) {
     it(`\`spannercg ${spelling}\` prints exactly the package version`, () => {
       expect(run([spelling])).toBe(PKG_VERSION);
@@ -50,9 +50,9 @@ describe('spannercg version affordances', () => {
     expect(run(['--help'])).toContain('version');
   });
 
-  it('`spannercg help` prints usage and the command list', () => {
+  it('`symbolspan help` prints usage and the command list', () => {
     const out = run(['help']);
-    expect(out).toContain('Usage: spannercg');
+    expect(out).toContain('Usage: symbolspan');
     expect(out).toContain('Commands:');
   });
 

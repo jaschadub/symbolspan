@@ -185,7 +185,7 @@ describe('renderPortal', () => {
     };
     const html = renderPortal(empty);
     expect(html).toContain('No repositories indexed on this instance yet');
-    expect(html).toContain('spannercg index');
+    expect(html).toContain('symbolspan index');
   });
 
   it('renders local Spanner Omni instance bar as "Spanner Omni" with its endpoint and catalog, without synthetic project', async () => {

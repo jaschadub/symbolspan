@@ -360,7 +360,7 @@ export class QueryBuilder {
 
     // Validate required fields to prevent SQLite bind errors
     if (!node.id || !node.kind || !node.name || !node.filePath || !node.language) {
-      console.error('[SpannerCG] Skipping node with missing required fields:', {
+      console.error('[Symbolspan] Skipping node with missing required fields:', {
         id: node.id,
         kind: node.kind,
         name: node.name,
@@ -445,7 +445,7 @@ export class QueryBuilder {
       const segmentRows: unknown[][] = [];
       for (const node of nodes) {
         if (!node.id || !node.kind || !node.name || !node.filePath || !node.language) {
-          console.error('[SpannerCG] Skipping node with missing required fields:', {
+          console.error('[Symbolspan] Skipping node with missing required fields:', {
             id: node.id,
             kind: node.kind,
             name: node.name,
@@ -595,7 +595,7 @@ export class QueryBuilder {
 
     // Validate required fields
     if (!node.id || !node.kind || !node.name || !node.filePath || !node.language) {
-      console.error('[SpannerCG] Skipping node update with missing required fields:', node.id);
+      console.error('[Symbolspan] Skipping node update with missing required fields:', node.id);
       return;
     }
 

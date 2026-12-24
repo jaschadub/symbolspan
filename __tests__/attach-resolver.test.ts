@@ -252,7 +252,7 @@ describe('resolveAttachBackend', () => {
     writeRepoConfig({ repoId: 'acme/app' });
     res = await resolveFresh(dir, { listRepos: async () => [] });
     expect(res).toMatchObject({ ok: false, reason: 'no-coords' });
-    if (!res.ok) expect(res.detail).toContain('spannercg setup');
+    if (!res.ok) expect(res.detail).toContain('symbolspan setup');
     // coords, repo not in the phone book
     writeMachineConfig({ instance: 'i1' });
     res = await resolveFresh(dir, { listRepos: async () => [row('other/repo', 'cg-o')] });

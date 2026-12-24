@@ -331,7 +331,7 @@ export class MCPServer {
       // Belt-and-braces: a throw during proxy SETUP (before the client was served)
       // is still safe to recover from with a direct-mode session.
       const msg = err instanceof Error ? err.message : String(err);
-      process.stderr.write(`[SpannerCG MCP] Proxy path failed (${msg}); falling back to direct mode.\n`);
+      process.stderr.write(`[Symbolspan MCP] Proxy path failed (${msg}); falling back to direct mode.\n`);
       return this.startDirect('proxy path threw');
     }
   }
@@ -371,7 +371,7 @@ export class MCPServer {
   /** Single-process stdio MCP session — the pre-issue-#411 code path. */
   private async startDirect(reason: string): Promise<void> {
     if (reason && process.env.SPANNERCG_MCP_DEBUG) {
-      process.stderr.write(`[SpannerCG MCP] Direct mode: ${reason}.\n`);
+      process.stderr.write(`[Symbolspan MCP] Direct mode: ${reason}.\n`);
     }
     this.engine = new MCPEngine();
     const transport = new StdioTransport();
@@ -399,7 +399,7 @@ export class MCPServer {
     // after session.start() attached the real stdin consumer.
     armStartupHandshakeTimeout(() => {
       process.stderr.write(
-        '[SpannerCG MCP] No MCP traffic since startup; assuming an abandoned launch and shutting down (#1185). ' +
+        '[Symbolspan MCP] No MCP traffic since startup; assuming an abandoned launch and shutting down (#1185). ' +
         'Tune with SPANNERCG_STARTUP_HANDSHAKE_TIMEOUT_MS (0 disables).\n'
       );
       this.stop();
@@ -445,7 +445,7 @@ export class MCPServer {
       const existing = lock.existing;
       if (existing && existing.pid > 0 && isProcessAlive(existing.pid)) {
         process.stderr.write(
-          `[SpannerCG daemon] Another daemon (pid ${existing.pid}) already holds the lock; exiting.\n`
+          `[Symbolspan daemon] Another daemon (pid ${existing.pid}) already holds the lock; exiting.\n`
         );
         process.exit(0);
       }
@@ -456,7 +456,7 @@ export class MCPServer {
       await sleep(TAKEOVER_RETRY_DELAY_MS);
     }
 
-    process.stderr.write('[SpannerCG daemon] Could not acquire the daemon lock; exiting.\n');
+    process.stderr.write('[Symbolspan daemon] Could not acquire the daemon lock; exiting.\n');
     process.exit(0);
   }
 
@@ -529,7 +529,7 @@ export class MCPServer {
       });
       if (reason) {
         process.stderr.write(
-          `[SpannerCG MCP] Parent process exited (${reason}); shutting down.\n`
+          `[Symbolspan MCP] Parent process exited (${reason}); shutting down.\n`
         );
         this.stop();
       }

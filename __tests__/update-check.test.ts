@@ -63,7 +63,7 @@ describe('update check (#1243)', () => {
       expect(notice).toBe(formatUpdateNotice('v1.4.0', 'v1.5.0'));
       expect(notice).toContain('v1.5.0');
       expect(notice).toContain('v1.4.0');
-      expect(notice).toContain('spannercg upgrade');
+      expect(notice).toContain('symbolspan upgrade');
     });
 
     it('is null when already on the latest version', async () => {
@@ -212,7 +212,7 @@ describe('update check (#1243)', () => {
       const out = initializeInstructions('BASE', formatUpdateNotice('1.4.0', 'v1.5.0'));
       expect(out.startsWith('BASE\n\n')).toBe(true);
       expect(out).toContain('v1.5.0');
-      expect(out).toContain('spannercg upgrade');
+      expect(out).toContain('symbolspan upgrade');
       expect(out).toContain('do not run the upgrade yourself');
     });
   });
@@ -223,7 +223,7 @@ describe('update check (#1243)', () => {
       checkForUpdateInBackground(deps(), (l) => lines.push(l));
       await new Promise((r) => setTimeout(r, 20));
       expect(lines).toHaveLength(1);
-      expect(lines[0]).toMatch(/^\[SpannerCG\] .*v1\.5\.0.*\n$/);
+      expect(lines[0]).toMatch(/^\[Symbolspan\] .*v1\.5\.0.*\n$/);
 
       // Up-to-date case in its own cache dir (the first call above just wrote
       // a fresh "v1.5.0 available" cache into `dir`, which would win otherwise).

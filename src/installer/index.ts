@@ -251,7 +251,7 @@ export async function runInstallerWithOptions(opts: RunInstallerOptions): Promis
   // regardless of global/local scope.
   clack.note(
     location === 'local'
-      ? 'spannercg index       # build this project’s graph (one time; auto-syncs after)'
+      ? 'symbolspan index       # build this project’s graph (one time; auto-syncs after)'
       : 'cd <your-project>\nspannercg index       # build a project’s graph (one time; auto-syncs after)',
     'Next: index a project',
   );
@@ -475,7 +475,7 @@ export async function runUninstaller(opts: RunUninstallerOptions): Promise<void>
   // Step 4: for local uninstall, the index dir is separate — point at
   // `uninit` so the user knows it's still there (and how to remove it).
   if (location === 'local' && fs.existsSync(getCodeGraphDir(process.cwd()))) {
-    clack.log.info(`The ${codeGraphDirName()}/ index for this project is still here. Run \`spannercg uninit\` to delete it.`);
+    clack.log.info(`The ${codeGraphDirName()}/ index for this project is still here. Run \`symbolspan uninit\` to delete it.`);
   }
 
   // Step 4b: the CLI binary itself (global uninstall only — a project-scoped
@@ -522,7 +522,7 @@ export async function runUninstaller(opts: RunUninstallerOptions): Promise<void>
           clack.log.info('If your PATH still lists a spannercg bin directory, remove that entry from your user PATH.');
         }
       } else {
-        clack.log.info('Kept the CLI. Remove it later with `spannercg uninstall` or `npm uninstall -g symbolspan`.');
+        clack.log.info('Kept the CLI. Remove it later with `symbolspan uninstall` or `npm uninstall -g symbolspan`.');
       }
     }
   }
@@ -626,7 +626,7 @@ export async function offerWatchFallback(
 
   // No git repo → the commit-hook path doesn't apply; point at manual sync.
   if (!isGitRepo(projectPath)) {
-    clack.log.info('Run `spannercg sync` after changing files to refresh the index.');
+    clack.log.info('Run `symbolspan sync` after changing files to refresh the index.');
     return;
   }
 
@@ -644,19 +644,19 @@ export async function offerWatchFallback(
       message: 'How should Symbolspan keep its index fresh?',
       options: [
         { value: 'hook' as const, label: 'Sync on git commit / pull / checkout', hint: 'installs git hooks (recommended)' },
-        { value: 'manual' as const, label: 'I\'ll run `spannercg sync` myself', hint: 'fully manual' },
+        { value: 'manual' as const, label: 'I\'ll run `symbolspan sync` myself', hint: 'fully manual' },
       ],
       initialValue: 'hook' as const,
     });
     if (clack.isCancel(sel)) {
-      clack.log.info('Skipped — run `spannercg sync` after changes to refresh the index.');
+      clack.log.info('Skipped — run `symbolspan sync` after changes to refresh the index.');
       return;
     }
     choice = sel;
   }
 
   if (choice === 'manual') {
-    clack.log.info('Run `spannercg sync` after changing files to refresh the index.');
+    clack.log.info('Run `symbolspan sync` after changing files to refresh the index.');
     return;
   }
 
@@ -666,11 +666,11 @@ export async function offerWatchFallback(
       `Installed git ${result.installed.join(', ')} hook${result.installed.length > 1 ? 's' : ''} — ` +
       'the index refreshes in the background after each.',
     );
-    clack.log.info('Run `spannercg sync` anytime to refresh immediately.');
+    clack.log.info('Run `symbolspan sync` anytime to refresh immediately.');
   } else {
     clack.log.warn(
       `Could not install git hooks${result.skipped ? ` (${result.skipped})` : ''}. ` +
-      'Run `spannercg sync` after changes instead.',
+      'Run `symbolspan sync` after changes instead.',
     );
   }
 }

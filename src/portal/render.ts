@@ -513,7 +513,7 @@ export function renderPortal(data: PortalData, opts: { live?: boolean; search?: 
     ? `<div class="cards">${sortedRepos.map((repo) => repoCard(repo, searchable)).join('\n')}</div>
   <div id="rf0" class="empty" hidden>No repositories match.</div>`
     : `<div class="empty">No repositories indexed on this instance yet.<br>`
-      + `Run <span class="mono">spannercg index</span> from a project to onboard it.</div>`;
+      + `Run <span class="mono">symbolspan index</span> from a project to onboard it.</div>`;
 
   const pu = inst.processingUnits != null ? ` · ${inst.processingUnits} PU` : '';
 

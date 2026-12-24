@@ -342,7 +342,7 @@ export class CodeGraph {
 
     // Check if already initialized
     if (isInitialized(resolvedRoot)) {
-      throw new Error(`SpannerCG already initialized in ${resolvedRoot}`);
+      throw new Error(`Symbolspan already initialized in ${resolvedRoot}`);
     }
 
     // Create directory structure
@@ -371,7 +371,7 @@ export class CodeGraph {
 
     // Check if already initialized
     if (isInitialized(resolvedRoot)) {
-      throw new Error(`SpannerCG already initialized in ${resolvedRoot}`);
+      throw new Error(`Symbolspan already initialized in ${resolvedRoot}`);
     }
 
     // Create directory structure
@@ -398,13 +398,13 @@ export class CodeGraph {
 
     // Check if initialized
     if (!isInitialized(resolvedRoot)) {
-      throw new Error(`SpannerCG not initialized in ${resolvedRoot}. Run 'spannercg index' there to onboard it.`);
+      throw new Error(`Symbolspan not initialized in ${resolvedRoot}. Run 'symbolspan index' there to onboard it.`);
     }
 
     // Validate directory structure
     const validation = validateDirectory(resolvedRoot);
     if (!validation.valid) {
-      throw new Error(`Invalid SpannerCG directory: ${validation.errors.join(', ')}`);
+      throw new Error(`Invalid Symbolspan directory: ${validation.errors.join(', ')}`);
     }
 
     // Open database
@@ -445,7 +445,7 @@ export class CodeGraph {
     // Check if initialized — recreate REBUILDS an existing project; it is not a
     // first-time `init`.
     if (!isInitialized(resolvedRoot)) {
-      throw new Error(`SpannerCG not initialized in ${resolvedRoot}. Run 'spannercg index' there to onboard it.`);
+      throw new Error(`Symbolspan not initialized in ${resolvedRoot}. Run 'symbolspan index' there to onboard it.`);
     }
 
     const dbPath = getDatabasePath(resolvedRoot);
@@ -458,8 +458,8 @@ export class CodeGraph {
       const reason = err instanceof Error ? err.message : String(err);
       throw new Error(
         `Could not rebuild the index — the database file is in use (${reason}). ` +
-          `Stop any running SpannerCG MCP server/daemon for this project and retry, ` +
-          `or remove the ${getCodeGraphDir(resolvedRoot)} directory and run "spannercg index".`
+          `Stop any running Symbolspan MCP server/daemon for this project and retry, ` +
+          `or remove the ${getCodeGraphDir(resolvedRoot)} directory and run "symbolspan index".`
       );
     }
 
@@ -490,7 +490,7 @@ export class CodeGraph {
       if (res.reason === 'no-identity' || res.reason === 'no-coords') {
         // The pre-J3 shape of this error, kept verbatim — callers and agent
         // guidance key off "not initialized". The typed detail rides along.
-        throw new Error(`SpannerCG not initialized in ${resolvedRoot}. Run 'spannercg index' there to onboard it.`);
+        throw new Error(`Symbolspan not initialized in ${resolvedRoot}. Run 'symbolspan index' there to onboard it.`);
       }
       // The repo names itself and this machine knows the registry, but the
       // lookup failed — surface the precise, actionable reason.
@@ -500,7 +500,7 @@ export class CodeGraph {
     // Validate directory structure
     const validation = validateDirectory(resolvedRoot);
     if (!validation.valid) {
-      throw new Error(`Invalid SpannerCG directory: ${validation.errors.join(', ')}`);
+      throw new Error(`Invalid Symbolspan directory: ${validation.errors.join(', ')}`);
     }
 
     // Open database
@@ -524,7 +524,7 @@ export class CodeGraph {
       if (res.reason === 'no-identity' || res.reason === 'no-coords') {
         throw new Error(
           `No Spanner backend configured in ${resolvedRoot} — commit a "repoId" in spannercg.json ` +
-            `and run \`spannercg setup\` (or \`spannercg connect\`) on this machine.`
+            `and run \`symbolspan setup\` (or \`symbolspan connect\`) on this machine.`
         );
       }
       throw new AttachResolutionError(res.reason, res.detail);
@@ -549,8 +549,8 @@ export class CodeGraph {
     if (schemaVersion === null) {
       await store.close().catch(() => undefined);
       throw new Error(
-        `Spanner database "${cfg.database}" (${formatSpannerBackendLabel(cfg)}) has no SpannerCG ` +
-          `graph yet. Index and push from a writer clone first (spannercg index).`
+        `Spanner database "${cfg.database}" (${formatSpannerBackendLabel(cfg)}) has no Symbolspan ` +
+          `graph yet. Index and push from a writer clone first (symbolspan index).`
       );
     }
     const instance = new CodeGraph(
@@ -914,7 +914,7 @@ export class CodeGraph {
               this.queries.setMetadata('index_files_discovered', String(discovered));
               this.queries.setMetadata('index_files_accounted', String(accounted));
               result.errors.push({
-                message: `Index is missing ${shortfall} of ${discovered} discovered files (indexed ${result.filesIndexed}, skipped ${result.filesSkipped}, errored ${result.filesErrored}). The index is PARTIAL — re-run \`spannercg index\`.`,
+                message: `Index is missing ${shortfall} of ${discovered} discovered files (indexed ${result.filesIndexed}, skipped ${result.filesSkipped}, errored ${result.filesErrored}). The index is PARTIAL — re-run \`symbolspan index\`.`,
                 severity: 'warning',
                 code: 'index_partial',
               });
@@ -2332,7 +2332,7 @@ export class CodeGraph {
     const target = await resolveWriterTarget(this.projectRoot);
     if (!target) {
       throw new Error(
-        'No Spanner backend configured — run `spannercg setup` on this machine (or set SPANNERCG_SPANNER_INSTANCE + SPANNERCG_SPANNER_DATABASE, or SPANNERCG_SPANNER_BACKEND=omni|yugabyte), and bind the repo with `spannercg index`.'
+        'No Spanner backend configured — run `symbolspan setup` on this machine (or set SPANNERCG_SPANNER_INSTANCE + SPANNERCG_SPANNER_DATABASE, or SPANNERCG_SPANNER_BACKEND=omni|yugabyte), and bind the repo with `symbolspan index`.'
       );
     }
     const cfg = target.cfg;
@@ -2409,7 +2409,7 @@ export class CodeGraph {
               `Refusing to update the remote codebase knowledge: your current commit (${targetSha.slice(0, 12)}) is not a descendant ` +
               `of the commit it was built from (${priorSha.slice(0, 12)}) — updating would move everyone's codebase knowledge backwards. ` +
               `If this rollback is intended, rebuild from scratch: ` +
-              `spannercg drop-repo ${regCfg.repoId}  then  spannercg index.`
+              `symbolspan drop-repo ${regCfg.repoId}  then  symbolspan index.`
             );
           }
           // Any other failure (unknown sha, no git): ancestry undeterminable — proceed.

@@ -15,13 +15,13 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - First-class local single-machine **Spanner Omni** support (`spannercg setup --backend omni` or choosing **Use local Spanner Omni** in `spannercg setup`): run SpannerCG against a local Spanner Omni Docker container (`localhost:15000`, with `--cpus=4` and `-v spannercg-omni:/spanner`) with zero `gcloud` calls, no Google Cloud project, and no ADC credentials required. Includes a loopback-only endpoint guard (`localhost`, `127.0.0.0/8`, `::1`), a 5-second `/grpc.health.v1.Health/Check` preflight with `NOT_SERVING` container-warmup polling and in-flight health watch so stopped containers fail fast (`< 6s`) with a copy-pastable `docker run` remedy, automatic `RegistryStore.openOrCreate` catalog bootstrap on both Cloud and Omni `setup`, live `RepoRouter` `updatedAt` freshness and `config.json` `mtime` reload in `spannercg serve`, and verified-empty shell retention in `spannercg drop-repo` on Omni for immediate same-name re-indexing.
 
-- **YugabyteDB** as an alternative to Spanner (`spannercg setup --backend yugabyte`): keep the shared graph in a YugabyteDB 2025.2+ cluster through its YSQL API, with no Google Cloud account. Every command and the MCP server work as on Spanner. See [Use YugabyteDB instead of Spanner](README.md#use-yugabytedb-instead-of-spanner).
+- **YugabyteDB** as an alternative to Spanner (`symbolspan setup --backend yugabyte`): keep the shared graph in a YugabyteDB 2025.2+ cluster through its YSQL API, with no Google Cloud account. Every command and the MCP server work as on Spanner. See [Use YugabyteDB instead of Spanner](README.md#use-yugabytedb-instead-of-spanner).
 
-- This fork is now called **Symbolspan** (npm package `symbolspan`). The `spannercg` command, settings and files keep their names. `spannercg upgrade` and the installer no longer replace it with upstream's package.
+- This fork is now called **Symbolspan** (npm package `symbolspan`). The command is now `symbolspan`; `spannercg` still works as an alias, and settings, config files and agent tool names are unchanged. `symbolspan upgrade` and the installer no longer replace it with upstream's package.
 
 ### Fixes
 
-- `spannercg status` and the dashboard read at most 8 repos at a time instead of all at once, and the dashboard re-reads only repos that changed. With about 220 repos on YugabyteDB, the old behavior used up the cluster's connections, showed most repos as empty and made running uploads fail.
+- `symbolspan status` and the dashboard read at most 8 repos at a time instead of all at once, and the dashboard re-reads only repos that changed. With about 220 repos on YugabyteDB, the old behavior used up the cluster's connections, showed most repos as empty and made running uploads fail.
 
 - On YugabyteDB, a command that finds every node's connection slots taken waits up to 30 seconds for one instead of failing at once.
 

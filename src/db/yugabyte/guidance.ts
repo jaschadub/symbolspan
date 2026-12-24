@@ -36,7 +36,7 @@ export function classifyYugabyteError(err: unknown, cfg: SpannerCoordsLike & { d
         'and the next run picks up where this one left off.'
       );
     case GRPC.NOT_FOUND:
-      return `Database "${cfg.database ?? 'default'}" is missing on YugabyteDB (${label}) — run \`spannercg setup --backend yugabyte\`, then \`spannercg index\`.`;
+      return `Database "${cfg.database ?? 'default'}" is missing on YugabyteDB (${label}) — run \`symbolspan setup --backend yugabyte\`, then \`symbolspan index\`.`;
     case GRPC.FAILED_PRECONDITION:
       if (/certificate|SSL/i.test(message)) {
         return (

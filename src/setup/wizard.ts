@@ -63,7 +63,7 @@ export async function runSetup(deps: SetupDeps): Promise<SetupResult> {
   }
   const { gcloud, prompt } = deps;
   const prior = deps.readDefault();
-  prompt.intro('spannercg setup');
+  prompt.intro('symbolspan setup');
 
   if (isEndpointConfig(prior)) {
     const current = prior.backend === 'yugabyte' ? 'YugabyteDB' : 'local Spanner Omni';
@@ -154,7 +154,7 @@ export async function runSetup(deps: SetupDeps): Promise<SetupResult> {
         prompt.note(
           `Your account lacks permission to access or auto-create the catalog database "${registryDatabase}" on instance "${instance}".\n` +
           `If the catalog already exists, ask a project admin for roles/spanner.databaseReader (or roles/spanner.databaseUser).\n` +
-          `If it does not exist yet, ask an admin with roles/spanner.databaseAdmin to run \`spannercg setup --provision\`, or:\n` +
+          `If it does not exist yet, ask an admin with roles/spanner.databaseAdmin to run \`symbolspan setup --provision\`, or:\n` +
           `  gcloud spanner databases create ${registryDatabase} --instance=${instance} --project=${project} --ddl-file=${ddlPath}\n` +
           `Coordinates were still saved to ${configPath}.`,
           'Catalog database needs admin setup'
@@ -178,7 +178,7 @@ export async function runSetup(deps: SetupDeps): Promise<SetupResult> {
     `Repos commit only their name (repoId) — this machine config decides which instance every command talks to.`,
     'Configuration complete'
   );
-  prompt.outro(`Ready. Onboard a repo:  cd <repo> && spannercg census  then  spannercg index --scip <artifact>`);
+  prompt.outro(`Ready. Onboard a repo:  cd <repo> && symbolspan census  then  symbolspan index --scip <artifact>`);
   return { status: 'complete', project, instance, configPath };
 }
 

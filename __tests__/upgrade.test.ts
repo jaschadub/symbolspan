@@ -214,8 +214,8 @@ describe('version helpers', () => {
 
   it('reindexAdvisory mentions the refresh commands', () => {
     const a = reindexAdvisory();
-    expect(a).toContain('spannercg sync');
-    expect(a).toContain('spannercg index -f');
+    expect(a).toContain('symbolspan sync');
+    expect(a).toContain('symbolspan index -f');
   });
 
   it('buildWindowsUpgradeScript targets the right asset per arch and renames-not-deletes the exe', () => {
@@ -308,7 +308,7 @@ describe('runUpgrade', () => {
     expect(calls.runs[0].args[1]).toContain('curl -fsSL');
     expect(calls.runs[0].args[1]).toContain('| sh');
     expect(calls.runs[0].env?.SPANNERCG_INSTALL_DIR).toBe('/h/.spannercg');
-    expect(calls.logs.join('\n')).toMatch(/spannercg sync/); // re-index advisory printed
+    expect(calls.logs.join('\n')).toMatch(/symbolspan sync/); // re-index advisory printed
   });
 
   it('unix bundle: falls back to wget, and errors when neither downloader exists', async () => {
@@ -424,7 +424,7 @@ describe('runUpgrade', () => {
 // ---------------------------------------------------------------------------
 
 describe('post-upgrade refresh of installed agent surfaces', () => {
-  it('runs `spannercg install --refresh` via the NEW binary after a successful npm upgrade', async () => {
+  it('runs `symbolspan install --refresh` via the NEW binary after a successful npm upgrade', async () => {
     const { deps, calls } = makeDeps({
       method: { kind: 'npm', scope: 'global' },
       currentVersion: '0.9.8',
@@ -521,7 +521,7 @@ describe('post-upgrade refresh of installed agent surfaces', () => {
     // Spawning `spannercg install --refresh` would execute the shadowed stale
     // binary — the exact staleness the refresh exists to heal.
     expect(calls.runs.filter((r) => r.cmd === 'spannercg')).toHaveLength(0);
-    expect(calls.logs.join('\n')).toMatch(/run `spannercg install --refresh` once the PATH is fixed/);
+    expect(calls.logs.join('\n')).toMatch(/run `symbolspan install --refresh` once the PATH is fixed/);
   });
 });
 

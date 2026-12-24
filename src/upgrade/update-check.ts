@@ -141,8 +141,8 @@ export function canonicalVersionTag(v: string): string | null {
 /** One user-facing sentence; every surface (stderr, instructions, status) shows this. */
 export function formatUpdateNotice(current: string, latest: string): string {
   return (
-    `SpannerCG ${latest} is available (this server is running ` +
-    `${current}). Update with \`spannercg upgrade\`.`
+    `Symbolspan ${latest} is available (this server is running ` +
+    `${current}). Update with \`symbolspan upgrade\`.`
   );
 }
 
@@ -252,7 +252,7 @@ export function checkForUpdateInBackground(
     .then((notice) => {
       // The shared notice sentence starts with "SpannerCG …"; drop the word
       // after the log tag so the line doesn't read "[SpannerCG] SpannerCG …".
-      if (notice) log(`[SpannerCG] ${notice.replace(/^SpannerCG /, '')}\n`);
+      if (notice) log(`[Symbolspan] ${notice.replace(/^Symbolspan /, '')}\n`);
     })
     .catch(() => { /* fail silent */ });
 }

@@ -83,7 +83,7 @@ export function installCommandSupervision(label: string, watchdog: WatchdogOptio
       });
       if (reason) {
         try {
-          process.stderr.write(`[SpannerCG ${label}] Parent process exited (${reason}); aborting.\n`);
+          process.stderr.write(`[Symbolspan ${label}] Parent process exited (${reason}); aborting.\n`);
         } catch { /* stderr gone with the parent — exit anyway */ }
         process.exit(1);
       }

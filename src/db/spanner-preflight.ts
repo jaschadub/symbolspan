@@ -115,7 +115,7 @@ export function classifySpannerError(
   }
   if (code === GRPC.NOT_FOUND) {
     if (isOmni) {
-      return `Database "${cfg.database ?? 'default'}" is missing on local Spanner Omni (${label}) — local Omni storage may have been reset if run without a \`-v\` volume; re-run \`spannercg setup\` and \`spannercg index\`.`;
+      return `Database "${cfg.database ?? 'default'}" is missing on local Spanner Omni (${label}) — local Omni storage may have been reset if run without a \`-v\` volume; re-run \`symbolspan setup\` and \`symbolspan index\`.`;
     }
     return `Spanner instance "${cfg.instance}" was not found${project}. Check the instance id (and project id — the client used ${cfg.gcpProjectId ? `"${cfg.gcpProjectId}"` : 'the ADC default project'}).`;
   }

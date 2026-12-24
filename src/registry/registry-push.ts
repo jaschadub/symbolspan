@@ -114,7 +114,7 @@ export async function pushRegistry(opts: {
     return { path: p, fingerprint: expected.get(p)!, defs: dedupDefs, refs: dedupRefs };
   });
   if (skippedNodeIds > 0) {
-    console.warn(`[SpannerCG] Skipped ${skippedNodeIds} SCIP symbol row(s) with invalid/oversized node_id (> 64 bytes).`);
+    console.warn(`[Symbolspan] Skipped ${skippedNodeIds} SCIP symbol row(s) with invalid/oversized node_id (> 64 bytes).`);
   }
 
   // Pre-read existing keys for changed+removed (feeds in-group keyed deletes).

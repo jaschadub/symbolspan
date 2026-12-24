@@ -103,7 +103,7 @@ describe('--repo with no shared instance configured fails with actionable guidan
         // phrase and the fix it points at.
         const all = res.stdout + res.stderr;
         expect(all).toContain('No shared instance is configured');
-        expect(all).toContain('spannercg setup');
+        expect(all).toContain('symbolspan setup');
       } finally {
         fs.rmSync(dir, { recursive: true, force: true });
       }

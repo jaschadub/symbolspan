@@ -360,7 +360,7 @@ export class SpannerStore implements GraphStore {
         // "spannercg is broken" (measured: it turned sub-second explores
         // into multi-minute ones before anyone knew why).
         console.error(
-          '[SpannerCG] Search-index build FAILED — falling back to server-side approximate search ' +
+          '[Symbolspan] Search-index build FAILED — falling back to server-side approximate search ' +
           '(slower on small instances; ranking may differ from local indexes). Reason: ' +
           (e instanceof Error ? e.message : String(e))
         );

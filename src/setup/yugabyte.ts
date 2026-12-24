@@ -107,6 +107,6 @@ export async function runYugabyteSetup(deps: YugabyteSetupDeps): Promise<Yugabyt
     });
     if (install === true) await deps.installAgents();
   }
-  prompt.outro('Ready. Index a repo:  cd <repo> && spannercg index');
+  prompt.outro('Ready. Index a repo:  cd <repo> && symbolspan index');
   return { status: 'complete', configPath, repoCount };
 }

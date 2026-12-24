@@ -129,8 +129,8 @@ describe('MCP project resolution via roots/list (issue #196)', () => {
     // The status call now succeeds against the resolved project.
     const resp = await waitForMessage(messages, (m) => m.id === 1, 15000);
     const text = resp.result.content[0].text as string;
-    expect(text).toContain('SpannerCG Status');
-    expect(text).not.toContain('No SpannerCG project is loaded');
+    expect(text).toContain('Symbolspan Status');
+    expect(text).not.toContain('No Symbolspan project is loaded');
   }, 30000);
 
   it('returns an actionable error when there is no rootUri and no roots capability', async () => {
@@ -148,7 +148,7 @@ describe('MCP project resolution via roots/list (issue #196)', () => {
     const resp = await waitForMessage(messages, (m) => m.id === 1, 15000);
     const text = resp.result.content[0].text as string;
 
-    expect(text).toContain('No SpannerCG project is loaded');
+    expect(text).toContain('No Symbolspan project is loaded');
     expect(text).toContain('projectPath');
     expect(text).toContain('--path');
     // Names the directory it actually searched (the wrong cwd) so the user can
@@ -181,7 +181,7 @@ describe('MCP project resolution via roots/list (issue #196)', () => {
     const resp = await waitForMessage(messages, (m) => m.id === 1, 15000);
     const text = resp.result.content[0].text as string;
 
-    expect(text).toContain('SpannerCG Status');
+    expect(text).toContain('Symbolspan Status');
     // rootUri is a stronger signal than roots — we never needed to ask.
     expect(messages.some((m) => m.method === 'roots/list')).toBe(false);
   }, 30000);

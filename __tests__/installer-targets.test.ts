@@ -69,7 +69,7 @@ function setHome(dir: string): { restore: () => void } {
 // strip a block a prior install left, so we plant this to exercise it.
 const LEGACY_BLOCK = [
   '<!-- SPANNERCG_START -->',
-  '## SpannerCG',
+  '## Symbolspan',
   '',
   'Prefer `spannercg_search` / `spannercg_callers` over grep.',
   '<!-- SPANNERCG_END -->',
@@ -209,8 +209,8 @@ describe('Installer targets — partial-state idempotency', () => {
     // harnesses read AGENTS.md but never the MCP initialize instructions).
     expect(fs.existsSync(agentsMd)).toBe(true);
     const body = fs.readFileSync(agentsMd, 'utf-8');
-    expect(body).toContain('## SpannerCG');
-    expect(body).toContain('spannercg explore');
+    expect(body).toContain('## Symbolspan');
+    expect(body).toContain('symbolspan explore');
     // Re-install is fully unchanged (byte-equal block → idempotent).
     const second = codex.install('global', { autoAllow: false });
     for (const f of second.files) expect(f.action).toBe('unchanged');
@@ -230,7 +230,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(body).toContain('Be terse.');
     // Self-heal: the stale pre-#529 body is gone, the current block is in.
     expect(body).not.toContain('Prefer `spannercg_search`');
-    expect(body).toContain('spannercg explore');
+    expect(body).toContain('symbolspan explore');
     const mdEntry = result.files.find((f) => f.path.endsWith('AGENTS.md'));
     expect(mdEntry?.action).toBe('updated');
   });
@@ -307,7 +307,7 @@ describe('Installer targets — partial-state idempotency', () => {
     const result = opencode.install('global', { autoAllow: true });
     const agentsMd = path.join(tmpHome, '.config', 'opencode', 'AGENTS.md');
     expect(fs.existsSync(agentsMd)).toBe(true);
-    expect(fs.readFileSync(agentsMd, 'utf-8')).toContain('spannercg explore');
+    expect(fs.readFileSync(agentsMd, 'utf-8')).toContain('symbolspan explore');
     expect(result.files.find((f) => f.path.endsWith('AGENTS.md'))?.action).toBe('created');
   });
 
@@ -324,7 +324,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(body).toContain('# My personal opencode instructions');
     expect(body).toContain('Always respond in pirate.');
     expect(body).not.toContain('Prefer `spannercg_search`');
-    expect(body).toContain('spannercg explore');
+    expect(body).toContain('symbolspan explore');
     expect(result.files.find((f) => f.path.endsWith('AGENTS.md'))?.action).toBe('updated');
   });
 
@@ -361,7 +361,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(result.files.some((f) => f.path === settings)).toBe(true);
     expect(result.files.some((f) => f.path === geminiMd)).toBe(true);
     expect(fs.existsSync(geminiMd)).toBe(true);
-    expect(fs.readFileSync(geminiMd, 'utf-8')).toContain('spannercg explore');
+    expect(fs.readFileSync(geminiMd, 'utf-8')).toContain('symbolspan explore');
 
     const cfg = JSON.parse(fs.readFileSync(settings, 'utf-8'));
     expect(cfg.mcpServers.spannercg).toEqual({ type: 'stdio', command: 'spannercg', args: ['serve', '--mcp'] });
@@ -959,8 +959,8 @@ describe('Installer targets — partial-state idempotency', () => {
     const claudeMd = path.join(tmpCwd, '.claude', 'CLAUDE.md');
     expect(fs.existsSync(claudeMd)).toBe(true);
     const body = fs.readFileSync(claudeMd, 'utf-8');
-    expect(body).toContain('## SpannerCG');
-    expect(body).toContain('spannercg explore');
+    expect(body).toContain('## Symbolspan');
+    expect(body).toContain('symbolspan explore');
     expect(result.files.find((f) => f.path.endsWith('CLAUDE.md'))?.action).toBe('created');
   });
 
@@ -976,7 +976,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(body).toContain('# My project rules');
     expect(body).toContain('Use tabs.');
     expect(body).not.toContain('Prefer `spannercg_search`');
-    expect(body).toContain('spannercg explore');
+    expect(body).toContain('symbolspan explore');
     expect(result.files.find((f) => f.path.endsWith('CLAUDE.md'))?.action).toBe('updated');
   });
 
@@ -1507,7 +1507,7 @@ describe('Installer targets — TOML serializer (Codex backbone)', () => {
   });
 });
 
-describe('Installer — uninstallTargets sweep (spannercg uninstall)', () => {
+describe('Installer — uninstallTargets sweep (symbolspan uninstall)', () => {
   let tmpHome: string;
   let tmpCwd: string;
   let origCwd: string;
@@ -1609,7 +1609,7 @@ describe('Installer — uninstallTargets sweep (spannercg uninstall)', () => {
   });
 });
 
-describe('Installer — refreshTargets sweep (spannercg install --refresh)', () => {
+describe('Installer — refreshTargets sweep (symbolspan install --refresh)', () => {
   let tmpHome: string;
   let tmpCwd: string;
   let origCwd: string;

@@ -1,6 +1,6 @@
-# Deploy SpannerCG with Terraform
+# Deploy Symbolspan with Terraform
 
-This directory provides an Infrastructure-as-Code alternative (and companion) to `spannercg setup` for platform teams deploying SpannerCG on Google Cloud.
+This directory provides an Infrastructure-as-Code alternative (and companion) to `symbolspan setup` for platform teams deploying Symbolspan on Google Cloud.
 
 > **Compatibility:** the template ships with this repository and inside the `symbolspan` npm package (`$(npm root -g)/symbolspan/terraform` after a global install). The managed sync job installs `symbolspan@<sync_spannercg_version>` (default `0.1.19`; 0.1.17 or later is required). The bundled `modules/spannercg/schemas/*.sql` files are copies of the CLI's own `src/db/schema.spanner.sql` and `src/registry/schema.registry.sql`, refreshed by `npm run build` and checked by the unit tests. The legacy unscoped `spannercg` npm package (0.1.6 and earlier) is not supported: it expects different environment variables.
 
@@ -15,11 +15,11 @@ You can use it in two ways:
 | Component | `spannercg` CLI Mechanism | Terraform Equivalent |
 |---|---|---|
 | **Required APIs** | Manual / pre-enabled in project | `google_project_service` (`spanner`, plus `iam`, `sts`, `run`, `cloudscheduler`, `secretmanager` as enabled; `disable_on_destroy = false`) |
-| **Spanner Instance** | `spannercg setup` creates `spanner-code-knowledge` (`ENTERPRISE`, `regional-us-central1`, autoscales 1–3 nodes, 65% CPU / 95% storage) or validates an existing Enterprise instance | `google_spanner_instance.this` with identical defaults (`create_instance = true`), or `data.google_spanner_instance.existing` with an Enterprise edition postcondition (`create_instance = false`) |
-| **Registry / Catalog DB** | Created by `spannercg setup` (or lazily on first `spannercg index`) as `codegraph-registry` using `schema.registry.sql` | Pre-provisioned `google_spanner_database.registry` (`codegraph-registry`) with the exact `schema.registry.sql` DDL so `spannercg connect` and `spannercg status` work immediately |
-| **Per-Repo Graph DBs** | Created on demand by `spannercg index` (`cg-<repo-slug>` using `schema.spanner.sql`) | **Two supported modes:** leave `repos = []` for dynamic CLI creation, or list `repos = ["acme/payments-service", ...]` to pre-provision `cg-*` databases with `schema.spanner.sql` and run CI without `roles/spanner.databaseAdmin` |
+| **Spanner Instance** | `symbolspan setup` creates `spanner-code-knowledge` (`ENTERPRISE`, `regional-us-central1`, autoscales 1–3 nodes, 65% CPU / 95% storage) or validates an existing Enterprise instance | `google_spanner_instance.this` with identical defaults (`create_instance = true`), or `data.google_spanner_instance.existing` with an Enterprise edition postcondition (`create_instance = false`) |
+| **Registry / Catalog DB** | Created by `symbolspan setup` (or lazily on first `symbolspan index`) as `codegraph-registry` using `schema.registry.sql` | Pre-provisioned `google_spanner_database.registry` (`codegraph-registry`) with the exact `schema.registry.sql` DDL so `symbolspan connect` and `symbolspan status` work immediately |
+| **Per-Repo Graph DBs** | Created on demand by `symbolspan index` (`cg-<repo-slug>` using `schema.spanner.sql`) | **Two supported modes:** leave `repos = []` for dynamic CLI creation, or list `repos = ["acme/payments-service", ...]` to pre-provision `cg-*` databases with `schema.spanner.sql` and run CI without `roles/spanner.databaseAdmin` |
 | **IAM & Keyless CI** | Granted manually by a GCP admin | Instance-level IAM for engineer readers (`roles/spanner.databaseReader`), platform writers/admins (`databaseUser` / `databaseAdmin`), a keyless CI Service Account, and optional GitHub Actions / GitLab CI Workload Identity Federation (OIDC) |
-| **Managed `spannercg sync` Runner** | Operated in external CI | Optional serverless **Cloud Run v2 Job + Cloud Scheduler** cron (`enable_managed_sync_job = true`) that fans out one parallel task per repository using configurable `sync_*` flags and Secret Manager Git auth |
+| **Managed `symbolspan sync` Runner** | Operated in external CI | Optional serverless **Cloud Run v2 Job + Cloud Scheduler** cron (`enable_managed_sync_job = true`) that fans out one parallel task per repository using configurable `sync_*` flags and Secret Manager Git auth |
 
 ---
 
@@ -48,7 +48,7 @@ terraform apply
 
 ### 3. Configure your operator machine & onboard repos
 
-Write the Terraform-generated machine configuration (equivalent to running `spannercg setup`):
+Write the Terraform-generated machine configuration (equivalent to running `symbolspan setup`):
 
 ```bash
 mkdir -p ~/.config/spannercg
@@ -59,8 +59,8 @@ Then onboard any repository as usual:
 
 ```bash
 cd /path/to/your-repo
-spannercg census
-spannercg index --scip path/to/index.scip
+symbolspan census
+symbolspan index --scip path/to/index.scip
 git add spannercg.json && git commit -m "spannercg: onboard to shared graph"
 ```
 
@@ -72,18 +72,18 @@ Print the ready-to-share onboarding snippet for your engineering team:
 terraform output -raw engineer_connect_instructions
 ```
 
-Engineers granted `roles/spanner.databaseReader` via `reader_members` run the printed commands: install the CLI, sign in with **both** `gcloud auth login` and `gcloud auth application-default login` (`spannercg connect` checks for an active gcloud account as well as Application Default Credentials), then `spannercg connect --project … --instance … --registry-db …`.
+Engineers granted `roles/spanner.databaseReader` via `reader_members` run the printed commands: install the CLI, sign in with **both** `gcloud auth login` and `gcloud auth application-default login` (`symbolspan connect` checks for an active gcloud account as well as Application Default Credentials), then `symbolspan connect --project … --instance … --registry-db …`.
 
 ---
 
 ## Choosing a Database Lifecycle Mode
 
-### Mode A: Dynamic CLI Onboarding (Default — mimics `spannercg setup` + `spannercg index`)
+### Mode A: Dynamic CLI Onboarding (Default — mimics `symbolspan setup` + `symbolspan index`)
 
 Keep `repos = []` and `grant_writer_database_admin = true` (and `grant_ci_database_admin = true` if CI onboards new repos).
 
 - Terraform manages the Enterprise Spanner instance, the `codegraph-registry` catalog database, and IAM.
-- Running `spannercg index` creates `cg-<repo>` databases automatically, and `spannercg drop-repo` removes them cleanly.
+- Running `symbolspan index` creates `cg-<repo>` databases automatically, and `symbolspan drop-repo` removes them cleanly.
 
 ### Mode B: Strict IaC / Least-Privilege Mode (Zero runtime `databaseAdmin` in CI)
 
@@ -101,24 +101,24 @@ admin_members               = ["group:platform-admins@acme.com"]
 
 ```
 
-> **Custom database names (`repo_database_overrides`):** repo IDs map to `cg-<slug>` cut to 30 characters, so two long IDs can collide (the plan fails with a precondition error that tells you so). Give one of them an explicit name, e.g. `repo_database_overrides = { "acme/payments-service-backend-api-v3" = "cg-acme-payments-api-v3" }`. Once a repo is registered, every CLI reads its database name from the registry, so only the **first** publish must name it explicitly. The managed sync job does that automatically. For a manual first `spannercg index`, export the `ci_environment_variables` output plus the two selectors (the database pin is honored only when the `SPANNERCG_SPANNER_*` connection variables also come from the environment):
+> **Custom database names (`repo_database_overrides`):** repo IDs map to `cg-<slug>` cut to 30 characters, so two long IDs can collide (the plan fails with a precondition error that tells you so). Give one of them an explicit name, e.g. `repo_database_overrides = { "acme/payments-service-backend-api-v3" = "cg-acme-payments-api-v3" }`. Once a repo is registered, every CLI reads its database name from the registry, so only the **first** publish must name it explicitly. The managed sync job does that automatically. For a manual first `symbolspan index`, export the `ci_environment_variables` output plus the two selectors (the database pin is honored only when the `SPANNERCG_SPANNER_*` connection variables also come from the environment):
 >
 > ```bash
 > export SPANNERCG_SPANNER_BACKEND=cloud SPANNERCG_SPANNER_PROJECT=acme-prod \
 >        SPANNERCG_SPANNER_INSTANCE=spanner-code-knowledge SPANNERCG_REGISTRY_DATABASE=codegraph-registry
 > SPANNERCG_REGISTRY_REPO_ID=acme/payments-service-backend-api-v3 \
-> SPANNERCG_SPANNER_DATABASE=cg-acme-payments-api-v3 spannercg index --scip path/to/index.scip
+> SPANNERCG_SPANNER_DATABASE=cg-acme-payments-api-v3 symbolspan index --scip path/to/index.scip
 > ```
 
 > **Note on DDL drift protection:** Both `google_spanner_database.registry` and `google_spanner_database.repo_graph` configure `lifecycle { ignore_changes = [ddl] }`. The provider never reads DDL back from Spanner, and it plans a destructive **replacement** for any `ddl` change other than appending statements, so the bundled schema is applied **only when a database is created**. Consequently, upgrading the bundled schema files later does not alter databases that already exist; apply such changes with `gcloud spanner databases ddl update` instead.
 >
-> **Adopting an existing deployment:** if `spannercg setup` / `spannercg index` already created the instance or databases, `terraform import` them first (e.g. `terraform import 'module.spannercg.google_spanner_database.registry[0]' projects/<project>/instances/<instance>/databases/codegraph-registry`) or set `create_instance = false` / `create_registry_database = false`; otherwise the apply fails with `ALREADY_EXISTS`.
+> **Adopting an existing deployment:** if `symbolspan setup` / `symbolspan index` already created the instance or databases, `terraform import` them first (e.g. `terraform import 'module.spannercg.google_spanner_database.registry[0]' projects/<project>/instances/<instance>/databases/codegraph-registry`) or set `create_instance = false` / `create_registry_database = false`; otherwise the apply fails with `ALREADY_EXISTS`.
 
 ---
 
-## Configuring `spannercg sync` (Managed GCP Job vs. External CI)
+## Configuring `symbolspan sync` (Managed GCP Job vs. External CI)
 
-You can run incremental `spannercg sync` either **serverless inside GCP** (Cloud Run v2 Job + Cloud Scheduler) or from **your existing CI** (GitHub Actions / GitLab CI via Workload Identity Federation). Both share the same `sync_*` options:
+You can run incremental `symbolspan sync` either **serverless inside GCP** (Cloud Run v2 Job + Cloud Scheduler) or from **your existing CI** (GitHub Actions / GitLab CI via Workload Identity Federation). Both share the same `sync_*` options:
 
 | Variable | CLI Flag / Env Equivalent | Default | Purpose |
 |---|---|---|---|
@@ -139,7 +139,7 @@ You can run incremental `spannercg sync` either **serverless inside GCP** (Cloud
 
 Provisions a Cloud Run v2 Job running as `spannercg-ci-writer` (`grant_ci_database_admin = false` recommended since `sync` never creates databases). Each execution launches **`length(sync_targets)` tasks in parallel**, syncing every repo concurrently on a cron schedule. Each task installs `sync_spannercg_package@sync_spannercg_version` (default `symbolspan@0.1.19`; versions before 0.1.17 expect the removed `SPANNERCG_REGISTRY_*` variables and will not work) unless you pre-bake the CLI into `sync_container_image`.
 
-> **Every sync target needs an existing graph database.** `spannercg sync` never creates a database. Either list the repo in `repos` so Terraform pre-provisions its `cg-*` database (the first sync then behaves as a full index), or run `spannercg index` for it once before the job runs.
+> **Every sync target needs an existing graph database.** `symbolspan sync` never creates a database. Either list the repo in `repos` so Terraform pre-provisions its `cg-*` database (the first sync then behaves as a full index), or run `symbolspan index` for it once before the job runs.
 
 
 ```hcl
@@ -176,7 +176,7 @@ eval "$(terraform output -raw managed_sync_job_execute_command)"
 > **SCIP-built repositories:** once a repository has been indexed with `--scip`, the registry marks it `artifact_policy = 'required'`, and a sync without a SCIP artifact is **refused** so compiler-verified results are never silently replaced by best-effort matches. The default `node:22-bookworm` image has no SCIP indexers and the runner does not install the repository's build dependencies, so for such repositories choose one of:
 > - `no_scip_guard = true` on the target: an explicit, per-run acknowledgement (spannercg >= 0.1.18). Files changed since the last SCIP run are re-indexed best-effort; the repo's policy stays `required`, so the next `--scip` run (e.g. from CI) restores full precision.
 > - A custom `sync_container_image` that can build the code and produce the artifact (`scip_generator_args` + `scip_paths`).
-> - Syncing that repository from the CI pipeline that already builds it (`spannercg sync --scip …`, see Option B) instead of the managed job.
+> - Syncing that repository from the CI pipeline that already builds it (`symbolspan sync --scip …`, see Option B) instead of the managed job.
 
 ### Option B: External CI Sync (GitHub Actions + Workload Identity Federation)
 
@@ -185,7 +185,7 @@ When `enable_workload_identity_federation = true` and `wif_oidc_provider_type = 
 > **Org policy:** if your organization enforces `constraints/iam.workloadIdentityPoolProviders`, the OIDC issuer (`https://token.actions.githubusercontent.com`, `https://gitlab.com`, or your `wif_issuer_uri`) must be on its allow list; otherwise creating the provider fails with `FAILED_PRECONDITION: … Org Policy violated`.
 
 ```yaml
-name: SpannerCG Sync
+name: Symbolspan Sync
 on:
   push:
     branches: [main]
@@ -209,11 +209,9 @@ jobs:
         with:
           node-version: '22'
 
-      - run: npm install -g symbolspan@0.1.19
-
       # Build your language SCIP artifact(s) here, then sync the delta
       # (values from the `ci_environment_variables` output):
-      - run: spannercg sync --ephemeral --scip build/index.scip
+      - run: npx -y symbolspan@0.1.19 sync --ephemeral --scip build/index.scip
         env:
           SPANNERCG_SPANNER_BACKEND: cloud
           SPANNERCG_SPANNER_PROJECT: acme-prod
@@ -225,7 +223,7 @@ Do not set `SPANNERCG_REGISTRY_PROJECT` or `SPANNERCG_REGISTRY_INSTANCE`: the CL
 
 ### Upgrading the CLI version on an existing deployment
 
-Changing `sync_spannercg_version` (or moving from the legacy `spannercg` package) while graphs already exist is not a safe in-place change: in testing, a stateless `spannercg sync` from 0.1.18 over graphs published by 0.1.6 removed every node and edge while exiting successfully. After changing the CLI version, re-publish each repo: run `spannercg index` for it, or recreate its `cg-*` database (`terraform apply -replace='module.spannercg.google_spanner_database.repo_graph["<repoId>"]'`) and let the next sync perform a full index. Then confirm the graph is populated (`spannercg status --repo <repoId>`) before relying on it.
+Changing `sync_spannercg_version` (or moving from the legacy `spannercg` package) while graphs already exist is not a safe in-place change: in testing, a stateless `symbolspan sync` from 0.1.18 over graphs published by 0.1.6 removed every node and edge while exiting successfully. After changing the CLI version, re-publish each repo: run `symbolspan index` for it, or recreate its `cg-*` database (`terraform apply -replace='module.spannercg.google_spanner_database.repo_graph["<repoId>"]'`) and let the next sync perform a full index. Then confirm the graph is populated (`symbolspan status --repo <repoId>`) before relying on it.
 
 ---
 
@@ -266,7 +264,7 @@ module "spannercg" {
 - **Zero shell injection:** The Cloud Run sync runner invokes binaries exclusively via Node.js `execFileSync` argv arrays (no shell interpolation), enforces an explicit SCIP binary allow-list, and validates checkout/artifact directory boundaries.
 - **Separation of duties:** Cloud Scheduler uses a dedicated invoker Service Account granted `roles/run.invoker` on the single Cloud Run sync job only, while the sync job executes as `spannercg-ci-writer`.
 - **Fail-closed OIDC federation:** Workload Identity Federation enforces a non-empty CEL `attribute_condition` scoped to your GitHub org/repositories or GitLab namespace/projects.
-- **Deletion protection:** `deletion_protection = true` (default) enables Terraform-level deletion protection on all Terraform-managed Spanner databases and the Cloud Run v2 sync job, and API-level drop protection (`enable_drop_protection`) on the registry database. Spanner then refuses to drop the registry, or to delete the instance that holds it, from any interface (console, `gcloud`, scripts). Per-repo `cg-*` databases are left droppable so `spannercg drop-repo` keeps working. To tear everything down, set `deletion_protection = false`, run `terraform apply`, then `terraform destroy`.
+- **Deletion protection:** `deletion_protection = true` (default) enables Terraform-level deletion protection on all Terraform-managed Spanner databases and the Cloud Run v2 sync job, and API-level drop protection (`enable_drop_protection`) on the registry database. Spanner then refuses to drop the registry, or to delete the instance that holds it, from any interface (console, `gcloud`, scripts). Per-repo `cg-*` databases are left droppable so `symbolspan drop-repo` keeps working. To tear everything down, set `deletion_protection = false`, run `terraform apply`, then `terraform destroy`.
 
 ---
 

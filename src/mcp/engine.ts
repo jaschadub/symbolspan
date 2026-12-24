@@ -95,16 +95,16 @@ export class MCPEngine {
     if (!this.opts.queryPool || this.queryPool || this.closed) return;
     const size = resolvePoolSize(process.env.SPANNERCG_QUERY_POOL_SIZE, os.cpus().length);
     if (size <= 0) {
-      process.stderr.write('[SpannerCG MCP] Query pool disabled (SPANNERCG_QUERY_POOL_SIZE=0); serving reads in-process.\n');
+      process.stderr.write('[Symbolspan MCP] Query pool disabled (SPANNERCG_QUERY_POOL_SIZE=0); serving reads in-process.\n');
       return;
     }
     try {
       this.queryPool = new QueryPool({ root, size });
       this.toolHandler.setQueryPool(this.queryPool);
-      process.stderr.write(`[SpannerCG MCP] Query pool: up to ${size} worker thread(s) for concurrent reads.\n`);
+      process.stderr.write(`[Symbolspan MCP] Query pool: up to ${size} worker thread(s) for concurrent reads.\n`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      process.stderr.write(`[SpannerCG MCP] Query pool unavailable (${msg}); serving reads in-process.\n`);
+      process.stderr.write(`[Symbolspan MCP] Query pool unavailable (${msg}); serving reads in-process.\n`);
       this.queryPool = null;
     }
   }
@@ -317,7 +317,7 @@ export class MCPEngine {
       if (err instanceof Error && err.name === 'AttachResolutionError') {
         this.toolHandler.setDefaultOpenFailure(msg);
       }
-      process.stderr.write(`[SpannerCG MCP] Failed to open project at ${resolvedRoot}: ${msg}\n`);
+      process.stderr.write(`[Symbolspan MCP] Failed to open project at ${resolvedRoot}: ${msg}\n`);
     }
   }
 
@@ -334,8 +334,8 @@ export class MCPEngine {
     const disabledReason = watchDisabledReason(this.projectPath ?? process.cwd());
     if (disabledReason) {
       process.stderr.write(
-        `[SpannerCG MCP] File watcher disabled — ${disabledReason}. ` +
-        `The graph will not auto-update; run \`spannercg sync\` (or install the git sync hooks via \`spannercg index\`) to refresh.\n`
+        `[Symbolspan MCP] File watcher disabled — ${disabledReason}. ` +
+        `The graph will not auto-update; run \`symbolspan sync\` (or install the git sync hooks via \`symbolspan index\`) to refresh.\n`
       );
       this.watcherStarted = true;
       return;
@@ -348,7 +348,7 @@ export class MCPEngine {
     // FileWatcher default. We log the active value so it's discoverable.
     const debounceMs = parseDebounceEnv(process.env.SPANNERCG_WATCH_DEBOUNCE_MS);
     if (debounceMs !== undefined) {
-      process.stderr.write(`[SpannerCG MCP] File watcher debounce: ${debounceMs}ms (SPANNERCG_WATCH_DEBOUNCE_MS)\n`);
+      process.stderr.write(`[Symbolspan MCP] File watcher debounce: ${debounceMs}ms (SPANNERCG_WATCH_DEBOUNCE_MS)\n`);
     }
 
     const started = this.cg.watch({
@@ -356,12 +356,12 @@ export class MCPEngine {
       onSyncComplete: (result) => {
         if (result.filesChanged > 0) {
           process.stderr.write(
-            `[SpannerCG MCP] Auto-synced ${result.filesChanged} file(s) in ${result.durationMs}ms\n`
+            `[Symbolspan MCP] Auto-synced ${result.filesChanged} file(s) in ${result.durationMs}ms\n`
           );
         }
       },
       onSyncError: (err) => {
-        process.stderr.write(`[SpannerCG MCP] Auto-sync error: ${err.message}\n`);
+        process.stderr.write(`[Symbolspan MCP] Auto-sync error: ${err.message}\n`);
       },
       onDegraded: (reason) => {
         // Live watching gave up permanently (watch-resource exhaustion or a
@@ -369,16 +369,16 @@ export class MCPEngine {
         // graph will no longer auto-update, so a long-running MCP session must
         // not keep assuming it's fresh. The reason already names the remedy
         // (`spannercg sync` / git sync hooks).
-        process.stderr.write(`[SpannerCG MCP] File watcher degraded — ${reason}\n`);
+        process.stderr.write(`[Symbolspan MCP] File watcher degraded — ${reason}\n`);
       },
     });
 
     this.watcherStarted = true;
     if (started) {
-      process.stderr.write('[SpannerCG MCP] File watcher active — graph will auto-sync on changes\n');
+      process.stderr.write('[Symbolspan MCP] File watcher active — graph will auto-sync on changes\n');
     } else {
       process.stderr.write(
-        '[SpannerCG MCP] File watcher unavailable on this platform — run `spannercg sync` to refresh the graph after changes.\n'
+        '[Symbolspan MCP] File watcher unavailable on this platform — run `symbolspan sync` to refresh the graph after changes.\n'
       );
     }
   }
@@ -401,12 +401,12 @@ export class MCPEngine {
       .then((result) => {
         const changed = result.filesAdded + result.filesModified + result.filesRemoved;
         if (changed > 0) {
-          process.stderr.write(`[SpannerCG MCP] Caught up ${changed} file(s) changed since last run\n`);
+          process.stderr.write(`[Symbolspan MCP] Caught up ${changed} file(s) changed since last run\n`);
         }
       })
       .catch((err) => {
         const msg = err instanceof Error ? err.message : String(err);
-        process.stderr.write(`[SpannerCG MCP] Catch-up sync failed: ${msg}\n`);
+        process.stderr.write(`[Symbolspan MCP] Catch-up sync failed: ${msg}\n`);
       });
     this.toolHandler.setCatchUpGate(p);
   }

@@ -6,7 +6,7 @@ directory of per-file documents — using whatever build system the repo already
 spannercg consumes it:
 
 ```
-spannercg index --scip <path/to/index.scip | path/to/scip-targetroot>
+symbolspan index --scip <path/to/index.scip | path/to/scip-targetroot>
 ```
 
 spannercg never runs, wraps, or configures your build. The recipes in this directory are

@@ -98,7 +98,7 @@ export function renderInstanceStatus(
 
   if (repos.length === 0) {
     lines.push('No repos are indexed on this instance yet.');
-    lines.push('Onboard one from its checkout:  spannercg index');
+    lines.push('Onboard one from its checkout:  symbolspan index');
   } else {
     const sorted = [...repos].sort((a, b) => b.scale.nodes - a.scale.nodes);
     const widths = OVERVIEW_COLUMNS.map((c) =>
@@ -117,9 +117,9 @@ export function renderInstanceStatus(
     // the caller knows one so every line is copy-pastable.
     const name = opts.exampleRepo ?? sorted[0]?.identity.repoId ?? '<name>';
     const explore: Array<[string, string]> = [
-      [`spannercg status --repo ${name}`, 'one repo in detail'],
-      ['spannercg status --dashboard', 'interactive portal — code search & call-graph exploration (--html <file> writes a shareable page)'],
-      [`spannercg explore "<symbols>" --repo ${name}`, 'ask about the code from the terminal'],
+      [`symbolspan status --repo ${name}`, 'one repo in detail'],
+      ['symbolspan status --dashboard', 'interactive portal — code search & call-graph exploration (--html <file> writes a shareable page)'],
+      [`symbolspan explore "<symbols>" --repo ${name}`, 'ask about the code from the terminal'],
     ];
     const cmdWidth = Math.max(...explore.map(([c]) => c.length));
     lines.push('');
