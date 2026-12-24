@@ -1,0 +1,234 @@
+{
+ "django-flow": {
+  "repo": "django",
+  "kind": "flow",
+  "question": "A callback is registered with transaction.on_commit() inside a nested atomic() block. Where is it stored, what happens to it if only the inner savepoint rolls back, and which code finally runs it when the outer transaction commits? Name the files, methods and attributes involved.",
+  "facts": {
+   "stored in run_on_commit": "run_on_commit",
+   "tagged with savepoint_ids": "savepoint_ids",
+   "dropped by savepoint_rollback": "savepoint_rollback",
+   "run by run_and_clear_commit_hooks": "run_and_clear_commit_hooks",
+   "triggered from set_autocommit": "set_autocommit",
+   "in backends/base/base.py": "backends/base/base\\.py"
+  }
+ },
+ "django-callers": {
+  "repo": "django",
+  "kind": "find all",
+  "question": "Find every place in Django's own code (the django/ package, not tests/) that creates an instance of the deletion Collector class or of one of its subclasses. For each, give the file and the enclosing function or method.",
+  "facts": {
+   "Model.delete": "db/models/base\\.py",
+   "QuerySet.delete": "db/models/query\\.py",
+   "admin get_deleted_objects": "admin/utils\\.py[\\s\\S]*get_deleted_objects|get_deleted_objects[\\s\\S]*admin/utils\\.py",
+   "admin hand_clean_DELETE": "hand_clean_DELETE",
+   "remove_stale_contenttypes": "remove_stale_contenttypes\\.py"
+  }
+ },
+ "vscode-flow": {
+  "repo": "vscode",
+  "kind": "flow",
+  "question": "What happens when a dirty text file is saved? Trace the path from TextFileEditorModel.save() to the bytes being written to the local disk. Name the classes, methods and files at each step, and say how overlapping saves and save participants are handled.",
+  "facts": {
+   "doSave": "\\bdoSave\\b",
+   "saveSequentializer": "[sS]aveSequentializer|TaskSequentializer",
+   "runSaveParticipants": "runSaveParticipants?",
+   "text file service write": "[tT]extFileService",
+   "FileService.writeFile": "fileService\\.ts",
+   "doWriteUnbuffered or doWriteBuffered": "doWrite(Unb|B)uffered",
+   "disk provider": "[dD]iskFileSystemProvider"
+  }
+ },
+ "vscode-implementers": {
+  "repo": "vscode",
+  "kind": "find all",
+  "question": "List every concrete (non-abstract) class under src/vs, excluding tests, that implements IFileSystemProvider, either directly, through one of its IFileSystemProviderWith... capability interfaces, or by extending a class that does. Give the class name and file for each.",
+  "facts": {
+   "DebugMemory": "DebugMemoryFileSystemProvider",
+   "TrustedDomains": "TrustedDomainsFileSystemProvider",
+   "LocalHistory": "LocalHistoryFileSystemProvider",
+   "EditSessions": "EditSessionsFileSystemProvider",
+   "ChatEditingNotebook": "ChatEditingNotebookFileSystemProvider",
+   "ChatResponseResource": "ChatResponseResourceFileSystemProvider",
+   "Settings": "\\bSettingsFileSystemProvider",
+   "McpResource": "McpResourceFilesystem",
+   "Fetch": "FetchFileSystemProvider",
+   "Disk (workbench)": "services/files/electron-browser/diskFileSystemProvider",
+   "RemoteClient": "RemoteFileSystemProviderClient",
+   "RemoteFileSystemProvider": "\\bRemoteFileSystemProvider\\b",
+   "FileUserData": "FileUserDataProvider",
+   "Disk (node)": "platform/files/node/diskFileSystemProvider",
+   "HTML": "HTMLFileSystemProvider",
+   "IndexedDB": "IndexedDBFileSystemProvider",
+   "DiskClient": "\\bDiskFileSystemProviderClient",
+   "InMemory": "InMemoryFileSystemProvider"
+  }
+ },
+ "kubernetes-flow": {
+  "repo": "kubernetes",
+  "kind": "flow",
+  "question": "In the kubelet, how does a newly added pod get from HandlePodAdditions to its containers being started through the container runtime? Name the functions and files along the path, in order.",
+  "facts": {
+   "podWorkers.UpdatePod": "UpdatePod\\b",
+   "podWorkerLoop": "podWorkerLoop",
+   "Kubelet.SyncPod": "pkg/kubelet/kubelet\\.go[\\s\\S]*SyncPod|SyncPod[\\s\\S]*kubelet\\.go",
+   "runtime manager SyncPod": "kuberuntime_manager\\.go|kubeGenericRuntimeManager",
+   "computePodActions": "computePodActions",
+   "createPodSandbox": "createPodSandbox",
+   "startContainer": "startContainer"
+  }
+ },
+ "kubernetes-callers": {
+  "repo": "kubernetes",
+  "kind": "find all",
+  "question": "Which functions in the deployment controller (pkg/controller/deployment, excluding tests) can put a Deployment onto the controller's work queue, directly or through its enqueue helpers? List each calling function and file, including paths that requeue with a rate limit or delay.",
+  "facts": {
+   "addDeployment": "addDeployment",
+   "updateDeployment": "updateDeployment",
+   "deleteDeployment": "deleteDeployment",
+   "addReplicaSet": "addReplicaSet",
+   "updateReplicaSet": "updateReplicaSet",
+   "deleteReplicaSet": "deleteReplicaSet",
+   "deletePod": "deletePod",
+   "handleErr": "handleErr",
+   "requeueStuckDeployment": "requeueStuckDeployment"
+  }
+ },
+ "django-unnamed": {
+  "repo": "django",
+  "kind": "no code names",
+  "question": "How does Django stop an attacker who planted a session on a visitor from using it after that visitor logs in, and how does changing a password log the user out of their other browsers while keeping the current one signed in? Name the files and functions involved.",
+  "facts": {
+   "login": "auth/__init__\\.py",
+   "cycle_key": "cycle_key",
+   "flush": "flush",
+   "get_session_auth_hash": "get_session_auth_hash",
+   "update_session_auth_hash": "update_session_auth_hash",
+   "checked in get_user": "\\bget_user\\b"
+  }
+ },
+ "vscode-unnamed": {
+  "repo": "vscode",
+  "kind": "no code names",
+  "question": "How do a user's unsaved changes survive a crash or a restart of the desktop editor? Follow them from typing to being stored, and then to being brought back at the next start. Name the files, classes and methods involved.",
+  "facts": {
+   "WorkingCopyBackupTracker": "WorkingCopyBackupTracker",
+   "scheduleBackup": "scheduleBackup",
+   "WorkingCopyBackupService": "WorkingCopyBackupService",
+   "shutdown handling (native tracker)": "NativeWorkingCopyBackupTracker|electron-browser/workingCopyBackupTracker\\.ts",
+   "getBackups or resolveBackupsToRestore": "resolveBackupsToRestore|getBackups",
+   "restoreBackups": "restoreBackups"
+  }
+ },
+ "kubernetes-unnamed": {
+  "repo": "kubernetes",
+  "kind": "no code names",
+  "question": "When a machine in the cluster stops reporting in, how do the pods on it end up being evicted? Follow the control plane's steps from noticing the silence to deleting the pods, including how a pod can delay its own eviction. Name the files and functions involved.",
+  "facts": {
+   "monitorNodeHealth": "monitorNodeHealth",
+   "node lifecycle controller": "node_lifecycle_controller\\.go",
+   "doNoExecuteTaintingPass": "doNoExecuteTaintingPass",
+   "taint eviction controller": "taint_eviction\\.go",
+   "processPodOnNode": "processPodOnNode",
+   "addConditionAndDeletePod or deletePodHandler": "addConditionAndDeletePod|deletePodHandler",
+   "tolerationSeconds": "[tT]olerationSeconds|[mM]inTolerationTime"
+  }
+ },
+ "kafka-flow": {
+  "repo": "kafka",
+  "remote": true,
+  "github": "apache/kafka",
+  "tag": "4.4.0",
+  "kind": "not cloned",
+  "question": "In Kafka's Java producer, how does a record passed to KafkaProducer.send() get from the calling thread to a produce request handed to the network client? Name the classes, methods and files along the path, in order, and say what wakes the background thread.",
+  "facts": {
+   "doSend": "\\bdoSend\\b",
+   "RecordAccumulator.append": "RecordAccumulator[\\s\\S]*append|append[\\s\\S]*RecordAccumulator",
+   "sender.wakeup": "wakeup",
+   "Sender.runOnce": "\\brunOnce\\b",
+   "sendProducerData": "sendProducerData",
+   "accumulator.drain": "\\bdrain\\b",
+   "sendProduceRequest": "sendProduceRequests?",
+   "file Sender.java": "producer/internals/Sender\\.java"
+  }
+ },
+ "kafka-implementers": {
+  "repo": "kafka",
+  "remote": true,
+  "github": "apache/kafka",
+  "tag": "4.4.0",
+  "kind": "not cloned",
+  "question": "List every concrete (non-abstract) class in Kafka's non-test code that implements ConsumerPartitionAssignor, directly or by extending a class that does. Give the class name and file for each.",
+  "facts": {
+   "Range": "clients/consumer/RangeAssignor",
+   "RoundRobin": "clients/consumer/RoundRobinAssignor",
+   "Sticky": "clients/consumer/StickyAssignor",
+   "CooperativeSticky": "clients/consumer/CooperativeStickyAssignor",
+   "Streams": "streams/processor/internals/StreamsPartitionAssignor"
+  }
+ },
+ "rails-flow": {
+  "repo": "rails",
+  "remote": true,
+  "github": "rails/rails",
+  "tag": "v8.1.4.1",
+  "kind": "not cloned",
+  "question": "In Rails Active Job, what happens when a job's perform method raises an error that the job class declared with retry_on? Follow it from the raise to the job being enqueued again or given up on, including how the wait is worked out. Name the files and methods involved.",
+  "facts": {
+   "perform_now": "perform_now",
+   "rescue_with_handler": "rescue_with_handler",
+   "executions_for": "executions_for",
+   "determine_delay": "determine_delay",
+   "retry_job": "\\bretry_job\\b",
+   "retry_stopped": "retry_stopped",
+   "run_after_discard_procs": "run_after_discard_procs|after_discard",
+   "file exceptions.rb": "active_job/exceptions\\.rb"
+  }
+ },
+ "rails-subclasses": {
+  "repo": "rails",
+  "remote": true,
+  "github": "rails/rails",
+  "tag": "v8.1.4.1",
+  "kind": "not cloned",
+  "question": "List every cache store class that ships with Rails, meaning each class in non-test code that inherits from ActiveSupport::Cache::Store. Give the class name and file for each.",
+  "facts": {
+   "File": "cache/file_store\\.rb",
+   "Memory": "cache/memory_store\\.rb",
+   "MemCache": "cache/mem_cache_store\\.rb",
+   "Null": "cache/null_store\\.rb",
+   "Redis": "cache/redis_cache_store\\.rb"
+  }
+ },
+ "tokio-flow": {
+  "repo": "tokio",
+  "remote": true,
+  "github": "tokio-rs/tokio",
+  "tag": "tokio-1.55.0",
+  "kind": "not cloned",
+  "question": "In Tokio's multi-threaded runtime, what happens between a task's Waker being woken and the task sitting in a run queue? Follow the functions and files in order, and say how the path differs when the wake comes from a thread outside the runtime.",
+  "facts": {
+   "wake_by_val": "wake_by_val|wake_by_ref",
+   "transition_to_notified": "transition_to_notified",
+   "schedule_task": "schedule_task",
+   "schedule_local": "schedule_local",
+   "push_remote_task": "push_remote_task",
+   "inject queue": "[iI]nject",
+   "notify_parked": "notify_parked",
+   "file worker.rs": "multi_thread/worker\\.rs"
+  }
+ },
+ "tokio-implementers": {
+  "repo": "tokio",
+  "remote": true,
+  "github": "tokio-rs/tokio",
+  "tag": "tokio-1.55.0",
+  "kind": "not cloned",
+  "question": "List every non-test type in Tokio that implements the task module's Schedule trait. Give the type and file for each.",
+  "facts": {
+   "multi_thread Handle": "scheduler/multi_thread/handle\\.rs",
+   "current_thread Handle": "scheduler/current_thread/mod\\.rs",
+   "BlockingSchedule": "BlockingSchedule",
+   "LocalSet Shared": "task/local\\.rs"
+  }
+ }
+}

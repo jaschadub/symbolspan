@@ -1,0 +1,356 @@
+1798136606	bench/short/django	0	2.11	8917	explore transaction.on_commit nested atomic savepoint rollback run_on_commit run_and_clear_commit_hooks Atomic.__exit__ savepoint_rollback
+1798136606	bench/current/django	0	2.03	18483	explore transaction.on_commit atomic savepoint_rollback run_on_commit run_and_clear_commit_hooks
+1798136608	bench/short/vscode	0	4.40	9610	explore TextFileEditorModel.save doSave TextFileService write FileService writeFile DiskFileSystemProvider saveParticipant SaveSequentializer
+1798136608	bench/current/vscode	0	3.08	24756	explore TextFileEditorModel save doSave save participants TextFileService write DiskFileSystemProvider writeFile
+1798136609	bench/current/django	0	1.08	23891	explore BaseDatabaseWrapper on_commit run_and_clear_commit_hooks Atomic __exit__ __enter__ commit rollback close connect
+1798136609	bench/short/django	0	0.99	8689	explore BaseDatabaseWrapper.on_commit set_autocommit BaseDatabaseWrapper.commit run_commit_hooks_on_set_autocommit_on Atomic.__enter__
+1798136612	bench/short/vscode	0	2.31	9272	explore TextFileEditorModel doSave doSaveTextFile handleSaveSuccess handleSaveError
+1798136613	bench/current/vscode	0	3.15	25175	explore doSaveSequential handleSaveSuccess TaskSequentializer queue cancelRunning TextFileSaveParticipant participate addSaveParticipant SaveParticipantsContribution StoredFileWorkingCopy
+1798136613	bench/short/vscode	0	1.13	6046	explore AbstractTextFileService write NativeTextFileService write getEncodedReadable
+1798136616	bench/short/vscode	0	2.07	9788	explore FileService writeFile doWriteBuffered doWriteUnbuffered validateWriteFile
+1798136617	bench/short/vscode	0	1.56	9205	explore TextFileSaveParticipant participate StoredFileWorkingCopySaveParticipant runSaveParticipants TaskSequentializer
+1798136617	bench/current/vscode	0	3.96	23947	explore FileService writeFile doWriteBuffered doWriteUnbuffered validateWriteFile doPipeBuffered DiskFileSystemProvider doWriteFile doWriteFileAtomic open close
+1798136624	bench/current/vscode	0	2.80	25190	explore DiskFileSystemProvider doWriteFile open close doWriteBuffered doWriteUnbuffered doWriteFileAtomic doWrite
+1798136624	bench/short/vscode	0	2.94	5066	explore TaskSequentializer run cancelRunning queue doQueued
+1798136627	bench/short/vscode	0	2.65	6882	explore FileService doWriteUnbufferedQueued doWriteReadableBufferedQueued peekBufferForWriting
+1798136628	bench/current/vscode	0	4.52	15268	explore runSaveParticipants NativeTextFileService write DiskFileSystemProviderClient registerProvider Schemas.file localFilesystem channel enforceAtomicWriteFile ElectronDiskFileSystemProvider
+1798136629	bench/short/vscode	0	2.22	10398	explore DiskFileSystemProvider open doWrite close doWriteFileAtomic rename createResourceLock
+1798136633	bench/short/vscode	0	3.42	6359	explore workbench electron-browser DiskFileSystemProvider MainProcessService LOCAL_FILE_SYSTEM_CHANNEL_NAME DiskFileSystemProviderChannel registerProvider Schemas.file app.ts
+1798136635	bench/short/vscode	0	1.90	7843	explore NativeTextFileService write writeElevated UTF8 TextFileEditorModel createSnapshot
+1798136671	bench/short/django	0	1.31	3727	explore Collector NestedObjects subclasses and all instantiation sites of Collector()
+1798136672	bench/current/django	0	1.79	23419	explore Who instantiates deletion Collector class and subclasses (NestedObjects, Collector)
+1798136673	bench/short/django	0	0.48	8164	explore NoFastDeleteCollector
+1798136674	bench/current/kubernetes	0	4.02	22376	explore kubelet HandlePodAdditions to container runtime StartContainer: podWorkers UpdatePod, SyncPod, kuberuntime SyncPod startContainer
+1798136674	bench/short/kubernetes	0	3.29	8670	explore HandlePodAdditions HandlePodAdditions to container start: podWorkers UpdatePod podWorkerLoop SyncPod kubeGenericRuntimeManager SyncPod startContainer
+1798136676	bench/current/django	0	1.21	22522	explore Model.delete QuerySet.delete NoFastDeleteCollector remove_stale_contenttypes get_deleted_objects
+1798136677	bench/short/kubernetes	0	2.09	9016	explore podWorkerLoop Kubelet.SyncPod kubeGenericRuntimeManager.SyncPod startContainer
+1798136680	bench/current/kubernetes	0	3.80	18205	explore podWorkers.UpdatePod podWorkers.podWorkerLoop startPodSync podSyncerFuncs newPodWorkers Kubelet.SyncPod containerRuntime.SyncPod
+1798136681	bench/short/kubernetes	0	1.39	8912	explore kubeGenericRuntimeManager.SyncPod startContainer
+1798136684	bench/current/kubernetes	0	1.01	20559	explore podWorkerLoop startPodSync
+1798136686	bench/current/kubernetes	0	2.30	24017	explore kubeGenericRuntimeManager.SyncPod startContainer kuberuntime_manager.go
+1798136689	bench/current/kubernetes	0	2.15	23451	explore Kubelet.SyncPod kubelet.go containerRuntime.SyncPod
+1798136713	bench/current/vscode	0	1.51	15091	explore classes implementing IFileSystemProvider IFileSystemProviderWithFileReadWriteCapability
+1798136714	bench/short/vscode	0	1.19	9524	explore IFileSystemProvider implementations classes implements IFileSystemProvider IFileSystemProviderWithFileReadWriteCapability
+1798136716	bench/short/kubernetes	0	4.25	8284	explore deployment controller enqueue enqueueRateLimited enqueueAfter queue.Add AddRateLimited AddAfter
+1798136718	bench/current/kubernetes	0	4.76	23000	explore DeploymentController enqueue enqueueDeployment enqueueRateLimited enqueueAfter queue.Add AddRateLimited AddAfter
+1798136749	bench/current/django	0	2.05	24965	explore login session cycle_key flush get_session_auth_hash update_session_auth_hash get_user session fixation password change
+1798136749	bench/short/django	0	2.10	8518	explore How does login cycle or flush the session to prevent fixation, and how does password change update_session_auth_hash log out other sessions? login cycle_key flush get_session_auth_hash get_user update_session_auth_hash
+1798136751	bench/short/vscode	0	3.47	7820	explore unsaved changes hot exit backup: WorkingCopyBackupTracker, WorkingCopyBackupService backup, WorkingCopyBackupsMainService, restore backups on startup
+1798136751	bench/current/vscode	0	3.47	20040	explore BackupTracker WorkingCopyBackupService backup restore unsaved working copies hot exit
+1798136752	bench/current/django	0	1.17	24624	explore login alogin PasswordChangeView form_valid SetPasswordMixin set_password_and_save user_change_password AuthenticationMiddleware
+1798136753	bench/short/django	0	1.19	9332	explore AbstractBaseUser get_session_auth_hash _get_session_auth_hash set_password PasswordChangeView form_valid user_change_password SetPasswordMixin save flush
+1798136755	bench/current/vscode	0	2.47	16996	explore WorkingCopyBackupTracker onDidChangeContent scheduleBackup doBackup restoreBackups onFinalBeforeShutdown onBeforeShutdown
+1798136756	bench/short/vscode	0	2.51	9474	explore WorkingCopyBackupTracker onDidChangeContent scheduleBackup resolveBackupsToRestore restoreBackups BrowserWorkingCopyBackupTracker NativeWorkingCopyBackupTracker onFinalBeforeShutdown
+1798136761	bench/short/vscode	0	4.82	10396	explore TextFileEditorModel backup resolveFromBackup onModelContentChanged; BackupRestorer doRestoreBackups; BackupMainService registerWorkspaceBackup getEmptyWindowBackups; windowsMainService open with backups
+1798136763	bench/current/vscode	0	4.29	25300	explore WorkingCopyBackupServiceImpl doBackup resolve doResolveBackups hashIdentifier createPreambleBuffer
+1798136765	bench/current/vscode	0	1.82	20682	explore TextFileEditorModel onModelContentChanged backup resolveFromBackup doResolveFromBackup
+1798136767	bench/current/vscode	0	1.73	20681	explore NativeWorkingCopyBackupTracker onFinalBeforeShutdown onBeforeShutdownWithModified shouldBackupBeforeShutdown
+1798136768	bench/short/vscode	0	3.13	8872	explore NativeWorkingCopyBackupTracker onFinalBeforeShutdown onBeforeShutdownWithModified backupBeforeShutdown; NativeWorkingCopyBackupService; toBackupResource hashIdentifier createPreamble; getBackupScheduleDelay
+1798136769	bench/current/vscode	0	2.20	24890	explore BackupMainService registerFolderBackup registerEmptyWindowBackup getEmptyWindowBackups windowsMainService open restore backupPath
+1798136772	bench/short/vscode	0	3.75	10287	explore BackupMainService initialize getEmptyWindowBackups getWorkspaceBackups registerFolderBackup registerEmptyWindowBackup; CodeApplication openFirstWindow; TextFileEditorModel doResolveFromBackup doResolve; FileEditorWorkingCopyEditorHandler createEditor; WorkingCopyBackupServiceImpl resolve discardBackup doResolve
+1798136777	bench/short/vscode	0	2.41	10338	explore handleModifiedBeforeShutdown shouldBackupBeforeShutdown backupBeforeShutdown; NativeWorkingCopyBackupService; DEFAULT_BACKUP_SCHEDULE_DELAYS WorkingCopyBackupTracker registerListeners
+1798136781	bench/short/vscode	0	3.67	11076	explore openFirstWindow; windowsMainService doOpenEmpty restore emptyWindowsWithBackupsToRestore getWorkspaceBackups getFolderBackups; IWorkingCopyEditorHandler createEditor FileEditorWorkingCopyEditorHandler UntitledTextEditorWorkingCopyEditorHandler; TextFileEditorModel doResolve
+1798136820	bench/current/django	0	1.06	18483	explore transaction.on_commit atomic savepoint_rollback run_and_clear_commit_hooks run_on_commit
+1798136821	bench/short/django	0	1.03	6337	explore on_commit atomic savepoint_rollback run_on_commit run_and_clear_commit_hooks
+1798136823	bench/current/django	0	1.24	23122	explore BaseDatabaseWrapper.on_commit run_and_clear_commit_hooks Atomic __enter__ __exit__ BaseDatabaseWrapper.commit rollback run_commit_hooks_on_set_autocommit_on
+1798136824	bench/short/django	0	0.78	8687	explore Atomic.__enter__ Atomic.__exit__ BaseDatabaseWrapper.set_autocommit BaseDatabaseWrapper.commit BaseDatabaseWrapper.rollback BaseDatabaseWrapper.savepoint_commit
+1798136824	bench/short/kubernetes	0	4.05	8974	explore node lifecycle controller monitorNodeHealth NotReady unreachable NoExecute taint tolerationSeconds taint eviction controller delete pods
+1798136824	bench/current/kubernetes	0	4.16	25348	explore node lifecycle controller monitorNodeHealth, taint manager eviction NoExecute tolerationSeconds, node unreachable pods deleted
+1798136828	bench/short/kubernetes	0	1.61	8814	explore tryUpdateNodeHealth processTaintBaseEviction doNoExecuteTaintingPass markNodeAsReachable
+1798136829	bench/current/kubernetes	0	2.71	25323	explore tryUpdateNodeHealth handleDisruption markNodeForTainting addPodEvictorForNewZone UnreachableTaintTemplate
+1798136830	bench/short/kubernetes	0	2.45	9091	explore handleNodeUpdate processPodOnNode getMinTolerationTime deletePodHandler handlePodUpdate addConditionAndDeletePod
+1798136834	bench/current/kubernetes	0	4.34	25309	explore tainteviction Controller NodeUpdated PodUpdated handleNodeUpdate handlePodUpdate processPodOnNode getMinTolerationTime deletePodHandler AddWork CancelWork TimedWorkerQueue DefaultTolerationSeconds admission
+1798136835	bench/short/kubernetes	0	1.61	8801	explore doNoExecuteTaintingPass markNodeForTainting addConditionAndDeletePod handlePodUpdate
+1798136837	bench/short/kubernetes	0	2.60	4467	explore defaulttolerationseconds Plugin Admit; newNodeLifecycleController newTaintEvictionController; NodeMonitorGracePeriod default
+1798136841	bench/current/kubernetes	0	2.53	24841	explore addConditionAndDeletePod New Run worker newTaintEvictionController defaulttolerationseconds Admit
+1798136842	bench/short/kubernetes	0	2.23	7068	explore newTaintEvictionController startTaintEvictionController startNodeLifecycleController
+1798136844	bench/short/kubernetes	0	1.92	9213	explore DefaultTolerationSeconds Admit defaultNotReadyTolerationSeconds
+1798136847	bench/short/kubernetes	0	2.98	10183	explore Controller.Run of nodelifecycle; tainteviction New PodUpdated NodeUpdated; RecommendedDefaultNodeLifecycleControllerConfiguration NodeMonitorGracePeriod
+1798136879	bench/short/vscode	0	2.86	11245	explore TextFileEditorModel.save doSave StoredFileWorkingCopy save participants TextFileService write FileService writeFile DiskFileSystemProvider write
+1798136880	bench/current/vscode	0	3.39	21614	explore TextFileEditorModel save doSave TextFileSaveParticipant writeTextFile DiskFileSystemProvider writeFile FileService doWriteBuffered
+1798136880	bench/short/kubernetes	0	3.10	9252	explore HandlePodAdditions podWorkers UpdatePod podWorkerLoop SyncPod kubeGenericRuntimeManager startContainer
+1798136880	bench/current/kubernetes	0	3.90	15079	explore HandlePodAdditions to container start: Kubelet SyncPod, podWorkers UpdatePod, kubeGenericRuntimeManager SyncPod, startContainer, RuntimeService CreateContainer StartContainer
+1798136883	bench/short/kubernetes	0	1.65	8967	explore podWorkerLoop Kubelet.SyncPod kubeGenericRuntimeManager.SyncPod
+1798136884	bench/short/vscode	0	2.63	9519	explore textFileEditorModel.ts TextFileEditorModel.save TextFileEditorModel.doSave doSaveSequential handleSaveSuccess TaskSequentializer
+1798136884	bench/current/kubernetes	0	2.54	19727	explore podWorkers.UpdatePod podWorkerLoop startPodSync Kubelet.SyncPod kubeGenericRuntimeManager.SyncPod
+1798136886	bench/current/vscode	0	4.14	16247	explore textFileEditorModel.ts save doSave doSaveSequential handleSaveSuccess TextFileSaveSequentializer TaskSequentializer TextFileSaveParticipant.participate runSaveParticipants
+1798136888	bench/short/kubernetes	0	1.76	9584	explore kubeGenericRuntimeManager.startContainer kubeGenericRuntimeManager.createPodSandbox
+1798136889	bench/current/kubernetes	0	2.18	23456	explore Kubelet.SyncPod kubelet.go:1900 containerRuntime.SyncPod
+1798136891	bench/short/vscode	0	3.18	10354	explore AbstractTextFileService.write NativeTextFileService.write getEncodedReadable FileService.writeFile doWriteBuffered doWriteUnbuffered validateWriteFile
+1798136892	bench/current/vscode	0	3.12	21544	explore TextFileSaveParticipant participate addSaveParticipant textFileSaveParticipant.ts TaskSequentializer run queue cancelRunning SaveParticipantsContribution registerSaveParticipants
+1798136893	bench/current/kubernetes	0	4.00	22618	explore kubeGenericRuntimeManager.SyncPod kuberuntime_manager.go startContainer kuberuntime_container.go createPodSandbox computePodActions
+1798136893	bench/short/vscode	0	2.44	9382	explore DiskFileSystemProvider.writeFile DiskFileSystemProvider.open DiskFileSystemProvider.write DiskFileSystemProvider.close DiskFileSystemProviderClient.writeFile AbstractDiskFileSystemProviderChannel.writeFile
+1798136895	bench/current/vscode	0	2.32	24446	explore BrowserTextFileService NativeTextFileService AbstractTextFileService write getEncodedReadable EncodingOracle writeElevated NativeTextFileService.write
+1798136895	bench/short/vscode	0	1.73	7961	explore TaskSequentializer StoredFileWorkingCopySaveParticipant TextFileSaveParticipant.participate runSaveParticipants addSaveParticipant SaveParticipantsContribution
+1798136898	bench/current/kubernetes	0	3.16	23572	explore kuberuntime_container.go startContainer createPodSandbox remoteRuntimeService.CreateContainer remoteRuntimeService.StartContainer instrumentedRuntimeService
+1798136899	bench/current/vscode	0	4.02	20192	explore DiskFileSystemProvider doWriteFile doWriteFileAtomic open write close doWriteUnbuffered doWriteReadableBufferedQueued validateWriteFile enforceAtomicWriteFile DiskFileSystemProviderClient registerProvider Schemas.file desktop.main
+1798136903	bench/short/vscode	0	3.18	9079	explore TaskSequentializer.run TaskSequentializer.queue TaskSequentializer.cancelRunning handleSaveSuccess DiskFileSystemProvider.doWrite createResourceLock
+1798136907	bench/short/vscode	0	3.16	9196	explore MainProcessFileSystemProviderClient DiskFileSystemProviderClient.writeFile AbstractDiskFileSystemProviderChannel.open AbstractDiskFileSystemProviderChannel.write DiskFileSystemProviderChannel electron-browser DiskFileSystemProvider constructor open
+1798136910	bench/short/vscode	0	3.19	6468	explore codeEditor saveParticipants registerSaveParticipants MainThreadSaveParticipant ExtHostDocumentSaveParticipant ExtHostSaveParticipant NativeTextFileService FileService.peekBufferForWriting
+1798136918	bench/short/vscode	0	3.59	6828	explore nativeTextFileService.ts NativeTextFileService mainThreadSaveParticipant.ts ExtHostSaveParticipant FileService.doWriteUnbufferedQueued peekBufferForWriting
+1798136944	bench/short/django	0	1.46	5943	explore Collector NestedObjects instantiation: who creates deletion Collector and its subclasses
+1798136945	bench/current/django	0	1.38	23428	explore Who instantiates the deletion Collector class and its subclasses (Collector, NestedObjects)?
+1798136945	bench/short/vscode	0	1.60	8310	explore IFileSystemProvider implementations: IFileSystemProviderWithFileReadWriteCapability IFileSystemProviderWithOpenReadWriteCloseCapability IFileSystemProviderWithFileReadStreamCapability IFileSystemProviderWithFileFolderCopyCapability
+1798136945	bench/current/vscode	0	1.51	23908	explore classes implementing IFileSystemProvider IFileSystemProviderWithFileReadWriteCapability IFileSystemProviderWithOpenReadWriteCloseCapability IFileSystemProviderWithFileReadStreamCapability
+1798136947	bench/current/django	0	0.64	22449	explore NoFastDeleteCollector get_deleted_objects Model.delete QuerySet.delete Collector(using=
+1798136947	bench/short/django	0	0.62	8780	explore NoFastDeleteCollector handle hand_clean_DELETE get_deleted_objects
+1798136950	bench/current/django	0	1.17	24175	explore NoFastDeleteCollector handle remove_stale_contenttypes; all callers of Collector constructor
+1798136955	bench/current/django	0	0.87	22379	explore InlineModelAdmin get_formset DeleteProtectedModelForm hand_clean_DELETE
+1798137245	bench/short/django	0	1.87	8893	explore login session cycle_key flush update_session_auth_hash get_session_auth_hash get_user session hash verify PasswordChangeView
+1798137245	bench/current/django	0	2.90	20105	explore login session cycle_key flush session fixation; update_session_auth_hash get_session_auth_hash get_user password change logout other sessions
+1798137248	bench/short/django	0	1.02	6750	explore _get_session_auth_hash get_session_auth_fallback_hash AuthenticationMiddleware user_change_password SessionStore signed_cookies cycle_key
+1798137249	bench/current/django	0	1.36	24976	explore django.contrib.auth login alogin function, AbstractBaseUser get_session_auth_hash _get_session_auth_hash set_password, PasswordChangeView form_valid, user_change_password
+1798137252	bench/current/django	0	1.07	23210	explore UserAdmin.user_change_password, AuthenticationMiddleware.process_request, SetPasswordMixin set_password_and_save, rotate_token
+1798137254	bench/short/django	0	0.98	7174	explore SetPasswordMixin set_password_and_save AuthenticationMiddleware process_request auth.middleware get_user
+1798137258	bench/short/kubernetes	0	15.62	6048	explore deployment controller enqueue enqueueDeployment enqueueRateLimited enqueueAfter queue.Add AddRateLimited AddAfter pkg/controller/deployment
+1798137258	bench/current/kubernetes	0	15.00	19904	explore DeploymentController enqueueDeployment enqueueRateLimited enqueueAfter callers queue Add AddRateLimited AddAfter
+1798137266	bench/short/kubernetes	0	5.30	8173	explore NewDeploymentController enqueueDeployment addDeployment updateDeployment deleteDeployment addReplicaSet updateReplicaSet deleteReplicaSet deletePod handleErr syncDeployment requeueStuckDeployment
+1798137270	bench/short/kubernetes	0	3.18	8972	explore deleteReplicaSet deletePod handleErr requeueStuckDeployment syncDeployment DeploymentController.enqueue syncRolloutStatus
+1798137273	bench/short/kubernetes	0	1.33	8825	explore deleteReplicaSet deletePod handleErr
+1798137301	bench/short/kubernetes	0	5.48	8764	explore node stops heartbeating: node lifecycle controller monitorNodeHealth, NoExecute taint, taint eviction controller processPodOnNode, tolerationSeconds, DeletePod
+1798137301	bench/current/kubernetes	0	4.97	25357	explore node lifecycle controller monitorNodeHealth NotReady unreachable taint, taint eviction controller tolerationSeconds delete pods
+1798137304	bench/short/kubernetes	0	2.01	8541	explore tryUpdateNodeHealth processTaintBaseEviction markNodeForTainting
+1798137307	bench/short/kubernetes	0	2.45	8604	explore processPodOnNode handlePodUpdate handleNodeUpdate getMinTolerationTime addConditionAndDeletePod
+1798137307	bench/current/kubernetes	0	3.46	25282	explore tryUpdateNodeHealth handleDisruption markNodeForTainting markNodeAsReachable ReducedQPSFunc setLimiterInZone
+1798137308	bench/short/vscode	0	12.86	10205	explore How do unsaved changes (hot exit backup) get stored and restored: WorkingCopyBackupTracker, WorkingCopyBackupService backup, BackupRestorer, BackupMainService, onBeforeShutdown
+1798137310	bench/current/vscode	0	14.19	22408	explore How do unsaved changes (dirty working copies) get backed up and restored after crash or restart: WorkingCopyBackupTracker WorkingCopyBackupService backup restore WorkingCopyBackupRestorer hot exit
+1798137311	bench/current/kubernetes	0	3.39	23017	explore tainteviction Controller handleNodeUpdate handlePodUpdate processPodOnNode getMinTolerationTime DeletePodHandler TimedWorkerQueue
+1798137313	bench/short/vscode	0	2.57	9975	explore WorkingCopyBackupTracker onDidChangeContent scheduleBackup getBackupScheduleDelay onFinalBeforeShutdown NativeWorkingCopyBackupTracker onBeforeShutdown restoreBackups
+1798137314	bench/short/kubernetes	0	3.22	9053	explore handleDisruption setLimiterInZone ComputeZoneState DefaultTolerationSeconds Admit TimedWorkerQueue AddWork CancelWork
+1798137315	bench/short/vscode	0	2.66	11844	explore WorkingCopyService registerWorkingCopy TextFileEditorModel backup onModelContentChanged UntitledTextEditorModel backup resolveFromBackup
+1798137316	bench/current/vscode	0	3.25	20233	explore WorkingCopyBackupTracker onDidChangeContent scheduleBackup getBackupScheduleDelay restoreBackups doRestoreBackups IWorkingCopyEditorHandler
+1798137319	bench/current/vscode	0	2.93	25186	explore WorkingCopyBackupServiceImpl doBackup resolve getBackups hashIdentifier NativeWorkingCopyBackupTracker onFinalBeforeShutdown onBeforeShutdown
+1798137321	bench/short/vscode	0	2.43	8025	explore NativeWorkingCopyBackupTracker onBeforeShutdownWithModified handleModifiedBeforeShutdown onBeforeShutdownWithoutModified
+1798137325	bench/current/vscode	0	1.80	20828	explore resolveBackupsToRestore restoreBackups getBackupScheduleDelay scheduleBackup discardBackup
+1798137325	bench/short/vscode	0	3.94	9473	explore WorkingCopyBackupTracker restoreBackups onDidRegister registerListeners DEFAULT_BACKUP_SCHEDULE_DELAYS onWillShutdown BackupRestorer
+1798137328	bench/current/vscode	0	2.91	18868	explore TextFileEditorModel.backup TextFileEditorModel.resolveFromBackup doResolveFromBackup UntitledTextEditorModel.resolve onModelContentChanged
+1798137328	bench/short/vscode	0	3.01	6837	explore BackupMainService registerWindowForBackups initialize validateWorkspaces getEmptyWindowBackups getDirtyWorkspaces registerEmptyWindowBackup
+1798137332	bench/current/vscode	0	3.42	18756	explore BackupMainService registerFolderBackup getEmptyWindowBackups initialize backupPath windowsStateHandler doOpenEmpty emptyWindowsWithBackups
+1798137332	bench/short/vscode	0	3.46	8937	explore WindowsMainService doOpen workspacesWithBackups emptyWindowsWithBackups backupPath restore at startup
+1798137334	bench/current/vscode	0	2.63	20913	explore NativeWorkingCopyBackupTracker.onFinalBeforeShutdown shouldBackupBeforeShutdown handleModifiedBeforeShutdown onBeforeShutdownWithoutModified NativeWorkingCopyBackupService
+1798137336	bench/short/vscode	0	4.50	10208	explore WorkingCopyBackupService resolve toBackupResource createPreamble hashIdentifier doResolveBackups; TextFileEditorModel doResolveFromBackup; NativeWorkingCopyBackupService backupWorkspaceHome environmentService.backupPath
+1798137344	bench/short/vscode	0	2.75	10351	explore WindowsMainService open getEmptyWindowBackups emptyToRestore doOpenInBrowserWindow registerFolderBackup registerWorkspaceBackup getPathsToOpen doGetPathsFromLastSession
+1798137346	bench/short/vscode	0	2.28	10586	explore TextFileEditorModel doResolveFromBackup doResolve onModelContentChanged; UntitledTextEditorModel resolve backup workingCopyBackupService.resolve
+1798137349	bench/short/vscode	0	2.51	7127	explore shouldBackupBeforeShutdown backupBeforeShutdown DEFAULT_BACKUP_SCHEDULE_DELAYS resolveBackupsToRestore unrestoredBackups
+1798137351	bench/short/vscode	0	2.56	6386	explore IWorkingCopyEditorHandler registerHandler handles createEditor UntitledTextEditorWorkingCopyEditorHandler FileEditorInput working copy handler; NativeWorkingCopyBackupService
+1798137377	bench/current/django	0	1.13	18483	explore transaction.on_commit atomic savepoint_rollback run_on_commit run_and_clear_commit_hooks
+1798137378	bench/short/django	0	1.14	6337	explore transaction.on_commit atomic savepoint_rollback run_and_clear_commit_hooks run_on_commit
+1798137380	bench/current/django	0	1.17	23077	explore BaseDatabaseWrapper.on_commit run_and_clear_commit_hooks Atomic.__enter__ Atomic.__exit__
+1798137380	bench/short/vscode	0	3.57	10968	explore TextFileEditorModel.save doSave saveSequentializer TextFileSaveParticipant writeFile FileService DiskFileSystemProvider
+1798137381	bench/current/vscode	0	3.86	22750	explore TextFileEditorModel.save doSave TextFileService write FileService writeFile DiskFileSystemProvider save participants SaveSequentializer
+1798137381	bench/short/django	0	1.15	10218	explore Atomic.__enter__ Atomic.__exit__ BaseDatabaseWrapper.set_autocommit BaseDatabaseWrapper.commit rollback __init__ savepoint_commit connect close
+1798137383	bench/short/django	0	0.36	5654	explore Atomic.__exit__
+1798137387	bench/short/vscode	0	3.69	9194	explore TextFileEditorModel.doSaveSequential handleSaveSuccess TaskSequentializer.cancelRunning TaskSequentializer.queue TaskSequentializer.run
+1798137388	bench/current/vscode	0	3.69	25243	explore FileService.writeFile doWriteBuffered doWriteUnbuffered validateWriteFile createWriteQueue doWriteFileAtomic doWriteFile TaskSequentializer
+1798137390	bench/short/vscode	0	3.44	10449	explore BrowserTextFileService.write NativeTextFileService AbstractTextFileService.write getEncodedReadable FileService.writeFile doWriteBuffered doWriteUnbuffered
+1798137392	bench/current/vscode	0	3.39	24646	explore TextFileSaveParticipant.participate runSaveParticipants addSaveParticipant StoredFileWorkingCopy DiskFileSystemProviderChannel NativeTextFileService DiskFileSystemProvider registerProvider Schemas.file electron
+1798137394	bench/short/vscode	0	3.21	7273	explore StoredFileSaveParticipant TextFileSaveParticipant.participate WorkingCopyFileService.runSaveParticipants addSaveParticipant SaveParticipantsContribution
+1798137396	bench/short/vscode	0	2.62	10830	explore DiskFileSystemProvider.doWriteFile doWriteFileAtomic DiskFileSystemProvider.write open close DiskFileSystemProviderClient capabilities registerProvider
+1798137402	bench/short/vscode/src/vs	1	0.24	0	explore TextFileEditorModelManager saveParticipants MainThreadSaveParticipant registerSaveParticipants ExtHostSaveParticipant DiskFileSystemProvider.doWrite DiskFileSystemProvider.open peekBufferForWriting doWriteUnbufferedQueued doWriteReadableBufferedQueued enforceAtomicWriteFile NativeTextFileService
+1798137410	bench/short/vscode	0	4.47	9025	explore DiskFileSystemProvider.doWrite DiskFileSystemProvider.open peekBufferForWriting doWriteUnbufferedQueued doWriteReadableBufferedQueued doWriteBuffer FileUserDataProvider.enforceAtomicWriteFile
+1798137412	bench/short/vscode	0	2.00	4837	explore NativeTextFileService registerSaveParticipants MainThreadSaveParticipant ExtHostSaveParticipant
+1798137440	bench/short/django	0	0.80	5943	explore Collector NestedObjects instantiation: who creates deletion Collector and its subclasses
+1798137441	bench/current/django	0	1.28	25290	explore Collector NestedObjects instantiation callers
+1798137443	bench/short/kubernetes	0	3.28	8980	explore kubelet HandlePodAdditions to container runtime start containers: HandlePodAdditions UpdatePod podWorkerLoop SyncPod startContainer
+1798137443	bench/current/kubernetes	0	3.65	22122	explore kubelet HandlePodAdditions to container runtime start containers: HandlePodAdditions podWorkers UpdatePod podWorkerLoop SyncPod startContainer
+1798137443	bench/short/django	0	0.93	9106	explore get_deleted_objects hand_clean_DELETE NoFastDeleteCollector Command.handle delete
+1798137444	bench/current/django	0	0.82	23995	explore NoFastDeleteCollector handle Model.delete QuerySet.delete
+1798137446	bench/short/django	0	0.76	8693	explore remove_stale_contenttypes.py NoFastDeleteCollector handle
+1798137446	bench/short/kubernetes	0	2.25	8703	explore podWorkers.UpdatePod podWorkerLoop startPodSync kubeGenericRuntimeManager.SyncPod startContainer
+1798137447	bench/short/django	0	0.76	4753	explore Model.delete QuerySet.delete
+1798137447	bench/current/kubernetes	0	2.77	23531	explore podWorkerLoop Kubelet.SyncPod containerRuntime.SyncPod kubeGenericRuntimeManager.SyncPod startContainer createPodSandbox
+1798137449	bench/current/django	0	0.73	24758	explore hand_clean_DELETE DeleteProtectedModelForm
+1798137451	bench/current/kubernetes	0	0.71	18010	explore podWorkerLoop
+1798137474	bench/current/vscode	0	2.28	15091	explore IFileSystemProvider IFileSystemProviderWithFileReadWriteCapability implementers classes
+1798137474	bench/short/vscode	0	2.14	9976	explore IFileSystemProvider IFileSystemProviderWithFileReadWriteCapability IFileSystemProviderWithOpenReadWriteCloseCapability IFileSystemProviderWithFileReadStreamCapability implementers classes
+1798137476	bench/current/kubernetes	0	4.30	23603	explore deployment controller enqueue enqueueDeployment enqueueRateLimited enqueueAfter queue Add
+1798137477	bench/short/kubernetes	0	5.22	8572	explore deployment controller enqueue enqueueDeployment enqueueRateLimited enqueueAfter queue.Add AddRateLimited AddAfter
+1798137482	bench/current/kubernetes	0	4.28	23706	explore requeueStuckDeployment handleErr addDeployment updateDeployment deleteDeployment addReplicaSet updateReplicaSet deleteReplicaSet deletePod enqueue syncDeploymentStatus in pkg/controller/deployment
+1798137487	bench/current/kubernetes	0	2.91	20890	explore requeueStuckDeployment syncRolloutStatus pkg/controller/deployment/progress.go
+1798137516	bench/short/vscode	0	2.92	7790	explore how unsaved changes are backed up (hot exit) and restored at next start: WorkingCopyBackupTracker WorkingCopyBackupService backup restore
+1798137516	bench/short/django	0	2.03	8652	explore session fixation on login cycle_key; password change keeps current session update_session_auth_hash get_session_auth_hash get_user
+1798137516	bench/current/django	0	1.77	24979	explore login session cycle_key flush session fixation; password change update_session_auth_hash get_session_auth_hash get_user verification
+1798137517	bench/current/vscode	0	3.27	25316	explore unsaved changes backup hot exit: WorkingCopyBackupTracker, WorkingCopyBackupService backup, restore backups on startup, WorkingCopyBackupsMainService
+1798137519	bench/current/django	0	1.08	22981	explore login alogin logout django/contrib/auth/__init__.py PasswordChangeView form_valid SetPasswordMixin set_password_and_save user_change_password AuthenticationMiddleware
+1798137519	bench/short/django	0	1.03	6947	explore _get_session_auth_hash get_session_auth_fallback_hash SessionBase.cycle_key SessionBase.flush PasswordChangeView.form_valid AuthenticationMiddleware.process_request
+1798137519	bench/short/vscode	0	1.96	9675	explore WorkingCopyBackupTracker onDidChangeContent scheduleBackup restoreBackups NativeWorkingCopyBackupTracker onFinalBeforeShutdown
+1798137522	bench/current/vscode	0	2.59	23005	explore WorkingCopyBackupTracker onDidChangeContent scheduleBackup restoreBackups resolveBackupsToRestore handler NativeWorkingCopyBackupTracker onBeforeShutdown
+1798137525	bench/current/django	0	2.01	20226	explore user_change_password django/contrib/auth/admin.py AuthenticationMiddleware process_request django/contrib/auth/middleware.py LoginView form_valid rotate_token
+1798137526	bench/current/vscode	0	3.37	24031	explore TextFileEditorModel backup onDidChangeContent setDirty, doResolveFromBackup; BackupMainService getEmptyWindowBackups registerFolderBackup windowsMainService restore windows with backups
+1798137526	bench/short/vscode	0	3.03	10303	explore TextFileEditorModel backup resolveFromBackup resolveFromBuffer onModelContentChanged
+1798137529	bench/short/vscode	0	2.61	8230	explore WorkingCopyBackupServiceImpl toBackupResource hashIdentifier createPreamble resolve getBackups NativeWorkingCopyBackupService
+1798137532	bench/short/vscode	0	3.42	10019	explore WorkingCopyBackupTracker registerListeners getBackupScheduleDelay resolveBackupsToRestore onBeforeShutdownWithModified handleModifiedBeforeShutdown NativeWorkingCopyBackupTracker constructor
+1798137533	bench/current/vscode	0	3.64	24237	explore NativeWorkingCopyBackupTracker onBeforeShutdown onBeforeShutdownWithModified shouldBackupBeforeShutdown NativeWorkingCopyBackupService joinBackups WorkingCopyBackupTracker constructor DEFAULT_BACKUP_SCHEDULE_DELAYS
+1798137536	bench/short/vscode	0	3.43	9765	explore BackupMainService initialize registerWindowForBackups getEmptyWindowBackups windowsMainService doOpen backups restore; TextFileEditorModelManager; UntitledTextEditorModel backup resolve
+1798137538	bench/current/vscode	0	4.61	13126	explore TextFileEditorModel resolveFromBackup doResolveFromBackup onModelContentChanged installModelListeners; FileEditorWorkingCopyEditorHandler createEditor handles; BackupMainService initialize validateFolders; WindowsMainService doExtractOpenConfig emptyWindowsWithBackupsToRestore
+1798137575	bench/current/kubernetes	0	3.74	25357	explore node lifecycle controller monitorNodeHealth NotReady unreachable taint, taint eviction controller delete pods tolerationSeconds
+1798137577	bench/short/kubernetes	0	4.44	10008	explore node lifecycle controller monitorNodeHealth NoExecute taint manager eviction tolerationSeconds pod deletion
+1798137580	bench/current/kubernetes	0	2.88	25319	explore tryUpdateNodeHealth handleDisruption markNodeForTainting markNodeAsReachable ComputeZoneState setLimiterInZone MarkPodsNotReady
+1798137581	bench/short/kubernetes	0	1.98	8799	explore tryUpdateNodeHealth processTaintBaseEviction markNodeForTainting markNodeAsReachable
+1798137584	bench/short/kubernetes	0	3.17	8962	explore handleNodeUpdate processPodOnNode handlePodUpdate getMinTolerationTime deletePodHandler addConditionAndDeletePod cancelWorkWithEvent
+1798137585	bench/current/kubernetes	0	4.50	24951	explore tainteviction Controller handleNodeUpdate processPodOnNode handlePodUpdate getMinTolerationTime deletePodHandler addConditionAndDeletePod TimedWorkerQueue AddWork CancelWork
+1798137592	bench/short/kubernetes	0	4.04	9078	explore tainteviction.Controller.addConditionAndDeletePod deletePodHandler TimedWorkerQueue AddWork CancelWork CreateWorker emitPodDeletionEvent
+1798137596	bench/short/kubernetes	0	3.29	8619	explore handleDisruption setLimiterInZone ComputeZoneState ReducedQPSFunc tryUpdateNodeHealth gracePeriod probeTimestamp lease
+1798137601	bench/short/kubernetes	0	5.21	10344	explore defaulttolerationseconds Plugin Admit; NodeMonitorGracePeriod default; newTaintEvictionController newNodeLifecycleController; GetMatchingTolerations; Controller.Run nodeUpdateWorkerSize doNoExecuteTaintingPass NodeEvictionPeriod
+1798137608	bench/short/kubernetes	0	3.22	8393	explore plugin/pkg/admission/defaulttolerationseconds Admit defaultNotReadyTolerationSeconds
+1798137611	bench/short/kubernetes	0	2.91	7675	explore NodeLifecycleControllerConfiguration SetDefaults_NodeLifecycleControllerConfiguration NodeMonitorGracePeriod NodeEvictionPeriod RecommendedDefaultNodeLifecycle
+1798137614	bench/short/kubernetes	0	2.63	8531	explore taint_eviction.go addConditionAndDeletePod New NodeUpdated PodUpdated GetMatchingTolerations
+1798138000	bench/short/scratch/rails-flow.1	0	4.67	7379	explore --repo bench/rails ActiveJob retry_on Exceptions retry_job determine_delay enqueue Execution perform_now rescue_with_handler
+1798138002	bench/current/scratch/rails-flow.1	0	4.82	24400	explore --repo bench/rails ActiveJob retry_on rescue perform_now retry_job determine_delay enqueue exception_executions
+1798138004	bench/short/scratch/rails-flow.1	0	2.55	7495	explore --repo bench/rails Rescuable.rescue_with_handler handler_for_rescue executions_for determine_jitter_for_delay run_after_discard_procs raw_enqueue ActiveJob::Core.set serialize deserialize exception_executions retry_jitter _perform_job Execution.execute
+1798138008	bench/short/scratch/rails-flow.1	0	1.70	3821	explore --repo bench/rails _raw_enqueue find_rescue_handler ActiveJob::Core#serialize ActiveJob::Core#deserialize _perform_job JITTER_DEFAULT retry_jitter Instrumentation instrument halted_callback_hook
+1798138009	bench/current/scratch/rails-flow.1	0	4.34	25297	explore --repo bench/rails ActiveJob Execution perform_now execute _perform_job; ActiveSupport Rescuable rescue_from rescue_with_handler handler_for_rescue; ActiveJob Core serialize deserialize set executions exception_executions; retry_jitter load_defaults
+1798138010	bench/short/scratch/rails-flow.1	0	1.14	2433	explore --repo bench/rails activejob/lib/active_job/core.rb serialize exception_executions; activejob/lib/active_job/enqueuing.rb _raw_enqueue
+1798138011	bench/short/scratch/kafka-flow.1	0	15.87	12825	explore --repo bench/kafka KafkaProducer.send doSend RecordAccumulator.append Sender.run sendProducerData sendProduceRequest ready drain wakeup NetworkClient.send
+1798138011	bench/current/scratch/kafka-flow.1	0	14.77	14922	explore --repo bench/kafka KafkaProducer.send doSend RecordAccumulator.append Sender run sendProducerData sendProduceRequest wakeup NetworkClient send
+1798138015	bench/short/scratch/kafka-flow.1	0	2.28	9877	explore --repo bench/kafka KafkaProducer.doSend RecordAccumulator.append
+1798138018	bench/short/scratch/kafka-flow.1	0	2.62	10257	explore --repo bench/kafka Sender.sendProducerData Sender.sendProduceRequest RecordAccumulator.drain Sender.wakeup NetworkClient.wakeup
+1798138020	bench/short/scratch/kafka-flow.1	0	0.60	9007	explore --repo bench/kafka append
+1798138024	bench/short/scratch/kafka-flow.1	0	3.39	10332	explore --repo bench/kafka NetworkClient.doSend NetworkClient.wakeup Selector.wakeup Selector.send drain drainBatchesForOneNode SenderThread KafkaProducer constructor ioThread
+1798138024	bench/current/scratch/kafka-flow.1	0	11.16	19709	explore --repo bench/kafka KafkaProducer doSend append wakeup sender
+1798138027	bench/short/scratch/kafka-flow.1	0	1.43	9003	explore --repo bench/kafka drainBatchesForOneNode appendNewBatch ChunkedRecordAccumulator
+1798138030	bench/short/scratch/kafka-flow.1	0	2.88	11061	explore --repo bench/kafka KafkaProducer.KafkaProducer newSender ioThread.start SenderThread ChunkedRecordAccumulator instantiation
+1798138037	bench/current/scratch/kafka-flow.1	0	12.22	24214	explore --repo bench/kafka Sender runOnce sendProducerData sendProduceRequest RecordAccumulator ready drain
+1798138051	bench/current/scratch/kafka-flow.1	0	12.44	23321	explore --repo bench/kafka KafkaProducer.doSend waitOnMetadata partition appendCallbacks
+1798138062	bench/current/scratch/kafka-flow.1	0	11.22	24150	explore --repo bench/kafka RecordAccumulator.append appendNewBatch Sender.run Sender.wakeup
+1798138078	bench/current/scratch/kafka-flow.1	0	10.67	22129	explore --repo bench/kafka KafkaProducer.send KafkaProducer.doSend
+1798138109	bench/current/scratch/tokio-flow.1	0	2.82	24776	explore --repo bench/tokio Waker wake_by_val wake_by_ref RawTask schedule multi_thread Handle schedule_task push_remote_task inject notify_parked
+1798138109	bench/short/scratch/tokio-flow.1	0	2.56	8917	explore --repo bench/tokio Waker wake_by_val wake_by_ref transition_to_notified schedule_task push_remote_task next_task inject multi_thread worker schedule_local notify_parked
+1798138112	bench/short/scratch/tokio-flow.1	0	0.94	8753	explore --repo bench/tokio transition_to_notified_by_val transition_to_notified_by_ref RawTask::schedule raw::schedule Schedule::schedule for Arc<Handle> notify_parked_remote push_back_or_overflow Inject::push with_current
+1798138113	bench/current/scratch/tokio-flow.1	0	1.99	23117	explore --repo bench/tokio transition_to_notified_by_val transition_to_notified_by_ref raw_waker waker_ref waker.rs WAKER_VTABLE
+1798138115	bench/current/scratch/tokio-flow.1	0	1.79	25273	explore --repo bench/tokio impl task::Schedule for Arc<Handle> schedule yield_now in multi_thread; push_back_or_overflow push_overflow Inject push Shared push worker_to_notify Unparker unpark
+1798138116	bench/short/scratch/tokio-flow.1	0	0.84	9107	explore --repo bench/tokio multi_thread handle.rs schedule release yield_now; worker_to_notify notify_should_wakeup Unparker unpark push_overflow inject Shared::push waker_ref raw_waker harness wake_by_ref
+1798138117	bench/short/scratch/tokio-flow.1	0	0.44	5132	explore --repo bench/tokio multi_thread::worker::with_current context::with_scheduler
+1798138117	bench/short/scratch/kafka-implementers.1	0	10.43	7267	explore --repo bench/kafka ConsumerPartitionAssignor implementations
+1798138119	bench/short/scratch/tokio-flow.1	0	0.53	8723	explore --repo bench/tokio multi_thread/handle.rs Handle::schedule Schedule impl for Arc<Handle> task::Schedule; Idle::worker_to_notify notify_should_wakeup Unparker::unpark multi_thread park.rs
+1798138120	bench/short/scratch/tokio-flow.1	0	0.60	6801	explore --repo bench/tokio push_overflow RawTask::wake_by_ref waker_ref raw_waker inject shared push context with_scheduler
+1798138120	bench/current/scratch/kafka-implementers.1	0	11.98	23127	explore --repo bench/kafka ConsumerPartitionAssignor implementations AbstractPartitionAssignor AbstractStickyAssignor RangeAssignor RoundRobinAssignor StickyAssignor CooperativeStickyAssignor StreamsPartitionAssignor
+1798138121	bench/short/scratch/kafka-implementers.1	0	2.31	7431	explore --repo bench/kafka AbstractPartitionAssignor AbstractStickyAssignor StreamsPartitionAssignor RangeAssignor RoundRobinAssignor StickyAssignor CooperativeStickyAssignor subclasses
+1798138121	bench/current/scratch/tokio-flow.1	0	1.38	20556	explore --repo bench/tokio worker_to_notify notify_should_wakeup idle.rs Unparker unpark park.rs Inner unpark
+1798138123	bench/current/scratch/tokio-flow.1	0	1.65	19762	explore --repo bench/tokio multi_thread handle.rs Schedule for Arc<Handle> release schedule yield_now; inject.rs Inject push; harness poll_inner PollFuture Notified yield_now
+1798138125	bench/short/scratch/kafka-implementers.1	0	0.71	4266	explore --repo bench/kafka RangeAssignor
+1798138126	bench/short/scratch/tokio-flow.1	0	0.76	8230	explore --repo bench/tokio Harness::poll_inner PollFuture::Notified yield_now transition_to_idle OkNotified; multi_thread park.rs Inner::unpark unpark_condvar; context::with_scheduler
+1798138126	bench/short/scratch/kafka-implementers.1	0	1.32	5235	explore --repo bench/kafka StreamsPartitionAssignor CooperativeStickyAssignor StickyAssignor RoundRobinAssignor
+1798138127	bench/current/scratch/tokio-flow.1	0	1.49	24444	explore --repo bench/tokio idle.rs Idle worker_to_notify notify_should_wakeup
+1798138128	bench/short/scratch/tokio-flow.1	0	0.54	5336	explore --repo bench/tokio Harness::poll PollFuture::Notified; Inner::unpark unpark_driver in multi_thread/park.rs
+1798138128	bench/current/scratch/tokio-flow.1	0	1.50	15585	explore --repo bench/tokio InjectQueue push push_batch inject.rs rt_multi_thread; harness transition_result yield_now poll_inner
+1798138137	bench/current/scratch/tokio-flow.1	0	1.46	23567	explore --repo bench/tokio multi_thread/handle.rs schedule_task yield_now bind_new_task
+1798138139	bench/current/scratch/tokio-flow.1	0	1.42	20070	explore --repo bench/tokio Inject::push inject.rs synced lock; harness poll_inner transition_to_idle yield_now
+1798138171	bench/short/scratch/tokio-implementers.1	0	3.17	6181	explore --repo bench/tokio Schedule trait implementations: impl Schedule for
+1798138172	bench/current/scratch/tokio-implementers.1	0	3.49	24897	explore --repo bench/tokio types implementing task Schedule trait (impl Schedule for)
+1798138172	bench/current/scratch/rails-subclasses.1	0	3.97	24170	explore --repo bench/rails ActiveSupport::Cache::Store subclasses
+1798138172	bench/short/scratch/rails-subclasses.1	0	4.00	3968	explore --repo bench/rails classes inheriting from ActiveSupport::Cache::Store
+1798138175	bench/short/scratch/tokio-implementers.1	0	0.80	8206	explore --repo bench/tokio Schedule release schedule hooks yield_now unhandled_panic NoopSchedule current_thread Handle multi_thread Handle BlockingSchedule LocalSet Shared task::Schedule
+1798138176	bench/current/scratch/tokio-implementers.1	0	1.59	20791	explore --repo bench/tokio impl task::Schedule for Arc<Handle> current_thread multi_thread worker scheduler release schedule yield_now; NoopSchedule; impl Schedule for Arc<Shared>
+1798138177	bench/short/scratch/rails-subclasses.1	0	1.16	3557	explore --repo bench/rails LocalStore MemoryStore FileStore NullStore MemCacheStore RedisCacheStore subclasses
+1798138178	bench/current/scratch/rails-subclasses.1	0	3.26	24337	explore --repo bench/rails MemoryStore FileStore NullStore LocalStore NullCoder class < Store
+1798138186	bench/current/scratch/rails-subclasses.1	0	2.83	18456	explore --repo bench/rails ActiveSupport::Cache::MemoryStore memory_store.rb
+1798138211	bench/current/scratch/rails-flow.2	0	5.75	17861	explore --repo bench/rails ActiveJob retry_on perform raises; executions_for, determine_delay, retry_job, enqueue, perform_now rescue_with_handler, after_discard
+1798138211	bench/short/scratch/rails-flow.2	0	5.72	8608	explore --repo bench/rails retry_on perform_now rescue_with_handler retry_job enqueue determine_delay determine_jitter_for_delay executions_for instrument run_after_discard_procs
+1798138217	bench/short/scratch/rails-flow.2	0	3.00	7899	explore --repo bench/rails ActiveJob::Enqueuing#enqueue ActiveJob::Core#set serialize deserialize exception_executions _perform_job handler_for_rescue find_rescue_handler ActiveJob::Execution.execute retry_jitter enqueue_after_transaction_commit raw_enqueue
+1798138217	bench/current/scratch/rails-flow.2	0	3.59	17114	explore --repo bench/rails ActiveJob::Execution perform_now execute _perform_job ActiveJob::Enqueuing enqueue set raw_enqueue
+1798138220	bench/short/scratch/kafka-flow.2	0	15.41	12077	explore --repo bench/kafka KafkaProducer send doSend RecordAccumulator append Sender wakeup runOnce sendProducerData sendProduceRequest NetworkClient send
+1798138220	bench/current/scratch/kafka-flow.2	0	15.49	20595	explore --repo bench/kafka KafkaProducer.send doSend RecordAccumulator.append Sender run sendProducerData NetworkClient send wakeup
+1798138220	bench/short/scratch/rails-flow.2	0	1.99	5029	explore --repo bench/rails activejob/lib/active_job/enqueuing.rb enqueue raw_enqueue; activejob/lib/active_job/core.rb serialize deserialize set exception_executions; retry_jitter; Execution execute
+1798138221	bench/current/scratch/rails-flow.2	0	4.05	25048	explore --repo bench/rails ActiveSupport::Rescuable rescue_with_handler handler_for_rescue rescue_from ActiveJob::Core serialize deserialize exception_executions scheduled_at
+1798138225	bench/short/scratch/kafka-flow.2	0	2.70	9584	explore --repo bench/kafka KafkaProducer.doSend RecordAccumulator.append Sender.run Sender.runOnce
+1798138228	bench/short/scratch/kafka-flow.2	0	3.19	10221	explore --repo bench/kafka Sender.sendProducerData Sender.sendProduceRequests Sender.sendProduceRequest Sender.wakeup NetworkClient.wakeup RecordAccumulator.ready RecordAccumulator.drain
+1798138231	bench/current/scratch/rails-flow.2	0	3.69	22856	explore --repo bench/rails retry_jitter configuration load_defaults; ActiveJob::Exceptions included after_discard_procs; ActiveJob::Base include order
+1798138234	bench/short/scratch/kafka-flow.2	0	2.59	9666	explore --repo bench/kafka Sender.runOnce RecordAccumulator.append NetworkClient.wakeup NetworkClient.poll Selector.wakeup
+1798138234	bench/current/scratch/kafka-flow.2	0	12.75	17087	explore --repo bench/kafka KafkaProducer.doSend RecordAccumulator.append Sender.run Sender.runOnce Sender.sendProducerData
+1798138236	bench/short/scratch/kafka-flow.2	0	2.76	9429	explore --repo bench/kafka KafkaProducer constructor newSender ioThread accumulator new ChunkedRecordAccumulator RecordAccumulator.ready RecordAccumulator.drain
+1798138239	bench/short/scratch/kafka-flow.2	0	0.89	7395	explore --repo bench/kafka RecordAccumulator.append
+1798138241	bench/short/scratch/kafka-flow.2	0	1.53	10406	explore --repo bench/kafka ChunkedRecordAccumulator.append RecordAccumulator.tryAppend RecordAccumulator.appendNewBatch
+1798138246	bench/current/scratch/kafka-flow.2	0	10.57	25301	explore --repo bench/kafka KafkaProducer.doSend
+1798138258	bench/current/scratch/kafka-flow.2	0	11.36	21264	explore --repo bench/kafka Sender.runOnce Sender.sendProducerData Sender.sendProduceRequest RecordAccumulator.ready RecordAccumulator.drain
+1798138273	bench/current/scratch/kafka-flow.2	0	10.53	25301	explore --repo bench/kafka KafkaProducer.doSend
+1798138285	bench/current/scratch/kafka-flow.2	0	11.42	21264	explore --repo bench/kafka Sender.runOnce Sender.sendProducerData Sender.sendProduceRequest RecordAccumulator.ready RecordAccumulator.drain
+1798138298	bench/current/scratch/kafka-flow.2	0	10.38	23560	explore --repo bench/kafka RecordAccumulator.drainBatchesForOneNode RecordAccumulator.ready
+1798138311	bench/current/scratch/kafka-flow.2	0	12.58	22951	explore --repo bench/kafka SenderThread KafkaThread Selector.wakeup Selector.poll NetworkClient.poll
+1798138345	bench/short/scratch/tokio-flow.2	0	3.31	7009	explore --repo bench/tokio Waker wake wake_by_val wake_by_ref raw.schedule schedule_task push_remote_task next_remote_task transition_to_notified
+1798138345	bench/current/scratch/tokio-flow.2	0	3.12	22998	explore --repo bench/tokio Waker wake_by_val wake_by_ref schedule_task push_task multi_thread worker schedule
+1798138348	bench/short/scratch/tokio-flow.2	0	0.57	8826	explore --repo bench/tokio transition_to_notified_by_val transition_to_notified_by_ref harness wake_by_ref schedule_local notify_parked_remote with_current Schedule::schedule yield_now
+1798138349	bench/short/scratch/tokio-flow.2	0	1.32	9093	explore --repo bench/tokio Local push_back_or_overflow push_overflow Inject push context::with_scheduler notify_should_wakeup worker_to_notify unpark transition_to_idle poll_inner
+1798138349	bench/current/scratch/tokio-flow.2	0	1.76	23329	explore --repo bench/tokio transition_to_notified_by_val transition_to_notified_by_ref RawTask::schedule raw::schedule vtable Schedule for Arc<Handle> multi_thread handle.rs release yield_now
+1798138351	bench/current/scratch/tokio-flow.2	0	1.63	22637	explore --repo bench/tokio push_back_or_overflow push_overflow Inject push push_batch notify_parked_local worker_to_notify transition_from_running to_idle yield_now
+1798138353	bench/short/scratch/kafka-implementers.2	0	11.61	8197	explore --repo bench/kafka ConsumerPartitionAssignor implementations: classes that implement or extend ConsumerPartitionAssignor
+1798138353	bench/short/scratch/tokio-flow.2	0	0.72	8328	explore --repo bench/tokio multi_thread handle schedule release Schedule for Arc<Handle> harness poll_inner poll Notified yield_now RawTask::schedule raw_waker waker_ref
+1798138354	bench/short/scratch/tokio-flow.2	0	0.79	9081	explore --repo bench/tokio notify_parked_local push_back_finish push_batch context::with_scheduler Unparker::unpark run_task lifo_slot park_internal maybe_notify
+1798138355	bench/current/scratch/kafka-implementers.2	0	14.31	22825	explore --repo bench/kafka ConsumerPartitionAssignor implementers AbstractPartitionAssignor RangeAssignor RoundRobinAssignor StickyAssignor CooperativeStickyAssignor StreamsPartitionAssignor
+1798138357	bench/short/scratch/kafka-implementers.2	0	2.32	7431	explore --repo bench/kafka AbstractPartitionAssignor AbstractStickyAssignor RangeAssignor RoundRobinAssignor StickyAssignor CooperativeStickyAssignor StreamsPartitionAssignor subclasses
+1798138358	bench/current/scratch/tokio-flow.2	0	1.56	24883	explore --repo bench/tokio impl task::Schedule for Arc<Handle> in scheduler/multi_thread: schedule, yield_now; Harness::poll poll_inner PollFuture::Notified; inject Shared::push; idle worker_to_notify notify_should_wakeup; Unparker unpark
+1798138359	bench/short/scratch/tokio-flow.2	0	0.71	5241	explore --repo bench/tokio multi_thread/handle.rs impl task::Schedule for Arc<Handle> schedule; Harness::wake_by_ref; harness poll_inner; task/mod.rs yield_now
+1798138360	bench/short/scratch/tokio-flow.2	0	0.82	8591	explore --repo bench/tokio park_internal with_scheduler inject Shared::push push_batch multi_thread park Inner::unpark unpark_condvar unpark_driver raw_waker
+1798138362	bench/short/scratch/kafka-implementers.2	0	1.86	5068	explore --repo bench/kafka RangeAssignor StickyAssignor CooperativeStickyAssignor RoundRobinAssignor StreamsPartitionAssignor extends used by
+1798138365	bench/short/scratch/kafka-implementers.2	0	0.47	4266	explore --repo bench/kafka RangeAssignor
+1798138366	bench/short/scratch/kafka-implementers.2	0	0.63	4491	explore --repo bench/kafka RoundRobinAssignor
+1798138366	bench/short/scratch/kafka-implementers.2	0	0.33	5545	explore --repo bench/kafka StickyAssignor
+1798138367	bench/short/scratch/kafka-implementers.2	0	0.33	4474	explore --repo bench/kafka CooperativeStickyAssignor
+1798138368	bench/short/scratch/kafka-implementers.2	0	0.83	6541	explore --repo bench/kafka StreamsPartitionAssignor
+1798138370	bench/short/scratch/kafka-implementers.2	0	0.34	4266	explore --repo bench/kafka RangeAssignor
+1798138370	bench/short/scratch/kafka-implementers.2	0	0.32	4491	explore --repo bench/kafka RoundRobinAssignor
+1798138370	bench/short/scratch/kafka-implementers.2	0	0.42	5545	explore --repo bench/kafka StickyAssignor
+1798138371	bench/short/scratch/kafka-implementers.2	0	0.32	4474	explore --repo bench/kafka CooperativeStickyAssignor
+1798138372	bench/short/scratch/kafka-implementers.2	0	1.19	6541	explore --repo bench/kafka StreamsPartitionAssignor
+1798138401	bench/short/scratch/tokio-implementers.2	0	2.27	6181	explore --repo bench/tokio Schedule trait implementations: impl Schedule for
+1798138403	bench/current/scratch/rails-subclasses.2	0	3.59	24170	explore --repo bench/rails ActiveSupport::Cache::Store subclasses
+1798138403	bench/current/scratch/tokio-implementers.2	0	2.46	23896	explore --repo bench/tokio Schedule trait implementations: impl Schedule for
+1798138403	bench/short/scratch/rails-subclasses.2	0	3.89	3574	explore --repo bench/rails ActiveSupport::Cache::Store subclasses cache store classes
+1798138404	bench/short/scratch/tokio-implementers.2	0	0.74	5949	explore --repo bench/tokio BlockingSchedule NoopSchedule current_thread Handle multi_thread Handle LocalRuntime Schedule release schedule
+1798138406	bench/short/scratch/rails-subclasses.2	0	1.27	4359	explore --repo bench/rails FileStore MemoryStore NullStore RedisCacheStore SolidCacheStore classes inheriting Store
+1798138408	bench/current/scratch/tokio-implementers.2	0	1.86	24019	explore --repo bench/tokio impl task::Schedule for Arc<Handle> current_thread multi_thread worker.rs; impl task::Schedule for Arc<Shared> local.rs; NoopSchedule
+1798138408	bench/current/scratch/rails-subclasses.2	0	3.67	24877	explore --repo bench/rails MemoryStore FileStore NullStore SolidCache LocalStore DupCoder class inherits Store
+1798138413	bench/current/scratch/rails-subclasses.2	0	2.71	18464	explore --repo bench/rails FileStore file_store.rb
+1798138414	bench/current/scratch/rails-subclasses.2	0	0.17	4989	--help
+1798138419	bench/current/scratch/rails-subclasses.2	0	2.40	7834	impact --repo bench/rails --depth 3 ActiveSupport::Cache::Store
+1798138421	bench/current/scratch/rails-subclasses.2	0	1.94	4129	query --repo bench/rails --limit 40 CacheStore
+1798138421	bench/current/scratch/rails-subclasses.2	0	0.18	552	status --help
+1798138421	bench/current/scratch/rails-subclasses.2	0	0.35	209	repos
+1798138448	bench/short/scratch/rails-flow.3	0	4.80	7775	explore --repo bench/rails ActiveJob retry_on perform_now rescue_with_handler retry_job determine_delay enqueue executions_for
+1798138449	bench/current/scratch/rails-flow.3	0	4.52	21371	explore --repo bench/rails ActiveJob retry_on perform_now rescue_with_handler retry_job determine_delay enqueue executions_for
+1798138453	bench/short/scratch/rails-flow.3	0	1.89	4566	explore --repo bench/rails Enqueuing#enqueue Core#set Core#serialize Core#deserialize determine_jitter_for_delay retry_jitter run_after_discard_procs Execution#execute _perform_job handler_for_rescue Instrumentation raw_enqueue
+1798138454	bench/current/scratch/rails-flow.3	0	4.13	24453	explore --repo bench/rails Execution perform_now _perform_job rescue_with_handler handler_for_rescue rescue_from Instrumentation instrument ActiveJob::Core serialize deserialize exception_executions set scheduled_at
+1798138456	bench/short/scratch/rails-flow.3	0	1.57	2531	explore --repo bench/rails ActiveJob::Enqueuing#enqueue ActiveJob::Enqueuing#_raw_enqueue ActiveJob::Core#serialize ActiveJob::Core#deserialize ActiveJob::Core#set find_rescue_handler ActiveJob::Execution.execute retry_jitter after_discard
+1798138461	bench/current/scratch/kafka-flow.3	0	15.97	18480	explore --repo bench/kafka KafkaProducer.send doSend RecordAccumulator.append Sender runOnce sendProducerData NetworkClient.send wakeup
+1798138461	bench/short/scratch/kafka-flow.3	0	15.82	11373	explore --repo bench/kafka KafkaProducer.send doSend RecordAccumulator.append Sender run runOnce sendProducerData sendProduceRequest Sender.wakeup NetworkClient.send
+1798138464	bench/current/scratch/rails-flow.3	0	4.32	21449	explore --repo bench/rails EnqueueAfterTransactionCommit raw_enqueue retry_jitter load_defaults active_job.retry_jitter railtie
+1798138465	bench/short/scratch/kafka-flow.3	0	3.25	9756	explore --repo bench/kafka KafkaProducer.doSend RecordAccumulator.append Sender.sendProducerData Sender.sendProduceRequest
+1798138467	bench/short/scratch/kafka-flow.3	0	0.74	8503	explore --repo bench/kafka doSend append
+1798138472	bench/short/scratch/kafka-flow.3	0	2.42	10307	explore --repo bench/kafka RecordAccumulator.append RecordAccumulator.tryAppend RecordAccumulator.ready RecordAccumulator.drain NetworkClient.wakeup Selector.wakeup
+1798138476	bench/current/scratch/kafka-flow.3	0	12.60	20544	explore --repo bench/kafka Sender.run Sender.runOnce Sender.sendProducerData RecordAccumulator.ready RecordAccumulator.drain
+1798138483	bench/short/scratch/kafka-flow.3	0	2.68	9615	explore --repo bench/kafka Selector.send KafkaChannel.setSend RecordAccumulator.appendNewBatch
+1798138488	bench/current/scratch/kafka-flow.3	0	12.03	25352	explore --repo bench/kafka RecordAccumulator.append NetworkClient.send NetworkClient.doSend NetworkClient.wakeup Selector.wakeup KafkaProducer ioThread KafkaThread
+1798138500	bench/current/scratch/kafka-flow.3	0	9.50	24805	explore --repo bench/kafka RecordAccumulator.append tryAppend appendNewBatch
+1798138510	bench/current/scratch/kafka-flow.3	0	10.35	18945	explore --repo bench/kafka Sender.runOnce Sender.sendProducerData
+1798138520	bench/current/scratch/kafka-flow.3	0	9.99	24479	explore --repo bench/kafka NetworkClient.doSend NetworkClient.wakeup SenderThread
+1798138534	bench/current/scratch/kafka-flow.3	0	11.00	18022	explore --repo bench/kafka sendProducerData
+1798138544	bench/current/scratch/kafka-flow.3	0	10.23	24034	explore --repo bench/kafka ioThread.start Selector.send
+1798138555	bench/current/scratch/kafka-flow.3	0	9.32	24691	explore --repo bench/kafka Sender.runOnce
+1798138566	bench/current/scratch/kafka-flow.3	0	10.24	25287	explore --repo bench/kafka KafkaProducer constructor new SenderThread newSender
+1798138579	bench/current/scratch/kafka-flow.3	0	8.76	24645	explore --repo bench/kafka Sender.sendProduceRequest
+1798138600	bench/short/scratch/tokio-flow.3	0	1.90	6040	explore --repo bench/tokio multi-thread scheduler Waker wake_by_val wake_by_ref schedule_task push_remote_task
+1798138601	bench/current/scratch/tokio-flow.3	0	2.60	22130	explore --repo bench/tokio Waker wake wake_by_ref schedule task multi_thread schedule_task push_remote_task inject notify_parked
+1798138603	bench/short/scratch/tokio-flow.3	0	0.48	8302	explore --repo bench/tokio transition_to_notified_by_val transition_to_notified_by_ref schedule_local notify_parked_remote with_current
+1798138603	bench/short/scratch/tokio-flow.3	0	0.47	3809	explore --repo bench/tokio RawTask::wake_by_ref raw schedule harness schedule Schedule for Arc<Handle> schedule inject push
+1798138606	bench/current/scratch/tokio-flow.3	0	1.32	22797	explore --repo bench/tokio RawTask wake_by_val wake_by_ref transition_to_notified_by_val transition_to_notified_by_ref RawTask::schedule raw::schedule Schedule for Arc<Handle> schedule
+1798138607	bench/short/scratch/tokio-flow.3	0	0.76	9356	explore --repo bench/tokio raw::schedule vtable fn schedule<T,S> Schedule for Arc<Handle> multi_thread/handle.rs schedule push_back_or_overflow notify_parked_local worker_to_notify park_internal
+1798138607	bench/current/scratch/tokio-flow.3	0	1.47	25271	explore --repo bench/tokio push_back_or_overflow push_overflow Inject::push worker_to_notify notify_should_wakeup Unparker::unpark with_scheduler transition_to_running
+1798138610	bench/current/scratch/kafka-implementers.3	0	11.02	22481	explore --repo bench/kafka ConsumerPartitionAssignor implementations: classes that implement ConsumerPartitionAssignor or extend AbstractPartitionAssignor, AbstractStickyAssignor
+1798138610	bench/short/scratch/tokio-flow.3	0	0.69	8393	explore --repo bench/tokio worker.rs Context::park_internal, notify_should_wakeup, multi_thread park.rs Unparker::unpark, multi_thread handle.rs Schedule::schedule, raw_waker waker vtable, inject/shared.rs Shared::push
+1798138611	bench/short/scratch/kafka-implementers.3	0	11.60	6936	explore --repo bench/kafka ConsumerPartitionAssignor implementations AbstractPartitionAssignor AbstractStickyAssignor RangeAssignor RoundRobinAssignor StickyAssignor CooperativeStickyAssignor StreamsPartitionAssignor
+1798138613	bench/current/scratch/tokio-flow.3	0	1.42	23637	explore --repo bench/tokio harness.rs wake_by_val wake_by_ref poll_inner yield_now; impl task::Schedule for Arc<Handle> fn schedule yield_now in multi_thread/worker.rs
+1798138613	bench/short/scratch/tokio-flow.3	0	0.83	6995	explore --repo bench/tokio raw_waker waker_ref; Inner::unpark unpark_condvar unpark_driver; Shared::push inject shared
+1798138614	bench/short/scratch/tokio-flow.3	0	1.05	4208	explore --repo bench/tokio multi_thread/handle.rs impl task::Schedule for Arc<Handle> bind_new_task yield_now release
+1798138615	bench/current/scratch/tokio-flow.3	0	2.20	23126	explore --repo bench/tokio Inject push inject/shared.rs push_batch; multi_thread park.rs Unparker unpark unpark_condvar unpark_driver; context.rs with_scheduler
+1798138616	bench/short/scratch/kafka-implementers.3	0	2.12	5360	explore --repo bench/kafka StickyAssignor RangeAssignor RoundRobinAssignor CooperativeStickyAssignor StreamsPartitionAssignor subclasses extends
+1798138619	bench/current/scratch/tokio-flow.3	0	1.58	24612	explore --repo bench/tokio InjectQueue push push_batch inject/rt_multi_thread.rs; context with_scheduler scoped
+1798138620	bench/short/scratch/tokio-flow.3	0	0.56	8101	explore --repo bench/tokio multi_thread park.rs Inner unpark PARKED_DRIVER; should_notify_others; WAKER_VTABLE
+1798138624	bench/current/scratch/kafka-implementers.3	0	10.71	23209	explore --repo bench/kafka StickyAssignor CooperativeStickyAssignor RangeAssignor RoundRobinAssignor StreamsPartitionAssignor class declarations and subclasses
+1798138626	bench/short/scratch/kafka-implementers.3	0	6.46	7172	explore --repo bench/kafka clients/src/main/java/org/apache/kafka/clients/consumer/RangeAssignor.java RangeAssignor AbstractPartitionAssignor
+1798138660	bench/short/scratch/tokio-implementers.3	0	3.33	6181	explore --repo bench/tokio Schedule trait implementers: impl Schedule for
+1798138660	bench/current/scratch/tokio-implementers.3	0	3.39	23892	explore --repo bench/tokio Schedule trait implementers impl Schedule for
+1798138661	bench/short/scratch/rails-subclasses.3	0	4.51	3574	explore --repo bench/rails ActiveSupport::Cache::Store subclasses cache store classes
+1798138662	bench/short/scratch/tokio-implementers.3	0	0.51	5787	explore --repo bench/tokio Schedule
+1798138662	bench/current/scratch/rails-subclasses.3	0	5.46	15391	explore --repo bench/rails ActiveSupport::Cache::Store subclasses: every cache store class inheriting from Store (MemoryStore FileStore MemCacheStore RedisCacheStore NullStore)
+1798138663	bench/short/scratch/tokio-implementers.3	0	0.98	4708	explore --repo bench/tokio NoopSchedule BlockingSchedule current_thread Handle multi_thread Handle LocalRuntime impl task::Schedule for Arc<Handle>
+1798138664	bench/current/scratch/tokio-implementers.3	0	1.67	20799	explore --repo bench/tokio current_thread Handle multi_thread Handle impl task::Schedule for Arc<Handle>; NoopSchedule

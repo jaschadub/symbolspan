@@ -1,0 +1,72 @@
+1798100176	bench/repos/django	0	0.75	24749	explore transaction.on_commit atomic savepoint_rollback run_and_clear_commit_hooks run_on_commit Atomic.__exit__
+1798100177	bench/repos/kubernetes	0	2.03	15579	explore HandlePodAdditions pod worker UpdatePod podWorkerLoop SyncPod kubeGenericRuntimeManager startContainer
+1798100179	bench/repos/vscode	0	2.87	25307	explore TextFileEditorModel.save doSave saveSequentializer TextFileSaveParticipant textFileService.write FileService.writeFile DiskFileSystemProvider write
+1798100180	bench/repos/kubernetes	0	1.93	25261	explore podWorkers.UpdatePod startPodSync Kubelet.SyncPod kubeGenericRuntimeManager.SyncPod startContainer computePodActions
+1798100184	bench/repos/vscode	0	1.70	24342	explore TextFileEditorModel.save TextFileEditorModel.doSave TextFileEditorModel.doSaveSequential TextFileEditorModel.handleSaveSuccess TextFileEditorModel.handleSaveError
+1798100186	bench/repos/vscode	0	1.46	21906	explore TaskSequentializer StoredFileWorkingCopySaveParticipant TextFileSaveParticipant.participate WorkingCopyFileService.runSaveParticipants addSaveParticipant
+1798100188	bench/repos/vscode	0	2.12	24771	explore FileService.writeFile FileService.doWriteBuffered FileService.doWriteUnbuffered FileService.validateWriteFile
+1798100190	bench/repos/vscode	0	1.66	25153	explore DiskFileSystemProvider.open DiskFileSystemProvider.write DiskFileSystemProvider.writeFile DiskFileSystemProvider.close DiskFileSystemProviderClient DiskFileSystemProviderChannel NativeTextFileService.write
+1798100195	bench/repos/vscode	0	2.35	15528	explore TaskSequentializer.run TaskSequentializer.queue TaskSequentializer.cancelRunning TextFileSaveParticipant.participate TextFileEditorModelManager.runSaveParticipants SaveParticipantsContribution
+1798100198	bench/repos/vscode	0	2.26	24298	explore NativeTextFileService.write FileService.doWriteUnbuffered AbstractDiskFileSystemProviderChannel.writeFile DiskFileSystemProviderClient.writeFile DiskFileSystemProvider.doWrite doWriteFileAtomic createResourceLock
+1798100232	bench/repos/django	0	0.98	23447	explore Who instantiates the deletion Collector class and subclasses (Collector, NestedObjects)? callers of Collector()
+1798100233	bench/repos/vscode	0	0.92	23908	explore classes implementing IFileSystemProvider IFileSystemProviderWithFileReadWriteCapability IFileSystemProviderWithOpenReadWriteCloseCapability IFileSystemProviderWithFileReadStreamCapability
+1798100235	bench/repos/django	0	0.88	25057	explore NoFastDeleteCollector NestedObjects get_deleted_objects Model.delete QuerySet.delete remove_stale_contenttypes handle
+1798100236	bench/repos/kubernetes	0	3.48	17857	explore DeploymentController enqueue enqueueDeployment enqueueRateLimited enqueueAfter queue Add AddAfter AddRateLimited in pkg/controller/deployment
+1798100269	bench/repos/django	0	0.66	18483	explore transaction.on_commit atomic savepoint_rollback run_and_clear_commit_hooks run_on_commit
+1798100270	bench/repos/vscode	0	1.82	23271	explore TextFileEditorModel save doSave save participants SaveSequentializer TextFileService write FileService writeFile DiskFileSystemProvider
+1798100270	bench/repos/kubernetes	0	1.52	24558	explore HandlePodAdditions podWorkers UpdatePod podWorkerLoop SyncPod kubeGenericRuntimeManager SyncPod startContainer
+1798100272	bench/repos/django	0	0.79	23179	explore Atomic.__exit__ Atomic.__enter__ BaseDatabaseWrapper.on_commit run_and_clear_commit_hooks BaseDatabaseWrapper.commit run_commit_hooks_on_set_autocommit_on
+1798100273	bench/repos/kubernetes	0	1.09	24996	explore podWorkerLoop Kubelet.SyncPod kubeGenericRuntimeManager.SyncPod startContainer
+1798100274	bench/repos/vscode	0	1.23	22273	explore TextFileEditorModel.save TextFileEditorModel.doSave TextFileEditorModel.doSaveSequential TextFileEditorModel.handleSaveSuccess
+1798100275	bench/repos/vscode	0	0.64	25267	explore TaskSequentializer TextFileSaveParticipant StoredFileWorkingCopySaveParticipant
+1798100277	bench/repos/vscode	0	2.16	14814	explore FileService.doWriteUnbuffered FileService.doWriteBuffered DiskFileSystemProvider.doWriteFile DiskFileSystemProvider.doWriteFileAtomic validateWriteFile
+1798100314	bench/repos/vscode	0	0.80	15091	explore classes implementing IFileSystemProvider IFileSystemProviderWithFileReadWriteCapability
+1798100315	bench/repos/django	0	1.20	22483	explore Where is Collector (django/db/models/deletion.py) or its subclass instantiated? Collector NestedObjects callers
+1798100317	bench/repos/kubernetes	0	3.21	18081	explore deployment controller enqueue enqueueDeployment enqueueRateLimited enqueueAfter queue.Add AddRateLimited AddAfter
+1798100350	bench/repos/django	0	0.70	18478	explore on_commit nested atomic savepoint_rollback run_on_commit run_and_clear_commit_hooks
+1798100350	bench/repos/kubernetes	0	1.66	16023	explore HandlePodAdditions UpdatePod podWorkerLoop SyncPod startContainer kuberuntime computePodActions
+1798100351	bench/repos/vscode	0	2.00	19272	explore TextFileEditorModel.save doSave saveSequentializer TextFileSaveParticipant writeFile FileService DiskFileSystemProvider writeFile atomic TextFileService write
+1798100353	bench/repos/django	0	0.71	23717	explore BaseDatabaseWrapper.on_commit run_and_clear_commit_hooks Atomic.__enter__ Atomic.__exit__ BaseDatabaseWrapper.commit rollback close connect run_commit_hooks_on_set_autocommit_on
+1798100353	bench/repos/kubernetes	0	1.38	25107	explore podWorkers.UpdatePod podWorkerLoop Kubelet.SyncPod kubeGenericRuntimeManager.SyncPod startContainer
+1798100355	bench/repos/vscode	0	1.54	18973	explore TextFileEditorModel save doSave saveSequentializer TextFileSaveErrorHandler handleSaveSuccess handleSaveError
+1798100357	bench/repos/vscode	0	2.23	24875	explore TaskSequentializer isRunning run cancelRunning queue; StoredFileSaveParticipant participate TextFileSaveParticipant; AbstractTextFileService write getEncodedReadable
+1798100359	bench/repos/vscode	0	1.57	17980	explore doWriteUnbuffered doWriteFileAtomic doWriteFile NativeTextFileService write writeElevated FileService validateWriteFile
+1798100364	bench/repos/vscode	0	0.76	22122	explore TextFileSaveParticipant participate addSaveParticipant runSaveParticipants
+1798100365	bench/repos/vscode	0	1.55	17340	explore doWriteFile doWriteBuffered doWriteBufferedQueued hasOpenReadWriteCloseCapability
+1798100408	bench/repos/django	0	0.74	22937	explore Collector NestedObjects instantiations: where is deletion Collector or subclass constructed
+1798100409	bench/repos/vscode	0	0.76	24884	explore IFileSystemProvider implementations: classes implements IFileSystemProvider, IFileSystemProviderWithFileReadWriteCapability, IFileSystemProviderWithOpenReadWriteCloseCapability
+1798100410	bench/repos/kubernetes	0	2.32	23740	explore deployment controller enqueue enqueueRateLimited enqueueAfter queue Add AddRateLimited AddAfter pkg/controller/deployment
+1798100410	bench/repos/django	0	0.48	22365	explore get_deleted_objects Model.delete QuerySet.delete NestedObjects NoFastDeleteCollector
+1798100412	bench/repos/vscode	0	0.85	23892	explore FetchFileSystemProvider DiskFileSystemProvider AbstractDiskFileSystemProvider DiskFileSystemProviderClient InMemoryFileSystemProvider FileUserDataProvider subclasses extends
+1798100450	bench/repos/django	0	1.15	23440	explore login cycle_key flush session fixation get_session_auth_hash update_session_auth_hash get_user HASH_SESSION_KEY PasswordChangeView
+1798100451	bench/repos/vscode	0	1.45	24484	explore working copy backup hot exit: WorkingCopyBackupTracker, WorkingCopyBackupService backup, restore backups on startup, BackupMainService
+1798100452	bench/repos/kubernetes	0	2.36	13443	explore node lifecycle controller monitorNodeHealth node unreachable NoExecute taint, taint eviction controller delete pods tolerationSeconds
+1798100453	bench/repos/django	0	0.69	17995	explore django/contrib/auth/__init__.py get_user update_session_auth_hash; PasswordChangeView form_valid; AuthenticationMiddleware
+1798100455	bench/repos/kubernetes	0	1.26	25301	explore monitorNodeHealth tryUpdateNodeHealth processTaintBaseEviction doNoExecuteTaintingPass handleDisruption
+1798100455	bench/repos/vscode	0	2.08	23579	explore WorkingCopyBackupTracker onDidRegister onDidChangeContent scheduleBackup getBackupScheduleDelay restoreBackups doRestoreBackups onBeforeShutdown
+1798100457	bench/repos/kubernetes	0	1.79	24850	explore deletePodHandler handleNodeUpdate handlePodUpdate getMinTolerationTime addConditionsAndDeletePod
+1798100458	bench/repos/vscode	0	2.78	22571	explore WorkingCopyBackupServiceImpl doBackup resolve doResolveBackups createPreamble; TextFileEditorModel doResolveFromBackup onModelContentChanged; BackupMainService getEmptyWindowBackups registerFolderBackup
+1798100462	bench/repos/kubernetes	0	2.59	25327	explore markNodeForTainting handleDisruption ComputeZoneState setLimiterInZone addPodEvictorForNewZone getMinTolerationTime handleNodeUpdate deletePodHandler defaulttolerationseconds Admit
+1798100501	bench/repos/kubernetes	0	1.87	25349	explore node lifecycle controller monitorNodeHealth not ready unreachable taint; taint eviction controller delete pods tolerationSeconds
+1798100502	bench/repos/django	0	0.97	18340	explore login session cycle_key flush session fixation; get_user session auth hash verification; update_session_auth_hash password change
+1798100502	bench/repos/vscode	0	1.12	23460	explore WorkingCopyBackupTracker WorkingCopyBackupService backup restore unsaved changes hot exit
+1798100504	bench/repos/django	0	0.94	20612	explore login alogin django.contrib.auth __init__ rotate_token; AbstractBaseUser get_session_auth_hash _get_session_auth_hash; PasswordChangeView form_valid; user_change_password admin update_session_auth_hash; AuthenticationMiddleware
+1798100505	bench/repos/vscode	0	1.23	13123	explore WorkingCopyBackupTracker onDidChangeContent scheduleBackup getBackupScheduleDelay onBeforeShutdown restoreBackups createEditor
+1798100506	bench/repos/kubernetes	0	1.83	25313	explore tryUpdateNodeHealth handleDisruption ComputeZoneState markNodeForTainting markNodeAsReachable setLimiterInZone ReducedQPSFunc
+1798100508	bench/repos/kubernetes	0	2.01	18921	explore tainteviction Controller handleNodeUpdate handlePodUpdate processPodOnNode handlePodUpdate getMinTolerationTime TimedWorkerQueue AddWork deletePodHandler addConditionAndDeletePod
+1798100509	bench/repos/vscode	0	1.04	25321	explore NativeWorkingCopyBackupTracker onFinalBeforeShutdown handleDirtyBeforeShutdown shouldBackupBeforeShutdown backupBeforeShutdown
+1798100511	bench/repos/vscode	0	1.63	21786	explore resolveBackupsToRestore restoreBackups doOpenBackups onDidRegister getBackupScheduleDelay
+1798100512	bench/repos/vscode	0	1.40	25138	explore BackupMainService registerEmptyWindowBackup getEmptyWindowBackups doOpenEmpty backupPath windowsMainService open
+1798100514	bench/repos/vscode	0	1.14	20471	explore StoredFileWorkingCopy backup resolveFromBackup TextFileEditorModel UntitledTextEditorModel TextFileEditorModelManager onDidChangeContent NativeWorkingCopyBackupService
+1798100514	bench/repos/kubernetes	0	3.23	22807	explore TimedWorkerQueue AddWork CreateWorker CancelWork; DefaultTolerationSeconds admission Admit; NodeLifecycleController default NodeMonitorGracePeriod; taint eviction Run NodeUpdated PodUpdated; MarkPodsNotReady
+1798100557	bench/repos/django	0	0.94	25285	explore login logout session cycle_key flush rotate_token get_user get_session_auth_hash update_session_auth_hash password change session fixation
+1798100558	bench/repos/vscode	0	1.08	23460	explore WorkingCopyBackupTracker WorkingCopyBackupService backup restore hot exit unsaved changes
+1798100559	bench/repos/kubernetes	0	3.01	25261	explore node stops reporting heartbeat: node lifecycle controller monitorNodeHealth marks NotReady Unknown, unreachable taint, taint eviction controller deletes pods, tolerationSeconds, DefaultTolerationSeconds admission
+1798100559	bench/repos/django	0	0.84	22756	explore login alogin logout PasswordChangeView form_valid SetPasswordMixin save AuthenticationMiddleware process_request user_change_password
+1798100560	bench/repos/vscode	0	1.01	16768	explore WorkingCopyBackupTracker onDidChangeContent scheduleBackup restoreBackups onFinalBeforeShutdown NativeWorkingCopyBackupTracker
+1798100564	bench/repos/kubernetes	0	1.77	25313	explore tryUpdateNodeHealth handleDisruption ComputeZoneState setLimiterInZone markNodeForTainting addPodEvictorForNewZone
+1798100566	bench/repos/kubernetes	0	2.38	22743	explore tainteviction Controller processPodOnNode handlePodUpdate handleNodeUpdate getMinTolerationTime deletePodHandler TimedWorkerQueue AddWork CancelWork
+1798100567	bench/repos/vscode	0	2.36	24034	explore NativeWorkingCopyBackupTracker.onFinalBeforeShutdown onBeforeShutdownWithModified shouldBackupBeforeShutdown registerListeners DEFAULT_BACKUP_SCHEDULE_DELAYS
+1798100569	bench/repos/vscode	0	2.01	22146	explore TextFileEditorModel onModelContentChanged backup resolveFromBackup doResolveFromBackup restoreBackups handler registration WorkingCopyEditorHandler
+1798100570	bench/repos/kubernetes	0	3.51	23991	explore plugin/pkg/admission/defaulttolerationseconds Admit; DaemonSet AddOrUpdateDaemonPodTolerations; kubelet nodelease heartbeat syncNodeStatus; podgc gcTerminating gcOrphaned out-of-service
+1798100570	bench/repos/vscode	0	1.68	25103	explore BackupMainService registerEmptyWindowBackup getEmptyWindowBackups initialize windowsMainService doOpenEmpty backupPath restore workspaces with backups

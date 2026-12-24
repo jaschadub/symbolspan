@@ -1,0 +1,136 @@
+{
+ "django-flow": {
+  "repo": "django",
+  "kind": "flow",
+  "question": "A callback is registered with transaction.on_commit() inside a nested atomic() block. Where is it stored, what happens to it if only the inner savepoint rolls back, and which code finally runs it when the outer transaction commits? Name the files, methods and attributes involved.",
+  "facts": {
+   "stored in run_on_commit": "run_on_commit",
+   "tagged with savepoint_ids": "savepoint_ids",
+   "dropped by savepoint_rollback": "savepoint_rollback",
+   "run by run_and_clear_commit_hooks": "run_and_clear_commit_hooks",
+   "triggered from set_autocommit": "set_autocommit",
+   "in backends/base/base.py": "backends/base/base\\.py"
+  }
+ },
+ "django-callers": {
+  "repo": "django",
+  "kind": "find all",
+  "question": "Find every place in Django's own code (the django/ package, not tests/) that creates an instance of the deletion Collector class or of one of its subclasses. For each, give the file and the enclosing function or method.",
+  "facts": {
+   "Model.delete": "db/models/base\\.py",
+   "QuerySet.delete": "db/models/query\\.py",
+   "admin get_deleted_objects": "admin/utils\\.py[\\s\\S]*get_deleted_objects|get_deleted_objects[\\s\\S]*admin/utils\\.py",
+   "admin hand_clean_DELETE": "hand_clean_DELETE",
+   "remove_stale_contenttypes": "remove_stale_contenttypes\\.py"
+  }
+ },
+ "vscode-flow": {
+  "repo": "vscode",
+  "kind": "flow",
+  "question": "What happens when a dirty text file is saved? Trace the path from TextFileEditorModel.save() to the bytes being written to the local disk. Name the classes, methods and files at each step, and say how overlapping saves and save participants are handled.",
+  "facts": {
+   "doSave": "\\bdoSave\\b",
+   "saveSequentializer": "[sS]aveSequentializer|TaskSequentializer",
+   "runSaveParticipants": "runSaveParticipants?",
+   "text file service write": "[tT]extFileService",
+   "FileService.writeFile": "fileService\\.ts",
+   "doWriteUnbuffered or doWriteBuffered": "doWrite(Unb|B)uffered",
+   "disk provider": "[dD]iskFileSystemProvider"
+  }
+ },
+ "vscode-implementers": {
+  "repo": "vscode",
+  "kind": "find all",
+  "question": "List every concrete (non-abstract) class under src/vs, excluding tests, that implements IFileSystemProvider, either directly, through one of its IFileSystemProviderWith... capability interfaces, or by extending a class that does. Give the class name and file for each.",
+  "facts": {
+   "DebugMemory": "DebugMemoryFileSystemProvider",
+   "TrustedDomains": "TrustedDomainsFileSystemProvider",
+   "LocalHistory": "LocalHistoryFileSystemProvider",
+   "EditSessions": "EditSessionsFileSystemProvider",
+   "ChatEditingNotebook": "ChatEditingNotebookFileSystemProvider",
+   "ChatResponseResource": "ChatResponseResourceFileSystemProvider",
+   "Settings": "\\bSettingsFileSystemProvider",
+   "McpResource": "McpResourceFilesystem",
+   "Fetch": "FetchFileSystemProvider",
+   "Disk (workbench)": "services/files/electron-browser/diskFileSystemProvider",
+   "RemoteClient": "RemoteFileSystemProviderClient",
+   "RemoteFileSystemProvider": "\\bRemoteFileSystemProvider\\b",
+   "FileUserData": "FileUserDataProvider",
+   "Disk (node)": "platform/files/node/diskFileSystemProvider",
+   "HTML": "HTMLFileSystemProvider",
+   "IndexedDB": "IndexedDBFileSystemProvider",
+   "DiskClient": "\\bDiskFileSystemProviderClient",
+   "InMemory": "InMemoryFileSystemProvider"
+  }
+ },
+ "kubernetes-flow": {
+  "repo": "kubernetes",
+  "kind": "flow",
+  "question": "In the kubelet, how does a newly added pod get from HandlePodAdditions to its containers being started through the container runtime? Name the functions and files along the path, in order.",
+  "facts": {
+   "podWorkers.UpdatePod": "UpdatePod\\b",
+   "podWorkerLoop": "podWorkerLoop",
+   "Kubelet.SyncPod": "pkg/kubelet/kubelet\\.go[\\s\\S]*SyncPod|SyncPod[\\s\\S]*kubelet\\.go",
+   "runtime manager SyncPod": "kuberuntime_manager\\.go|kubeGenericRuntimeManager",
+   "computePodActions": "computePodActions",
+   "createPodSandbox": "createPodSandbox",
+   "startContainer": "startContainer"
+  }
+ },
+ "kubernetes-callers": {
+  "repo": "kubernetes",
+  "kind": "find all",
+  "question": "Which functions in the deployment controller (pkg/controller/deployment, excluding tests) can put a Deployment onto the controller's work queue, directly or through its enqueue helpers? List each calling function and file, including paths that requeue with a rate limit or delay.",
+  "facts": {
+   "addDeployment": "addDeployment",
+   "updateDeployment": "updateDeployment",
+   "deleteDeployment": "deleteDeployment",
+   "addReplicaSet": "addReplicaSet",
+   "updateReplicaSet": "updateReplicaSet",
+   "deleteReplicaSet": "deleteReplicaSet",
+   "deletePod": "deletePod",
+   "handleErr": "handleErr",
+   "requeueStuckDeployment": "requeueStuckDeployment"
+  }
+ },
+ "django-unnamed": {
+  "repo": "django",
+  "kind": "no code names",
+  "question": "How does Django stop an attacker who planted a session on a visitor from using it after that visitor logs in, and how does changing a password log the user out of their other browsers while keeping the current one signed in? Name the files and functions involved.",
+  "facts": {
+   "login": "auth/__init__\\.py",
+   "cycle_key": "cycle_key",
+   "flush": "flush",
+   "get_session_auth_hash": "get_session_auth_hash",
+   "update_session_auth_hash": "update_session_auth_hash",
+   "checked in get_user": "\\bget_user\\b"
+  }
+ },
+ "vscode-unnamed": {
+  "repo": "vscode",
+  "kind": "no code names",
+  "question": "How do a user's unsaved changes survive a crash or a restart of the desktop editor? Follow them from typing to being stored, and then to being brought back at the next start. Name the files, classes and methods involved.",
+  "facts": {
+   "WorkingCopyBackupTracker": "WorkingCopyBackupTracker",
+   "scheduleBackup": "scheduleBackup",
+   "WorkingCopyBackupService": "WorkingCopyBackupService",
+   "shutdown handling (native tracker)": "NativeWorkingCopyBackupTracker|electron-browser/workingCopyBackupTracker\\.ts",
+   "getBackups or resolveBackupsToRestore": "resolveBackupsToRestore|getBackups",
+   "restoreBackups": "restoreBackups"
+  }
+ },
+ "kubernetes-unnamed": {
+  "repo": "kubernetes",
+  "kind": "no code names",
+  "question": "When a machine in the cluster stops reporting in, how do the pods on it end up being evicted? Follow the control plane's steps from noticing the silence to deleting the pods, including how a pod can delay its own eviction. Name the files and functions involved.",
+  "facts": {
+   "monitorNodeHealth": "monitorNodeHealth",
+   "node lifecycle controller": "node_lifecycle_controller\\.go",
+   "doNoExecuteTaintingPass": "doNoExecuteTaintingPass",
+   "taint eviction controller": "taint_eviction\\.go",
+   "processPodOnNode": "processPodOnNode",
+   "addConditionAndDeletePod or deletePodHandler": "addConditionAndDeletePod|deletePodHandler",
+   "tolerationSeconds": "[tT]olerationSeconds|[mM]inTolerationTime"
+  }
+ }
+}

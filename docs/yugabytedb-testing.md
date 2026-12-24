@@ -1,6 +1,6 @@
 # How the YugabyteDB backend is tested
 
-This page is for contributors, and for anyone deciding whether to rely on the backend. It lists what is tested and how, the results so far, and what nobody has tested yet. To set the backend up, see [Use YugabyteDB instead of Spanner](../README.md#use-yugabytedb-instead-of-spanner).
+This page is for contributors, and for anyone deciding whether to rely on the backend. It lists what is tested and how, the results so far, and what nobody has tested yet. Findings that are not about the database, such as whether Symbolspan saves an agent tokens, are in [Test findings](../benchmarks/README.md). To set the backend up, see [Use YugabyteDB instead of Spanner](../README.md#use-yugabytedb-instead-of-spanner).
 
 All results are from December 2026, on YugabyteDB 2025.2.9.1. The 3-node clusters ran in Docker on one machine with 4 CPU cores and 16 GB of memory, which also ran the clients. Read the timings as an upper bound for that small setup, not as what a real cluster does.
 
@@ -38,6 +38,8 @@ The query translation, endpoint parsing and error messages are unit tests in `__
 
 During the load, average upload time grew from about 20 to 47 seconds. The machine was also running builds and other tests then, so that growth is not a clean measurement of the cluster.
 
+The list of the 353 packages was not kept, so this exact run cannot be repeated. `yugabyte/many-repos.test.ts` does a similar run with small generated repos: see [Run the tests yourself](#run-the-tests-yourself).
+
 Two earlier attempts failed at 220 to 230 repos. The causes, and what fixed them:
 
 | Cause | Fix |
@@ -68,6 +70,8 @@ On 3 nodes with 3 copies of the data, with reads, transactions and uploads runni
 | Django | 3,031 files | First upload in 41 seconds, on 1 node |
 | Kubernetes | 2.5 million rows | First upload in 7 minutes, on 3 nodes; contents match the local index |
 | Linux kernel | 72,571 files, 2.1M symbols, 6.7M relationships | First upload in 28 minutes, one-file publish in 6 seconds, on 3 nodes; contents match |
+
+On the Linux kernel, every new process first downloads all symbols to build its search index, which took 77 seconds and 1.4 GB of memory. With `SPANNERCG_NO_SEARCH_SHIM=1` it searches in the database instead, in 4 seconds, and may rank results slightly differently.
 
 ### Same answers as a local index
 
