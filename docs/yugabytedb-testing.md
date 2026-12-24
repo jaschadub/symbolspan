@@ -80,7 +80,7 @@ On Express, `explore` gave the same output from YugabyteDB as from a local index
 - Managed YugabyteDB (Aeon).
 - Many engineers querying at the same time.
 - Upstream's long random-failure run (`registry-chaos-omni.test.ts`) on YugabyteDB.
-- A real Cloud Spanner instance after the changes made for this backend. Code shared with Spanner is covered by unit tests only.
+- A real Cloud Spanner instance after the changes made for this backend. Code shared with Spanner is covered by unit tests and by the integration suites on Spanner Omni, which [`ci.yml`](../.github/workflows/ci.yml) runs on two Omni releases.
 
 ## Run the tests yourself
 
