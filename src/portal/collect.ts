@@ -30,6 +30,7 @@ import {
   type RegistryJobEventRow,
 } from '../registry/registry-store';
 import { SpannerStore } from '../db/spanner-store';
+import { matchRepo } from './text-status';
 import {
   DEFAULT_OMNI_ENDPOINT,
   fromConnectionProfile,
@@ -343,12 +344,15 @@ export async function sampleThroughCache(
 /** Real adapter: open the registry + a graph store per repo, sample each, and
  *  build the snapshot. `nowMs` is injected so the caller stamps a single clock
  *  across the whole snapshot. Pass the same `samples` to repeated calls to
- *  read only the repos that changed in between. */
+ *  read only the repos that changed in between. With `onlyRepo`, no other
+ *  repo's graph is opened: the snapshot holds the repo that `matchRepo` finds
+ *  for that name, or every repo without its graph numbers if none matches. */
 export async function collectPortalData(
-  cfg: { registry: RegistryConfig; project: string | null; nowMs: number; samples?: GraphSampleCache },
+  cfg: { registry: RegistryConfig; project: string | null; nowMs: number; samples?: GraphSampleCache; onlyRepo?: string },
 ): Promise<PortalData> {
   const registry = RegistryStore.open(cfg.registry);
   const byEndpoint = isEndpointConfig(cfg.registry);
+  let readGraphs = true;
   const sources: PortalSources = {
     instance: {
       backend: cfg.registry.backend,
@@ -360,10 +364,17 @@ export async function collectPortalData(
       processingUnits: null,
     },
     nowMs: cfg.nowMs,
-    listRepos: () => registry.listRepos(),
+    listRepos: async () => {
+      const rows = await registry.listRepos();
+      if (cfg.onlyRepo === undefined) return rows;
+      const m = matchRepo(rows.map((row) => ({ identity: { repoId: row.repo_id }, row })), cfg.onlyRepo);
+      readGraphs = m.ok;
+      return m.ok ? [m.repo.row] : rows;
+    },
     listRecentJobs: (repoId) => registry.listRecentJobs(repoId),
     getJobEvents: (repoId, jobId) => registry.getJobEvents(repoId, jobId),
-    sampleGraph: (repo) => sampleThroughCache(repo, cfg.samples, (r) => sampleGraphDb(r, cfg.registry)),
+    sampleGraph: async (repo) =>
+      readGraphs ? sampleThroughCache(repo, cfg.samples, (r) => sampleGraphDb(r, cfg.registry)) : null,
   };
   try {
     return await buildPortalData(sources);
