@@ -176,7 +176,7 @@ export async function renderCompactExplore(input: CompactExploreInput): Promise<
   }
 
   for (const [filePath, nodes] of noSource) {
-    out.push(input.fileHeader(filePath, 'source not stored, signatures only'), '');
+    out.push(input.fileHeader(filePath, 'Symbols & Signatures, source not stored'), '');
     for (const n of nodes.slice(0, 12)) {
       out.push(`- ${n.name}:${n.startLine}-${n.endLine}${n.signature ? ` \`${n.signature.replace(/\s+/g, ' ').trim().slice(0, 200)}\`` : ''}`);
     }
