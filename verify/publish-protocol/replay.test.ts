@@ -37,7 +37,6 @@ const SUFFIX = `${process.pid}-${Date.now() % 100000}`;
 const GRAPH_DB = `cg-verify-g-${SUFFIX}`;
 const REGISTRY_DB = `cg-verify-r-${SUFFIX}`;
 const TRACE_DIR = process.env.TRACE_DIR;
-const FIXED = new Set((process.env.FIXED ?? '').split(','));
 const RANDOM_RUNS = Number(process.env.RANDOM_RUNS ?? 12);
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -424,24 +423,18 @@ describe('publish protocol on a live YugabyteDB', () => {
     saveLog('stale-fence', 'stale-fence');
   });
 
-  // --- findings: each passes while the bug is there, and fails once it is fixed.
-  // With its name in FIXED, a test asks for the rule instead. ---
-
-  it('finding FailedRetry: a retry after a failed run leaves out edges for good', async () => {
+  it('a retry after a failed run restores the edges that it had removed', async () => {
     await reset('added');
     const r1 = await start('r1', 2);
     await until(r1, 'Restore');
     await release(r1, 'error');
     expect(r1.error?.message).toMatch(/connection lost/);
     expect((await runAll('r2', 2)).error).toBeNull();
-    const edge = FIXED.has('FailedRetry');
-    expect(await remote()).toMatchObject({ ...complete(2), edge, head: 2, published: true });
-    expect((await runAll('r3', 2)).error).toBeNull(); // and no later run repairs it
-    expect(await remote()).toMatchObject({ edge, published: true });
-    saveLog('finding-failed-retry');
+    expect(await remote()).toMatchObject({ ...complete(2), head: 2, stamp: 2, published: true });
+    saveLog('failed-retry');
   });
 
-  it('finding TwoCrashes: a crash right after a takeover loses the list of files to heal', async () => {
+  it('a crash right after a takeover keeps the list of files to heal', async () => {
     await reset('added');
     const r1 = await start('r1', 2);
     await until(r1, 'Restore');
@@ -452,24 +445,33 @@ describe('publish protocol on a live YugabyteDB', () => {
     await crash(r2);
     await expire(r2);
     expect((await runAll('r3', 2)).error).toBeNull();
-    expect(await remote()).toMatchObject({ ...complete(2), edge: FIXED.has('TwoCrashes'), head: 2, published: true });
-    saveLog('finding-two-crashes');
+    expect(await remote()).toMatchObject({ ...complete(2), head: 2, stamp: 2, published: true });
+    saveLog('two-crashes');
   });
 
-  it('finding OtherBranch: rows of a file that only the crashed run had stay for good', async () => {
+  it('rows of a file that only the crashed run had are removed', async () => {
     await reset('added');
     const r1 = await start('r1', 2);
     await until(r1, 'UploadReceipt', 2);
     await crash(r1);
     await expire(r1);
     expect((await runAll('r2', 1)).error).toBeNull();
-    const seen = await remote();
-    expect(seen).toMatchObject({ head: 1, published: true });
-    expect(isComplete(seen)).toBe(FIXED.has('OtherBranch'));
-    expect(seen.nodes.c).toBe(FIXED.has('OtherBranch') ? 0 : 1);
-    expect(seen.receipt.c).toBe(0);
-    saveLog('finding-other-branch');
+    expect(await remote()).toMatchObject({ ...complete(1), head: 1, stamp: 1, published: true });
+    saveLog('other-branch');
   });
+
+  it('a claim just after another run commits is refused', async () => {
+    await reset('added');
+    const old = await start('r1', 1);
+    await until(old, 'Claim');
+    expect((await runAll('r2', 2)).error).toBeNull();
+    expect((await remote()).head).toBe(2);
+    expect((await toEnd(old)).error?.message).toMatch(/just finished/);
+    expect(await remote()).toMatchObject({ ...complete(2), head: 2, published: true });
+    saveLog('head-back');
+  });
+
+  // --- findings: each passes while the bug is there, and fails once it is fixed ---
 
   it('finding FrozenRun: a run that wakes up inside a slab writes over the newer one', async () => {
     await reset('added');
@@ -497,26 +499,17 @@ describe('publish protocol on a live YugabyteDB', () => {
     saveLog('finding-frozen-stamp');
   });
 
-  it('finding HeadBack: a claim just after another run commits moves the repo back', async () => {
-    await reset('added');
-    const old = await start('r1', 1);
-    await until(old, 'Claim');
-    expect((await runAll('r2', 2)).error).toBeNull();
-    expect((await remote()).head).toBe(2);
-    await toEnd(old);
-    expect((await remote()).head).toBe(FIXED.has('HeadBack') ? 2 : 1);
-    saveLog('finding-head-back');
-  });
-
   // --- random schedules, for the trace check ---
 
   it(`keeps the rules of the model in ${RANDOM_RUNS} random schedules`, async () => {
     for (let seed = 1; seed <= RANDOM_RUNS; seed++) {
       let x = seed * 2654435761;
       const pick = (n: number): number => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return (x >>> 8) % n; };
-      const calm = seed % 4 === 0; // no trouble: the graph must be complete
+      const calm = seed % 4 === 0; // no trouble: some run must publish
       await reset(seed % 2 ? 'removed' : 'added');
       const runs: Run[] = [];
+      let frozen = false;
+      let head = 1;
       for (;;) {
         const open = runs.filter((r) => !r.ended && !r.crashed);
         if (runs.length < 3 && (open.length === 0 || pick(12) === 0)) {
@@ -530,15 +523,17 @@ describe('publish protocol on a live YugabyteDB', () => {
         const dice = pick(40);
         if (working && dice === 0) { await crash(run); if (holder) await expire(run); }
         else if (working && dice === 1) await release(run, 'error');
-        else if (holder && dice < 4) await expire(run);
+        else if (holder && dice < 4) { await expire(run); frozen = true; }
         else await release(run);
+        const now = (await remote()).head;
+        expect(now, `seed ${seed}`).toBeGreaterThanOrEqual(head);
+        head = now;
       }
       const active = await registry.query("SELECT count(*)::int AS n FROM index_jobs WHERE finished_at IS NULL");
       expect(active.rows[0].n, `seed ${seed}`).toBeLessThanOrEqual(1);
-      if (calm) {
-        const seen = await remote();
-        expect(seen.published && isComplete(seen), `seed ${seed}: ${JSON.stringify(seen)}`).toBe(true);
-      }
+      const seen = await remote();
+      if (calm) expect(seen.published, `seed ${seed}`).toBe(true);
+      if (seen.published && !frozen) expect(isComplete(seen), `seed ${seed}: ${JSON.stringify(seen)}`).toBe(true);
       saveLog(`random-${seed}`);
     }
   });

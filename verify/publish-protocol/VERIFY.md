@@ -10,14 +10,15 @@ This is a bounded model check, tied to the code by logs of real runs. It is not 
 
 ## Status
 
-The code breaks the promise in six ways, listed under [Findings](#findings). `PublishProtocol.cfg` holds what the code
-keeps today, and passes. `PublishProtocolFixed.cfg` shows that the full promise holds once all three fixes are in.
+The code keeps the promise through crashes, errors and retries. It breaks it in two ways, both when a run goes silent
+for longer than the TTL and then wakes up: see [Findings](#findings). `PublishProtocol.cfg` holds what the code keeps
+today, and passes. `PublishProtocolFixed.cfg` shows that the full promise holds once every write checks the fence.
 
 ## Covered code
 
 ```
 covered:
-  - src/index.ts 56e65426ca9c
+  - src/index.ts 2c360883b876
     > const regStore = await RegistryStore.openOrCreate(regCfg);
     > const priorSha = await regStore.getRepoHeadSha(regCfg.repoId);
     > const claim = await ledger.claim({
@@ -25,18 +26,19 @@ covered:
     > ledger.fastForwardEpoch(handle, target)
     > const fenceCheck = async (): Promise<void> => {
     > const diff = await computePushDiff(raw, this.queries, this.spannerStore);
-    > ledger.persistPlannedFiles(handle, diff.allChanged)
+    > ledger.persistPlannedFiles(handle, [...diff.allChanged, ...diff.removed])
     > ledger.transition(handle, 'PENDING', 'PUSH_GRAPH'
     > const result = await pushGraphToSpanner({
-    > const healPaths = claim.plannedHeal.filter(
+    > const healPaths = claim.plannedHeal;
     > await this.spannerStore.deleteFiles(healPaths);
     > ledger.transition(handle, 'PUSH_GRAPH', 'PUSH_REGISTRY')
     > const committed = await ledger.commitPoint(handle
     > await ledger.fail(handle, { stage, message: msg })
-  - src/registry/job-ledger.ts 1d963372631e
+  - src/registry/job-ledger.ts d869dd7bb145
     > async claim(opts: {
+    > opts.checkedHead !== repo.head_sha
     > const fresh = active!.age_ms !== null
-    > plannedHeal = (planRows
+    > const plannedHeal = (planRows
     > const epoch = Number(repo.writer_epoch) + 1;
     > private async predicated(
     > async fastForwardEpoch(
@@ -95,7 +97,7 @@ covered:
 
 Closest tests: `__tests__/registry-failure-matrix-omni.test.ts` kills or freezes a real run at six points and checks
 that the next run converges. Its three files have no edges between them, its frozen run stops right before a fence
-check, and its failed run fails only after the graph is complete. So it does not reach: a failed run that had already
+check, and its failed run fails only after the graph is complete. So it did not reach: a failed run that had already
 removed edges between files, two crashes in a row, a successor on another commit, or a run that sleeps in the middle
 of a slab.
 `Takeover plannedHeal restores incoming cross-file edges` in `__tests__/batchwrite-recovery-omni.test.ts` does have
@@ -134,11 +136,10 @@ Constants: `MaxCrashes`, `MaxErrors`, `MaxFreezes` and `MaxTrouble` bound what g
 | `OneWriter` | At most one job of a repo is unfinished. | Two runs both believe that they own the repo. | holds |
 | `OneFenceHolder` | No two jobs have the same epoch. | The fence cannot tell an old run from the new one. | holds |
 | `AtMostOneLateSlab` | A run that lost the repo finishes at most the slab that it was in. | An old run keeps overwriting the new one. | holds |
-| `CompleteWhenUndisturbed` | With no crash, error or freeze, a `DONE` run leaves exactly its commit and stamp. | Ordinary use damages the graph. | holds |
-| `CompleteAfterOneCrash` | The same after one crash, when every run is on one commit. | One crash damages the graph. | holds |
+| `HeadNeverMovesBack` | A commit never replaces a newer one. | The shared graph silently goes back. | holds |
+| `CompleteUnlessFrozen` | `PublishedIsComplete` and `StampIsHead`, in every history where no live run goes silent past the TTL. | A crash, an error or a retry damages the graph. | holds |
 | `PublishedIsComplete` | When the newest claim is `DONE`, nodes, receipts and edges are exactly those of `head_sha`. | Answers miss code, or show code of another commit. | **breaks** |
 | `StampIsHead` | Then `indexed_commit_sha` is that commit too. | Status shows the wrong commit. | **breaks** |
-| `HeadNeverMovesBack` | A commit never replaces a newer one. | The shared graph silently goes back. | **breaks** |
 
 ## Findings
 
@@ -146,33 +147,19 @@ Each has a config in `findings/` that shows the shortest path, and a test in `re
 with the real code on a real YugabyteDB. Everything but the driver is shared with Spanner, so the Spanner backend has
 the same steps; that was read, not run.
 
-1. **`FailedRetry`: a retry after a failed run leaves out edges for good.** Run 1 deletes the edges from unchanged
-   files into an edited file and uploads that file with its receipt. Then its connection fails, and `fail()` clears
-   `active_job_id`. Run 2 sees a matching receipt, and gets no list of files to heal because the job is not
-   active. It ends as `DONE`, and callers in unchanged files are missing until the edited file changes again. No crash is needed.
-2. **`TwoCrashes`: a crash right after a takeover loses the list of files to heal.** `claim` returns only the
-   plan of the job that it takes over, and run 2 died before it wrote or healed anything.
-3. **`OtherBranch`: rows of a file that only the crashed run had stay for good.** The next run is on a commit without
-   that file. `healPaths` skips files that the run does not have, and the diff cannot see them without a receipt.
-   The other way round, a file that the crashed run was removing is not in the plan at all.
-4. **`FrozenRun`: a run that wakes up writes over the newer one.** The fence is read before a slab, and the writes are
+1. **`FrozenRun`: a run that wakes up writes over the newer one.** The fence is read before a slab, and the writes are
    separate transactions after it. `deleteFiles` and `restoreIncomingEdges` on the push path have no check. A laptop
-   that sleeps past the TTL (5 minutes) is enough. A slab is up to 2,000 files.
-5. **`FrozenStamp`: the same for the stamp.** `stampMetadata` has no check. `stampMetadataAtomic` exists for this, and
+   that sleeps past the TTL (5 minutes) while someone else publishes is enough. A slab is up to 2,000 files.
+2. **`FrozenStamp`: the same for the stamp.** `stampMetadata` has no check. `stampMetadataAtomic` exists for this, and
    only a test calls it.
-6. **`HeadBack`: a claim just after another run commits moves the repo back.** The ancestor check reads `head_sha`
-   before the claim, and `claim` does not compare it again. The gap is a few milliseconds long.
 
-Fixes:
+`fencedWrites` in `Fixes` closes both: every write to the graph checks the fence in its own transaction. It is shown in the
+model only. It would change the driver and every write path.
 
-| Name in `Fixes` | What it does | Closes | Shown on |
-|---|---|---|---|
-| `healAll` | `claim` returns the planned files of every job since the last `DONE`; the plan holds removed files too; healing deletes files that the run lacks | 1, 2, 3 | `patches/fix-heal-all.patch`, on the real code |
-| `headInClaim` | `claim` refuses when `head_sha` is not the one that was checked | 6 | `patches/fix-head-in-claim.patch`, on the real code, after the first patch |
-| `fencedWrites` | every write to the graph checks the fence in its own transaction | 4, 5 | the model only; it changes the driver and every write path |
-
-`healAll` has a price: a retry after a failed run deletes and uploads every file of that run's plan again, as a takeover
-after a crash does today. For a failed first upload of a very large repo, that is the whole repo.
+Fixed, and now part of the rules that hold: a retry after a failed run left out edges; a crash right after a takeover lost
+the list of files to heal; rows stayed of a file that only the crashed run had; and a claim just after another run's commit
+moved the repo back. The price: a retry after a failed run deletes and uploads every file of that run's plan again, as a
+takeover after a crash does. For a failed first upload of a very large repo, that is the whole repo.
 
 ## Run the check
 
@@ -183,8 +170,8 @@ A pass on a model that nobody updated says nothing about a change to the covered
 
 | What | Spec | Config | Expected |
 |---|---|---|---|
-| What the code keeps | `PublishProtocol.tla` | `PublishProtocol.cfg` | exit 0, 3,992,094 distinct states, about 1 minute on 4 cores |
-| The promise, with all fixes | `PublishProtocol.tla` | `PublishProtocolFixed.cfg` | exit 0, 1,922,018 distinct states, under 1 minute |
+| What the code keeps | `PublishProtocol.tla` | `PublishProtocol.cfg` | exit 0, 7,271,315 distinct states, about 2 minutes on 4 cores |
+| The promise, with the fix | `PublishProtocol.tla` | `PublishProtocolFixed.cfg` | exit 0, 2,041,090 distinct states, under 1 minute |
 | Each finding | `PublishProtocol.tla` | `findings/<name>.cfg` | exit 12 on the one rule in the config, seconds |
 
 Replay and logs, with a YugabyteDB (Docker) and Node 22 or later:
@@ -198,7 +185,6 @@ npx tsc -p verify/publish-protocol
 ```
 
 A pass prints `Tests  11 passed (11)`, in about 70 seconds. The tests named `finding ...` pass **while the bug is there**.
-`FIXED=FailedRetry,TwoCrashes,OtherBranch,HeadBack` makes those four ask for the rule instead, for a tree with the patches.
 `RANDOM_RUNS` sets the number of random schedules (12). It is not part of `npm test` or CI.
 Vitest writes its cache into `node_modules/.vite`, also through a link from a scratch copy.
 
@@ -208,8 +194,6 @@ Then check the logs with the trace check of `tla-check`:
 |---|---|---|---|
 | `PublishProtocolTrace.tla` | `$TRACE_DIR/plain` | `PublishProtocolTrace.cfg` | exit 0, 29 logs (fewer when a replay test fails, which saves no log) |
 | `PublishProtocolTrace.tla` | `$TRACE_DIR/stale-fence` | `PublishProtocolTraceStaleFence.cfg` | exit 0, 1 log |
-
-With the patches applied, set `Fixes = {"healAll", "headInClaim"}` in a copy of the trace config.
 
 ### The replay harness
 
@@ -227,15 +211,16 @@ Each is a name for `Faults`, and must break its rule:
 
 | Fault | What it breaks in the code | Rule | Config |
 |---|---|---|---|
-| `noExclusion` | `claim` ignores a fresh heartbeat | `CompleteWhenUndisturbed` | `PublishProtocol.cfg` |
-| `noRestore` | edges into re-uploaded files are not restored | `CompleteWhenUndisturbed` | `PublishProtocol.cfg` |
-| `noHeal` | a takeover does not heal | `CompleteAfterOneCrash` | `PublishProtocol.cfg` |
+| `noExclusion` | `claim` ignores a fresh heartbeat | `CompleteUnlessFrozen` | `PublishProtocol.cfg` |
+| `noRestore` | edges into re-uploaded files are not restored | `CompleteUnlessFrozen` | `PublishProtocol.cfg` |
+| `noHeal` | a run heals nothing | `CompleteUnlessFrozen` | `PublishProtocol.cfg` |
+| `healActiveOnly` | only the plan of the job taken over is healed, and only files that the run has | `CompleteUnlessFrozen` | `PublishProtocol.cfg` |
+| `staleHeadCheck` | `claim` does not compare `head_sha` with the one that was checked | `HeadNeverMovesBack` | `PublishProtocol.cfg` |
 | `noGuard` | no fence check before a slab | `AtMostOneLateSlab` | `PublishProtocol.cfg` |
 | `noPredicate` | ledger writes do not check the epoch | `OneWriter` | `PublishProtocol.cfg` |
 | `sameEpoch` | a claim does not raise the epoch | `OneFenceHolder` | `PublishProtocol.cfg` |
 
-`PublishedIsComplete`, `StampIsHead` and `HeadNeverMovesBack` can fail too: each config in `findings/` leaves out the fix
-that its finding needs.
+`PublishedIsComplete` and `StampIsHead` can fail too: the configs in `findings/` are the ones without `fencedWrites`.
 
 Steps that never run: `FastForward` and `Refence` in `PublishProtocolFixed.cfg`, because `StaleFence` is 0 there.
 `CommitRefused` and `AllEnded` run but lead to no new state.
@@ -252,10 +237,7 @@ This is for a change that has not landed. For one that landed without this, use 
 4. When a rule breaks, replay its path in `replay.test.ts`. If the database ends in the state that the model
    shows, the code has a bug. If not, the model is wrong.
 5. When every rule holds, run the faults of the rules that the change touches.
-6. In a scratch copy, check that `patches/fix-heal-all.patch` and then `patches/fix-head-in-claim.patch` still apply. When
-   one does not, make the same change by hand there, take it with `git diff --src-prefix=a/ --dst-prefix=b/`, and run the
-   replay with `FIXED=...` on it. `drift.sh` does not look at the patches.
-7. Only then run `drift.sh --sync verify/publish-protocol/VERIFY.md`.
+6. Only then run `drift.sh --sync verify/publish-protocol/VERIFY.md`.
 
 - A change that alters nothing here, such as a rename, needs step 2 as a read, the new text of each cited line that it
   reworded, the replay, and then the sync.
@@ -267,8 +249,9 @@ This is for a change that has not landed. For one that landed without this, use 
 
 ## Known weaknesses
 
-Findings 1 to 6, until they are fixed. Findings 4 and 5 are a choice of the design: comments in the code call the guard "slab-granular"
-and say that healing closes the rest. Healing runs before the late write, so it does not.
+Findings 1 and 2, until they are fixed. They are a choice of the design: comments in the code call the guard "slab-granular"
+and say that healing closes the rest. Healing runs before the late write, so it does not. A later run repairs the late
+writes only where they left a receipt that does not match.
 
 ## Not covered
 

@@ -88,7 +88,7 @@ Free == IF active = None THEN TRUE ELSE job[active] \in Terminal
 LastDone == LET d == {epoch[j] : j \in {k \in Runs : job[k] = "DONE"}}
             IN IF d = {} THEN 0 ELSE CHOOSE m \in d : \A n \in d : n <= m
 Unfinished == {j \in Runs : job[j] # None /\ epoch[j] > LastDone}
-HeadMoved(w) == "headInClaim" \in Fixes /\ head # seenHead[w]
+HeadMoved(w) == "staleHeadCheck" \notin Faults /\ head # seenHead[w]
 
 (* JobLedger.claim, one transaction. *)
 Claim(w) ==
@@ -100,8 +100,9 @@ Claim(w) ==
   /\ job' = [j \in Runs |-> IF j = w THEN "PENDING"
                             ELSE IF j = active /\ ~Free THEN "ABANDONED" ELSE job[j]]
   /\ heal' = [heal EXCEPT ![w] =
-       IF "healAll" \in Fixes THEN UNION {plan[j] : j \in Unfinished}
-       ELSE IF Free \/ "noHeal" \in Faults THEN {} ELSE plan[active]]
+       IF "noHeal" \in Faults THEN {}
+       ELSE IF "healActiveOnly" \in Faults THEN (IF Free THEN {} ELSE plan[active])
+       ELSE UNION {plan[j] : j \in Unfinished}]
   /\ Goto(w, "fence")
   /\ UNCHANGED <<head, stale, plan, graph, want, seenHead, mode, changed, doomed, todo, cur, snap, target, budget>>
 
@@ -149,9 +150,9 @@ Diff(w) ==
   /\ Goto(w, "plan")
   /\ UNCHANGED <<registry, graph, want, seenHead, mode, heal, todo, cur, snap, target, budget>>
 
-(* persistPlannedFiles: diff.allChanged, without the removed files. An empty *)
-(* plan sends no transaction, so nothing checks the claim then.              *)
-Planned(w) == IF "healAll" \in Fixes THEN changed[w] ELSE changed[w] \ Gone(w)
+(* persistPlannedFiles: changed and removed files. An empty plan sends no    *)
+(* transaction, so nothing checks the claim then.                            *)
+Planned(w) == IF "healActiveOnly" \in Faults THEN changed[w] \ Gone(w) ELSE changed[w]
 Plan(w) ==
   /\ At(w, "plan") /\ (Holds(w) \/ Planned(w) = {})
   /\ plan' = [plan EXCEPT ![w] = Planned(w)]
@@ -167,8 +168,8 @@ ToPushGraph(w) ==
 ---------------------------------------------------------------------------
 (* deleteFiles. No fence check in or before it on the push path. *)
 
-(* healPaths in pushToSpanner: the planned files that this run still has. *)
-HealSet(w) == IF "healAll" \in Fixes THEN heal[w] ELSE heal[w] \ Gone(w)
+(* healPaths in pushToSpanner, also the files that this run does not have. *)
+HealSet(w) == IF "healActiveOnly" \in Faults THEN heal[w] \ Gone(w) ELSE heal[w]
 Batch(w) == IF mode[w] = "push" THEN changed[w] ELSE HealSet(w)
 Upload(w) == Batch(w) \ Gone(w)
 
@@ -392,13 +393,7 @@ AtMostOneLateSlab == late <= freezes
 HeadNeverMovesBack == \A w \in Runs : At(w, "commit") /\ Holds(w) => want[w] >= head
 
 (* What the code keeps today of PublishedIsComplete and StampIsHead. *)
-Undisturbed == crashes = 0 /\ errors = 0 /\ freezes = 0
-SameCommit == \A w, u \in Runs : want[w] # 0 /\ want[u] # 0 => want[w] = want[u]
-CompleteWhenUndisturbed == Undisturbed => PublishedIsComplete /\ StampIsHead
-CompleteAfterOneCrash ==
-  crashes <= 1 /\ errors = 0 /\ freezes = 0 /\ SameCommit => PublishedIsComplete /\ StampIsHead
-
-CompleteSameCommit == SameCommit => PublishedIsComplete
+CompleteUnlessFrozen == freezes = 0 => PublishedIsComplete /\ StampIsHead
 
 Alike == Permutations(Runs)
 =============================================================================
