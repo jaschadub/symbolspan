@@ -72,9 +72,9 @@ export function buildNodeTooOldBanner(nodeVersion: string): string {
   const sep = '-'.repeat(72);
   return [
     sep,
-    `[SpannerCG] Unsupported Node.js version: ${nodeVersion}`,
+    `[Symbolspan] Unsupported Node.js version: ${nodeVersion}`,
     sep,
-    `SpannerCG requires Node.js ${MIN_NODE_VERSION} or newer (22.16+ or 24+).`,
+    `Symbolspan requires Node.js ${MIN_NODE_VERSION} or newer (22.16+ or 24+).`,
     'Older Node.js releases lack required built-in runtime APIs and are not',
     'supported.',
     '',
@@ -166,10 +166,10 @@ export function buildNodeIncompleteBuildBanner(
   const sep = '-'.repeat(72);
   return [
     sep,
-    `[SpannerCG] Incomplete Node.js build detected (Node ${nodeVersion})`,
+    `[Symbolspan] Incomplete Node.js build detected (Node ${nodeVersion})`,
     sep,
     'This Node.js binary is missing standard built-in runtime capabilities',
-    'required by SpannerCG. Official nodejs.org builds include them, while',
+    'required by Symbolspan. Official nodejs.org builds include them, while',
     'some custom or stripped-down distro builds omit them.',
     '',
     'Fix: switch to an official Node.js build:',

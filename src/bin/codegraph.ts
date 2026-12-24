@@ -81,7 +81,7 @@ async function loadCodeGraph(): Promise<typeof import('../index')> {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     const [red, reset] = COLORS_ENABLED ? ['\x1b[31m', '\x1b[0m'] : ['', ''];
-    console.error(`${red}${getGlyphs().err}${reset} Failed to load SpannerCG modules.`);
+    console.error(`${red}${getGlyphs().err}${reset} Failed to load Symbolspan modules.`);
     console.error(`\n  Node: ${process.version}  Platform: ${process.platform} ${process.arch}`);
     console.error(`\n  Error: ${msg}`);
     console.error('\n  Try reinstalling with: npm install -g symbolspan\n');
@@ -577,7 +577,7 @@ function writeErrorLog(projectPath: string, errors: Array<{ message: string; fil
   }
 
   const lines: string[] = [
-    `SpannerCG Error Log - ${new Date().toISOString()}`,
+    `Symbolspan Error Log - ${new Date().toISOString()}`,
     `${errorsByFile.size} files with errors`,
     '',
   ];
@@ -997,14 +997,14 @@ program
  */
 program
   .command('uninit [path]')
-  .description('Remove SpannerCG from a project (deletes .spannercg/ directory)')
+  .description('Remove Symbolspan from a project (deletes .spannercg/ directory)')
   .option('-f, --force', 'Skip confirmation prompt')
   .action(async (pathArg: string | undefined, options: { force?: boolean }) => {
     const projectPath = resolveProjectPath(pathArg);
 
     try {
       if (!isInitialized(projectPath)) {
-        warn(`SpannerCG is not initialized in ${projectPath}`);
+        warn(`Symbolspan is not initialized in ${projectPath}`);
         return;
       }
 
@@ -1014,7 +1014,7 @@ program
         const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
         const answer = await new Promise<string>((resolve) => {
           rl.question(
-            chalk.yellow(`${getGlyphs().warn} This will permanently delete all SpannerCG data. Continue? (y/N) `),
+            chalk.yellow(`${getGlyphs().warn} This will permanently delete all Symbolspan data. Continue? (y/N) `),
             resolve
           );
         });
@@ -1039,7 +1039,7 @@ program
         }
       } catch { /* non-fatal */ }
 
-      success(`Removed SpannerCG from ${projectPath}`);
+      success(`Removed Symbolspan from ${projectPath}`);
     } catch (err) {
       error(`Failed to uninitialize: ${err instanceof Error ? err.message : String(err)}`);
       process.exit(1);
@@ -1668,7 +1668,7 @@ program
     try {
       if (!noLocalState && !isInitialized(projectPath)) {
         if (!options.quiet) {
-          error(`SpannerCG not initialized in ${projectPath}`);
+          error(`Symbolspan not initialized in ${projectPath}`);
         }
         process.exit(1);
       }
@@ -1888,7 +1888,7 @@ async function runStatusPortal(
       return;
     }
     console.log('');
-    success(`SpannerCG status dashboard is live at ${handle.url}`);
+    success(`Symbolspan status dashboard is live at ${handle.url}`);
     info('It refreshes on its own every few seconds. Press Ctrl-C to stop.');
     console.log('');
     await new Promise<void>((resolve) => {
@@ -2041,7 +2041,7 @@ async function runLocalStatus(
           }));
           return;
         }
-        console.log(chalk.bold('\nSpannerCG Status\n'));
+        console.log(chalk.bold('\nSymbolspan Status\n'));
         info(`Project: ${projectPath}`);
         warn('Not initialized');
         info('Run "spannercg index" to onboard this project');
@@ -2107,7 +2107,7 @@ async function runLocalStatus(
         return;
       }
 
-      console.log(chalk.bold('\nSpannerCG Status\n'));
+      console.log(chalk.bold('\nSymbolspan Status\n'));
 
       // Project info
       console.log(chalk.cyan('Project:'), projectPath);
@@ -2142,7 +2142,7 @@ async function runLocalStatus(
         const walLabel = `${(stats.walSizeBytes / 1024 / 1024).toFixed(2)} MB`;
         console.log(`  WAL Size:  ${oversized ? chalk.yellow(walLabel) : walLabel}`);
         if (oversized) {
-          warn('The write-ahead log is larger than the database — killed sessions left it behind. It is reclaimed automatically on open; if it persists across runs, another live SpannerCG process is holding it.');
+          warn('The write-ahead log is larger than the database — killed sessions left it behind. It is reclaimed automatically on open; if it persists across runs, another live Symbolspan process is holding it.');
         }
       }
       // Surface the active SQLite backend (node:sqlite — Node's built-in real
@@ -2237,7 +2237,7 @@ program
         cg = await openRemoteRepoGraph(projectPath, options.repo);
       } else {
         if (!isInitialized(projectPath)) {
-          error(`SpannerCG not initialized in ${projectPath}`);
+          error(`Symbolspan not initialized in ${projectPath}`);
           process.exit(1);
         }
         cg = await CodeGraph.open(projectPath);
@@ -2360,7 +2360,7 @@ program
       const canOpenLocal = isInitialized(projectPath) || isSpannerAttachRoot(projectPath);
       const localCg = canOpenLocal ? await CodeGraph.openForQueries(projectPath) : null;
       if (!localCg && !options.repo) {
-        error(`SpannerCG isn't available here — no .spannercg/ index exists in ${projectPath}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable SpannerCG with 'spannercg index'.)`);
+        error(`Symbolspan isn't available here — no .spannercg/ index exists in ${projectPath}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Symbolspan with 'spannercg index'.)`);
         process.exit(1);
       }
       const handler = new ToolHandler(localCg);
@@ -2503,7 +2503,7 @@ program
  */
 program
   .command('prompt-hook', { hidden: true })
-  .description('Claude UserPromptSubmit hook: inject SpannerCG context for structural prompts (reads {prompt,cwd} JSON on stdin)')
+  .description('Claude UserPromptSubmit hook: inject Symbolspan context for structural prompts (reads {prompt,cwd} JSON on stdin)')
   .action(async () => {
     try {
       // Kill-switch: lets a user disable the nudge without uninstalling /
@@ -2688,7 +2688,7 @@ program
       let localCg = null;
       if (!options.repo) {
         if (!isInitialized(projectPath)) {
-          error(`SpannerCG isn't available here — no .spannercg/ index exists in ${projectPath}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable SpannerCG with 'spannercg index'.)`);
+          error(`Symbolspan isn't available here — no .spannercg/ index exists in ${projectPath}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Symbolspan with 'spannercg index'.)`);
           process.exit(1);
         }
         localCg = await CodeGraph.open(projectPath);
@@ -2775,7 +2775,7 @@ program
         cg = await openRemoteRepoGraph(projectPath, options.repo);
       } else {
         if (!isInitialized(projectPath)) {
-          error(`SpannerCG not initialized in ${projectPath}`);
+          error(`Symbolspan not initialized in ${projectPath}`);
           process.exit(1);
         }
         cg = await CodeGraph.open(projectPath);
@@ -2980,14 +2980,14 @@ function printFileTree(
 program
   .command('daemon')
   .aliases(['daemons'])
-  .description('Manage running SpannerCG background daemons — pick one and press enter to stop it')
+  .description('Manage running Symbolspan background daemons — pick one and press enter to stop it')
   .action(async () => {
     const { listDaemons, stopDaemonAt, stopAllDaemons } = await import('../mcp/daemon-registry');
     const { runDaemonPicker } = await import('../mcp/daemon-manager');
 
     const daemons = listDaemons();
     if (daemons.length === 0) {
-      info('No SpannerCG daemons running.');
+      info('No Symbolspan daemons running.');
       return;
     }
 
@@ -3006,7 +3006,7 @@ program
     if (found) { try { cwdRoot = fs.realpathSync(found); } catch { cwdRoot = found; } }
 
     const clack = await importESM('@clack/prompts');
-    clack.intro('SpannerCG daemons');
+    clack.intro('Symbolspan daemons');
     await runDaemonPicker({
       list: listDaemons,
       stop: stopDaemonAt,
@@ -3030,7 +3030,7 @@ program
   // invoked — hiding only removes it from the listing. See the interactive-TTY
   // guard below, which explains this to anyone who runs it by hand.
   .command('serve', { hidden: true })
-  .description('Start SpannerCG as an MCP server for AI assistants')
+  .description('Start Symbolspan as an MCP server for AI assistants')
   .option('-p, --path <path>', 'Project path (optional for MCP mode, uses rootUri from client)')
   .option('--mcp', 'Run as MCP server (stdio transport)')
   .option('--no-watch', 'Disable the file watcher (no auto-sync; useful on slow filesystems like WSL2 /mnt drives)')
@@ -3052,7 +3052,7 @@ program
         // pipe and the detached daemon both have a non-TTY stdin, so this only
         // ever fires for a person who typed it.
         if (process.stdin.isTTY && !process.env.SPANNERCG_DAEMON_INTERNAL) {
-          console.error(chalk.bold('\nSpannerCG MCP server\n'));
+          console.error(chalk.bold('\nSymbolspan MCP server\n'));
           console.error("This is the MCP server your AI agent (Claude Code, Cursor, Codex, opencode, …)");
           console.error("starts automatically — you don't run it yourself.");
           console.error(`\nIt's already wired up by ${chalk.cyan('spannercg install')}. To check on things:`);
@@ -3069,7 +3069,7 @@ program
       } else {
         // Default: show info about MCP mode.
         // Use stderr so stdout stays clean for any piped/stdio usage.
-        console.error(chalk.bold('\nSpannerCG MCP Server\n'));
+        console.error(chalk.bold('\nSymbolspan MCP Server\n'));
         console.error(chalk.blue(getGlyphs().info) + ' Use --mcp flag to start the MCP server');
         console.error('\nTo use with Claude Code, add to your MCP configuration:');
         console.error(chalk.dim(`
@@ -3109,7 +3109,7 @@ program
 
     try {
       if (!isInitialized(projectPath)) {
-        error(`SpannerCG not initialized in ${projectPath}`);
+        error(`Symbolspan not initialized in ${projectPath}`);
         return;
       }
 
@@ -3152,7 +3152,7 @@ program
         cg = await openRemoteRepoGraph(projectPath, options.repo);
       } else {
         if (!isInitialized(projectPath)) {
-          error(`SpannerCG not initialized in ${projectPath}`);
+          error(`Symbolspan not initialized in ${projectPath}`);
           process.exit(1);
         }
         cg = await CodeGraph.open(projectPath);
@@ -3236,7 +3236,7 @@ program
         cg = await openRemoteRepoGraph(projectPath, options.repo);
       } else {
         if (!isInitialized(projectPath)) {
-          error(`SpannerCG not initialized in ${projectPath}`);
+          error(`Symbolspan not initialized in ${projectPath}`);
           process.exit(1);
         }
         cg = await CodeGraph.open(projectPath);
@@ -3335,7 +3335,7 @@ Runs against THIS project's index by default; pass --repo to analyze a repo inde
         cg = await openRemoteRepoGraph(projectPath, options.repo);
       } else {
         if (!isInitialized(projectPath)) {
-          error(`SpannerCG not initialized in ${projectPath}`);
+          error(`Symbolspan not initialized in ${projectPath}`);
           process.exit(1);
         }
         cg = await CodeGraph.open(projectPath);
@@ -3449,7 +3449,7 @@ program
         cg = await openRemoteRepoGraph(projectPath, options.repo);
       } else {
         if (!isInitialized(projectPath)) {
-          error(`SpannerCG not initialized in ${projectPath}`);
+          error(`Symbolspan not initialized in ${projectPath}`);
           process.exit(1);
         }
         cg = await CodeGraph.open(projectPath);
@@ -3712,7 +3712,7 @@ program
 
 program
   .command('upgrade [version]')
-  .description('Update SpannerCG to the latest release (or a specific version)')
+  .description('Update Symbolspan to the latest release (or a specific version)')
   .option('--check', 'Check whether an update is available without installing')
   .option('-f, --force', 'Reinstall even if already on the target version')
   .action(async (versionArg: string | undefined, options: { check?: boolean; force?: boolean }) => {
@@ -3751,7 +3751,7 @@ program
  */
 program
   .command('version')
-  .description('Print the installed SpannerCG version (also: -v, --version)')
+  .description('Print the installed Symbolspan version (also: -v, --version)')
   .action(() => {
     console.log(packageJson.version);
   });

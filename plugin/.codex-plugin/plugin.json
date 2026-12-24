@@ -18,7 +18,7 @@
   "skills": "./skills/",
   "mcpServers": "./.codex-plugin/.mcp.json",
   "interface": {
-    "displayName": "SpannerCG",
+    "displayName": "Symbolspan",
     "shortDescription": "Shared code graph on Cloud Spanner",
     "developerName": "The SpannerCG Authors",
     "category": "Developer Tools",
@@ -28,8 +28,8 @@
     "websiteURL": "https://github.com/cloudspannerecosystem/spannercg",
     "defaultPrompt": [
       "How does a request reach the database in this repository?",
-      "Which repositories are available on our SpannerCG instance?",
-      "Set up SpannerCG to connect to my team's Spanner instance"
+      "Which repositories are available on our Symbolspan instance?",
+      "Set up Symbolspan to connect to my team's database"
     ],
     "logo": "./assets/logo.svg",
     "composerIcon": "./assets/logo.svg"

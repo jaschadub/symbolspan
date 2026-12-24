@@ -241,6 +241,6 @@ async function handle(
     // hanging the browser.
     const msg = err instanceof Error ? err.message : String(err);
     res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8' });
-    res.end(`SpannerCG dashboard could not reach the remote codebase knowledge: ${msg}`);
+    res.end(`Symbolspan dashboard could not reach the remote codebase knowledge: ${msg}`);
   }
 }

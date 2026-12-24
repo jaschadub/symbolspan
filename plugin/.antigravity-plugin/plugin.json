@@ -1,14 +1,14 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "spannercg",
-  "displayName": "SpannerCG",
+  "displayName": "Symbolspan",
   "version": "0.1.19",
   "description": "Shared code graph on Cloud Spanner: verbatim source, call paths, and blast radius in one call.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "How does a request reach the database in this repository?",
-    "Which repositories are available on our SpannerCG instance?",
-    "Set up SpannerCG to connect to my team's Spanner instance"
+    "Which repositories are available on our Symbolspan instance?",
+    "Set up Symbolspan to connect to my team's database"
   ],
   "author": {
     "name": "The SpannerCG Authors",

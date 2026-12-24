@@ -40,7 +40,7 @@ describe('startDashboard', () => {
     expect(page.status).toBe(200);
     expect(page.headers.get('content-type')).toContain('text/html');
     const html = await page.text();
-    expect(html).toContain('Spanner<b>CG</b>');
+    expect(html).toContain('Symbol<b>span</b>');
     expect(html).toContain("fetch('/api/state.json'"); // live poller present
 
     const api = await fetch(handle.url + 'api/state.json');

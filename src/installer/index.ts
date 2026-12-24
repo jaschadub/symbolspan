@@ -97,7 +97,7 @@ export async function runInstaller(): Promise<void> {
 export async function runInstallerWithOptions(opts: RunInstallerOptions): Promise<void> {
   const clack = await importESM('@clack/prompts');
 
-  clack.intro(`SpannerCG v${getVersion()}`);
+  clack.intro(`Symbolspan v${getVersion()}`);
 
   // --yes implies all defaults; explicit flags still win.
   const useDefaults = opts.yes === true;
@@ -181,7 +181,7 @@ export async function runInstallerWithOptions(opts: RunInstallerOptions): Promis
     autoAllow = true;
   } else if (targets.some((t) => t.id === 'claude')) {
     const ans = await clack.confirm({
-      message: 'Auto-allow SpannerCG commands? (Skips permission prompts in Claude Code)',
+      message: 'Auto-allow Symbolspan commands? (Skips permission prompts in Claude Code)',
       initialValue: true,
     });
     if (clack.isCancel(ans)) {
@@ -209,7 +209,7 @@ export async function runInstallerWithOptions(opts: RunInstallerOptions): Promis
     } else {
       const ans = await clack.confirm({
         message:
-          'Front-load SpannerCG on “how / where / trace” prompts? Auto-injects structural context so answers need fewer steps (adds a moment to those prompts; Claude Code only).',
+          'Front-load Symbolspan on “how / where / trace” prompts? Auto-injects structural context so answers need fewer steps (adds a moment to those prompts; Claude Code only).',
         initialValue: true,
       });
       if (clack.isCancel(ans)) {
@@ -413,7 +413,7 @@ export function refreshTargets(
 export async function runUninstaller(opts: RunUninstallerOptions): Promise<void> {
   const clack = await importESM('@clack/prompts');
 
-  clack.intro(`SpannerCG v${getVersion()} — uninstall`);
+  clack.intro(`Symbolspan v${getVersion()} — uninstall`);
 
   const useDefaults = opts.yes === true;
 
@@ -427,7 +427,7 @@ export async function runUninstaller(opts: RunUninstallerOptions): Promise<void>
     location = 'global';
   } else {
     const sel = await clack.select({
-      message: 'Remove SpannerCG from all your projects, or just this one?',
+      message: 'Remove Symbolspan from all your projects, or just this one?',
       options: [
         { value: 'global' as const, label: 'All projects (global)', hint: '~/.claude, ~/.cursor, ~/.codex, ~/.config/opencode, ~/.hermes, ~/.gemini, ~/.kiro' },
         { value: 'local'  as const, label: 'Just this project (local)', hint: './.claude, ./.cursor, ./opencode.jsonc, ./.gemini, ./.kiro' },
@@ -497,7 +497,7 @@ export async function runUninstaller(opts: RunUninstallerOptions): Promise<void>
       let removeBinaries = useDefaults;
       if (!useDefaults) {
         const sel = await clack.confirm({
-          message: `Also remove the SpannerCG CLI from this machine?\n${plan.summary.map((s) => `     - ${s}`).join('\n')}`,
+          message: `Also remove the Symbolspan CLI from this machine?\n${plan.summary.map((s) => `     - ${s}`).join('\n')}`,
           initialValue: true,
         });
         if (clack.isCancel(sel)) {
@@ -533,13 +533,13 @@ export async function runUninstaller(opts: RunUninstallerOptions): Promise<void>
   if (removed.length > 0) {
     const names = removed.map((r) => r.displayName).join(', ');
     clack.outro(
-      `Removed SpannerCG from ${removed.length} agent${removed.length > 1 ? 's' : ''}: ${names}. ` +
+      `Removed Symbolspan from ${removed.length} agent${removed.length > 1 ? 's' : ''}: ${names}. ` +
       `Restart ${removed.length > 1 ? 'them' : 'it'} to apply.` + cliNote,
     );
   } else if (cliRemoved) {
-    clack.outro(`No ${location} agent had SpannerCG configured.` + cliNote);
+    clack.outro(`No ${location} agent had Symbolspan configured.` + cliNote);
   } else {
-    clack.outro(`SpannerCG was not configured in any ${location} agent — nothing to remove.`);
+    clack.outro(`Symbolspan was not configured in any ${location} agent — nothing to remove.`);
   }
 }
 
@@ -579,7 +579,7 @@ async function resolveTargets(
   const initial = initialValues.length > 0 ? initialValues : ['claude'];
 
   const choice = await clack.multiselect<string>({
-    message: 'Which agents should SpannerCG configure?',
+    message: 'Which agents should Symbolspan configure?',
     options: ALL_TARGETS.map((t) => {
       const det = detected.find(({ target }) => target.id === t.id)!.detection;
       const flag = det.installed ? '(detected)' : '(not found)';
@@ -622,7 +622,7 @@ export async function offerWatchFallback(
   if (!reason) return; // Watcher runs normally — nothing to set up.
 
   clack.log.warn(`Live file watching is disabled here — ${reason}.`);
-  clack.log.info('Until you re-sync, the SpannerCG index stays frozen — it will not pick up edits on its own.');
+  clack.log.info('Until you re-sync, the Symbolspan index stays frozen — it will not pick up edits on its own.');
 
   // No git repo → the commit-hook path doesn't apply; point at manual sync.
   if (!isGitRepo(projectPath)) {
@@ -641,7 +641,7 @@ export async function offerWatchFallback(
     choice = 'hook';
   } else {
     const sel = await clack.select({
-      message: 'How should SpannerCG keep its index fresh?',
+      message: 'How should Symbolspan keep its index fresh?',
       options: [
         { value: 'hook' as const, label: 'Sync on git commit / pull / checkout', hint: 'installs git hooks (recommended)' },
         { value: 'manual' as const, label: 'I\'ll run `spannercg sync` myself', hint: 'fully manual' },

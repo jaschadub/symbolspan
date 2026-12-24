@@ -77,7 +77,7 @@ export function renderInstanceStatus(
   const instLabel = byEndpoint ? formatSpannerBackendLabel(instance) : instance.instance;
   const lines: string[] = [];
   lines.push('');
-  lines.push('SpannerCG Status — shared instance');
+  lines.push('Symbolspan Status — shared instance');
   lines.push('');
   lines.push(
     byEndpoint
@@ -166,7 +166,7 @@ export function renderRepoDetail(repo: RepoSummary, data: PortalData): string {
   const { identity, freshness, scale, quality, jobs, status } = repo;
   const lines: string[] = [];
   lines.push('');
-  lines.push(`SpannerCG Status — ${identity.repoId}`);
+  lines.push(`Symbolspan Status — ${identity.repoId}`);
   lines.push('');
   lines.push(`Status:            ${status}`);
   lines.push(`Built:             ${freshness.ageLabel ?? '—'}${freshness.headShaShort ? `   (commit ${freshness.headShaShort})` : ''}`);
@@ -184,7 +184,7 @@ export function renderRepoDetail(repo: RepoSummary, data: PortalData): string {
   if (!byEndpoint && data.instance.project && data.instance.project !== '—') {
     lines.push(`  GCP project:      ${data.instance.project}`);
   }
-  lines.push(`  Spanner instance: ${instLabel}`);
+  lines.push(`  ${data.instance.backend === 'yugabyte' ? 'Database server: ' : 'Spanner instance:'} ${instLabel}`);
   lines.push(`  Graph database:   ${identity.graphDatabase}`);
   lines.push('');
   lines.push('Scale:');

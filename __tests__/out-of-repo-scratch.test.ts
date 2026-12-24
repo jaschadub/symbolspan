@@ -185,7 +185,7 @@ describe('out-of-repo ephemeral scratch directory', () => {
       stderr = typeof e.stderr === 'string' ? e.stderr : (e.stderr?.toString('utf8') ?? '');
     }
     expect(exitCode).toBe(1);
-    expect(stderr).toMatch(/SpannerCG not initialized/i);
+    expect(stderr).toMatch(/Symbolspan not initialized/i);
     expect(fs.readdirSync(repoDir).sort()).toEqual(['a.ts', 'spannercg.json']);
   }, 60_000);
 

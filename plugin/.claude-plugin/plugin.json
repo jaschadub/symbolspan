@@ -1,6 +1,6 @@
 {
   "name": "spannercg",
-  "displayName": "SpannerCG",
+  "displayName": "Symbolspan",
   "version": "0.1.19",
   "description": "Shared code graph on Cloud Spanner: verbatim source, call paths, and blast radius in one call.",
   "author": {
