@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/jaschadub/symbolspan/main/assets/logo.png" alt="Symbolspan logo" width="96" height="96" />
+
 # Symbolspan
 
 **One shared code graph for your whole team, on the database you choose: Google Cloud Spanner or YugabyteDB.** The platform team indexes each repo once and publishes its graph to one shared database. Every engineer's AI agent then reads that same graph: no local indexing, no per-repo setup. Ask how something works and get the exact source, the call paths, and the blast radius in one call, for repos you cloned and repos you never did.
