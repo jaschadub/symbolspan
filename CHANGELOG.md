@@ -17,7 +17,7 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **YugabyteDB** as an alternative to Spanner (`spannercg setup --backend yugabyte`): keep the shared graph in a YugabyteDB 2025.2+ cluster through its YSQL API, with no Google Cloud account. Every command and the MCP server work as on Spanner. See [Use YugabyteDB instead of Spanner](README.md#use-yugabytedb-instead-of-spanner).
 
-- This fork is now called **Symbolspan** (npm package name `symbolspan`, not published). The `spannercg` command, settings and files keep their names. `spannercg upgrade` and the installer no longer replace it with upstream's package.
+- This fork is now called **Symbolspan** (npm package `symbolspan`). The `spannercg` command, settings and files keep their names. `spannercg upgrade` and the installer no longer replace it with upstream's package.
 
 ### Fixes
 

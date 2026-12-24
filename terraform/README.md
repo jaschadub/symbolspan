@@ -2,7 +2,7 @@
 
 This directory provides an Infrastructure-as-Code alternative (and companion) to `spannercg setup` for platform teams deploying SpannerCG on Google Cloud.
 
-> **Compatibility:** the template ships with this repository and inside the `@google-cloud/spannercg` npm package (`$(npm root -g)/@google-cloud/spannercg/terraform` after a global install). The managed sync job installs `@google-cloud/spannercg@<sync_spannercg_version>` (default `0.1.19`; 0.1.17 or later is required). The bundled `modules/spannercg/schemas/*.sql` files are copies of the CLI's own `src/db/schema.spanner.sql` and `src/registry/schema.registry.sql`, refreshed by `npm run build` and checked by the unit tests. The legacy unscoped `spannercg` npm package (0.1.6 and earlier) is not supported: it expects different environment variables.
+> **Compatibility:** the template ships with this repository and inside the `symbolspan` npm package (`$(npm root -g)/symbolspan/terraform` after a global install). The managed sync job installs `symbolspan@<sync_spannercg_version>` (default `0.1.19`; 0.1.17 or later is required). The bundled `modules/spannercg/schemas/*.sql` files are copies of the CLI's own `src/db/schema.spanner.sql` and `src/registry/schema.registry.sql`, refreshed by `npm run build` and checked by the unit tests. The legacy unscoped `spannercg` npm package (0.1.6 and earlier) is not supported: it expects different environment variables.
 
 You can use it in two ways:
 1. **Standalone root template (`terraform/`)**: Copy `terraform.tfvars.example` to `terraform.tfvars` and run `terraform apply`.
@@ -137,7 +137,7 @@ You can run incremental `spannercg sync` either **serverless inside GCP** (Cloud
 
 ### Option A: Managed Cloud Run v2 Job + Cloud Scheduler (`enable_managed_sync_job = true`)
 
-Provisions a Cloud Run v2 Job running as `spannercg-ci-writer` (`grant_ci_database_admin = false` recommended since `sync` never creates databases). Each execution launches **`length(sync_targets)` tasks in parallel**, syncing every repo concurrently on a cron schedule. Each task installs `sync_spannercg_package@sync_spannercg_version` (default `@google-cloud/spannercg@0.1.19`; versions before 0.1.17 expect the removed `SPANNERCG_REGISTRY_*` variables and will not work) unless you pre-bake the CLI into `sync_container_image`.
+Provisions a Cloud Run v2 Job running as `spannercg-ci-writer` (`grant_ci_database_admin = false` recommended since `sync` never creates databases). Each execution launches **`length(sync_targets)` tasks in parallel**, syncing every repo concurrently on a cron schedule. Each task installs `sync_spannercg_package@sync_spannercg_version` (default `symbolspan@0.1.19`; versions before 0.1.17 expect the removed `SPANNERCG_REGISTRY_*` variables and will not work) unless you pre-bake the CLI into `sync_container_image`.
 
 > **Every sync target needs an existing graph database.** `spannercg sync` never creates a database. Either list the repo in `repos` so Terraform pre-provisions its `cg-*` database (the first sync then behaves as a full index), or run `spannercg index` for it once before the job runs.
 
@@ -209,7 +209,7 @@ jobs:
         with:
           node-version: '22'
 
-      - run: npm install -g @google-cloud/spannercg@0.1.19
+      - run: npm install -g symbolspan@0.1.19
 
       # Build your language SCIP artifact(s) here, then sync the delta
       # (values from the `ci_environment_variables` output):

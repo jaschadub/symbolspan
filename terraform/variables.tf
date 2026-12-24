@@ -398,9 +398,9 @@ variable "sync_install_cli_at_runtime" {
 }
 
 variable "sync_spannercg_package" {
-  description = "npm package installed when `sync_install_cli_at_runtime = true` (official releases: `@google-cloud/spannercg`)."
+  description = "npm package installed when `sync_install_cli_at_runtime = true` (official releases: `symbolspan`)."
   type        = string
-  default     = "@google-cloud/spannercg"
+  default     = "symbolspan"
 }
 
 variable "sync_spannercg_version" {

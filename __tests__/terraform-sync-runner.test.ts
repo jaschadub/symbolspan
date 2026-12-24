@@ -190,7 +190,7 @@ ${extra}
   it('installs the official package when SPANNERCG_CLI_PACKAGE is unset', () => {
     const r = runTask([target()], { SPANNERCG_INSTALL_CLI: '1', SPANNERCG_CLI_VERSION: '0.1.18' });
     expect(r.status, r.stderr).toBe(0);
-    expect(r.calls[0]).toMatchObject({ tool: 'npm', args: ['install', '-g', '--no-fund', '--no-audit', '@google-cloud/spannercg@0.1.18'] });
+    expect(r.calls[0]).toMatchObject({ tool: 'npm', args: ['install', '-g', '--no-fund', '--no-audit', 'symbolspan@0.1.18'] });
   });
 
   it('fails when the task index has no target', () => {

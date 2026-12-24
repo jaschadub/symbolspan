@@ -9,6 +9,10 @@
 #
 # Node i listens on 127.0.0.1:$((5432 + i)). With 3 nodes, each is its own zone
 # and data is replicated 3 times, so any one node may be stopped.
+#
+# Memory per node is kept small for CI. Each repo costs about 2 MB of master
+# memory, and 1 GB of tablet server memory allows about 146 repos, so for
+# hundreds of repos raise YB_MASTER_MB (512) and YB_TSERVER_MB (2048).
 
 set -euo pipefail
 
@@ -43,8 +47,8 @@ for i in $(seq "$NODES"); do
   # The default is a large share of the machine for every node.
   # callhome: its usage report opens a connection per database and keeps it.
   args=(--callhome=false
-        --tserver_flags=yb_enable_read_committed_isolation=true,memory_limit_hard_bytes=2147483648
-        --master_flags=memory_limit_hard_bytes=536870912)
+        --tserver_flags=yb_enable_read_committed_isolation=true,memory_limit_hard_bytes=$(( ${YB_TSERVER_MB:-2048} << 20 ))
+        --master_flags=memory_limit_hard_bytes=$(( ${YB_MASTER_MB:-512} << 20 )))
   if [ "$NODES" = 3 ]; then args+=(--cloud_location="ci.local.zone$i" --fault_tolerance=zone); fi
   if [ "$i" -gt 1 ]; then args+=(--join=spannercg-yb1); fi
   docker run -d --name "spannercg-yb$i" --hostname "spannercg-yb$i" --network spannercg-yb \

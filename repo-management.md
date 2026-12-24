@@ -75,9 +75,9 @@ The dashboard is the quickest way to inspect the instance. To start it, run the 
 spannercg status --dashboard
 ```
 
-The output is `SpannerCG status dashboard is live at http://127.0.0.1:7317/`. Open that URL in a browser.
+The output is `Symbolspan status dashboard is live at http://127.0.0.1:7317/`. Open that URL in a browser. Type in the filter box to find a repo by name, or click a status to show only the repos in it.
 
-![SpannerCG dashboard showing every repo on the instance, with one repo's details expanded](assets/dashboard-repo-details.png)
+![Symbolspan dashboard showing every repo on the instance, with one repo's details expanded](assets/dashboard-repo-details.png)
 
 The page shows the whole instance and refreshes itself:
 
@@ -102,7 +102,7 @@ spannercg status
 The output is similar to the following:
 
 ```
-SpannerCG Status — shared instance
+Symbolspan Status — shared instance
 
 Instance:  spanner-code-knowledge   (project acme-prod)
 Catalog:   spannercg-reg
@@ -148,7 +148,7 @@ Replace `REPO_ID` with the repo's ID or any unambiguous part of it. For example,
 The output is similar to the following:
 
 ```
-SpannerCG Status — acme/payments-service
+Symbolspan Status — acme/payments-service
 
 Status:            healthy
 Built:             2h ago   (commit 6787b7c5)

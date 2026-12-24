@@ -222,11 +222,11 @@ spannercg status --dashboard
 
 Open the printed URL, `http://127.0.0.1:7317/`, and pick a repo.
 
-![Code search in the SpannerCG dashboard, showing the call-chain graph for a searched symbol](assets/dashboard-code-search.png)
+![Code search in the Symbolspan dashboard, showing the call-chain graph for a searched symbol](assets/dashboard-code-search.png)
 
-- Type a symbol name in the search box. Autocomplete suggests symbols as you type, and results show source snippets from the graph.
+- Type a symbol name in the search box, or press `/` to jump to it. Autocomplete suggests symbols as you type, and results show source snippets from the graph.
 - Click a result to open the full file at the match.
-- Open the **Graph** tab to see the symbol's call chain as a diagram, with arrows from caller to callee. Right-click a caller to expand one more level of callers, and click any node to open its file.
+- Open the **Graph** tab to see the symbol's call chain as a diagram, with arrows from caller to callee. Click **+** on a caller to expand one more level of callers, and click any node to open its file.
 
 The dashboard reads the same graphs your agent reads, so it's also a direct way to see what the agent sees. It's only reachable from your own machine.
 

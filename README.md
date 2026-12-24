@@ -12,7 +12,7 @@ The commands and agent tools are the same on all three.
 
 Symbolspan is [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) with a choice of database. Spanner support is unchanged and follows upstream. The command is still `spannercg`, and its settings and guides keep that name, so upstream changes merge cleanly.
 
-<img src="https://raw.githubusercontent.com/jaschadub/symbolspan/main/assets/dashboard-repo-details.png" alt="Symbolspan dashboard showing every repo on the shared instance, with one repo's details expanded" width="900" />
+<img src="assets/dashboard-repo-details.png" alt="Symbolspan dashboard showing every repo on the shared instance, with one repo's details expanded" width="900" />
 
 ## Table of contents
 
@@ -96,16 +96,13 @@ Platform teams onboarding repositories (`setup`, `census`, `index`, `sync`) — 
 
    With Homebrew, run `brew install node` (or `brew upgrade node`) instead.
 
-2. Install the CLI from source. Symbolspan is not on npm; upstream's `@google-cloud/spannercg` package is, but without YugabyteDB support:
+2. Install the CLI:
 
    ```bash
-   git clone https://github.com/jaschadub/symbolspan.git
-   cd symbolspan
-   npm ci && npm run build
-   npm install -g .
+   npm i -g symbolspan
    ```
 
-   The command runs from this checkout, so keep it. To update, run `git pull && npm ci && npm run build` there.
+   If you have upstream's `@google-cloud/spannercg`, uninstall it first: both provide the `spannercg` command, and only `symbolspan` supports YugabyteDB.
 
 3. Confirm that it resolves:
 
@@ -327,9 +324,9 @@ Your platform team has onboarded the repos. Your whole setup is one command.
    spannercg status --dashboard
    ```
 
-   The output is `SpannerCG status dashboard is live at http://127.0.0.1:7317/`. The page refreshes itself:
+   The output is `Symbolspan status dashboard is live at http://127.0.0.1:7317/`. The page refreshes itself:
 
-   <img src="https://raw.githubusercontent.com/jaschadub/symbolspan/main/assets/dashboard.png" alt="Symbolspan status dashboard" width="880" />
+   <img src="assets/dashboard.png" alt="Symbolspan status dashboard" width="880" />
 
 7. Remove a repo when its graph is no longer needed:
 
