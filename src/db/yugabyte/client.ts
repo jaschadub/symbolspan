@@ -115,6 +115,8 @@ function openPool(ep: ParsedYugabyteEndpoint, nodes: HostPicker, database: strin
       super({
         ...config,
         ...node,
+        // The pool makes this non-enumerable, so the spread leaves it out.
+        password: config?.password,
         // Set here rather than on the pool, whose limit also counts time spent
         // queueing for a free connection: a push queues far more work than it
         // has connections, and waiting for its turn is not a failure.

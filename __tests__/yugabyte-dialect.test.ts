@@ -6,7 +6,7 @@
 
 /** YugabyteDB backend logic that needs no database. */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import * as fs from 'fs';
 import * as net from 'net';
 import * as os from 'os';
@@ -18,6 +18,7 @@ import {
   serializePushWorkerProfile,
   toConnectionProfile,
 } from '../src/db/connection-profile';
+import { createYugabyteClient } from '../src/db/yugabyte/client';
 import { bindParams, compileQuery, toYsqlJson } from '../src/db/yugabyte/dialect';
 import { parseYugabyteEndpoint, type YugabyteHost } from '../src/db/yugabyte/endpoint';
 import { HostPicker } from '../src/db/yugabyte/hosts';
@@ -221,6 +222,35 @@ describe('nodes', () => {
     expect(pick(2)).toBe('bb');
     nodes.connected(c);
     expect(pick(2)).toBe('cb');
+  });
+
+  it('logs in with SPANNERCG_YUGABYTE_PASSWORD', async () => {
+    // Asks for a cleartext password, records it and rejects the login.
+    let sent: string | undefined;
+    const server = net.createServer((s) => {
+      s.on('error', () => undefined).on('data', (d) => {
+        if (d[0] !== 0x70) { // not a password message, so the startup packet
+          s.write(Buffer.from([0x52, 0, 0, 0, 8, 0, 0, 0, 3]));
+          return;
+        }
+        sent = d.toString('utf8', 5, d.length - 1);
+        const fields = Buffer.from('SFATAL\0C28P01\0Mrejected\0\0');
+        const head = Buffer.from([0x45, 0, 0, 0, 0]);
+        head.writeInt32BE(fields.length + 4, 1);
+        s.end(Buffer.concat([head, fields]));
+      });
+    });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    vi.stubEnv('SPANNERCG_YUGABYTE_PASSWORD', 'from-env');
+    try {
+      const { port } = server.address() as net.AddressInfo;
+      const db = createYugabyteClient(`postgresql://u@127.0.0.1:${port}`).instance('').database('d');
+      await expect(db.run({ sql: 'SELECT 1' })).rejects.toMatchObject({ code: GRPC.UNAUTHENTICATED });
+      expect(sent).toBe('from-env');
+    } finally {
+      vi.unstubAllEnvs();
+      server.close();
+    }
   });
 
   it('notices a node that accepts connections but never answers, and leaves a live one alone', async () => {
