@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 import * as fs from 'fs';
+import * as net from 'net';
 import * as os from 'os';
 import * as path from 'path';
 import {
@@ -18,7 +19,9 @@ import {
   toConnectionProfile,
 } from '../src/db/connection-profile';
 import { bindParams, compileQuery, toYsqlJson } from '../src/db/yugabyte/dialect';
-import { parseYugabyteEndpoint } from '../src/db/yugabyte/endpoint';
+import { parseYugabyteEndpoint, type YugabyteHost } from '../src/db/yugabyte/endpoint';
+import { HostPicker } from '../src/db/yugabyte/hosts';
+import { watchNode } from '../src/db/yugabyte/watch';
 import { GRPC, toYugabyteError } from '../src/db/yugabyte/errors';
 import { buildStatements, YugabyteMutationGroup } from '../src/db/yugabyte/mutations';
 import { authErrorHint, classifySpannerError } from '../src/db/spanner-preflight';
@@ -123,19 +126,31 @@ describe('mutations', () => {
 describe('endpoint and config', () => {
   it('normalizes and round-trips', () => {
     const p = parseYugabyteEndpoint('db.example.com');
-    expect(p).toMatchObject({ host: 'db.example.com', port: 5433, user: 'yugabyte', sslMode: 'verify-full' });
+    expect(p).toMatchObject({ hosts: [{ host: 'db.example.com', port: 5433 }], user: 'yugabyte', sslMode: 'verify-full' });
     expect(parseYugabyteEndpoint(p.normalized)).toEqual(p);
     expect(parseYugabyteEndpoint('localhost:5433').sslMode).toBe('disable');
     expect(parseYugabyteEndpoint('postgres://a%40b@[::1]:6000/admin')).toMatchObject({
-      host: '::1', user: 'a@b', adminDatabase: 'admin', address: '[::1]:6000',
+      hosts: [{ host: '::1', port: 6000 }], user: 'a@b', adminDatabase: 'admin', address: '[::1]:6000',
     });
   });
 
+  it('takes several nodes of one cluster', () => {
+    const p = parseYugabyteEndpoint('postgresql://cg@yb1,yb2:5434,[::1]:6000/admin?sslmode=require');
+    expect(p).toMatchObject({
+      hosts: [{ host: 'yb1', port: 5433 }, { host: 'yb2', port: 5434 }, { host: '::1', port: 6000 }],
+      user: 'cg', adminDatabase: 'admin', sslMode: 'require', address: 'yb1:5433,yb2:5434,[::1]:6000',
+    });
+    expect(parseYugabyteEndpoint(p.normalized)).toEqual(p);
+    expect(parseYugabyteEndpoint('localhost:1,127.0.0.1:2').sslMode).toBe('disable');
+    // One remote node is enough to need TLS.
+    expect(parseYugabyteEndpoint('localhost,yb2').sslMode).toBe('verify-full');
+  });
+
   it('rejects bad input, and never repeats a password', () => {
-    for (const bad of ['', 'http://x', 'a:b:c', 'postgresql://h1,h2', 'h?foo=1', 'h?sslmode=prefer', 'h:0']) {
+    for (const bad of ['', 'http://x', 'a:b:c', 'h1,', 'h1,h2:0', 'h?foo=1', 'h?sslmode=prefer', 'h:0']) {
       expect(() => parseYugabyteEndpoint(bad), bad).toThrow();
     }
-    for (const leaky of ['postgresql://u:hunter2@h', 'postgresql://u:hunter2@h:bad', 'h?password=hunter2']) {
+    for (const leaky of ['postgresql://u:hunter2@h', 'postgresql://u:hunter2@h1,h2', 'postgresql://a@h1,u:hunter2@h2', 'postgresql://u:hunter2@h:bad', 'h?password=hunter2']) {
       let message = '';
       try { parseYugabyteEndpoint(leaky); } catch (e) { message = (e as Error).message; }
       expect(message, leaky).not.toBe('');
@@ -186,6 +201,56 @@ describe('endpoint and config', () => {
     expect(result.status).toBe('bootstrap-failed');
     expect(errors.join()).toMatch(/Could not reach YugabyteDB \(yugabyte @ localhost:5433\)/);
     expect(wrote).toBe(false);
+  });
+});
+
+describe('nodes', () => {
+  it('spreads connections and skips a node that failed until its pause is over', () => {
+    let now = 0;
+    const [a, b, c] = ['a', 'b', 'c'].map((host) => ({ host, port: 1 })) as [YugabyteHost, YugabyteHost, YugabyteHost];
+    const nodes = new HostPicker([a, b, c], () => now, () => 0);
+    const pick = (n: number): string => Array.from({ length: n }, () => nodes.pick().host).join('');
+    expect(pick(4)).toBe('abca');
+    nodes.failed(b);
+    expect(pick(3)).toBe('cac');
+    now = 1000;
+    nodes.failed(a);
+    nodes.failed(c);
+    expect(pick(1)).toBe('b'); // all down: the one that failed first
+    now = 30_000;
+    expect(pick(2)).toBe('bb');
+    nodes.connected(c);
+    expect(pick(2)).toBe('cb');
+  });
+
+  it('notices a node that accepts connections but never answers, and leaves a live one alone', async () => {
+    const listen = async (onData: (s: net.Socket) => void): Promise<{ port: number; close(): void }> => {
+      const sockets = new Set<net.Socket>();
+      const server = net.createServer((s) => {
+        sockets.add(s);
+        s.on('error', () => undefined).on('data', () => onData(s));
+      });
+      await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+      return {
+        port: (server.address() as net.AddressInfo).port,
+        close: () => { server.close(); for (const s of sockets) s.destroy(); },
+      };
+    };
+    const live = await listen((s) => s.write('N'));
+    const frozen = await listen(() => undefined);
+    const gone: string[] = [];
+    const stops = [
+      watchNode({ host: '127.0.0.1', port: live.port }, () => gone.push('live'), 30),
+      watchNode({ host: '127.0.0.1', port: frozen.port }, () => gone.push('frozen'), 30),
+    ];
+    try {
+      await new Promise((r) => setTimeout(r, 500));
+      expect(gone).toEqual(['frozen']);
+    } finally {
+      for (const stop of stops) stop();
+      live.close();
+      frozen.close();
+    }
   });
 });
 

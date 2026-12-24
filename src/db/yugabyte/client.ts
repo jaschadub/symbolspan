@@ -12,8 +12,9 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import type { Socket } from 'net';
 import { Readable } from 'stream';
-import type { Pool as PgPool, PoolClient, PoolConfig, QueryConfig } from 'pg';
+import type { ClientConfig, Pool as PgPool, PoolClient, PoolConfig, QueryConfig } from 'pg';
 import type {
   SpannerClient,
   SpannerDatabase,
@@ -22,8 +23,10 @@ import type {
   SpannerMutationGroup,
   SpannerRwTransaction,
 } from '../spanner-client';
-import { parseYugabyteEndpoint, type ParsedYugabyteEndpoint } from './endpoint';
+import { parseYugabyteEndpoint, type ParsedYugabyteEndpoint, type YugabyteHost } from './endpoint';
 import { bindParams, compileQuery } from './dialect';
+import { HostPicker } from './hosts';
+import { watchNode } from './watch';
 import { GRPC, breaksConnection, toYugabyteError, type YugabyteError } from './errors';
 import {
   asArray,
@@ -42,12 +45,16 @@ type Queryable = Pick<PoolClient, 'query'>;
 export const YUGABYTE_SCHEMA_VERSION = 1;
 
 const CONNECT_TIMEOUT_MS = 10_000;
+/** Shorter when there is another node to try. */
+const FAILOVER_CONNECT_TIMEOUT_MS = 3_000;
 const DEFAULT_TIMEOUT_MS = 120_000;
 /** Total time a contended read-write transaction keeps retrying. */
 const TRANSACTION_RETRY_MS = 60_000;
 /** Mutation groups committed together. Smaller costs round trips, larger
  *  costs more redone work when one conflicts. */
 const GROUPS_PER_COMMIT = 1000;
+/** Repeats of work known not to have committed, after a conflict or lost connection. */
+const MAX_RETRIES = 5;
 
 function loadPg(): typeof import('pg') {
   // Lazy, like the Spanner client: other backends never load it.
@@ -89,10 +96,39 @@ function poolSize(): number {
   return Number.isFinite(n) && n >= 1 ? Math.min(n, 64) : 8;
 }
 
-function openPool(ep: ParsedYugabyteEndpoint, database: string, max: number): PgPool {
-  const pool = new (loadPg().Pool)({
-    host: ep.host,
-    port: ep.port,
+/** What openPool's connections carry beyond a plain client. */
+interface OnNode {
+  readonly node: YugabyteHost;
+}
+
+/** A pool whose connections are spread over the cluster's nodes. */
+function openPool(ep: ParsedYugabyteEndpoint, nodes: HostPicker, database: string, max: number): PgPool {
+  const pg = loadPg();
+  class NodeClient extends pg.Client implements OnNode {
+    readonly node: YugabyteHost;
+    constructor(config?: ClientConfig) {
+      const node = nodes.pick();
+      super({
+        ...config,
+        ...node,
+        // Set here rather than on the pool, whose limit also counts time spent
+        // queueing for a free connection: a push queues far more work than it
+        // has connections, and waiting for its turn is not a failure.
+        connectionTimeoutMillis: nodes.size > 1 ? FAILOVER_CONNECT_TIMEOUT_MS : CONNECT_TIMEOUT_MS,
+      });
+      this.node = node;
+      // The pool always connects with a callback.
+      const connect = this.connect.bind(this) as (done: (err: Error) => void) => void;
+      this.connect = ((done: (err: Error) => void) =>
+        connect((err) => {
+          if (!err) nodes.connected(node);
+          else if (toYugabyteError(err).code === GRPC.UNAVAILABLE) nodes.failed(node);
+          done(err);
+        })) as typeof this.connect;
+    }
+  }
+  const pool = new pg.Pool({
+    Client: NodeClient as unknown as PoolConfig['Client'],
     user: ep.user,
     // undefined falls through to node-postgres: PGPASSWORD, then ~/.pgpass.
     password: process.env.SPANNERCG_YUGABYTE_PASSWORD || undefined,
@@ -100,9 +136,11 @@ function openPool(ep: ParsedYugabyteEndpoint, database: string, max: number): Pg
     ssl: sslConfig(ep),
     max,
     application_name: 'spannercg',
-    connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
     statement_timeout: DEFAULT_TIMEOUT_MS,
     idleTimeoutMillis: 10_000,
+    // Notice a node that vanished without closing its connections.
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 5_000,
     allowExitOnIdle: true, // an idle pool must not keep the CLI alive
     types: { getTypeParser } as PoolConfig['types'],
   });
@@ -111,17 +149,35 @@ function openPool(ep: ParsedYugabyteEndpoint, database: string, max: number): Pg
   return pool;
 }
 
-async function withConnection<T>(pool: PgPool, fn: (c: PoolClient) => Promise<T>): Promise<T> {
-  let client: PoolClient;
-  try {
-    client = await pool.connect();
-  } catch (err) {
-    throw toYugabyteError(err);
+/** Drop `client` if its node stops answering, which fails the query in flight. */
+function watchClient(client: PoolClient, nodes: HostPicker): () => void {
+  const { node, connection } = client as unknown as OnNode & { connection: { stream: Socket } };
+  return watchNode(node, () => {
+    nodes.failed(node);
+    connection.stream.destroy(new Error(`Connection terminated: ${node.host}:${node.port} stopped answering`));
+  });
+}
+
+/** Take a connection, trying each node before giving up. */
+async function acquire(pool: PgPool, nodes: HostPicker): Promise<PoolClient> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await pool.connect();
+    } catch (err) {
+      const wrapped = toYugabyteError(err);
+      if (wrapped.code !== GRPC.UNAVAILABLE) throw wrapped;
+      if (attempt >= nodes.size) throw Object.assign(wrapped, { unreachable: true });
+    }
   }
+}
+
+async function withConnection<T>(pool: PgPool, nodes: HostPicker, fn: (c: PoolClient) => Promise<T>): Promise<T> {
+  const client = await acquire(pool, nodes);
   let broken = false;
   // Without a listener, a connection lost while checked out is an uncaught 'error' event.
   const onError = (): void => { broken = true; };
   client.on('error', onError);
+  const unwatch = watchClient(client, nodes);
   try {
     return await fn(client);
   } catch (err) {
@@ -129,6 +185,7 @@ async function withConnection<T>(pool: PgPool, fn: (c: PoolClient) => Promise<T>
     broken ||= breaksConnection(wrapped);
     throw wrapped;
   } finally {
+    unwatch();
     client.removeListener('error', onError);
     client.release(broken);
   }
@@ -159,6 +216,8 @@ async function applyMutations(on: Queryable, mutations: readonly Mutation[], coa
  */
 class YugabyteTransaction implements SpannerRwTransaction {
   private readonly buffered: Mutation[] = [];
+  /** Set once COMMIT is sent: from then on a lost connection leaves the outcome unknown. */
+  committing = false;
   committed = false;
 
   constructor(private readonly client: PoolClient) {}
@@ -180,6 +239,7 @@ class YugabyteTransaction implements SpannerRwTransaction {
   }
   async commit(): Promise<void> {
     await applyMutations(this.client, this.buffered, false);
+    this.committing = true;
     await this.client.query('COMMIT');
     this.committed = true;
   }
@@ -192,19 +252,23 @@ class YugabyteDatabase implements SpannerDatabase {
   readonly formattedName_: string;
   private pool: PgPool | null = null;
 
-  constructor(private readonly endpoint: ParsedYugabyteEndpoint, private readonly name: string) {
+  constructor(
+    private readonly endpoint: ParsedYugabyteEndpoint,
+    private readonly nodes: HostPicker,
+    private readonly name: string
+  ) {
     this.formattedName_ = name;
   }
 
   private getPool(): PgPool {
-    return (this.pool ??= openPool(this.endpoint, this.name, poolSize()));
+    return (this.pool ??= openPool(this.endpoint, this.nodes, this.name, poolSize()));
   }
 
   /** Run on the maintenance database: CREATE/DROP DATABASE cannot run on the target. */
   private async admin<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
-    const pool = openPool(this.endpoint, this.endpoint.adminDatabase, 1);
+    const pool = openPool(this.endpoint, this.nodes, this.endpoint.adminDatabase, 1);
     try {
-      return await withConnection(pool, fn);
+      return await withConnection(pool, this.nodes, fn);
     } finally {
       await pool.end().catch(() => undefined);
     }
@@ -213,12 +277,10 @@ class YugabyteDatabase implements SpannerDatabase {
   async run(query: RunRequest): Promise<[Row[]]> {
     for (let attempt = 0; ; attempt++) {
       try {
-        return [await withConnection(this.getPool(), (c) => runCompiled(c, query))];
+        return [await withConnection(this.getPool(), this.nodes, (c) => runCompiled(c, query))];
       } catch (err) {
-        // Reads are safe to repeat: conflicts a few times, and once for a
-        // pooled connection the server closed while it was idle.
-        const { code } = err as YugabyteError;
-        if (!(code === GRPC.ABORTED && attempt < 5) && !(code === GRPC.UNAVAILABLE && attempt < 1)) throw err;
+        // Reads are safe to repeat after a conflict or a lost connection.
+        if (!worthRetrying(err as YugabyteError, attempt)) throw err;
         await backoff(attempt);
       }
     }
@@ -226,6 +288,7 @@ class YugabyteDatabase implements SpannerDatabase {
 
   runStream(query: RunRequest): NodeJS.ReadableStream & { destroy(error?: Error): void } {
     const pool = this.getPool();
+    const { nodes } = this;
     async function* rows(): AsyncGenerator<Row> {
       const compiled = compileQuery(query.sql);
       const values = bindParams(compiled, query.params, query.sql);
@@ -234,13 +297,21 @@ class YugabyteDatabase implements SpannerDatabase {
       for (let attempt = 0; ; attempt++) {
         let delivered = false;
         let client: PoolClient | null = null;
+        let unwatch: (() => void) | undefined;
         let finished = false;
         try {
-          client = await pool.connect();
-          client.on('error', () => undefined);
-          const stream = client.query(
+          client = await acquire(pool, nodes);
+          let stream: Readable | undefined;
+          // Not left to the cursor: it drops an error that arrives between the
+          // last row and the server's final reply, and the read never ends.
+          client.on('error', (err) => stream?.destroy(err));
+          unwatch = watchClient(client, nodes);
+          stream = client.query(
             new QueryStream(compiled.text, values, { batchSize: 1000, types: { getTypeParser } as never })
           );
+          // By default it waits for the server to acknowledge a close, which a lost
+          // connection never does. Unfinished connections are discarded below.
+          stream._destroy = (err, done) => done(err);
           for await (const row of stream) {
             delivered = true;
             yield row as Row;
@@ -249,9 +320,10 @@ class YugabyteDatabase implements SpannerDatabase {
           return;
         } catch (err) {
           const wrapped = toYugabyteError(err);
-          if (delivered || attempt >= 5 || wrapped.code !== GRPC.ABORTED) throw wrapped;
+          if (delivered || !worthRetrying(wrapped, attempt)) throw wrapped;
           await backoff(attempt);
         } finally {
+          unwatch?.();
           client?.removeAllListeners('error');
           // A half-read cursor leaves the connection mid-protocol: discard it.
           client?.release(!finished);
@@ -261,11 +333,12 @@ class YugabyteDatabase implements SpannerDatabase {
     return Readable.from(rows(), { objectMode: true });
   }
 
-  async runTransactionAsync<T>(fn: (txn: SpannerRwTransaction) => Promise<T>): Promise<T> {
+  async runTransactionAsync<T>(fn: (txn: SpannerRwTransaction) => Promise<T>, idempotent = false): Promise<T> {
     const deadline = Date.now() + TRANSACTION_RETRY_MS;
     for (let attempt = 0; ; attempt++) {
+      let maybeCommitted = false;
       try {
-        return await withConnection(this.getPool(), async (client) => {
+        return await withConnection(this.getPool(), this.nodes, async (client) => {
           await client.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
           const txn = new YugabyteTransaction(client);
           try {
@@ -273,12 +346,18 @@ class YugabyteDatabase implements SpannerDatabase {
             if (!txn.committed) await client.query('ROLLBACK');
             return result;
           } catch (err) {
+            maybeCommitted = txn.committing && !idempotent;
             if (!txn.committed) await client.query('ROLLBACK').catch(() => undefined);
             throw err;
           }
         });
       } catch (err) {
-        if ((err as YugabyteError).code !== GRPC.ABORTED || Date.now() >= deadline) throw err;
+        const { code } = err as YugabyteError;
+        // A conflict always rolls back. A lost connection does too, unless COMMIT was already sent.
+        const retry = code === GRPC.ABORTED
+          ? Date.now() < deadline
+          : !maybeCommitted && worthRetrying(err as YugabyteError, attempt);
+        if (!retry) throw err;
         await backoff(attempt);
       }
     }
@@ -289,7 +368,7 @@ class YugabyteDatabase implements SpannerDatabase {
       this.runTransactionAsync(async (txn) => {
         txn[kind](name, rows);
         await txn.commit();
-      });
+      }, kind !== 'insert');
     return { insert: write('insert'), update: write('update'), upsert: write('upsert') };
   }
 
@@ -300,6 +379,7 @@ class YugabyteDatabase implements SpannerDatabase {
    */
   batchWriteAtLeastOnce(groups: SpannerMutationGroup[]): NodeJS.ReadableStream {
     const pool = this.getPool();
+    const { nodes } = this;
     type Response = { indexes: number[]; status: { code: number; message?: string } };
     async function* apply(from: number, to: number): AsyncGenerator<Response> {
       const indexes = Array.from({ length: to - from }, (_, i) => from + i);
@@ -307,7 +387,7 @@ class YugabyteDatabase implements SpannerDatabase {
       let failure: YugabyteError | null = null;
       for (let attempt = 0; ; attempt++) {
         try {
-          await withConnection(pool, async (client) => {
+          await withConnection(pool, nodes, async (client) => {
             await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
             try {
               // Within a single group the caller's statement order is kept.
@@ -401,7 +481,7 @@ class YugabyteDatabase implements SpannerDatabase {
 
   /** Run DDL statements in order on one connection. */
   async updateSchema(statements: string[]): Promise<[{ promise(): Promise<unknown> }]> {
-    await withConnection(this.getPool(), async (c) => {
+    await withConnection(this.getPool(), this.nodes, async (c) => {
       for (const statement of statements) await c.query(statement);
     });
     return [{ promise: async () => undefined }];
@@ -436,6 +516,13 @@ class YugabyteDatabase implements SpannerDatabase {
   }
 }
 
+/** After a conflict or a lost connection, but only once when no node could be
+ *  reached at all: every one was just tried, and the caller should hear soon. */
+function worthRetrying(err: YugabyteError & { unreachable?: boolean }, attempt: number): boolean {
+  if (err.code !== GRPC.ABORTED && err.code !== GRPC.UNAVAILABLE) return false;
+  return attempt < (err.unreachable ? 1 : MAX_RETRIES);
+}
+
 /** Failures caused by the data in a batch rather than by the server or schema. */
 function isRowError(err: YugabyteError): boolean {
   return err.sqlState === undefined
@@ -445,8 +532,9 @@ function isRowError(err: YugabyteError): boolean {
 
 export function createYugabyteClient(endpoint: string): SpannerClient {
   const parsed = parseYugabyteEndpoint(endpoint);
+  const nodes = new HostPicker(parsed.hosts);
   const instance: SpannerInstance = {
-    database: (id) => new YugabyteDatabase(parsed, id),
+    database: (id) => new YugabyteDatabase(parsed, nodes, id),
     exists: async () => [true],
   };
   return { instance: () => instance, close: () => undefined };

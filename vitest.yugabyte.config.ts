@@ -27,7 +27,9 @@ export default defineConfig({
         if (!/-omni\.test\.ts$/.test(id)) return null;
         return code
           .replaceAll('./helpers/omni-test-env', './helpers/yugabyte-test-env')
-          .replaceAll("'omni'", "'yugabyte'");
+          .replaceAll("'omni'", "'yugabyte'")
+          // Taken apart and rebuilt as host:port, which a postgresql:// URL is not.
+          .replaceAll('`${host}:${port ?? 15000}`', 'OMNI_ENDPOINT');
       },
     },
   ],
@@ -39,6 +41,8 @@ export default defineConfig({
       ...configDefaults.exclude,
       // Asserts the Omni setup flow itself; yugabyte/journey.test.ts is the counterpart.
       '__tests__/full-journey-omni.test.ts',
+      // Stops a node, so it must not run beside the others.
+      ...(process.env.SPANNERCG_YUGABYTE_STOPPABLE_NODE ? [] : ['__tests__/yugabyte/failover.test.ts']),
       // Long soak; opt in with SPANNERCG_CHAOS_RUNS.
       ...(process.env.SPANNERCG_CHAOS_RUNS ? [] : ['__tests__/registry-chaos-omni.test.ts']),
     ],

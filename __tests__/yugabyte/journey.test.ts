@@ -81,7 +81,7 @@ describeYugabyte('YugabyteDB journey through the CLI', () => {
     (await tools.execute('spannercg_explore', { query, repo: REPO_ID })).content[0]?.text ?? '';
 
   beforeAll(async () => {
-    proxy = await startLoopbackProxy(parseYugabyteEndpoint(ENDPOINT).address);
+    proxy = await startLoopbackProxy(parseYugabyteEndpoint(ENDPOINT).address.split(',')[0]!);
     process.env.XDG_CONFIG_HOME = path.join(tmp, 'config');
     fs.mkdirSync(path.join(repo, 'src'), { recursive: true });
     execFileSync('git', ['init', '-q'], { cwd: repo });

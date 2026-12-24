@@ -6,6 +6,7 @@
 
 /** The YugabyteDB driver and native queries against a live cluster. */
 
+import type * as net from 'net';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { createSpannerClient, type SpannerDatabase } from '../../src/db/spanner-client';
 import { SpannerStore } from '../../src/db/spanner-store';
@@ -216,6 +217,22 @@ describeYugabyte('YugabyteDB driver', () => {
     expect(count).toBe(5000);
     const bad = db.runStream({ sql: 'SELECT * FROM missing_table' });
     await expect((async () => { for await (const _ of bad); })()).rejects.toMatchObject({ code: 5 });
+
+    // A connection lost under a stream: repeated if nothing was delivered yet, an error if so.
+    const loseAfter = async (rows: number): Promise<number> => {
+      let n = 0;
+      const lose = (): void => {
+        const pool = (db as unknown as { pool: { _clients: Array<{ connection: { stream: net.Socket } }> } }).pool;
+        for (const c of pool._clients) c.connection.stream.destroy(new Error('Connection terminated'));
+      };
+      const timer = rows === 0 ? setTimeout(lose, 300) : undefined;
+      const sql = rows === 0 ? 'SELECT 1 AS n FROM (SELECT pg_sleep(1)) AS s' : big;
+      for await (const _ of db.runStream({ sql })) if (++n === rows) lose();
+      clearTimeout(timer);
+      return n;
+    };
+    expect(await loseAfter(0)).toBe(1);
+    await expect(loseAfter(10)).rejects.toMatchObject({ code: 14 });
 
     // Another session terminates every idle pooled connection; the next read reconnects.
     const other = database(GRAPH);

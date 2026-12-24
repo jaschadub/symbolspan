@@ -50,7 +50,7 @@ const BY_CLASS: Record<string, number> = {
 };
 
 const SOCKET_RE =
-  /ECONNREFUSED|ECONNRESET|EPIPE|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|Connection terminated|connection ended|timeout exceeded when trying to connect|Client has encountered a connection error/i;
+  /ECONNREFUSED|ECONNRESET|EPIPE|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|Connection terminated|connection ended|timeout exceeded when trying to connect|timeout expired|Client has encountered a connection error/i;
 /** Internal errors YugabyteDB documents as "retry the transaction". */
 const YB_RETRY_RE =
   /catalog snapshot used for this transaction has been invalidated|schema version mismatch|Catalog Version Mismatch|Restart read required|tuple concurrently updated/i;
