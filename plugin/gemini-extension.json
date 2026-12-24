@@ -1,14 +1,14 @@
 {
-  "name": "spannercg",
+  "name": "symbolspan",
   "version": "0.1.19",
-  "description": "Shared code graph on Cloud Spanner: verbatim source, call paths, and blast radius in one call.",
-  "contextFileName": "SPANNERCG.md",
+  "description": "Shared code graph on Google Spanner or YugabyteDB: verbatim source, call paths, and blast radius in one call.",
+  "contextFileName": "SYMBOLSPAN.md",
   "mcpServers": {
     "spannercg": {
       "command": "npx",
       "args": [
         "-y",
-        "@google-cloud/spannercg@0.1.19",
+        "symbolspan@0.1.19",
         "serve",
         "--mcp"
       ]

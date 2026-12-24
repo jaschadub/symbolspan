@@ -1,0 +1,36 @@
+{
+  "name": "symbolspan",
+  "displayName": "Symbolspan",
+  "version": "0.1.19",
+  "description": "Shared code graph on Google Spanner or YugabyteDB: verbatim source, call paths, and blast radius in one call.",
+  "author": {
+    "name": "The Symbolspan Authors"
+  },
+  "homepage": "https://github.com/jaschadub/symbolspan#readme",
+  "repository": "https://github.com/jaschadub/symbolspan",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "spanner",
+    "yugabytedb",
+    "code-graph",
+    "code-intelligence",
+    "mcp"
+  ],
+  "category": "Developer Tools",
+  "skills": "./skills/",
+  "rules": [],
+  "mcpServers": {
+    "spannercg": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "symbolspan@0.1.19",
+        "serve",
+        "--mcp",
+        "--path",
+        "${workspaceFolder}"
+      ]
+    }
+  }
+}

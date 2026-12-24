@@ -1,66 +1,90 @@
-# SpannerCG Plugin
+# Symbolspan Plugin
 
-**One shared code graph for your whole team, served from Google Cloud Spanner.**
+**One shared code graph for your whole team, served from Google Spanner or YugabyteDB.**
 
-This plugin connects your AI coding agent (Antigravity, Claude Code, Codex, or any [Agent Plugins](https://agent-plugins.org)–compatible client) to SpannerCG over MCP. Ask how a feature works, trace call paths across functions and dynamic dispatch, or check blast radius before editing — in one call, for repositories you cloned and repositories you never checked out.
+This plugin connects your AI coding agent (Antigravity, Claude Code, Codex, Cursor/Grok Build, Pi, or any [Agent Plugins](https://agent-plugins.org)–compatible client) to Symbolspan over MCP. Ask how a feature works, trace call paths across functions and dynamic dispatch, or check blast radius before editing — in one call, for repositories you cloned and repositories you never checked out.
+
+Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) and keeps its `spannercg` command, tool names, and config directory.
 
 ## What's included
 
-- **MCP server (`spannercg`):** launches `@google-cloud/spannercg` (`serve --mcp`) via `npx`, exposing `spannercg_explore` and `spannercg_list_repos`.
+- **MCP server (`spannercg`):** launches `symbolspan` (`serve --mcp`) via `npx`, exposing `spannercg_explore` and `spannercg_list_repos`.
 - **Skills:**
-  - `spannercg` — teaches the agent and subagents when to query the code graph vs. built-in tools.
-  - `spannercg-setup` — walks you through one-time connection setup to your team's Cloud Spanner instance.
-- **Rules / context:** lightweight, conditional guidance (`rules/AGENTS.md` for Antigravity, `SPANNERCG.md` for Gemini CLI) that stays quiet in non-onboarded repositories.
+  - `symbolspan` — teaches the agent and subagents when to query the code graph vs. built-in tools.
+  - `symbolspan-setup` — walks you through one-time connection setup to your team's database.
+- **Rules / context:** lightweight, conditional guidance (`rules/AGENTS.md` for Antigravity, `SYMBOLSPAN.md` for Gemini CLI) that stays quiet in non-onboarded repositories.
 
 ## Prerequisites
 
 - **Node.js** `22.16+` (or `24+`).
-- `gcloud` authenticated with Application Default Credentials (`gcloud auth application-default login`) and `roles/spanner.databaseReader` on your team's Google Cloud Spanner instance.
+- Access to your team's database, one of:
+  - **Google Spanner:** `gcloud auth application-default login`, and `roles/spanner.databaseReader` on the instance.
+  - **YugabyteDB:** the cluster endpoint and a user that can read the graph databases. Passwords go in `~/.pgpass`, never in the endpoint.
 
 ## Installation
 
-### Antigravity
+- **Antigravity:**
 
-```bash
-agy plugin install https://github.com/cloudspannerecosystem/spannercg/plugin
-```
+  ```bash
+  agy plugin install https://github.com/jaschadub/symbolspan/plugin
+  ```
 
-### Claude Code
+- **Claude Code:**
 
-```bash
-claude plugin marketplace add cloudspannerecosystem/spannercg
-claude plugin install spannercg@spannercg
-```
+  ```bash
+  claude plugin marketplace add jaschadub/symbolspan
+  claude plugin install symbolspan@symbolspan
+  ```
 
-To avoid first-use approval prompts in Claude Code, allow the plugin's MCP tools (`mcp__plugin_spannercg_spannercg__*`) in your Claude settings.
+  To avoid first-use approval prompts, allow the plugin's MCP tools (`mcp__plugin_symbolspan_spannercg__*`) in your settings.
 
-### Codex
+- **Codex:**
 
-```bash
-codex plugin marketplace add cloudspannerecosystem/spannercg
-codex plugin add spannercg@spannercg
-```
+  ```bash
+  codex plugin marketplace add jaschadub/symbolspan
+  codex plugin add symbolspan@symbolspan
+  ```
+
+- **Cursor, now called Grok Build.** In its terminal agent:
+
+  ```bash
+  grok plugin install jaschadub/symbolspan#plugin
+  ```
+
+  In the desktop app, copy the plugin into its local plugin folder, then run **Developer: Reload Window**:
+
+  ```bash
+  git clone --depth 1 https://github.com/jaschadub/symbolspan
+  mkdir -p ~/.cursor/plugins/local && cp -r symbolspan/plugin ~/.cursor/plugins/local/symbolspan
+  ```
+
+  On Teams and Enterprise plans, an admin can instead add this repository once for everyone, under **Dashboard → Plugins & MCPs → New marketplace → Import from a repository**.
+
+- **Pi:**
+
+  ```bash
+  pi install npm:symbolspan
+  ```
 
 ## One-time setup
 
-After installing the plugin, ask your agent to **"Set up SpannerCG"** (or invoke `/spannercg-setup` in Antigravity or `/spannercg:spannercg-setup` in Claude Code). It will verify your credentials and connect this machine to your team's Spanner instance.
-
-You can also run setup directly from your terminal (recommended in sandboxed environments like Codex):
+After installing, ask your agent to **"Set up Symbolspan"** (or invoke `/symbolspan-setup` in Antigravity, `/symbolspan:symbolspan-setup` in Claude Code, or `/skill:symbolspan-setup` in Pi). It asks whether your team uses Google Spanner or YugabyteDB and connects this machine. In sandboxed environments like Codex, run one of these once in your own terminal instead:
 
 ```bash
-npx -y @google-cloud/spannercg@0.1.19 connect
+npx -y symbolspan@0.1.19 connect                                             # Google Spanner
+npx -y symbolspan@0.1.19 setup --backend yugabyte --endpoint '<ENDPOINT>'    # YugabyteDB
 ```
 
-SpannerCG hot-reloads `~/.config/spannercg/config.json` automatically — no agent restart is required after connecting.
+The MCP server picks up the saved connection by itself; no restart is needed.
 
 ## Example prompts
 
 - *"How does a payment request reach the database?"*
 - *"What depends on `OrderService.reserve`, and what breaks if I change it?"*
-- *"Which repositories are indexed on our SpannerCG instance?"*
+- *"Which repositories are indexed on our Symbolspan instance?"*
 - *"In `acme/inventory`, how does a stock reservation get released when an order is cancelled?"*
 
 ## Documentation & License
 
-- Full documentation: [cloudspannerecosystem/spannercg](https://github.com/cloudspannerecosystem/spannercg)
+- Full documentation: [jaschadub/symbolspan](https://github.com/jaschadub/symbolspan)
 - Licensed under the [MIT License](LICENSE).

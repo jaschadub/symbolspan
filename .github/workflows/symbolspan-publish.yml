@@ -1,0 +1,54 @@
+# Publish the `symbolspan` package to npm when a version tag is pushed.
+#
+# Separate from npm-publish.yml (upstream's release path, which only runs in
+# upstream's repository) to avoid merge conflicts.
+#
+# Uses npm trusted publishing, so there is no token to store. It works after the
+# package exists: publish the first version by hand, then add this workflow under
+# the package's Settings > Trusted publishing on npmjs.com.
+
+name: Publish symbolspan to npm
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions: {}
+
+concurrency:
+  group: symbolspan-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'jaschadub/symbolspan'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24' # its npm supports trusted publishing
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Check that the tag matches package.json
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "Tag $TAG does not match package.json version $VERSION" >&2
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/sync-plugin-version.mjs --check
+      - run: npx vitest run __tests__/plugin-manifests.test.ts __tests__/upgrade.test.ts __tests__/installer-targets.test.ts
+      - run: npm publish

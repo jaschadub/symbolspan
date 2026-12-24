@@ -22,8 +22,18 @@
     "terraform/*.example",
     "terraform/.gitignore",
     "terraform/modules/*/*.tf",
-    "terraform/modules/*/schemas/*.sql"
+    "terraform/modules/*/schemas/*.sql",
+    "plugin/pi",
+    "plugin/skills"
   ],
+  "pi": {
+    "extensions": [
+      "./plugin/pi/index.ts"
+    ],
+    "skills": [
+      "./plugin/skills"
+    ]
+  },
   "scripts": {
     "prepublishOnly": "npm run build",
     "build": "tsc && npm run copy-assets && node -e \"require('fs').chmodSync('dist/bin/codegraph.js', 0o755)\"",
@@ -48,7 +58,8 @@
     "code-context",
     "cloud-spanner",
     "tree-sitter",
-    "scip"
+    "scip",
+    "pi-package"
   ],
   "author": "The SpannerCG Authors",
   "license": "MIT",

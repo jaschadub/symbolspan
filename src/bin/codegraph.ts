@@ -3035,7 +3035,11 @@ program
   .option('--mcp', 'Run as MCP server (stdio transport)')
   .option('--no-watch', 'Disable the file watcher (no auto-sync; useful on slow filesystems like WSL2 /mnt drives)')
   .action(async (options: { path?: string; mcp?: boolean; watch?: boolean }) => {
-    const projectPath = options.path ? resolveProjectPath(options.path) : undefined;
+    // A client that doesn't expand `${workspaceFolder}` passes it literally.
+    // Drop it, so the server falls back to the client's roots, then cwd.
+    const projectPath = options.path && !options.path.includes('${')
+      ? resolveProjectPath(options.path)
+      : undefined;
 
     // Commander sets watch=false when --no-watch is passed. Route it through
     // the same env-var chokepoint the watcher and MCP server already honor.

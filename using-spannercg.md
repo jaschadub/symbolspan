@@ -30,39 +30,67 @@ You don't call these tools yourself. The agent picks them up automatically after
 
 ## Configure your agents
 
-You can configure your agents either by installing the **SpannerCG plugin** (recommended for Antigravity, Claude Code, Codex, and team-wide rollouts) or via the **CLI installer** (`spannercg install`, for other coding agents).
+Install the **Symbolspan plugin** (recommended for Antigravity, Claude Code, Codex, Cursor/Grok Build and Pi), or use the **CLI installer** (`spannercg install`) for other coding agents. Both work with Google Spanner and YugabyteDB.
 
 ### Install as an agent plugin (recommended)
 
-> **On YugabyteDB, use the [CLI installer](#install-via-the-cli-other-coding-agents) instead.** The plugin runs upstream's npm package, which has no YugabyteDB support.
-
-Installing the plugin bundles the SpannerCG MCP server, usage skills (`spannercg` and `spannercg-setup`), and conditional agent rules as one toggleable unit managed by your agent.
+The plugin bundles the MCP server and two skills (`symbolspan` and `symbolspan-setup`), plus short agent rules for Antigravity. The tools keep the names `spannercg_explore` and `spannercg_list_repos`.
 
 - **Antigravity:**
 
   ```bash
-  agy plugin install https://github.com/cloudspannerecosystem/spannercg/plugin
+  agy plugin install https://github.com/jaschadub/symbolspan/plugin
   ```
 
 - **Claude Code:**
 
   ```bash
-  claude plugin marketplace add cloudspannerecosystem/spannercg
-  claude plugin install spannercg@spannercg
+  claude plugin marketplace add jaschadub/symbolspan
+  claude plugin install symbolspan@symbolspan
   ```
 
-  When running as a Claude Code plugin, tools are namespaced under `mcp__plugin_spannercg_spannercg__*`. To avoid first-use approval prompts, add `"mcp__plugin_spannercg_spannercg__*"` to `permissions.allow` in `~/.claude/settings.json` (or `.claude/settings.json`).
+  To avoid first-use approval prompts, add `"mcp__plugin_symbolspan_spannercg__*"` to `permissions.allow` in `~/.claude/settings.json` (or `.claude/settings.json`).
 
 - **Codex:**
 
   ```bash
-  codex plugin marketplace add cloudspannerecosystem/spannercg
-  codex plugin add spannercg@spannercg
+  codex plugin marketplace add jaschadub/symbolspan
+  codex plugin add symbolspan@symbolspan
   ```
 
-After installing, ask your agent to **"Set up SpannerCG"** (or invoke `/spannercg-setup` in Antigravity or `/spannercg:spannercg-setup` in Claude Code) to check your `gcloud` credentials and connect to your team's Spanner instance. In sandboxed agents like Codex, run `npx -y @google-cloud/spannercg connect` once in your terminal instead. SpannerCG hot-reloads `~/.config/spannercg/config.json` automatically — no agent restart needed.
+- **Cursor, now called Grok Build.** In its terminal agent:
 
-> **Avoid duplicate servers:** if you previously configured SpannerCG with `spannercg install`, run `spannercg uninstall` before installing the plugin so the agent doesn't launch two SpannerCG servers.
+  ```bash
+  grok plugin install jaschadub/symbolspan#plugin
+  ```
+
+  In the desktop app, copy the plugin into its local plugin folder, then run **Developer: Reload Window**:
+
+  ```bash
+  git clone --depth 1 https://github.com/jaschadub/symbolspan
+  mkdir -p ~/.cursor/plugins/local && cp -r symbolspan/plugin ~/.cursor/plugins/local/symbolspan
+  ```
+
+  On Teams and Enterprise plans, an admin can instead add this repository once for everyone, under **Dashboard → Plugins & MCPs → New marketplace → Import from a repository**.
+
+- **Pi:**
+
+  ```bash
+  pi install npm:symbolspan
+  ```
+
+  This needs a Pi version with built-in MCP support.
+
+After installing, ask your agent to **"Set up Symbolspan"** (or invoke `/symbolspan-setup` in Antigravity, `/symbolspan:symbolspan-setup` in Claude Code, or `/skill:symbolspan-setup` in Pi). It asks whether your team uses Google Spanner or YugabyteDB and connects this machine. In sandboxed environments like Codex, run one of these once in your own terminal instead:
+
+```bash
+npx -y symbolspan connect                                             # Google Spanner
+npx -y symbolspan setup --backend yugabyte --endpoint '<ENDPOINT>'    # YugabyteDB
+```
+
+The MCP server picks up the saved connection by itself; no restart is needed.
+
+> **Avoid duplicate servers:** if you configured an agent with `spannercg install`, or installed upstream's SpannerCG plugin, remove that first (`spannercg uninstall`, or your agent's plugin manager), or the agent may launch two servers.
 
 #### Roll out automatically across a team repo (Claude Code)
 
@@ -71,15 +99,15 @@ Platform teams that commit `spannercg.json` can also commit a `.claude/settings.
 ```json
 {
   "extraKnownMarketplaces": {
-    "spannercg": {
+    "symbolspan": {
       "source": {
         "source": "github",
-        "repo": "cloudspannerecosystem/spannercg"
+        "repo": "jaschadub/symbolspan"
       }
     }
   },
   "enabledPlugins": {
-    "spannercg@spannercg": true
+    "symbolspan@symbolspan": true
   }
 }
 ```

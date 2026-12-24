@@ -421,6 +421,22 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(body).not.toContain('SPANNERCG_START');
   });
 
+  it('pi: install, reinstall and uninstall edit only our entry in mcp.json', () => {
+    const pi = getTarget('pi')!;
+    const mcp = path.join(tmpHome, '.pi', 'agent', 'mcp.json');
+    fs.mkdirSync(path.dirname(mcp), { recursive: true });
+    fs.writeFileSync(mcp, JSON.stringify({ mcpServers: { other: { command: 'x' } } }));
+
+    pi.install('global', { autoAllow: true });
+    const after = JSON.parse(fs.readFileSync(mcp, 'utf-8'));
+    expect(after.mcpServers.other).toEqual({ command: 'x' });
+    expect(after.mcpServers.spannercg).toMatchObject({ command: 'spannercg', args: ['serve', '--mcp'], exposure: 'direct' });
+    expect(pi.install('global', { autoAllow: true }).files[0]!.action).toBe('unchanged');
+
+    pi.uninstall('global');
+    expect(JSON.parse(fs.readFileSync(mcp, 'utf-8')).mcpServers).toEqual({ other: { command: 'x' } });
+  });
+
   it('kiro: install writes settings/mcp.json (mcpServers.spannercg) and no steering doc (#529)', () => {
     const kiro = getTarget('kiro')!;
     const result = kiro.install('global', { autoAllow: true });
@@ -1276,6 +1292,7 @@ describe('Installer targets — registry', () => {
     expect(getTarget('gemini')?.id).toBe('gemini');
     expect(getTarget('antigravity')?.id).toBe('antigravity');
     expect(getTarget('kiro')?.id).toBe('kiro');
+    expect(getTarget('pi')?.id).toBe('pi');
     expect(getTarget('not-a-real-target')).toBeUndefined();
   });
 

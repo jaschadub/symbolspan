@@ -38,7 +38,7 @@ Symbolspan serves one shared code graph to a whole team. Which commands you run 
 | | Platform team: runs the graph | Individual engineer: uses the graph |
 |---|---|---|
 | **Goal** | Onboard repos and keep their graphs fresh on the shared instance. | Get accurate answers in your agent about any onboarded repo. |
-| **One-time setup** | `spannercg setup` provisions or verifies the instance. | Install the SpannerCG plugin (or run `spannercg connect`) to connect to your team's instance. |
+| **One-time setup** | `spannercg setup` provisions or verifies the instance. | Install the Symbolspan plugin (or run `spannercg connect`) to connect to your team's instance. |
 | **Per repo** | `census`, then `index` to publish; `sync` to keep fresh. | Nothing. Open the repo; your agent attaches automatically. |
 | **Indexing** | Yes, with a SCIP artifact for compiler-verified references. | Never. Reads the published graph. |
 | **What's committed** | A small `spannercg.json`: the repo ID and exclude patterns, never cloud coordinates. | Nothing. You clone what the platform team set up. |
@@ -50,33 +50,59 @@ Every step is one command plus what you should see. The steps below use Google C
 
 ### Install as an agent plugin (recommended for engineers)
 
-> **On YugabyteDB, skip this section** and [install the CLI](#install-the-cli-platform-team-and-other-coding-agents). The plugin comes from upstream and runs upstream's npm package, which has no YugabyteDB support.
-
-If your platform team already runs a shared SpannerCG instance on Spanner, install SpannerCG directly as a plugin in **Antigravity**, **Claude Code**, or **Codex**:
+If your platform team already runs a shared instance, on Spanner or YugabyteDB, install the Symbolspan plugin in your agent:
 
 - **Antigravity:**
 
   ```bash
-  agy plugin install https://github.com/cloudspannerecosystem/spannercg/plugin
+  agy plugin install https://github.com/jaschadub/symbolspan/plugin
   ```
 
 - **Claude Code:**
 
   ```bash
-  claude plugin marketplace add cloudspannerecosystem/spannercg
-  claude plugin install spannercg@spannercg
+  claude plugin marketplace add jaschadub/symbolspan
+  claude plugin install symbolspan@symbolspan
   ```
 
 - **Codex:**
 
   ```bash
-  codex plugin marketplace add cloudspannerecosystem/spannercg
-  codex plugin add spannercg@spannercg
+  codex plugin marketplace add jaschadub/symbolspan
+  codex plugin add symbolspan@symbolspan
   ```
 
-After installing, open your agent and ask it to **"Set up SpannerCG"** (or invoke `/spannercg-setup` in Antigravity or `/spannercg:spannercg-setup` in Claude Code) to verify Google Cloud credentials and connect to your team's Spanner instance. You can also run `npx -y @google-cloud/spannercg connect` once in your terminal (recommended in sandboxed environments like Codex). SpannerCG hot-reloads `~/.config/spannercg/config.json` automatically — no restart required.
+- **Cursor, now called Grok Build.** In its terminal agent:
 
-For Claude Code tool permissions and team-wide automatic repo setup, see [Use SpannerCG with your AI agent](using-spannercg.md#install-as-an-agent-plugin-recommended).
+  ```bash
+  grok plugin install jaschadub/symbolspan#plugin
+  ```
+
+  In the desktop app, copy the plugin into its local plugin folder, then run **Developer: Reload Window**:
+
+  ```bash
+  git clone --depth 1 https://github.com/jaschadub/symbolspan
+  mkdir -p ~/.cursor/plugins/local && cp -r symbolspan/plugin ~/.cursor/plugins/local/symbolspan
+  ```
+
+  On Teams and Enterprise plans, an admin can instead add this repository once for everyone, under **Dashboard → Plugins & MCPs → New marketplace → Import from a repository**.
+
+- **Pi:**
+
+  ```bash
+  pi install npm:symbolspan
+  ```
+
+After installing, ask your agent to **"Set up Symbolspan"** (or invoke `/symbolspan-setup` in Antigravity, `/symbolspan:symbolspan-setup` in Claude Code, or `/skill:symbolspan-setup` in Pi). It asks whether your team uses Google Spanner or YugabyteDB and connects this machine. In sandboxed environments like Codex, run one of these once in your own terminal instead:
+
+```bash
+npx -y symbolspan connect                                             # Google Spanner
+npx -y symbolspan setup --backend yugabyte --endpoint '<ENDPOINT>'    # YugabyteDB
+```
+
+The MCP server picks up the saved connection by itself; no restart is needed.
+
+For tool permissions, team-wide automatic setup, and what the plugin contains, see [Use Symbolspan with your AI agent](using-spannercg.md#install-as-an-agent-plugin-recommended).
 
 **Using other coding agents, or onboarding repos as the platform team?** Use the CLI installation below instead.
 
