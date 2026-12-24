@@ -21,6 +21,10 @@ import * as os from 'os';
 import { getExploreOutputBudget, getExploreBudget, normalizeQuerySpelling, ToolHandler } from '../src/mcp/tools';
 import CodeGraph from '../src/index';
 
+// These cover the full rendering. The compact one has compact-explore.test.ts.
+beforeAll(() => { process.env.SPANNERCG_EXPLORE_DETAIL = 'full'; });
+afterAll(() => { delete process.env.SPANNERCG_EXPLORE_DETAIL; });
+
 describe('getExploreOutputBudget', () => {
   it('returns a strictly smaller total cap for small projects than for huge ones', () => {
     const small = getExploreOutputBudget(100);

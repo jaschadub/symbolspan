@@ -23,12 +23,16 @@
  * exceeded what rendered (here: 8 disconnected "noise" files are gathered but
  * gated out), so this fixture discriminates the fix from the old behaviour.
  */
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, beforeAll, afterAll } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 import CodeGraph from '../src/index';
 import { ToolHandler } from '../src/mcp/tools';
+
+// These cover the full rendering. The compact one has compact-explore.test.ts.
+beforeAll(() => { process.env.SPANNERCG_EXPLORE_DETAIL = 'full'; });
+afterAll(() => { delete process.env.SPANNERCG_EXPLORE_DETAIL; });
 
 /** Files explore rendered as ``**`<path>`**`` source sections (issue #778: bold
  *  labels, not ATX headings). */

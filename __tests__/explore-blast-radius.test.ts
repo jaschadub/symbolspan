@@ -15,12 +15,16 @@
  * without a separate impact call. Symbols with no dependents are skipped, and
  * the section is omitted entirely when nothing qualifies.
  */
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, beforeAll, afterAll } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 import CodeGraph from '../src/index';
 import { ToolHandler } from '../src/mcp/tools';
+
+// These cover the full rendering. The compact one has compact-explore.test.ts.
+beforeAll(() => { process.env.SPANNERCG_EXPLORE_DETAIL = 'full'; });
+afterAll(() => { delete process.env.SPANNERCG_EXPLORE_DETAIL; });
 
 describe('spannercg_explore — blast radius', () => {
   let testDir: string;

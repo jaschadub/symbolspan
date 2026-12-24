@@ -60,6 +60,10 @@ function sectionFor(text: string, basename: string): string {
   return lines.slice(start, end).join('\n');
 }
 
+// These cover the full rendering. The compact one has compact-explore.test.ts.
+beforeAll(() => { process.env.SPANNERCG_EXPLORE_DETAIL = 'full'; });
+afterAll(() => { delete process.env.SPANNERCG_EXPLORE_DETAIL; });
+
 describe('adaptive spannercg_explore sizing — sibling skeletonization', () => {
   let testDir: string;
   let cg: CodeGraph;

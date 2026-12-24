@@ -48,6 +48,7 @@ import { clamp, validateProjectPath, isConfigLeafNode, CONFIG_LEAF_LANGUAGES } f
 import { isGeneratedFile } from '../extraction/generated-detection';
 import { scanDynamicDispatch } from './dynamic-boundaries';
 import { createSourceProvider, type SourceProvider } from './source-provider';
+import { compactExploreEnabled, renderCompactExplore } from './compact-explore';
 import { RepoRouter, RegistryUnavailableError, type RepoInfo } from './repo-router';
 import { AttachResolutionError } from '../db/attach-resolver';
 import { getUpdateNotice } from '../upgrade/update-check';
@@ -3657,6 +3658,19 @@ export class ToolHandler {
       if (a[1].score !== b[1].score) return b[1].score - a[1].score;
       return b[1].nodes.length - a[1].nodes.length;
     });
+
+    if (compactExploreEnabled()) {
+      const flow = await flowPromise;
+      return this.textResult(await renderCompactExplore({
+        cg, src, query, subgraph, sortedFiles,
+        flowText: flow.text,
+        pathNodeIds: flow.pathNodeIds,
+        namedIds: tierSeedIds,
+        maxFiles: args.maxFiles ? maxFiles : undefined,
+        numberLines: (text, first) => (exploreLineNumbersEnabled() ? numberSourceLines(text, first) : text),
+        fileHeader: fileSectionHeader,
+      }));
+    }
 
     // Step 3: Build relationship map
     const lines: string[] = [
