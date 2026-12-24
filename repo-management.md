@@ -21,7 +21,7 @@ If you haven't created an instance or indexed your first repo yet, complete the 
 ## Prerequisites
 
 - You completed the [quick start](README.md#get-started): the shared instance exists, and this machine is configured through `symbolspan setup`.
-- On YugabyteDB: this machine is set up as in [Use YugabyteDB instead of Spanner](README.md#use-yugabytedb-instead-of-spanner), with a user that has `CREATEDB`. The two Google Cloud items below don't apply.
+- On YugabyteDB: this machine is set up as in the [YugabyteDB quick start](README.md#quick-start-with-yugabytedb), with a user that has `CREATEDB`. The two Google Cloud items below don't apply.
 - You are signed in to Google Cloud: `gcloud auth application-default login`.
 - Your account has the `roles/spanner.databaseUser` role on the instance. Creating new databases also requires `roles/spanner.databaseAdmin`.
 
@@ -381,7 +381,7 @@ This machine never ran `symbolspan setup`. Run it once. If the machine is alread
 
 A network or VPN problem sits between you and Spanner (or for local Spanner Omni, the local `spannercg-omni` Docker container is stopped). Check connectivity (`docker ps` for local Omni), then rerun the command. The error names the specific fix when the cause is an expired sign-in or stopped local container.
 
-On YugabyteDB, check that the nodes are up and the YSQL port (default 5433) is reachable from this machine. If the message says there are no free connections, see [the YugabyteDB setup](README.md#use-yugabytedb-instead-of-spanner) for `--callhome=false`, or lower `SPANNERCG_YUGABYTE_POOL_SIZE` for your CI jobs.
+On YugabyteDB, check that the nodes are up and the YSQL port (default 5433) is reachable from this machine. If the message says there are no free connections, see [the YugabyteDB setup](README.md#run-yugabytedb-for-your-team) for `--callhome=false`, or lower `SPANNERCG_YUGABYTE_POOL_SIZE` for your CI jobs.
 
 ### A repo is missing from the `status` table
 
@@ -391,7 +391,7 @@ It was never indexed, or it was dropped. Change to its checkout and follow [Onbo
 
 | Option | Commands | Purpose |
 |---|---|---|
-| `--backend <cloud\|omni\|yugabyte>`, `--endpoint <host:port>`, `--project <id>`, `--instance <id>`, `--registry-db <name>`, `--provision` | `setup`, `connect` | Non-interactive setup and connection flags for Cloud Spanner, local Spanner Omni or [YugabyteDB](README.md#use-yugabytedb-instead-of-spanner). |
+| `--backend <cloud\|omni\|yugabyte>`, `--endpoint <host:port>`, `--project <id>`, `--instance <id>`, `--registry-db <name>`, `--provision` | `setup`, `connect` | Non-interactive setup and connection flags for Cloud Spanner, local Spanner Omni or [YugabyteDB](README.md#run-yugabytedb-for-your-team). |
 | `--yes` | `census`, `drop-repo` | Accept the recommended answer without prompts, for CI. |
 | `--scip PATH` | `index`, `sync` | Apply a CI-built SCIP artifact. Repeat once per compiler toolchain, or pass a directory that holds all the artifacts. |
 | `--verbose` | `index`, `sync` | Per-stage timing breakdown, for diagnosing a slow run. |

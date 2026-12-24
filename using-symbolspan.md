@@ -18,8 +18,8 @@ You never index anything. You read graphs that the platform team already publish
 
 ## Prerequisites
 
-- Your platform team has onboarded repos to a shared Google Cloud Spanner instance (or you have indexed repos into a local Spanner Omni container on this machine). To check, run `symbolspan repos`.
-- You configured this machine once with `symbolspan connect` (for a team Cloud Spanner instance) `symbolspan setup --backend omni` (for a local Spanner Omni container on `localhost:15000`), or `symbolspan setup --backend yugabyte` (for a [YugabyteDB cluster](README.md#use-yugabytedb-instead-of-spanner)). The [quick start](README.md#get-started) covers all three.
+- Your platform team has onboarded repos to a shared YugabyteDB cluster or Google Cloud Spanner instance (or you have indexed repos into a local database on this machine). To check, run `symbolspan repos`.
+- You configured this machine once with `symbolspan setup --backend yugabyte` (for a [YugabyteDB cluster](README.md#quick-start-with-yugabytedb)), `symbolspan connect` (for a team Cloud Spanner instance), or `symbolspan setup --backend omni` (for a local Spanner Omni container on `localhost:15000`). The [quick start](README.md#get-started) covers all three.
 - You use an agent that supports MCP, such as Claude Code, Cursor, Codex CLI, opencode, Hermes Agent, Gemini CLI, Antigravity, or Kiro.
 
 ## How your agent uses Symbolspan
@@ -328,11 +328,11 @@ If this machine is configured for local Spanner Omni (`backend: 'omni'`), verify
 
 ### `Could not reach YugabyteDB` or `YugabyteDB rejected the login`
 
-Check that the cluster is running and its YSQL port (default 5433) is reachable from this machine. For a rejected login, set `SPANNERCG_YUGABYTE_PASSWORD` where your agent starts, or use `~/.pgpass`. See [Use YugabyteDB instead of Spanner](README.md#use-yugabytedb-instead-of-spanner).
+Check that the cluster is running and its YSQL port (default 5433) is reachable from this machine. For a rejected login, set `SPANNERCG_YUGABYTE_PASSWORD` where your agent starts, or use `~/.pgpass`. See [Run YugabyteDB for your team](README.md#run-yugabytedb-for-your-team).
 
 ### `YugabyteDB … has no free connections`
 
-Every node has reached its connection limit (300 by default), and none came free within 30 seconds. If it happens while little is running, the nodes were probably started without `--callhome=false`; see [Use YugabyteDB instead of Spanner](README.md#use-yugabytedb-instead-of-spanner).
+Every node has reached its connection limit (300 by default), and none came free within 30 seconds. If it happens while little is running, the nodes were probably started without `--callhome=false`; see [Run YugabyteDB for your team](README.md#run-yugabytedb-for-your-team).
 
 ### Background helper processes accumulate
 

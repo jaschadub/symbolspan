@@ -1,6 +1,6 @@
 # How the YugabyteDB backend is tested
 
-This page is for contributors, and for anyone deciding whether to rely on the backend. It lists what is tested and how, the results so far, and what nobody has tested yet. Findings that are not about the database, such as whether Symbolspan saves an agent tokens, are in [Test findings](../benchmarks/README.md). To set the backend up, see [Use YugabyteDB instead of Spanner](../README.md#use-yugabytedb-instead-of-spanner).
+This page is for contributors, and for anyone deciding whether to rely on the backend. It lists what is tested and how, the results so far, and what nobody has tested yet. Findings that are not about the database, such as whether Symbolspan saves an agent tokens, are in [Test findings](../benchmarks/README.md). To set the backend up, see the [YugabyteDB quick start](../README.md#quick-start-with-yugabytedb).
 
 All results are from December 2026, on YugabyteDB 2025.2.9.1. The 3-node clusters ran in Docker on one machine with 4 CPU cores and 16 GB of memory, which also ran the clients. Read the timings as an upper bound for that small setup, not as what a real cluster does.
 
@@ -46,7 +46,7 @@ Two earlier attempts failed at 220 to 230 repos. The causes, and what fixed them
 |---|---|
 | `status` opened every repo at once, 8 connections each. Nodes ran out of connections, most repos showed as empty, and running uploads failed. | It now reads 8 repos at a time with one connection each. A client that finds a node full waits up to 30 seconds and tries other nodes. |
 | YugabyteDB's usage report, sent every 15 minutes, keeps a connection open to every database. | Start every node with `--callhome=false`. |
-| The master process reached its 512 MB memory limit, so creating a database stalled until it timed out. | Give it more memory: see [sizing](../README.md#use-yugabytedb-instead-of-spanner). The final run used 1.25 GB for the master and 2.75 GB for the tablet server. |
+| The master process reached its 512 MB memory limit, so creating a database stalled until it timed out. | Give it more memory: see [sizing](../README.md#run-yugabytedb-for-your-team). The final run used 1.25 GB for the master and 2.75 GB for the tablet server. |
 
 The run also showed that a `sync` without local state, which is what CI does, saved totals for only the files it had pulled, so `status` could show 0 symbols for a healthy repo. This affected Spanner as well and is fixed.
 
