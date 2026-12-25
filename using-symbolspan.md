@@ -24,7 +24,13 @@ You never index anything. You read graphs that the platform team already publish
 
 ## How your agent uses Symbolspan
 
-Your agent gets one tool, `spannercg_explore`. The tool takes a question or a few symbol names and returns the most relevant source code, the call paths between the symbols, and a list of what depends on them. Long functions are cut to the relevant lines, with every cut marked. A second tool, `spannercg_list_repos`, lets the agent list every repo on the instance. A third, `spannercg_uses`, finds every use of a name across all of them.
+Your agent gets three tools:
+
+| Tool | What it does |
+|---|---|
+| `spannercg_explore` | Takes a question or a few symbol names, and returns the most relevant source code, the call paths between the symbols, and what depends on them. Long functions are cut to the relevant lines, with every cut marked. |
+| `spannercg_uses` | Finds every use of up to 10 names or texts across all repos on the instance, in one call. |
+| `spannercg_list_repos` | Lists every repo on the instance. |
 
 You don't call these tools yourself. The agent picks them up automatically after you configure it.
 
@@ -91,7 +97,7 @@ npx -y symbolspan setup --backend postgres --endpoint '<ENDPOINT>'    # PostgreS
 
 The MCP server picks up the saved connection by itself; no restart is needed.
 
-> **Avoid duplicate servers:** if you configured an agent with `symbolspan install`, or installed upstream's Symbolspan plugin, remove that first (`symbolspan uninstall`, or your agent's plugin manager), or the agent may launch two servers.
+> **Avoid duplicate servers:** if you configured an agent with `symbolspan install`, or installed upstream's SpannerCG plugin, remove that first (`symbolspan uninstall`, or your agent's plugin manager), or the agent may launch two servers.
 
 #### Roll out automatically across a team repo (Claude Code)
 
@@ -115,7 +121,7 @@ Platform teams that commit `spannercg.json` can also commit a `.claude/settings.
 
 ### Install via the CLI (other coding agents)
 
-`symbolspan connect` offers to configure your agents at the end. If you accepted, skip to [Verify your setup](#verify-your-setup).
+On Google Cloud Spanner, `symbolspan connect` offers to configure your agents at the end. If you accepted, skip to [Verify your setup](#verify-your-setup).
 
 1. Run the installer:
 
@@ -245,7 +251,24 @@ Every repo on the instance is queryable from anywhere, including repos you never
    symbolspan uses ReservationService "reservation.released"
    ```
 
-   It lists the file, line, enclosing function and code, grouped by repo, and says which repos it could not search. For YAML and `.properties` files it gives only the place, because their values may be secrets. Text is matched exactly, as whole words. Test and example files are only counted unless you pass `--tests`. Repos indexed without `--store-source` are searched by imports, definitions and calls only. No reindex is needed.
+   The output is similar to the following:
+
+   ```
+   "ReservationService" is in 3 files of 2 repos (3 searched).
+
+   acme/inventory (defines it): 2 files
+     src/reservations/service.ts
+       12: export class ReservationService {
+     src/api/routes.ts
+       31 in registerRoutes: const service = new ReservationService(db);
+     left out: 4 test or example files
+
+   acme/checkout-web: 1 file
+     src/cart/reserve.ts
+       3: import { ReservationService } from '@acme/inventory';
+   ```
+
+   Each use comes with its file, line, enclosing function and code, and repos that could not be searched are named. For YAML and `.properties` files it gives only the place, because their values may be secrets. Text is matched exactly, as whole words. Test and example files are only counted unless you pass `--tests`. To search one repo only, pass `--repo`. Repos indexed without `--store-source` are searched by imports, definitions and calls only. No reindex is needed.
 
 **Note:** Repo names match leniently. Any unambiguous fragment works, and an unknown name returns the list of repos that exist.
 
@@ -301,7 +324,7 @@ In order of likelihood:
 
 ### Tool calls fail with a credentials error
 
-Your Google Cloud sign-in expired. Sign in again:
+On YugabyteDB or PostgreSQL, see [the login section](#could-not-reach-yugabytedb-or-yugabytedb-rejected-the-login) below. On Google Cloud Spanner, your Google Cloud sign-in expired. Sign in again:
 
 ```bash
 gcloud auth application-default login
@@ -309,11 +332,11 @@ gcloud auth application-default login
 
 ### `Your account can't read … on instance …`
 
-You're missing the reader role. Ask your platform team for `roles/spanner.databaseReader` on the instance.
+You're missing the reader role. Ask your platform team for `roles/spanner.databaseReader` on the instance. On YugabyteDB or PostgreSQL, the user needs [`pg_read_all_data`](README.md#run-postgresql-for-your-team).
 
 ### The agent reads files one by one in a repo that should be indexed
 
-Run `symbolspan repos` and check that the repo is listed. If it's missing, ask your platform team to onboard it. If it's listed, check that your checkout carries the repo's identity: a committed `repoId` in `spannercg.json`, or a git origin that matches the indexed name. Cloud coordinates come from your machine's `symbolspan connect` settings, never from the repo.
+Run `symbolspan repos` and check that the repo is listed. If it's missing, ask your platform team to onboard it. If it's listed, check that your checkout carries the repo's identity: a committed `repoId` in `spannercg.json`, or a git origin that matches the indexed name. The database address comes from your machine's `symbolspan setup` or `symbolspan connect` settings, never from the repo.
 
 ### Answers describe code that has changed
 
@@ -329,11 +352,16 @@ If this machine is configured for local Spanner Omni (`backend: 'omni'`), verify
 
 ### `Could not reach YugabyteDB` or `YugabyteDB rejected the login`
 
-Check that the cluster is running and its YSQL port (default 5433) is reachable from this machine. For a rejected login, set `SPANNERCG_YUGABYTE_PASSWORD` where your agent starts, or use `~/.pgpass`. See [Run YugabyteDB for your team](README.md#run-yugabytedb-for-your-team). For the same messages about PostgreSQL, the default port is 5432 and the variable is `SPANNERCG_POSTGRES_PASSWORD`.
+The same messages exist for PostgreSQL. Check that the server is running and that this machine can reach its port. For a rejected login, put the password in `~/.pgpass`, or set the variable where your agent starts. A variable set in one terminal doesn't reach an agent started elsewhere.
+
+| Database | Default port | Password variable | Setup |
+|---|---|---|---|
+| YugabyteDB | 5433 (YSQL) | `SPANNERCG_YUGABYTE_PASSWORD` | [Run YugabyteDB for your team](README.md#run-yugabytedb-for-your-team) |
+| PostgreSQL | 5432 | `SPANNERCG_POSTGRES_PASSWORD` | [Run PostgreSQL for your team](README.md#run-postgresql-for-your-team) |
 
 ### `YugabyteDB … has no free connections`
 
-Every node has reached its connection limit (300 by default), and none came free within 30 seconds. If it happens while little is running, the nodes were probably started without `--callhome=false`; see [Run YugabyteDB for your team](README.md#run-yugabytedb-for-your-team).
+Every node has reached its connection limit (300 by default), and none came free within 30 seconds. If it happens while little is running, the nodes were probably started without `--callhome=false`; see [Run YugabyteDB for your team](README.md#run-yugabytedb-for-your-team). On PostgreSQL the limit is 100 by default, for the whole server; see [Run PostgreSQL for your team](README.md#run-postgresql-for-your-team).
 
 ### Background helper processes accumulate
 
@@ -350,12 +378,14 @@ symbolspan daemon
 | `--target IDS`, `--location WHERE`, `--yes` | `install`, `uninstall` | Choose agents, choose global or per-repo scope, skip prompts. |
 | `--print-config ID` | `install` | Print an agent's configuration block without writing files. |
 | `--no-permissions` | `install` | Skip the auto-allow permission list (Claude Code only). |
-| `--repo NAME` | `explore`, `status`, `query`, `node`, `callers`, `callees`, `impact`, `files`, `affected` | Query another repo on the instance, no checkout needed. |
+| `--repo NAME` | `explore`, `uses`, `status`, `query`, `node`, `callers`, `callees`, `impact`, `files`, `affected` | Query another repo on the instance, no checkout needed. |
+| `--tests` | `uses` | List uses in test and example files too, instead of only counting them. |
 | `--json` | `repos`, `status`, `query` | Machine-readable output. |
 | `SPANNERCG_EXPLORE_DETAIL` | environment | Set to `full` for longer lookups with more of the surrounding code. In [our tests](benchmarks/README.md#do-shorter-lookups-fix-that), agents used 24% to 30% more tokens with it. |
-| `SPANNERCG_MCP_TOOLS` | environment | Expose more MCP tools to agents, such as `explore,node,search,callers`. The default is `explore` only. |
+| `SPANNERCG_MCP_TOOLS` | environment | Expose more MCP tools to agents, such as `explore,node,search,callers`. The default is `explore`, plus `uses` and `list_repos` on a machine connected to a shared database. Setting this replaces the default, so name every tool you want. |
+| `SPANNERCG_NO_SEARCH_SHIM` | environment | Set to `1` to search in the database instead of downloading all symbols first. Faster to start on very large repos; results may be ranked slightly differently. |
 
-Your connection settings live in `~/.config/spannercg/config.json` (`%APPDATA%\spannercg` on Windows). The file holds coordinates only; credentials stay with gcloud.
+Your connection settings live in `~/.config/spannercg/config.json` (`%APPDATA%\spannercg` on Windows). The file holds the address only, never credentials: those stay with gcloud, or for YugabyteDB and PostgreSQL in `~/.pgpass` or your environment.
 
 ## What's next
 

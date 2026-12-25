@@ -90,7 +90,7 @@ The steps show YugabyteDB. For PostgreSQL, use `--backend postgres`, port `5432`
 
    - **Sandboxed agents (such as Codex):** if the sandbox blocks the network or writing the config file, give the user the exact command above to run once in their own terminal.
    - **TLS:** it is off for local addresses and fully verified for all others. For a private CA, add `?sslrootcert=/path/to/ca.crt` to the endpoint.
-   - **Permission errors:** engineers need `CONNECT` on the `codegraph-registry` and `cg-*` databases and `SELECT` on their tables. Tell the user to ask their platform team.
+   - **Permission errors:** engineers need `CONNECT` on the `codegraph-registry` and `cg-*` databases and `SELECT` on their tables; the `pg_read_all_data` role covers the tables of every repository. If the catalog does not exist yet, `setup` must first be run by a user with `CREATEDB`. Tell the user to ask their platform team.
 
 ## Step 3C — Connect to local Spanner Omni
 
