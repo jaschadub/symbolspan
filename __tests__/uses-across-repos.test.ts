@@ -18,6 +18,7 @@ interface FakeRepo {
   withoutSource?: number;
   hangs?: boolean;
   fails?: string;
+  privateMode?: string;
 }
 
 const closed: string[] = [];
@@ -27,7 +28,7 @@ function run(repos: Record<string, FakeRepo>, text: string, opts: { tests?: bool
     repoId, graphDatabase: repoId, headSha: null, languages: null, updatedAt: '',
   }));
   const openStore = async ({ repoId }: RepoInfo): Promise<UsesStore> => {
-    const { files = {}, nodes = [], recorded = [], withoutSource = 0, hangs, fails } = repos[repoId]!;
+    const { files = {}, nodes = [], recorded = [], withoutSource = 0, hangs, fails, privateMode } = repos[repoId]!;
     return {
       findFilesContaining: async (t) => {
         if (fails) throw new Error(fails);
@@ -37,6 +38,7 @@ function run(repos: Record<string, FakeRepo>, text: string, opts: { tests?: bool
       getFileContents: async (paths) => new Map(paths.map((p) => [p, files[p]!])),
       getNodesByFilePaths: async (paths) => nodes.filter((n) => paths.includes(n.filePath!)) as Node[],
       findRecordedUses: async () => recorded,
+      getMetadata: async () => privateMode ?? null,
       close: async () => { closed.push(repoId); },
     };
   };
@@ -125,6 +127,13 @@ describe('findUsesAcrossRepos', () => {
     expect(closed.sort()).toEqual(['broken', 'good', 'stuck']);
   });
 
+  it('names the file but not the line in a private repo', async () => {
+    const out = render('thing', await run({ app: { files: { 'a.py': 'thing("s3cret")\n' }, privateMode: 'on' } }, 'thing'));
+    expect(out).toContain('a.py');
+    expect(out).toContain('line not shown');
+    expect(out).not.toContain('s3cret');
+  });
+
   it('cuts the repo with many matches, not the ones with few', async () => {
     const files = Object.fromEntries(Array.from({ length: 150 }, (_, i) => [`src/f${i}.py`, 'thing() # padding padding\n'.repeat(12)]));
     const out = render('thing', await run({ big: { files }, small: { files: { 'only.py': 'thing()\n' } } }, 'thing'));
@@ -145,6 +154,7 @@ describe('findUsesAcrossRepos', () => {
       getFileContents: async () => new Map([['a.py', 'one()\n']]),
       getNodesByFilePaths: async () => [],
       findRecordedUses: async () => [],
+      getMetadata: async () => null,
       close: async () => undefined,
     };
     const repos: RepoInfo[] = [{ repoId: 'app', graphDatabase: 'g', headSha: null, languages: null, updatedAt: '' }];

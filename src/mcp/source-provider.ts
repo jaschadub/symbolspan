@@ -37,6 +37,7 @@ import { createHash } from 'crypto';
 import { validatePathWithinRoot } from '../utils';
 import { SpannerBackendError } from '../errors';
 import type { FileRecord } from '../types';
+import type { PrivateLevel } from '../private-mode';
 
 export type Freshness = 'fresh' | 'drifted' | 'as-built';
 
@@ -73,6 +74,8 @@ export interface SourceProviderDeps {
   projectRoot: string | null;
   getFile(relPath: string): Promise<FileRecord | null>;
   getStoredContents(paths: string[]): Promise<Map<string, string>>;
+  /** Private mode: no file has a body, wherever it could be read from. */
+  isPrivate?(): Promise<boolean>;
 }
 
 function sha256(s: string): string {
@@ -83,11 +86,17 @@ class HybridSource implements SourceProvider {
   private readonly cache = new Map<string, Promise<ResolvedSource>>();
   private storedWarm: Map<string, string> | null = null;
 
+  private hidden: Promise<boolean> | null = null;
+
   constructor(private readonly deps: SourceProviderDeps) {}
+
+  private isPrivate(): Promise<boolean> {
+    return (this.hidden ??= this.deps.isPrivate?.() ?? Promise.resolve(false));
+  }
 
   async prefetch(relPaths: string[]): Promise<void> {
     const want = [...new Set(relPaths)];
-    if (want.length === 0) return;
+    if (want.length === 0 || await this.isPrivate()) return;
     try {
       const got = await this.deps.getStoredContents(want);
       this.storedWarm = this.storedWarm ?? new Map();
@@ -123,6 +132,9 @@ class HybridSource implements SourceProvider {
   }
 
   private async compute(relPath: string): Promise<ResolvedSource> {
+    if (await this.isPrivate()) {
+      return { text: null, freshness: 'as-built', fromDisk: false, rangesTrustworthy: true };
+    }
     const root = this.deps.projectRoot;
     let diskText: string | null = null;
     if (root) {
@@ -184,6 +196,7 @@ export function createSourceProvider(cg: {
   getProjectRoot(): string;
   getFile(relPath: string): Promise<FileRecord | null>;
   getStoredFileContents(paths: string[]): Promise<Map<string, string>>;
+  privateLevel?(): Promise<PrivateLevel>;
 }): SourceProvider {
   let root: string | null = null;
   try { root = cg.getProjectRoot(); } catch { root = null; }
@@ -191,6 +204,7 @@ export function createSourceProvider(cg: {
     projectRoot: root,
     getFile: (p) => cg.getFile(p),
     getStoredContents: (p) => cg.getStoredFileContents(p),
+    isPrivate: async () => (await cg.privateLevel?.() ?? 'off') !== 'off',
   });
 }
 

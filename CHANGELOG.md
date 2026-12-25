@@ -23,6 +23,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **Find every use across all repos in one call:** `symbolspan uses <names...>` and the agent tool `spannercg_uses` list each use of up to 10 names or texts in every repo on the instance, including code that uses another repo's library, event names and URL paths. Existing indexes work as they are.
 
+- **Private mode** (`"privateMode": true` in `spannercg.json`): lookups never return function bodies, constant values or default values, also in a repo that is checked out, and the shared graph doesn't hold them. `"no-comments"` leaves out comments too. Names, types, file paths and links still reach the model. See [Keep source code away from the model](using-symbolspan.md#keep-source-code-away-from-the-model).
+
 - This fork is now called **Symbolspan** (npm package `symbolspan`). The command is now `symbolspan`; `spannercg` still works as an alias, and settings, config files and agent tool names are unchanged. `symbolspan upgrade` and the installer no longer replace it with upstream's package.
 
 ### Fixes

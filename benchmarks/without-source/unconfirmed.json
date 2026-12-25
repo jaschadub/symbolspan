@@ -1,0 +1,76 @@
+{
+ "event-senders.blocked-nosource-symbolspan.1": [
+  "anvil power-update",
+  "splint accelerator-request-bound",
+  "basalt volume-extended",
+  "basalt volume-reimaged",
+  "lattice network-changed"
+ ],
+ "event-senders.blocked-nosource-symbolspan.2": [
+  "anvil power-update",
+  "splint accelerator-request-bound",
+  "basalt volume-extended",
+  "basalt volume-reimaged",
+  "lattice network-changed"
+ ],
+ "event-senders.nofiles-nosource-symbolspan.1": [
+  "anvil power-update",
+  "splint accelerator-request-bound",
+  "basalt volume-extended",
+  "basalt volume-reimaged",
+  "lattice network-changed"
+ ],
+ "event-senders.nofiles-nosource-symbolspan.2": [
+  "anvil power-update",
+  "splint accelerator-request-bound",
+  "basalt volume-extended",
+  "basalt volume-reimaged",
+  "lattice network-changed"
+ ],
+ "port-to-vm.blocked-nosource-symbolspan.1": [
+  "RPC cast"
+ ],
+ "port-to-vm.blocked-nosource-symbolspan.2": [
+  "record_port_status_changed"
+ ],
+ "port-to-vm.nofiles-nosource-symbolspan.1": [
+  "record_port_status_changed"
+ ],
+ "port-to-vm.nofiles-nosource-symbolspan.2": [
+  "record_port_status_changed"
+ ],
+ "volume-attach.blocked-nosource-symbolspan.1": [
+  "iSCSI login"
+ ],
+ "volume-attach.blocked-nosource-symbolspan.2": [
+  "iSCSI login"
+ ],
+ "volume-attach.nofiles-nosource-symbolspan.2": [
+  "ISCSIConnector"
+ ],
+ "token-check.blocked-nosource-symbolspan.1": [
+  "503 when unreachable",
+  "delay_auth_decision exception"
+ ],
+ "token-check.nofiles-nosource-symbolspan.1": [
+  "503 when unreachable",
+  "delay_auth_decision exception"
+ ],
+ "rpc-heartbeat.blocked-nosource-symbolspan.1": [
+  "restarts the timer"
+ ],
+ "rpc-heartbeat.nofiles-nosource-symbolspan.1": [
+  "restarts the timer"
+ ],
+ "limit-rules.blocked-nosource-symbolspan.1": [
+  "/limits/model",
+  "strict-two-level not implemented",
+  "falls back to registered limit",
+  "missing limit counts as zero"
+ ],
+ "limit-rules.nofiles-nosource-symbolspan.1": [
+  "/limits/model",
+  "falls back to registered limit",
+  "missing limit counts as zero"
+ ]
+}

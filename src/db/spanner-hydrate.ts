@@ -74,7 +74,8 @@ import * as path from 'path';
 import { createHash } from 'crypto';
 import type { QueryBuilder } from './queries';
 import type { SpannerStore } from './spanner-store';
-import { extractorVersion } from './spanner-push';
+import { pushVersion } from './spanner-push';
+import { PRIVATE_MODE_KEY, configuredPrivateLevel, publishLevel, recordedPrivateLevel } from '../private-mode';
 import type { Node, Edge, UnresolvedReference } from '../types';
 
 export interface HydrateResult {
@@ -316,6 +317,10 @@ export async function hydrateScratchFromRemote(opts: {
   // ── change detection against the working tree ─────────────────────────────
   // (The sync's own reconcile will re-derive this; we need the set NOW to
   // scope the pulls. Raw-bytes hash against the pulled inventory.)
+  const version = pushVersion(publishLevel(
+    configuredPrivateLevel(projectRoot),
+    recordedPrivateLevel(await store.getMetadata(PRIVATE_MODE_KEY))
+  ));
   const changed: string[] = [];
   const removed: string[] = [];
   for (const f of inventory) {
@@ -329,10 +334,9 @@ export async function hydrateScratchFromRemote(opts: {
     }
     const hash = createHash('sha256').update(bytes).digest('hex');
     if (hash !== f.contentHash) changed.push(f.path);
-    else if ((f.extractorVersion ?? '') !== extractorVersion()) {
-      // The push stamps the running version on every row it writes, so it would
-      // replace this file. Blank the scratch's record so that the sync
-      // re-extracts it, as a full index would.
+    else if ((f.extractorVersion ?? '') !== version) {
+      // The push would replace the file's rows, and the scratch holds only
+      // some of them. Blank its record so that the sync extracts it again.
       queries.upsertFile({ ...f, contentHash: '', modifiedAt: 0 });
       changed.push(f.path);
     }
