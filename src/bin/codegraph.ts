@@ -1712,7 +1712,7 @@ program
           const queries = (eCg as unknown as { queries: import('../db/queries').QueryBuilder }).queries;
           let h;
           try {
-            h = await hydrateScratchFromRemote({ queries, store, projectRoot: projectPath });
+            h = await hydrateScratchFromRemote({ queries, store, projectRoot: projectPath, scipIndexPath });
           } catch (err) {
             const code = (err as { grpcCode?: number }).grpcCode ?? (err as { code?: number }).code;
             if (code === 5) {
@@ -1730,14 +1730,14 @@ program
             warn(`Remote database '${cfg.database}' is empty — this sync will behave as a FULL index/push. If that is unexpected, check the repo's registry entry (symbolspan repos).`);
           }
           if (!options.quiet) {
-            info(`Hydrated from Spanner: ${h.inventory} files inventoried, ${h.changed.length} changed, ${h.removed.length} removed — ${h.pulledNodes} nodes, ${h.pulledEdges} edges, ${h.pulledRefs} retry rows pulled`);
+            info(`Hydrated from Spanner: ${h.inventory} files inventoried, ${h.changed.length} changed, ${h.removed.length} removed${h.rescipped.length > 0 ? `, ${h.rescipped.length} with new SCIP data` : ''} — ${h.pulledNodes} nodes, ${h.pulledEdges} edges, ${h.pulledRefs} retry rows pulled`);
           }
           const synced = await eCg.sync({ scipIndexPath });
           // Re-binding may have dirtied UNCHANGED files whose scratch rows
           // are partial — complete them from the remote before the push
           // replaces their bundles (minus the invalidated edge identities).
           const { hydrateDirtyFilesForPush } = await import('../db/spanner-hydrate');
-          await hydrateDirtyFilesForPush({ queries, store, changedFiles: synced.changedFilePaths });
+          await hydrateDirtyFilesForPush({ queries, store, changedFiles: synced.changedFilePaths, wholeFiles: h.rescipped });
           await store.close().catch(() => undefined);
           try {
             await eCg.pushToSpanner({ noScip: options.scipGuard === false, storeSource: options.storeSource });
