@@ -293,6 +293,7 @@ describe('errors', () => {
     expect(toYugabyteError(pg('40001')).code).toBe(GRPC.ABORTED);
     expect(toYugabyteError(pg('57014')).code).toBe(GRPC.DEADLINE_EXCEEDED);
     expect(toYugabyteError(pg('XX000', 'schema version mismatch for table')).code).toBe(GRPC.ABORTED);
+    expect(toYugabyteError(pg('XX000', 'GetTransactionStatus RPC (request call id 193368) to 172.18.0.4:9100 timed out after 5.000s')).code).toBe(GRPC.UNAVAILABLE);
     const refused = toYugabyteError(new AggregateError([pg('ECONNREFUSED', 'connect ECONNREFUSED ::1:5433')]));
     expect(refused).toMatchObject({ code: GRPC.UNAVAILABLE, message: 'connect ECONNREFUSED ::1:5433' });
     expect(toYugabyteError(refused)).toBe(refused);
