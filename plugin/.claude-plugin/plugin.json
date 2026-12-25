@@ -1,7 +1,7 @@
 {
   "name": "symbolspan",
   "displayName": "Symbolspan",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "description": "Shared code graph on YugabyteDB, Google Spanner or PostgreSQL: verbatim source, call paths, and blast radius in one call.",
   "author": {
     "name": "The Symbolspan Authors",
@@ -23,7 +23,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "symbolspan@0.1.21",
+        "symbolspan@0.1.22",
         "serve",
         "--mcp"
       ]
