@@ -17,6 +17,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **YugabyteDB** as an alternative to Spanner (`symbolspan setup --backend yugabyte`): keep the shared graph in a YugabyteDB 2025.2+ cluster through its YSQL API, with no Google Cloud account. Every command and the MCP server work as on Spanner. See the [YugabyteDB quick start](README.md#quick-start-with-yugabytedb).
 
+- **PostgreSQL** as a third choice of database (`symbolspan setup --backend postgres`): version 14 or later, your own server or a managed one. Every command and the MCP server work as on YugabyteDB. See the [PostgreSQL quick start](README.md#quick-start-with-postgresql).
+
 - Explore lookups (`spannercg_explore`, `symbolspan explore`) return much less text: the bodies of the symbols you name and the call path between them, where each one is used by function and line, and only names for the rest. Long bodies are cut to the relevant lines, with every cut marked. Set `SPANNERCG_EXPLORE_DETAIL=full` for the previous output.
 
 - **Find every use across all repos in one call:** `symbolspan uses <names...>` and the agent tool `spannercg_uses` list each use of up to 10 names or texts in every repo on the instance, including code that uses another repo's library, event names and URL paths. Existing indexes work as they are.

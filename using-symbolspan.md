@@ -18,8 +18,8 @@ You never index anything. You read graphs that the platform team already publish
 
 ## Prerequisites
 
-- Your platform team has onboarded repos to a shared YugabyteDB cluster or Google Cloud Spanner instance (or you have indexed repos into a local database on this machine). To check, run `symbolspan repos`.
-- You configured this machine once with `symbolspan setup --backend yugabyte` (for a [YugabyteDB cluster](README.md#quick-start-with-yugabytedb)), `symbolspan connect` (for a team Cloud Spanner instance), or `symbolspan setup --backend omni` (for a local Spanner Omni container on `localhost:15000`). The [quick start](README.md#get-started) covers all three.
+- Your platform team has onboarded repos to a shared YugabyteDB cluster, Google Cloud Spanner instance or PostgreSQL server (or you have indexed repos into a local database on this machine). To check, run `symbolspan repos`.
+- You configured this machine once with `symbolspan setup --backend yugabyte` (for a [YugabyteDB cluster](README.md#quick-start-with-yugabytedb)), `symbolspan connect` (for a team Cloud Spanner instance), `symbolspan setup --backend postgres` (for a [PostgreSQL server](README.md#quick-start-with-postgresql)), or `symbolspan setup --backend omni` (for a local Spanner Omni container on `localhost:15000`). The [quick start](README.md#get-started) covers all four.
 - You use an agent that supports MCP, such as Claude Code, Cursor, Codex CLI, opencode, Hermes Agent, Gemini CLI, Antigravity, or Kiro.
 
 ## How your agent uses Symbolspan
@@ -30,7 +30,7 @@ You don't call these tools yourself. The agent picks them up automatically after
 
 ## Configure your agents
 
-Install the **Symbolspan plugin** (recommended for Antigravity, Claude Code, Codex, Cursor/Grok Build and Pi), or use the **CLI installer** (`symbolspan install`) for other coding agents. Both work with Google Spanner and YugabyteDB.
+Install the **Symbolspan plugin** (recommended for Antigravity, Claude Code, Codex, Cursor/Grok Build and Pi), or use the **CLI installer** (`symbolspan install`) for other coding agents. Both work with every supported database.
 
 ### Install as an agent plugin (recommended)
 
@@ -81,11 +81,12 @@ The plugin bundles the MCP server and two skills (`symbolspan` and `symbolspan-s
 
   This needs a Pi version with built-in MCP support.
 
-After installing, ask your agent to **"Set up Symbolspan"** (or invoke `/symbolspan-setup` in Antigravity, `/symbolspan:symbolspan-setup` in Claude Code, or `/skill:symbolspan-setup` in Pi). It asks whether your team uses Google Spanner or YugabyteDB and connects this machine. In sandboxed environments like Codex, run one of these once in your own terminal instead:
+After installing, ask your agent to **"Set up Symbolspan"** (or invoke `/symbolspan-setup` in Antigravity, `/symbolspan:symbolspan-setup` in Claude Code, or `/skill:symbolspan-setup` in Pi). It asks which database your team uses and connects this machine. In sandboxed environments like Codex, run one of these once in your own terminal instead:
 
 ```bash
 npx -y symbolspan connect                                             # Google Spanner
 npx -y symbolspan setup --backend yugabyte --endpoint '<ENDPOINT>'    # YugabyteDB
+npx -y symbolspan setup --backend postgres --endpoint '<ENDPOINT>'    # PostgreSQL
 ```
 
 The MCP server picks up the saved connection by itself; no restart is needed.
@@ -328,7 +329,7 @@ If this machine is configured for local Spanner Omni (`backend: 'omni'`), verify
 
 ### `Could not reach YugabyteDB` or `YugabyteDB rejected the login`
 
-Check that the cluster is running and its YSQL port (default 5433) is reachable from this machine. For a rejected login, set `SPANNERCG_YUGABYTE_PASSWORD` where your agent starts, or use `~/.pgpass`. See [Run YugabyteDB for your team](README.md#run-yugabytedb-for-your-team).
+Check that the cluster is running and its YSQL port (default 5433) is reachable from this machine. For a rejected login, set `SPANNERCG_YUGABYTE_PASSWORD` where your agent starts, or use `~/.pgpass`. See [Run YugabyteDB for your team](README.md#run-yugabytedb-for-your-team). For the same messages about PostgreSQL, the default port is 5432 and the variable is `SPANNERCG_POSTGRES_PASSWORD`.
 
 ### `YugabyteDB … has no free connections`
 

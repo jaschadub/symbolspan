@@ -250,8 +250,8 @@ describe('resolveConnectionProfile (2-layer backend resolution)', () => {
     });
 
     it('rejects unknown backend in config.json', () => {
-      writeRaw({ backend: 'postgres', instance: 'i1' });
-      expect(() => resolveConnectionProfile(makeEnv())).toThrow(/Invalid backend "postgres"/);
+      writeRaw({ backend: 'mysql', instance: 'i1' });
+      expect(() => resolveConnectionProfile(makeEnv())).toThrow(/Invalid backend "mysql"/);
     });
 
     it('rejects backend: "omni" with non-default project or instance in config.json', () => {

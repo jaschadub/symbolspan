@@ -66,6 +66,7 @@ import { SpannerBackendError } from '../errors';
 import { isLowValueFile } from './queries';
 import { SearchShim, ShimNodeRow } from './search-shim';
 import { getYugabyteGraphDDL } from './yugabyte/client';
+import { ysqlFlavor } from './yugabyte/flavor';
 import { YugabyteQueries } from './yugabyte/queries';
 
 /**
@@ -412,12 +413,12 @@ export class SpannerStore implements GraphStore {
     private readonly db: SpannerDatabase,
     private readonly profile: SpannerConnectionProfile
   ) {
-    this.ysql = profile.backend === 'yugabyte'
+    this.ysql = ysqlFlavor(profile.backend)
       ? new YugabyteQueries((sql, params) => this.q(sql, params))
       : null;
   }
 
-  /** Native queries for the YugabyteDB backend; null on Spanner. */
+  /** Native queries for the YugabyteDB and PostgreSQL backends; null on Spanner. */
   private readonly ysql: YugabyteQueries | null;
 
   private async ensureReady(): Promise<void> {
@@ -452,7 +453,9 @@ export class SpannerStore implements GraphStore {
     // schema including TOKENLIST columns and search index in a single DDL.
     try {
       const [, operation] = await db.create({
-        schema: profile.backend === 'yugabyte' ? getYugabyteGraphDDL() : getSpannerSchemaDDL(),
+        schema: profile.backend === 'yugabyte' || profile.backend === 'postgres'
+          ? getYugabyteGraphDDL(profile.backend)
+          : getSpannerSchemaDDL(),
       });
       await operation.promise();
     } catch (err) {
@@ -485,7 +488,7 @@ export class SpannerStore implements GraphStore {
    */
   async addSplitPoints(table: string, keys: string[][]): Promise<number> {
     const points = keys.filter((k) => k.length > 0);
-    if (points.length === 0 || this.ysql) return 0; // YugabyteDB splits tablets itself
+    if (points.length === 0 || this.ysql) return 0; // YugabyteDB splits tablets itself; PostgreSQL has none
     await this.ensureReady();
     const admin = this.client.getDatabaseAdminClient?.();
     const database = this.db.formattedName_;
@@ -2451,7 +2454,7 @@ export class SpannerStore implements GraphStore {
     // so parallel chunks cannot interleave into wrong state — and callers
     // already sequence dependent stages (nodes→edges→files) across separate
     // batchWrite calls. Default 1 preserves historical behavior. YugabyteDB
-    // commits a request piece by piece, so one at a time leaves it mostly idle.
+    // and PostgreSQL commit a request piece by piece, so one at a time leaves them mostly idle.
     const CONCURRENCY = SpannerStore.envConcurrency('SPANNERCG_BATCHWRITE_CONCURRENCY', this.ysql ? 4 : 1);
     // Requests are bounded by BYTES as well as by group count: Spanner rejects
     // any request over 100MiB, and count alone says nothing about size — a

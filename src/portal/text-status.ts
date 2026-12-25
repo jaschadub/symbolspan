@@ -17,7 +17,7 @@
  * portal collector's injectable fixtures.
  */
 
-import { formatSpannerBackendLabel, isEndpointConfig } from '../db/connection-profile';
+import { formatSpannerBackendLabel, isEndpointConfig, isYsqlConfig } from '../db/connection-profile';
 import type { PortalData, RepoSummary } from './types';
 
 const fmt = (n: number | null | undefined): string =>
@@ -184,7 +184,7 @@ export function renderRepoDetail(repo: RepoSummary, data: PortalData): string {
   if (!byEndpoint && data.instance.project && data.instance.project !== '—') {
     lines.push(`  GCP project:      ${data.instance.project}`);
   }
-  lines.push(`  ${data.instance.backend === 'yugabyte' ? 'Database server: ' : 'Spanner instance:'} ${instLabel}`);
+  lines.push(`  ${isYsqlConfig(data.instance) ? 'Database server: ' : 'Spanner instance:'} ${instLabel}`);
   lines.push(`  Graph database:   ${identity.graphDatabase}`);
   lines.push('');
   lines.push('Scale:');

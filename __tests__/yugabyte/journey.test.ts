@@ -6,7 +6,7 @@
 
 /**
  * The real CLI from nothing to a served repo and back, against a live
- * YugabyteDB: setup, index, status, explore, sync, outage and recovery,
+ * YugabyteDB or PostgreSQL: setup, index, status, explore, sync, outage and recovery,
  * drop-repo, re-index. Later commands use only the config file setup wrote.
  * egress-guard.cjs fails any process that contacts a non-loopback host, so
  * this suite needs a loopback endpoint.
@@ -26,6 +26,8 @@ import { ToolHandler } from '../../src/mcp/tools';
 import { RegistryStore } from '../../src/registry/registry-store';
 import { startLoopbackProxy, type LoopbackProxy } from '../helpers/tcp-proxy';
 import {
+  BACKEND,
+  FLAVOR,
   describeOmni as describeYugabyte,
   OMNI_ENDPOINT as ENDPOINT,
   omniGraphConfig,
@@ -43,7 +45,7 @@ const BASE =
   'export function receiptFor(amount: number): string {\n  return `receipt:${amount}`;\n}\n';
 const WITH_REFUND = `${BASE}export function refundCard(id: string): string {\n  return id;\n}\n`;
 
-describeYugabyte('YugabyteDB journey through the CLI', () => {
+describeYugabyte(`${FLAVOR.name} journey through the CLI`, () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-ybj-'));
   const repo = path.join(tmp, 'repo');
   const configFile = path.join(tmp, 'config', 'spannercg', 'config.json');
@@ -81,7 +83,7 @@ describeYugabyte('YugabyteDB journey through the CLI', () => {
     (await tools.execute('spannercg_explore', { query, repo: REPO_ID })).content[0]?.text ?? '';
 
   beforeAll(async () => {
-    proxy = await startLoopbackProxy(parseYugabyteEndpoint(ENDPOINT).address.split(',')[0]!);
+    proxy = await startLoopbackProxy(parseYugabyteEndpoint(ENDPOINT, FLAVOR).address.split(',')[0]!);
     process.env.XDG_CONFIG_HOME = path.join(tmp, 'config');
     fs.mkdirSync(path.join(repo, 'src'), { recursive: true });
     execFileSync('git', ['init', '-q'], { cwd: repo });
@@ -106,24 +108,24 @@ describeYugabyte('YugabyteDB journey through the CLI', () => {
 
   it('setup refuses what it cannot use, then saves a working connection, twice', async () => {
     const setup = (endpoint: string): Promise<{ code: number; out: string }> =>
-      cli('setup', '--backend', 'yugabyte', '--endpoint', endpoint, '--registry-db', REG_DB);
+      cli('setup', '--backend', BACKEND, '--endpoint', endpoint, '--registry-db', REG_DB);
     const closed = await setup('127.0.0.1:49199');
     expect(closed.code).not.toBe(0);
-    expect(closed.out).toMatch(/Could not reach YugabyteDB \(yugabyte @ 127\.0\.0\.1:49199\)/);
+    expect(closed.out).toContain(`Could not reach ${FLAVOR.name} (${BACKEND} @ 127.0.0.1:49199)`);
     const leaky = await setup(`postgresql://u:hunter2@${proxy.endpoint}`);
     expect(leaky.code).not.toBe(0);
-    expect(leaky.out).toContain('SPANNERCG_YUGABYTE_PASSWORD');
+    expect(leaky.out).toContain(FLAVOR.passwordVariable);
     expect(leaky.out).not.toContain('hunter2');
     expect(fs.existsSync(configFile)).toBe(false);
 
     for (let run = 0; run < 2; run++) {
       const ok = await setup(proxy.endpoint);
-      expect(ok.out).toContain(`Connected to yugabyte @ ${proxy.endpoint}`);
+      expect(ok.out).toContain(`Connected to ${BACKEND} @ ${proxy.endpoint}`);
       expect(ok.code).toBe(0);
     }
     expect(JSON.parse(fs.readFileSync(configFile, 'utf-8'))).toEqual({
-      backend: 'yugabyte',
-      endpoint: parseYugabyteEndpoint(proxy.endpoint).normalized,
+      backend: BACKEND,
+      endpoint: parseYugabyteEndpoint(proxy.endpoint, FLAVOR).normalized,
       registryDatabase: REG_DB,
     });
   });
@@ -132,7 +134,7 @@ describeYugabyte('YugabyteDB journey through the CLI', () => {
     const index = await cli('index', repo, '--store-source');
     expect(index.code, index.out).toBe(0);
     const status = await cli('status');
-    expect(status.out).toContain(`Instance:  yugabyte @ ${proxy.endpoint}`);
+    expect(status.out).toContain(`Instance:  ${BACKEND} @ ${proxy.endpoint}`);
     expect(status.out).toContain(REPO_ID);
 
     __clearAttachCachesForTests();

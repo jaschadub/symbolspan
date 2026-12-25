@@ -2,15 +2,16 @@
 
 # Symbolspan
 
-**One shared code graph for your whole team, on the database you choose: YugabyteDB or Google Cloud Spanner.** The platform team indexes each repo once and publishes its graph to one shared database. Every engineer's AI agent then reads that same graph: no local indexing, no per-repo setup. Ask how something works and get the exact source, the call paths, and the blast radius, for repos you cloned and repos you never did.
+**One shared code graph for your whole team, on the database you choose: YugabyteDB, Google Cloud Spanner or PostgreSQL.** The platform team indexes each repo once and publishes its graph to one shared database. Every engineer's AI agent then reads that same graph: no local indexing, no per-repo setup. Ask how something works and get the exact source, the call paths, and the blast radius, for repos you cloned and repos you never did.
 
 | Database | Choose it when | Set up |
 |---|---|---|
 | **YugabyteDB** | You want to run it yourself, on any cloud or your own machines, with no Google Cloud account. | [Quick start](#quick-start-with-yugabytedb) |
 | **Google Cloud Spanner** | Your team is on Google Cloud and wants a managed service. | [Quick start](#quick-start-with-google-cloud-spanner) |
+| **PostgreSQL** | You already run a PostgreSQL server, or want the simplest one to run. | [Quick start](#quick-start-with-postgresql) |
 | **Spanner Omni** | You want Spanner on one machine, for trying it out or working locally. | [Run locally](#run-locally-with-spanner-omni-instead-of-cloud-spanner) |
 
-The commands and agent tools are the same on all three.
+The commands and agent tools are the same on all four.
 
 Symbolspan is [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) with a choice of database. Spanner support is unchanged and follows upstream. The command is `symbolspan`, and `spannercg` still works as an alias. Settings, config paths and agent tool names keep the `spannercg` name, so existing setups keep working and upstream changes merge cleanly.
 
@@ -27,6 +28,7 @@ Symbolspan is [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) wi
   - [Quick start with Google Cloud Spanner](#quick-start-with-google-cloud-spanner)
     - [Connect as an individual engineer](#connect-as-an-individual-engineer)
     - [Onboard repos as the platform team](#onboard-repos-as-the-platform-team)
+  - [Quick start with PostgreSQL](#quick-start-with-postgresql)
   - [Run locally with Spanner Omni instead of Cloud Spanner](#run-locally-with-spanner-omni-instead-of-cloud-spanner)
   - [Configure your agents](#configure-your-agents)
 - [Documentation](#documentation)
@@ -44,18 +46,18 @@ Symbolspan serves one shared code graph to a whole team. Which commands you run 
 | **Per repo** | `census`, then `index` to publish; `sync` to keep fresh. | Nothing. Open the repo; your agent attaches automatically. |
 | **Indexing** | Yes, with a SCIP artifact for compiler-verified references. | Never. Reads the published graph. |
 | **What's committed** | A small `spannercg.json`: the repo ID and exclude patterns, never where the database is. | Nothing. You clone what the platform team set up. |
-| **Main commands** | `setup`, `census`, `index`, `sync`, `repos`, `status --dashboard`, `drop-repo` | `setup` (YugabyteDB) or `connect` (Google Cloud Spanner), then `repos` to browse. Your agent does the rest. |
+| **Main commands** | `setup`, `census`, `index`, `sync`, `repos`, `status --dashboard`, `drop-repo` | `setup` (YugabyteDB, PostgreSQL) or `connect` (Google Cloud Spanner), then `repos` to browse. Your agent does the rest. |
 
 ## Get started
 
 Symbolspan runs on Node.js 22.16 or later. Start where you are:
 
 - **Your team already runs Symbolspan:** [install the agent plugin](#install-as-an-agent-plugin-recommended-for-engineers).
-- **You are trying it out, or setting it up for a team:** [install the CLI](#install-the-cli-platform-team-and-other-coding-agents), then follow the quick start for [YugabyteDB](#quick-start-with-yugabytedb) or [Google Cloud Spanner](#quick-start-with-google-cloud-spanner).
+- **You are trying it out, or setting it up for a team:** [install the CLI](#install-the-cli-platform-team-and-other-coding-agents), then follow the quick start for [YugabyteDB](#quick-start-with-yugabytedb), [Google Cloud Spanner](#quick-start-with-google-cloud-spanner) or [PostgreSQL](#quick-start-with-postgresql).
 
 ### Install as an agent plugin (recommended for engineers)
 
-If your platform team already runs a shared instance, on YugabyteDB or Spanner, install the Symbolspan plugin in your agent:
+If your platform team already runs a shared instance, on YugabyteDB, Spanner or PostgreSQL, install the Symbolspan plugin in your agent:
 
 - **Antigravity:**
 
@@ -98,11 +100,12 @@ If your platform team already runs a shared instance, on YugabyteDB or Spanner, 
   pi install npm:symbolspan
   ```
 
-After installing, ask your agent to **"Set up Symbolspan"** (or invoke `/symbolspan-setup` in Antigravity, `/symbolspan:symbolspan-setup` in Claude Code, or `/skill:symbolspan-setup` in Pi). It asks whether your team uses YugabyteDB or Google Spanner and connects this machine. In sandboxed environments like Codex, run one of these once in your own terminal instead:
+After installing, ask your agent to **"Set up Symbolspan"** (or invoke `/symbolspan-setup` in Antigravity, `/symbolspan:symbolspan-setup` in Claude Code, or `/skill:symbolspan-setup` in Pi). It asks which database your team uses and connects this machine. In sandboxed environments like Codex, run one of these once in your own terminal instead:
 
 ```bash
 npx -y symbolspan setup --backend yugabyte --endpoint '<ENDPOINT>'    # YugabyteDB
 npx -y symbolspan connect                                             # Google Spanner
+npx -y symbolspan setup --backend postgres --endpoint '<ENDPOINT>'    # PostgreSQL
 ```
 
 The MCP server picks up the saved connection by itself; no restart is needed.
@@ -135,7 +138,7 @@ Platform teams onboarding repositories (`setup`, `census`, `index`, `sync`) — 
    npm i -g symbolspan
    ```
 
-   If you have upstream's `@google-cloud/spannercg`, uninstall it first: both provide the `spannercg` command, and only `symbolspan` supports YugabyteDB.
+   If you have upstream's `@google-cloud/spannercg`, uninstall it first: both provide the `spannercg` command, and only `symbolspan` supports YugabyteDB and PostgreSQL.
 
 3. Confirm that it resolves:
 
@@ -609,6 +612,40 @@ Your platform team has onboarded the repos. Your whole setup is one command.
    ```
 
 **Note:** These steps cover one repo's happy path. For syncing from CI, dropping and re-adding repos, monitoring, and troubleshooting, see the detailed guide: [Manage repos on the shared instance](repo-management.md).
+
+### Quick start with PostgreSQL
+
+Symbolspan works with PostgreSQL 14 or later, your own server or a managed one.
+
+1. Start a server, or skip this step if you have one. This one is for trying it out, and is reachable from this machine only:
+
+   ```bash
+   docker run -d --name spannercg-postgres -e POSTGRES_PASSWORD=change-me \
+     -p 127.0.0.1:5432:5432 -v spannercg-postgres:/var/lib/postgresql postgres:18
+   ```
+
+2. Connect this machine to it. `setup` also creates the catalog database, `codegraph-registry`, if it is missing:
+
+   ```bash
+   export SPANNERCG_POSTGRES_PASSWORD=change-me
+   symbolspan setup --backend postgres
+   ```
+
+   For a server elsewhere, add its address: `--endpoint 'postgresql://<user>@<host>:5432'`.
+
+3. Index a repo and connect your agent: follow the YugabyteDB quick start [from step 3](#quick-start-with-yugabytedb). Everything after the connection is the same.
+
+To remove the trial server **and every graph in it**, run `docker rm -f spannercg-postgres && docker volume rm spannercg-postgres`.
+
+**For a team**, create the same two users as [on YugabyteDB](#run-yugabytedb-for-your-team): one with `CREATEDB` that runs `index`, because each repo gets its own database, and one that only reads. Engineers run the `setup` command above with the reading user.
+
+- **Address.** List one host. Standby servers refuse writes, so with replication use the address that follows the primary. Connect to PostgreSQL directly: connection poolers such as PgBouncer have not been tested.
+- **Passwords** are never accepted in the endpoint or saved. Set `SPANNERCG_POSTGRES_PASSWORD` or `PGPASSWORD`, or use `~/.pgpass`.
+- **TLS** is off for loopback addresses and `sslmode=verify-full` everywhere else. Managed services often use their own certificate authority: download its certificate and add `?sslrootcert=/path/to/ca.crt` to the endpoint.
+- **Connections.** A process opens up to 8 per database it works with, and PostgreSQL allows 100 in total by default. For a busy team raise `max_connections`, or lower `SPANNERCG_POSTGRES_POOL_SIZE`. A client that finds the server full waits up to 30 seconds for a free connection.
+- **CI.** Set `SPANNERCG_SPANNER_BACKEND=postgres`, `SPANNERCG_SPANNER_ENDPOINT` and `SPANNERCG_POSTGRES_PASSWORD` instead of running `setup`.
+
+The [differences from Google Cloud Spanner](#run-yugabytedb-for-your-team) listed for YugabyteDB apply here too. [How the backend is tested](docs/yugabytedb-testing.md#postgresql) has the results.
 
 ### Run locally with Spanner Omni instead of Cloud Spanner
 

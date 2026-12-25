@@ -223,7 +223,7 @@ const chalk = {
 
 program
   .name('symbolspan')
-  .description('Code intelligence and knowledge graph for any codebase, served from Google Cloud Spanner or YugabyteDB')
+  .description('Code intelligence and knowledge graph for any codebase, served from YugabyteDB, PostgreSQL or Google Cloud Spanner')
   .version(packageJson.version)
   // Parsed manually before commander runs (any argv position works); declared
   // here so they show up in --help. NO_COLOR / FORCE_COLOR env vars are also
@@ -844,10 +844,10 @@ program
  */
 program
   .command('setup')
-  .description('Guided setup of the codebase-knowledge backend (Google Cloud Spanner, local Spanner Omni or YugabyteDB)')
+  .description('Guided setup of the codebase-knowledge backend (YugabyteDB, PostgreSQL, Google Cloud Spanner or local Spanner Omni)')
   .option('--reconfigure', 'Re-ask for the connection settings even when this machine is already configured')
-  .option('--backend <backend>', 'Backend kind: "cloud", "omni" or "yugabyte"')
-  .option('--endpoint <host:port>', 'Local Spanner Omni endpoint (e.g. localhost:15000), or a YugabyteDB endpoint (e.g. postgresql://user@host:5433)')
+  .option('--backend <backend>', 'Backend kind: "cloud", "omni", "yugabyte" or "postgres"')
+  .option('--endpoint <host:port>', 'Local Spanner Omni endpoint (e.g. localhost:15000), or a YugabyteDB or PostgreSQL endpoint (e.g. postgresql://user@host:5433)')
   .option('--project <id>', 'Google Cloud project id (for --backend cloud)')
   .option('--instance <id>', 'Google Cloud Spanner instance id (for --backend cloud)')
   .option('--registry-db <name>', 'Catalog database name (default: codegraph-registry)')
@@ -914,15 +914,17 @@ program
           { value: 'provision', label: 'Provision or manage the shared instance', hint: 'platform team — create/verify the Spanner instance' },
           { value: 'omni', label: 'Use local Spanner Omni (Docker on this machine)', hint: 'single-machine local Spanner — no GCP project or ADC needed' },
           { value: 'yugabyte', label: 'Use a YugabyteDB cluster', hint: 'any reachable YSQL endpoint — no Google Cloud needed' },
+          { value: 'postgres', label: 'Use a PostgreSQL server', hint: 'version 14 or later, your own or a managed one' },
         ],
       });
       if (clack.isCancel(picked)) return;
-      mode = picked as 'connect' | 'provision' | 'omni' | 'yugabyte';
+      mode = picked as 'connect' | 'provision' | 'omni' | 'yugabyte' | 'postgres';
     }
 
-    if (mode === 'yugabyte') {
+    if (mode === 'yugabyte' || mode === 'postgres') {
       const { runYugabyteSetup } = await import('../setup/yugabyte');
       const result = await runYugabyteSetup({
+        backend: mode,
         prompt,
         readConfig: () => readGlobalConfig(),
         writeProfile: (profile, pOpts) => writeConnectionProfile(profile, pOpts),
@@ -1210,7 +1212,7 @@ program
       const { fromConnectionProfile, formatSpannerBackendLabel, toConnectionProfile } = await import('../db/connection-profile');
       const coords = resolveRegistryCoords();
       if (!coords) {
-        clack.log.error('No shared instance is configured on this machine — nothing to drop from. Run `symbolspan setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
+        clack.log.error('No shared instance is configured on this machine — nothing to drop from. Run `symbolspan setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).');
         process.exitCode = 1;
         clack.outro('');
         return;
@@ -1822,7 +1824,7 @@ async function runStatusPortal(
   if (!registryConfig) {
     error(
       'No Spanner instance is configured on this machine. Run `symbolspan setup` once ' +
-      '(or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte); after that the portal works from any directory.',
+      '(or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres); after that the portal works from any directory.',
     );
     process.exitCode = 1;
     return;
@@ -1947,7 +1949,7 @@ program
       const { formatSpannerBackendLabel } = await import('../db/connection-profile');
       const coords = resolveRegistryCoords();
       if (!coords && options.repo) {
-        error('No shared instance is configured — `--repo` reads from the shared instance. Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
+        error('No shared instance is configured — `--repo` reads from the shared instance. Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).');
         process.exit(1);
       }
       if (coords) {
@@ -2367,7 +2369,7 @@ program
       if (options.repo) {
         const router = await buildCliRepoRouter();
         if (!router) {
-          error('No shared instance is configured — --repo reads from the shared instance. Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
+          error('No shared instance is configured — --repo reads from the shared instance. Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).');
           process.exit(1);
         }
         handler.setRepoRouter(router);
@@ -2420,7 +2422,7 @@ async function openRemoteRepoGraph(
   if (!router) {
     throw new Error(
       'No shared instance is configured — `--repo` reads from the shared instance. ' +
-      'Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).',
+      'Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).',
     );
   }
   let res;
@@ -2463,7 +2465,7 @@ program
     try {
       const router = await buildCliRepoRouter();
       if (!router) {
-        error('No shared instance is configured on this machine — run `symbolspan setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
+        error('No shared instance is configured on this machine — run `symbolspan setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).');
         process.exit(1);
       }
       const repos = await router.listRepos();
@@ -2499,7 +2501,7 @@ program
   .action(async (texts: string[], options: { tests?: boolean; repo?: string }) => {
     const router = await buildCliRepoRouter();
     if (!router) {
-      error('No shared instance is configured on this machine — run `symbolspan setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
+      error('No shared instance is configured on this machine — run `symbolspan setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).');
       process.exit(1);
     }
     const { ToolHandler } = await import('../mcp/tools');
@@ -2721,7 +2723,7 @@ program
       if (options.repo) {
         const router = await buildCliRepoRouter();
         if (!router) {
-          error('No shared instance is configured — `--repo` reads from the shared instance. Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).');
+          error('No shared instance is configured — `--repo` reads from the shared instance. Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).');
           process.exit(1);
         }
         handler.setRepoRouter(router);

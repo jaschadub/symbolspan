@@ -21,7 +21,7 @@ If you haven't created an instance or indexed your first repo yet, complete the 
 ## Prerequisites
 
 - You completed the [quick start](README.md#get-started): the shared instance exists, and this machine is configured through `symbolspan setup`.
-- On YugabyteDB: this machine is set up as in the [YugabyteDB quick start](README.md#quick-start-with-yugabytedb), with a user that has `CREATEDB`. The two Google Cloud items below don't apply.
+- On YugabyteDB: this machine is set up as in the [YugabyteDB quick start](README.md#quick-start-with-yugabytedb), with a user that has `CREATEDB`. On PostgreSQL, the same with the [PostgreSQL quick start](README.md#quick-start-with-postgresql). The two Google Cloud items below don't apply.
 - You are signed in to Google Cloud: `gcloud auth application-default login`.
 - Your account has the `roles/spanner.databaseUser` role on the instance. Creating new databases also requires `roles/spanner.databaseAdmin`.
 
@@ -31,7 +31,7 @@ These terms appear throughout the command output:
 
 | Term | Meaning |
 |---|---|
-| Shared instance | The one Spanner instance, or YugabyteDB cluster, that serves your whole team. |
+| Shared instance | The one Spanner instance, YugabyteDB cluster or PostgreSQL server, that serves your whole team. |
 | Machine config | The connection settings that `symbolspan setup` or `symbolspan connect` saves on each machine. This is the only place cloud coordinates (project, instance, catalog database) live. Every command reads them from here, or from `SPANNERCG_*` environment variables in CI. |
 | Graph database | Each indexed repo gets one database on the instance. The name is `cg-` plus the repo ID: repo `acme/payments-service` gets database `cg-acme-payments-service`. |
 | Catalog | One small database on the instance that lists every indexed repo and where its graph database lives. `symbolspan status` and `symbolspan repos` read it. Some command output calls its records the registry. |
@@ -375,7 +375,7 @@ symbolspan unlock
 
 ### `No shared instance is configured on this machine`
 
-This machine never ran `symbolspan setup`. Run it once. If the machine is already configured, `setup` confirms the settings instead of asking again. In CI, set `SPANNERCG_SPANNER_INSTANCE` (and `SPANNERCG_SPANNER_PROJECT` for Cloud Spanner, or `SPANNERCG_SPANNER_BACKEND=omni` for local Spanner Omni) instead. For YugabyteDB, set `SPANNERCG_SPANNER_BACKEND=yugabyte`, `SPANNERCG_SPANNER_ENDPOINT` and `SPANNERCG_YUGABYTE_PASSWORD`.
+This machine never ran `symbolspan setup`. Run it once. If the machine is already configured, `setup` confirms the settings instead of asking again. In CI, set `SPANNERCG_SPANNER_INSTANCE` (and `SPANNERCG_SPANNER_PROJECT` for Cloud Spanner, or `SPANNERCG_SPANNER_BACKEND=omni` for local Spanner Omni) instead. For YugabyteDB, set `SPANNERCG_SPANNER_BACKEND=yugabyte`, `SPANNERCG_SPANNER_ENDPOINT` and `SPANNERCG_YUGABYTE_PASSWORD`; for PostgreSQL, `SPANNERCG_SPANNER_BACKEND=postgres`, `SPANNERCG_SPANNER_ENDPOINT` and `SPANNERCG_POSTGRES_PASSWORD`.
 
 ### `Could not reach the shared instance`
 
@@ -391,7 +391,7 @@ It was never indexed, or it was dropped. Change to its checkout and follow [Onbo
 
 | Option | Commands | Purpose |
 |---|---|---|
-| `--backend <cloud\|omni\|yugabyte>`, `--endpoint <host:port>`, `--project <id>`, `--instance <id>`, `--registry-db <name>`, `--provision` | `setup`, `connect` | Non-interactive setup and connection flags for Cloud Spanner, local Spanner Omni or [YugabyteDB](README.md#run-yugabytedb-for-your-team). |
+| `--backend <cloud\|omni\|yugabyte\|postgres>`, `--endpoint <host:port>`, `--project <id>`, `--instance <id>`, `--registry-db <name>`, `--provision` | `setup`, `connect` | Non-interactive setup and connection flags for Cloud Spanner, local Spanner Omni, [YugabyteDB](README.md#run-yugabytedb-for-your-team) or [PostgreSQL](README.md#quick-start-with-postgresql). |
 | `--yes` | `census`, `drop-repo` | Accept the recommended answer without prompts, for CI. |
 | `--scip PATH` | `index`, `sync` | Apply a CI-built SCIP artifact. Repeat once per compiler toolchain, or pass a directory that holds all the artifacts. |
 | `--verbose` | `index`, `sync` | Per-stage timing breakdown, for diagnosing a slow run. |
@@ -400,7 +400,7 @@ It was never indexed, or it was dropped. Change to its checkout and follow [Onbo
 | `--json` | `status`, `repos` | Machine-readable output. |
 | `--repo NAME` | `status` | One repo's details, no checkout needed. |
 | `--port N`, `--html [FILE]` | `status` | Dashboard port; one-time HTML snapshot. |
-| `SPANNERCG_SPANNER_BACKEND`, `SPANNERCG_SPANNER_ENDPOINT`, `SPANNERCG_SPANNER_PROJECT`, `SPANNERCG_SPANNER_INSTANCE` | environment | Layer 1 connection profile for CI or scripts (`cloud`, `omni` or `yugabyte`; setting any Layer 1 variable overrides `~/.config/spannercg/config.json` completely). |
+| `SPANNERCG_SPANNER_BACKEND`, `SPANNERCG_SPANNER_ENDPOINT`, `SPANNERCG_SPANNER_PROJECT`, `SPANNERCG_SPANNER_INSTANCE` | environment | Layer 1 connection profile for CI or scripts (`cloud`, `omni`, `yugabyte` or `postgres`; setting any Layer 1 variable overrides `~/.config/spannercg/config.json` completely). |
 | `SPANNERCG_SPANNER_DATABASE`, `SPANNERCG_REGISTRY_DATABASE`, `SPANNERCG_REGISTRY_REPO_ID` | environment | Layer 2 per-run target selectors (graph database, catalog database, and repo ID), applied atop either the env profile or `~/.config/spannercg/config.json`. |
 
 ## What's next

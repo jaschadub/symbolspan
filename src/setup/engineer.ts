@@ -28,7 +28,8 @@
 
 import type { GlobalSpannerConfig } from './global-config';
 import { REGISTRY_DEFAULT_DATABASE, type RegistryConfig, type RegistryRepoRow } from '../registry/registry-store';
-import { formatSpannerBackendLabel, isEndpointConfig, isOmniConfig, isYugabyteConfig } from '../db/connection-profile';
+import { formatSpannerBackendLabel, isEndpointConfig, isOmniConfig } from '../db/connection-profile';
+import { ysqlFlavor } from '../db/yugabyte/flavor';
 
 export const ENGINEER_CANCEL = Symbol('engineer-setup-cancel');
 
@@ -156,7 +157,7 @@ export async function runEngineerSetup(deps: EngineerSetupDeps): Promise<Enginee
   // 1 · Idempotence / backend-switch gate.
   const existing = deps.readConfig();
   if (isEndpointConfig(existing)) {
-    const current = isYugabyteConfig(existing) ? 'YugabyteDB' : 'local Spanner Omni';
+    const current = ysqlFlavor(existing.backend)?.name ?? 'local Spanner Omni';
     if (deps.nonInteractive) {
       prompt.info(
         `Switching machine configuration from ${current} (${formatSpannerBackendLabel(existing)}) to Google Cloud Spanner.`

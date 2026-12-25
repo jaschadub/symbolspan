@@ -5,12 +5,12 @@
  */
 
 /**
- * YugabyteDB (YSQL) endpoint parsing.
+ * YugabyteDB and PostgreSQL endpoint parsing.
  *
  * An endpoint is a `postgresql://` URL, or a bare `host[:port]`, and may list
- * several nodes of one cluster separated by commas, as in libpq. It is echoed
+ * several nodes of one YugabyteDB cluster separated by commas, as in libpq. It is echoed
  * in status output, error messages and the machine config file, so it may
- * never carry a password: that comes from SPANNERCG_YUGABYTE_PASSWORD,
+ * never carry a password: that comes from SPANNERCG_{YUGABYTE,POSTGRES}_PASSWORD,
  * PGPASSWORD or ~/.pgpass at connect time.
  *
  * TLS defaults to off for loopback and `verify-full` for every other host; an
@@ -18,12 +18,10 @@
  */
 
 import { SpannerConfigError } from '../connection-profile';
+import { YUGABYTE, type YsqlFlavor } from './flavor';
 
-export const DEFAULT_YUGABYTE_PORT = 5433;
-export const DEFAULT_YUGABYTE_USER = 'yugabyte';
-/** Database used for CREATE/DROP DATABASE and existence checks. */
-export const DEFAULT_YUGABYTE_ADMIN_DATABASE = 'yugabyte';
-export const DEFAULT_YUGABYTE_ENDPOINT = `localhost:${DEFAULT_YUGABYTE_PORT}`;
+export const defaultEndpoint = (flavor: YsqlFlavor): string => `localhost:${flavor.defaultPort}`;
+export const DEFAULT_YUGABYTE_ENDPOINT = defaultEndpoint(YUGABYTE);
 
 const SSL_MODES = ['disable', 'require', 'verify-ca', 'verify-full'] as const;
 export type YugabyteSslMode = (typeof SSL_MODES)[number];
@@ -51,43 +49,43 @@ function isLoopback(host: string): boolean {
   return host === 'localhost' || host === '::1' || /^127(\.\d{1,3}){3}$/.test(host);
 }
 
-function decode(part: string, label: string): string {
+function decode(part: string, label: string, flavor: YsqlFlavor): string {
   try {
     return decodeURIComponent(part);
   } catch {
-    throw new SpannerConfigError(`Invalid YugabyteDB endpoint: malformed percent-encoding in the ${label}.`);
+    throw new SpannerConfigError(`Invalid ${flavor.name} endpoint: malformed percent-encoding in the ${label}.`);
   }
 }
 
-function parseHost(raw: string): YugabyteHost {
+function parseHost(raw: string, flavor: YsqlFlavor): YugabyteHost {
   let url: URL;
   try {
     url = new URL(`postgresql://${raw}`);
   } catch {
-    throw new SpannerConfigError('Invalid YugabyteDB endpoint: expected host:port in the list of nodes.');
+    throw new SpannerConfigError(`Invalid ${flavor.name} endpoint: expected host:port in the list of nodes.`);
   }
   const host = url.hostname.replace(/^\[|\]$/g, '').toLowerCase();
   if (!host || host.includes('%')) {
-    throw new SpannerConfigError('Invalid YugabyteDB endpoint: empty or malformed hostname.');
+    throw new SpannerConfigError(`Invalid ${flavor.name} endpoint: empty or malformed hostname.`);
   }
-  const port = url.port ? Number(url.port) : DEFAULT_YUGABYTE_PORT;
-  if (port < 1) throw new SpannerConfigError('Invalid YugabyteDB endpoint: port must be between 1 and 65535.');
+  const port = url.port ? Number(url.port) : flavor.defaultPort;
+  if (port < 1) throw new SpannerConfigError(`Invalid ${flavor.name} endpoint: port must be between 1 and 65535.`);
   return { host, port };
 }
 
 const formatHost = ({ host, port }: YugabyteHost): string => `${host.includes(':') ? `[${host}]` : host}:${port}`;
 
-export function parseYugabyteEndpoint(raw: string): ParsedYugabyteEndpoint {
+export function parseYugabyteEndpoint(raw: string, flavor: YsqlFlavor = YUGABYTE): ParsedYugabyteEndpoint {
   const input = typeof raw === 'string' ? raw.trim() : '';
   if (!input) {
     throw new SpannerConfigError(
-      'YugabyteDB endpoint cannot be empty (expected host:port or postgresql://user@host:5433).'
+      `${flavor.name} endpoint cannot be empty (expected host:port or postgresql://user@host:${flavor.defaultPort}).`
     );
   }
   const scheme = /^([a-z][a-z0-9+.-]*):\/\//i.exec(input)?.[1]?.toLowerCase();
   if (scheme && scheme !== 'postgresql' && scheme !== 'postgres') {
     throw new SpannerConfigError(
-      `Invalid YugabyteDB endpoint: unsupported URL scheme "${scheme}://" (use postgresql://user@host:5433).`
+      `Invalid ${flavor.name} endpoint: unsupported URL scheme "${scheme}://" (use postgresql://user@host:${flavor.defaultPort}).`
     );
   }
   // URL knows one host only, so the list of nodes is taken out first.
@@ -101,22 +99,28 @@ export function parseYugabyteEndpoint(raw: string): ParsedYugabyteEndpoint {
   } catch {
     // Deliberately does not echo the input: it may contain a password.
     throw new SpannerConfigError(
-      'Invalid YugabyteDB endpoint: expected host:port or postgresql://user@host:5433.'
+      `Invalid ${flavor.name} endpoint: expected host:port or postgresql://user@host:${flavor.defaultPort}.`
     );
   }
   if (url.password || url.searchParams.has('password')) {
     throw new SpannerConfigError(
-      'The YugabyteDB endpoint must not contain a password, because it is saved to disk and shown in status output. ' +
-      'Remove it and set SPANNERCG_YUGABYTE_PASSWORD (or PGPASSWORD, or use ~/.pgpass).'
+      `The ${flavor.name} endpoint must not contain a password, because it is saved to disk and shown in status output. ` +
+      `Remove it and set ${flavor.passwordVariable} (or PGPASSWORD, or use ~/.pgpass).`
     );
   }
 
-  const hosts = nodes.map((n) => parseHost(n.trim()));
+  const hosts = nodes.map((n) => parseHost(n.trim(), flavor));
+  if (hosts.length > 1 && !flavor.multiNode) {
+    throw new SpannerConfigError(
+      `Invalid ${flavor.name} endpoint: only one host is supported, because standbys refuse writes. ` +
+      'Use the address that follows the primary server.'
+    );
+  }
 
   for (const key of url.searchParams.keys()) {
     if (key !== 'sslmode' && key !== 'sslrootcert') {
       throw new SpannerConfigError(
-        `Invalid YugabyteDB endpoint: unsupported parameter "${key}" (supported: sslmode, sslrootcert).`
+        `Invalid ${flavor.name} endpoint: unsupported parameter "${key}" (supported: sslmode, sslrootcert).`
       );
     }
   }
@@ -124,12 +128,12 @@ export function parseYugabyteEndpoint(raw: string): ParsedYugabyteEndpoint {
   const sslMode = (url.searchParams.get('sslmode') ?? defaultMode) as YugabyteSslMode;
   if (!SSL_MODES.includes(sslMode)) {
     throw new SpannerConfigError(
-      `Invalid YugabyteDB endpoint: sslmode="${sslMode}" (expected ${SSL_MODES.join(', ')}).`
+      `Invalid ${flavor.name} endpoint: sslmode="${sslMode}" (expected ${SSL_MODES.join(', ')}).`
     );
   }
   const sslRootCert = url.searchParams.get('sslrootcert') || undefined;
-  const user = decode(url.username, 'user name') || DEFAULT_YUGABYTE_USER;
-  const adminDatabase = decode(url.pathname.replace(/^\//, ''), 'database name') || DEFAULT_YUGABYTE_ADMIN_DATABASE;
+  const user = decode(url.username, 'user name', flavor) || flavor.defaultUser;
+  const adminDatabase = decode(url.pathname.replace(/^\//, ''), 'database name', flavor) || flavor.defaultAdminDatabase;
 
   const address = hosts.map(formatHost).join(',');
   const query = new URLSearchParams({ sslmode: sslMode, ...(sslRootCert ? { sslrootcert: sslRootCert } : {}) });

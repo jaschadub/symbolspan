@@ -5,18 +5,21 @@
  */
 
 /**
- * Integration tests against a live YugabyteDB:
+ * Integration tests against a live YugabyteDB or PostgreSQL:
  *
  *   npm run build
  *   SPANNERCG_YUGABYTE_ENDPOINT=localhost:5433 npx vitest run -c vitest.yugabyte.config.ts
+ *   SPANNERCG_POSTGRES_ENDPOINT=localhost:5432 npx vitest run -c vitest.yugabyte.config.ts
  *
  * Runs __tests__/yugabyte/ plus the upstream Spanner Omni suites, retargeted
- * as they load: they get the YugabyteDB test environment, and the quoted
- * backend name 'omni' becomes 'yugabyte'. The files themselves stay identical
+ * as they load: they get the test environment in __tests__/helpers/yugabyte-test-env.ts,
+ * and the quoted backend name 'omni' becomes 'yugabyte' or 'postgres'. The files themselves stay identical
  * to upstream, so new upstream coverage applies here on the next merge.
  */
 
 import { configDefaults, defineConfig } from 'vitest/config';
+
+const backend = process.env.SPANNERCG_POSTGRES_ENDPOINT?.trim() ? 'postgres' : 'yugabyte';
 
 export default defineConfig({
   plugins: [
@@ -27,7 +30,9 @@ export default defineConfig({
         if (!/-omni\.test\.ts$/.test(id)) return null;
         return code
           .replaceAll('./helpers/omni-test-env', './helpers/yugabyte-test-env')
-          .replaceAll("'omni'", "'yugabyte'")
+          .replaceAll("'omni'", `'${backend}'`)
+          // The scheme alone does not say which backend a postgresql:// URL is for.
+          .replaceAll("'default', OMNI_ENDPOINT)", `'default', OMNI_ENDPOINT, '${backend}')`)
           // Taken apart and rebuilt as host:port, which a postgresql:// URL is not.
           .replaceAll('`${host}:${port ?? 15000}`', 'OMNI_ENDPOINT');
       },

@@ -20,6 +20,7 @@
 import * as path from 'path';
 import { Gcloud, isEnterpriseEdition, type GcpProject, type SpannerInstanceRow } from './gcloud';
 import { formatSpannerBackendLabel, isEndpointConfig } from '../db/connection-profile';
+import { ysqlFlavor } from '../db/yugabyte/flavor';
 import { REGISTRY_DEFAULT_DATABASE, type RegistryConfig } from '../registry/registry-store';
 import type { GlobalSpannerConfig } from './global-config';
 import { CANCEL, type Prompter, type SelectOption } from './prompter';
@@ -66,7 +67,7 @@ export async function runSetup(deps: SetupDeps): Promise<SetupResult> {
   prompt.intro('symbolspan setup');
 
   if (isEndpointConfig(prior)) {
-    const current = prior.backend === 'yugabyte' ? 'YugabyteDB' : 'local Spanner Omni';
+    const current = ysqlFlavor(prior.backend)?.name ?? 'local Spanner Omni';
     if (deps.nonInteractive) {
       prompt.info(
         `Switching machine configuration from ${current} (${formatSpannerBackendLabel(prior)}) to Google Cloud Spanner.`

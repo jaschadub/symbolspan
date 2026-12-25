@@ -46,6 +46,7 @@ import {
   type SpannerConnectionProfile,
 } from './connection-profile';
 import { createYugabyteClient, yugabyteModule } from './yugabyte/client';
+import { ysqlFlavor, type YsqlBackend } from './yugabyte/flavor';
 
 export const PACKAGE_VERSION = CodeGraphPackageVersion;
 export const SPANNERCG_USER_AGENT = `spannercg/${PACKAGE_VERSION}`;
@@ -172,7 +173,7 @@ export function isFakeSpannerModuleInjected(): boolean {
 
 export function loadSpannerModule(profile?: SpannerConnectionProfile): SpannerModule {
   if (injectedSpannerModule) return injectedSpannerModule;
-  if (profile?.backend === 'yugabyte') return yugabyteModule;
+  if (ysqlFlavor(profile?.backend)) return yugabyteModule;
   /* v8 ignore start */
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -638,8 +639,8 @@ export function createSpannerClient(
 ): SpannerClient {
   const env = opts?.env ?? process.env;
   const profile = toConnectionProfile(profileInput);
-  if (profile.backend === 'yugabyte') {
-    const client = createYugabyteClient(profile.endpoint);
+  if (profile.backend === 'yugabyte' || profile.backend === 'postgres') {
+    const client = createYugabyteClient(profile.endpoint, profile.backend);
     (client as { profile?: SpannerConnectionProfile }).profile = profile;
     return client;
   }
@@ -695,11 +696,13 @@ export function createSpannerClient(
 export function loadSpannerClient(
   mod: SpannerModule,
   gcpProjectId?: string,
-  endpoint?: string
+  endpoint?: string,
+  /** For a `postgresql://` endpoint, whose scheme does not say which one it is. */
+  ysql: YsqlBackend = 'yugabyte'
 ): SpannerClient {
   const profile = toConnectionProfile(
     endpoint
-      ? { backend: /^postgres(ql)?:\/\//i.test(endpoint) ? 'yugabyte' : 'omni', endpoint }
+      ? { backend: /^postgres(ql)?:\/\//i.test(endpoint) ? ysql : 'omni', endpoint }
       : { backend: 'cloud', instance: 'default', project: gcpProjectId }
   );
   return createSpannerClient(profile, { mod });

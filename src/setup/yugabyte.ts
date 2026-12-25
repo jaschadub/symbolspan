@@ -5,8 +5,8 @@
  */
 
 /**
- * `spannercg setup --backend yugabyte`: point this machine at a YugabyteDB
- * cluster. Validates the endpoint, creates the catalog database if it is
+ * `symbolspan setup --backend yugabyte|postgres`: point this machine at a
+ * YugabyteDB cluster or a PostgreSQL server. Validates the endpoint, creates the catalog database if it is
  * missing (which also proves the credentials work), and only then saves the
  * connection. No Google Cloud calls. A password is never prompted for or saved.
  */
@@ -16,13 +16,16 @@ import {
   toConnectionProfile,
   type SpannerConnectionProfile,
 } from '../db/connection-profile';
-import { DEFAULT_YUGABYTE_ENDPOINT } from '../db/yugabyte/endpoint';
+import { defaultEndpoint } from '../db/yugabyte/endpoint';
+import { ysqlFlavor, type YsqlBackend } from '../db/yugabyte/flavor';
 import { classifyYugabyteError } from '../db/yugabyte/guidance';
 import { REGISTRY_DEFAULT_DATABASE, RegistryStore, type RegistryConfig } from '../registry/registry-store';
 import type { GlobalSpannerConfig } from './global-config';
 import type { OmniPrompter } from './omni';
 
 export interface YugabyteSetupDeps {
+  /** Default 'yugabyte'. */
+  backend?: YsqlBackend;
   prompt: OmniPrompter;
   readConfig(): GlobalSpannerConfig;
   writeProfile(profile: SpannerConnectionProfile, opts?: { registryDatabase?: string }): string;
@@ -48,25 +51,27 @@ async function defaultBootstrap(coords: RegistryConfig): Promise<{ repoCount: nu
 }
 
 export async function runYugabyteSetup(deps: YugabyteSetupDeps): Promise<YugabyteSetupResult> {
-  const { prompt } = deps;
-  prompt.intro('Connect this machine to YugabyteDB');
+  const { prompt, backend = 'yugabyte' } = deps;
+  const flavor = ysqlFlavor(backend)!;
+  const fallbackEndpoint = defaultEndpoint(flavor);
+  prompt.intro(`Connect this machine to ${flavor.name}`);
 
   const existing = deps.readConfig();
-  const savedEndpoint = existing.backend === 'yugabyte' ? existing.endpoint : undefined;
-  let endpoint = deps.endpoint?.trim() || savedEndpoint || DEFAULT_YUGABYTE_ENDPOINT;
+  const savedEndpoint = existing.backend === backend ? existing.endpoint : undefined;
+  let endpoint = deps.endpoint?.trim() || savedEndpoint || fallbackEndpoint;
   let registryDatabase = deps.registryDatabase?.trim() || existing.registryDatabase || REGISTRY_DEFAULT_DATABASE;
 
-  if (existing.backend && existing.backend !== 'yugabyte') {
+  if (existing.backend && existing.backend !== backend) {
     prompt.info(`This machine is currently configured for ${formatSpannerBackendLabel(existing)}; setup will replace that.`);
   }
   if (!deps.nonInteractive) {
     const typed = await prompt.text({
-      message: 'YugabyteDB endpoint (host:port or postgresql://user@host:5433, without a password)',
+      message: `${flavor.name} endpoint (host:port or postgresql://user@host:${flavor.defaultPort}, without a password)`,
       initialValue: endpoint,
-      placeholder: DEFAULT_YUGABYTE_ENDPOINT,
+      placeholder: fallbackEndpoint,
     });
     if (typeof typed === 'symbol') return { status: 'cancelled' };
-    endpoint = typed.trim() || DEFAULT_YUGABYTE_ENDPOINT;
+    endpoint = typed.trim() || fallbackEndpoint;
     const typedDb = await prompt.text({ message: 'Catalog database name', initialValue: registryDatabase });
     if (typeof typedDb === 'symbol') return { status: 'cancelled' };
     registryDatabase = typedDb.trim() || REGISTRY_DEFAULT_DATABASE;
@@ -74,7 +79,7 @@ export async function runYugabyteSetup(deps: YugabyteSetupDeps): Promise<Yugabyt
 
   let profile: SpannerConnectionProfile;
   try {
-    profile = toConnectionProfile({ backend: 'yugabyte', endpoint });
+    profile = toConnectionProfile({ backend, endpoint });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     prompt.error(message);

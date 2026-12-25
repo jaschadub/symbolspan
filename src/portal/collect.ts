@@ -39,6 +39,7 @@ import {
   toConnectionProfile,
   type SpannerBackendKind,
 } from '../db/connection-profile';
+import { ysqlFlavor } from '../db/yugabyte/flavor';
 import {
   ageLabel,
   deriveStatus,
@@ -320,7 +321,7 @@ export async function buildPortalData(src: PortalSources): Promise<PortalData> {
 
 function editionLabel(cfg: SpannerCoordsLike): string | null {
   if (cfg.backend === 'omni') return 'OMNI';
-  return cfg.backend === 'yugabyte' ? 'YUGABYTEDB' : null;
+  return ysqlFlavor(cfg.backend)?.name.toUpperCase() ?? null;
 }
 
 /** Graph samples by graph database, with the `updated_at` they were read at.
@@ -396,11 +397,11 @@ async function sampleGraphDb(
       ...fromConnectionProfile(toConnectionProfile(reg)),
       database: repo.graph_database,
     });
-    // On YugabyteDB each of these at once would open its own connection, and
+    // On YugabyteDB and PostgreSQL each of these at once would open its own connection, and
     // the first connections to a database cost more than the queries do.
     let previous: Promise<unknown> = Promise.resolve();
     const read = <T>(query: () => Promise<T>): Promise<T> => {
-      if (reg.backend !== 'yugabyte') return query();
+      if (!ysqlFlavor(reg.backend)) return query();
       const result = previous.then(query);
       previous = result.catch(() => undefined);
       return result;

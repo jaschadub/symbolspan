@@ -1327,7 +1327,7 @@ export class ToolHandler {
       throw new RepoGuidanceError(
         `Cross-repo queries aren't available here — this spannercg server isn't bound to a shared ` +
         `instance. Query the local project (omit \`repo\`), or point the server at an instance ` +
-        `(run \`symbolspan setup\` or \`symbolspan connect\` on this machine, or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte).`
+        `(run \`symbolspan setup\` or \`symbolspan connect\` on this machine, or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).`
       );
     }
     let res;

@@ -2,7 +2,7 @@
 name: symbolspan-setup
 description: >-
   Walk the user through one-time Symbolspan setup for this machine: check
-  Node.js, connect to the team's code graph on Google Spanner or YugabyteDB,
+  Node.js, connect to the team's code graph on YugabyteDB, Google Spanner or PostgreSQL,
   and verify the live connection via `spannercg_list_repos`. Use whenever a
   spannercg tool reports the machine is not configured or connected, or when
   the user asks to set up, connect, or reconfigure Symbolspan.
@@ -27,7 +27,7 @@ Symbolspan requires Node.js `>= 22.16.0` (or `>= 24.0.0`). If the version is old
 
 Ask the user which database holds their team's code graph (unless they already told you):
 - **Shared Google Cloud Spanner instance** — go to Step 3A.
-- **YugabyteDB cluster** (no Google Cloud project needed) — go to Step 3B.
+- **YugabyteDB cluster or PostgreSQL server** (no Google Cloud project needed) — go to Step 3B.
 - **Local Spanner Omni container** on this machine (no Google Cloud project needed) — go to Step 3C.
 
 ## Step 3A — Connect to a shared Google Cloud Spanner instance
@@ -72,11 +72,13 @@ Ask the user which database holds their team's code graph (unless they already t
    - **Sandboxed agents (such as Codex):** if the sandbox blocks writing to `~/.config/spannercg/config.json`, give the user the exact command above to run once in their own terminal.
    - **Permission errors:** if `connect` reports `PERMISSION_DENIED`, tell the user to request `roles/spanner.databaseReader` on the Spanner instance from their platform team.
 
-## Step 3B — Connect to a YugabyteDB cluster
+## Step 3B — Connect to a YugabyteDB cluster or PostgreSQL server
 
-1. **Ask for the endpoint:** `host:5433`, or `postgresql://USER@host1:5433,host2:5433` for several nodes. Do not guess it. Without one, setup uses `localhost:5433` and the user `yugabyte`.
+The steps show YugabyteDB. For PostgreSQL, use `--backend postgres`, port `5432` and `SPANNERCG_POSTGRES_PASSWORD` instead, and give one host only.
 
-2. **Password:** never put it in the endpoint, and never ask the user to paste it into the chat. If the cluster needs one, ask the user to add a line `HOST:5433:*:USER:PASSWORD` for each node to `~/.pgpass` themselves, then run `chmod 600 ~/.pgpass`. The `SPANNERCG_YUGABYTE_PASSWORD` environment variable also works, but only if the agent itself was started with it set.
+1. **Ask for the endpoint:** `host:5433`, or `postgresql://USER@host1:5433,host2:5433` for several nodes. Do not guess it. Without one, setup uses `localhost:5433` and the user `yugabyte` (PostgreSQL: `localhost:5432` and `postgres`).
+
+2. **Password:** never put it in the endpoint, and never ask the user to paste it into the chat. If the server needs one, ask the user to add a line `HOST:5433:*:USER:PASSWORD` for each node to `~/.pgpass` themselves, then run `chmod 600 ~/.pgpass`. The `SPANNERCG_YUGABYTE_PASSWORD` environment variable also works, but only if the agent itself was started with it set.
 
 3. **Save and verify the connection:**
 

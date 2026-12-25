@@ -4,8 +4,9 @@
  * https://opensource.org/licenses/MIT.
  */
 
-/** The YugabyteDB driver and native queries against a live cluster. */
+/** The YugabyteDB and PostgreSQL driver and native queries against a live server. */
 
+import { randomBytes } from 'crypto';
 import type * as net from 'net';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { createSpannerClient, type SpannerDatabase } from '../../src/db/spanner-client';
@@ -16,6 +17,8 @@ import { PRIMARY_KEYS, YugabyteMutationGroup } from '../../src/db/yugabyte/mutat
 import { RegistryStore } from '../../src/registry/registry-store';
 import type { Edge, Node } from '../../src/types';
 import {
+  BACKEND,
+  FLAVOR,
   describeOmni as describeYugabyte,
   omniGraphConfig,
   omniProfile,
@@ -44,7 +47,7 @@ function makeEdges(): Edge[] {
   }) as Edge);
 }
 
-describeYugabyte('YugabyteDB driver', () => {
+describeYugabyte(`${FLAVOR.name} driver`, () => {
   const edges = makeEdges();
   let store: SpannerStore;
   let db: SpannerDatabase;
@@ -150,14 +153,50 @@ describeYugabyte('YugabyteDB driver', () => {
     expect(await names('router', { kinds: ['class'] })).toEqual([]);
     const multi = await store.searchNodesMulti(['router', 'getUserById']);
     expect(multi.get('getUserById')![0]!.node.name).toBe('getUserById');
-    const [plan] = await db.run({ sql: "EXPLAIN SELECT id FROM nodes WHERE search_tsv @@ 'router'::tsquery" });
+    const plan = await db.runTransactionAsync(async (txn) => {
+      // PostgreSQL would rather read a table this small from end to end.
+      await txn.run({ sql: 'SET LOCAL enable_seqscan = off' });
+      return txn.run({ sql: "EXPLAIN SELECT id FROM nodes WHERE search_tsv @@ 'router'::tsquery" });
+    });
     expect(JSON.stringify(plan)).toContain('nodes_search');
   });
 
-  it('caps the bytes nodes send each other per batch of rows', async () => {
-    const [rows] = await db.run({ sql: "SELECT current_setting('yb_fetch_size_limit') AS size" });
-    expect(rows[0]!.size).toBe('4MB');
-  });
+  // Not runIf: the CI gate counts a skipped test as a failure.
+  if (BACKEND === 'yugabyte') {
+    it('caps the bytes nodes send each other per batch of rows', async () => {
+      const [rows] = await db.run({ sql: "SELECT current_setting('yb_fetch_size_limit') AS size" });
+      expect(rows[0]!.size).toBe('4MB');
+    });
+  } else {
+    it('indexes the longest names, which a PostgreSQL B-tree would refuse', async () => {
+      // Random, because PostgreSQL compresses index entries before checking their size.
+      const long = (bytes: number): string => randomBytes(bytes / 2).toString('hex');
+      const node = makeNode(900, { name: long(4000), qualifiedName: long(8000), filePath: 'long.ts' });
+      await store.storeFileBundles([{
+        nodes: [node], edges: [], refs: [],
+        file: { path: 'long.ts', contentHash: 'h', language: 'typescript', size: 1, modifiedAt: 1, indexedAt: 1, nodeCount: 1 },
+      }]);
+      expect((await store.getNodesByQualifiedNameExact(node.qualifiedName.slice(0, 4000))).map((n) => n.id)).toEqual([node.id]);
+
+      await registry.ensureRepo('long', { graphDatabase: 'g' });
+      const symbol = {
+        repo_id: 'long', file_path: 'f.ts', symbol_hash: Buffer.alloc(32, 7), symbol_norm: long(40_000), node_id: node.id,
+      };
+      const reg = database(REGISTRY);
+      await reg.table('symbol_defs').insert({ ...symbol, symbol_full: 's' });
+      await reg.table('symbol_refs').insert({ ...symbol, edge_kind: 'calls', occ_count: 1 });
+      await reg.close();
+    });
+
+    it('sorts by byte and lower-cases other alphabets, whatever the server defaults to', async () => {
+      const [rows] = await db.run({
+        // UNNEST is taken by the GoogleSQL translation.
+        sql: `SELECT string_agg(s, '' ORDER BY s) AS sorted, lower('ÄΩ') AS lowered
+              FROM regexp_split_to_table('a B _ é', ' ') AS s`,
+      });
+      expect(rows[0]).toEqual({ sorted: 'B_aé', lowered: 'äω' });
+    });
+  }
 
   it('isolates a bad row in a batch: the rest commit and it is named', async () => {
     const groups = Array.from({ length: 300 }, (_, i) => {
@@ -258,12 +297,13 @@ describeYugabyte('YugabyteDB driver', () => {
       { timeout: 20_000, interval: 250 },
     );
     const role = `cg_it_slots_${suffix.replace('-', '_')}`;
-    const { hosts: [host], sslMode } = parseYugabyteEndpoint(omniProfile().endpoint);
+    const { hosts: [host], sslMode } = parseYugabyteEndpoint(omniProfile().endpoint, FLAVOR);
     const connect = (): SpannerDatabase =>
-      createSpannerClient(omniProfile(`postgresql://${role}@${host!.host}:${host!.port}/yugabyte?sslmode=${sslMode}`))
+      createSpannerClient(omniProfile(`postgresql://${role}@${host!.host}:${host!.port}/${FLAVOR.defaultAdminDatabase}?sslmode=${sslMode}`))
         .instance('default').database(GRAPH);
     const [holder, waiter] = [connect(), connect()];
-    await ddl(`CREATE ROLE ${role} LOGIN CONNECTION LIMIT 1`);
+    const password = process.env[FLAVOR.passwordVariable] || process.env.PGPASSWORD;
+    await ddl(`CREATE ROLE ${role} LOGIN CONNECTION LIMIT 1${password ? ` PASSWORD '${password}'` : ''}`);
     try {
       let release!: () => void;
       const held = new Promise<void>((r) => { release = r; });
@@ -294,11 +334,11 @@ describeYugabyte('YugabyteDB driver', () => {
     const half = database(name);
     try {
       // What a crash part-way through create() leaves: some tables, no marker.
-      const ddl = getYugabyteGraphDDL();
-      const admin = createSpannerClient(omniProfile()).instance('default').database('yugabyte') as unknown as {
+      const ddl = getYugabyteGraphDDL(BACKEND);
+      const admin = createSpannerClient(omniProfile()).instance('default').database(FLAVOR.defaultAdminDatabase) as unknown as {
         updateSchema(s: string[]): Promise<unknown>; close(): Promise<void>;
       };
-      await admin.updateSchema([`CREATE DATABASE "${name}" WITH COLOCATION = true`]);
+      await admin.updateSchema([`CREATE DATABASE "${name}"${BACKEND === 'yugabyte' ? ' WITH COLOCATION = true' : ''}`]);
       await admin.close();
       await (half as unknown as { updateSchema(s: string[]): Promise<unknown> }).updateSchema(ddl.slice(0, 3));
       const racers = [database(name), database(name), database(name)];
