@@ -370,7 +370,10 @@ export async function pushGraphToSpanner(opts: {
   //    Shard workers > 0 skip both — the dirty-set is only clear once ALL
   //    shards land, and the stamp values are identical across workers.
   if (isSingleton) {
-    try { queries.setMetadata('push_dirty_files', '[]'); } catch { /* advisory */ }
+    try {
+      queries.setMetadata('push_dirty_files', '[]');
+      queries.setMetadata('push_dirty_deleted', '[]');
+    } catch { /* advisory */ }
     await stampMetadata(store, queries, projectRoot, [...allChanged, ...removed], { storeSource });
   }
 

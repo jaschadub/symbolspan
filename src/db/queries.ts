@@ -2869,6 +2869,54 @@ export class QueryBuilder {
   }
 
   /**
+   * Record that sync dropped these edges and put their references back in the
+   * retry queue, because the target was deleted or renamed. The owning files
+   * did not change, so their fingerprints cannot flag them: without this, the
+   * remote never learns about the queued references, and the links stay lost
+   * when the target comes back.
+   */
+  markDroppedEdgeOwnersForPush(edges: ReadonlyArray<Edge & { sourceFilePath: string }>): void {
+    if (edges.length === 0) return;
+    try {
+      const files = new Set(JSON.parse(this.getMetadata('push_dirty_files') ?? '[]') as string[]);
+      const deleted = JSON.parse(this.getMetadata('push_dirty_deleted') ?? '[]') as unknown[];
+      for (const e of edges) {
+        files.add(e.sourceFilePath);
+        deleted.push({
+          source: e.source, target: e.target, kind: e.kind,
+          line: e.line ?? null, col: e.column ?? null, sourceFile: e.sourceFilePath,
+        });
+      }
+      this.setMetadata('push_dirty_files', JSON.stringify([...files].sort()));
+      this.setMetadata('push_dirty_deleted', JSON.stringify(deleted));
+    } catch { /* the dirty set only helps the push; never fail sync */ }
+  }
+
+  /** Take files that changed, or are no longer indexed, out of the push dirty set. */
+  prunePushDirtyFiles(changedFiles: readonly string[]): void {
+    try {
+      const files = JSON.parse(this.getMetadata('push_dirty_files') ?? '[]') as string[];
+      if (files.length === 0) return;
+      const changed = new Set(changedFiles);
+      const kept = files.filter((f) => !changed.has(f) && this.getFileByPath(f) !== null);
+      if (kept.length !== files.length) this.setMetadata('push_dirty_files', JSON.stringify(kept));
+    } catch { /* an over-marked dirty set only costs push work */ }
+  }
+
+  /** Is this reference here already, either still queued or resolved to an edge? */
+  holdsReference(source: string, refName: string, line: number, col: number): boolean {
+    const queued = this.db
+      .prepare('SELECT 1 FROM unresolved_refs WHERE from_node_id = ? AND reference_name = ? AND line = ? AND col = ? LIMIT 1')
+      .get(source, refName, line, col);
+    if (queued) return true;
+    // An edge carries the reference it came from in its metadata.
+    const edges = this.db
+      .prepare('SELECT metadata FROM edges WHERE source = ? AND COALESCE(line, 0) = ? AND COALESCE(col, 0) = ?')
+      .all(source, line, col) as Array<{ metadata: string | null }>;
+    return edges.some((e) => safeJsonParse<{ refName?: string }>(e.metadata ?? '{}', {}).refName === refName);
+  }
+
+  /**
    * Return the subset of `filePaths` whose indexed `files` row does not
    * currently carry a non-empty `scip_doc_hash` stamp. Scoped in SQL via
    * `json_each` against the `files(path)` primary key so `applyScipOverlay`

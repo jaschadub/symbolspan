@@ -1040,6 +1040,10 @@ export class CodeGraph {
           this.dropScipCorpusMemo();
         }
 
+        // Changed files are pushed anyway and removed files must stay removed,
+        // so neither belongs in the dirty set of unchanged files.
+        this.queries.prunePushDirtyFiles(result.changedFilePaths ?? []);
+
         // Fold the store phase's WAL BEFORE the post-store reads below
         // (resolution reads on the main thread) — same rationale as
         // indexAll's fold between store and resolution.

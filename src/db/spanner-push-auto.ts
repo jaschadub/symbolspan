@@ -228,7 +228,10 @@ export async function pushGraphToSpannerAuto(opts: {
       edgesRestored = await restoreIncomingEdges(rawQ, store, changedNodeIds, changedSet);
     }
 
-    try { queries.setMetadata('push_dirty_files', '[]'); } catch { /* advisory */ }
+    try {
+      queries.setMetadata('push_dirty_files', '[]');
+      queries.setMetadata('push_dirty_deleted', '[]');
+    } catch { /* advisory */ }
     await stampMetadata(store, queries, projectRoot, undefined, { storeSource });
 
     return {

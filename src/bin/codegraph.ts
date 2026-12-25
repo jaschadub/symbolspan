@@ -1730,12 +1730,12 @@ program
           if (!options.quiet) {
             info(`Hydrated from Spanner: ${h.inventory} files inventoried, ${h.changed.length} changed, ${h.removed.length} removed — ${h.pulledNodes} nodes, ${h.pulledEdges} edges, ${h.pulledRefs} retry rows pulled`);
           }
-          await eCg.sync({ scipIndexPath });
+          const synced = await eCg.sync({ scipIndexPath });
           // Re-binding may have dirtied UNCHANGED files whose scratch rows
           // are partial — complete them from the remote before the push
           // replaces their bundles (minus the invalidated edge identities).
           const { hydrateDirtyFilesForPush } = await import('../db/spanner-hydrate');
-          await hydrateDirtyFilesForPush({ queries, store });
+          await hydrateDirtyFilesForPush({ queries, store, changedFiles: synced.changedFilePaths });
           await store.close().catch(() => undefined);
           try {
             await eCg.pushToSpanner({ noScip: options.scipGuard === false, storeSource: options.storeSource });

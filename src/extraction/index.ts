@@ -2624,15 +2624,20 @@ export class ExtractionOrchestrator {
     }
     const reinserted: Edge[] = [];
     const resurrected: UnresolvedReference[] = [];
+    const dropped: typeof crossFileIncomingEdges = [];
     for (const e of crossFileIncomingEdges) {
       const newTargetId = newNodesByKindName.get(`${e.targetKind}\0${e.targetName}`);
       if (newTargetId) {
         reinserted.push({ source: e.source, target: newTargetId, kind: e.kind, metadata: e.metadata, line: e.line, column: e.column, provenance: e.provenance });
       } else {
         const ref = resurrectRefFromDroppedEdge(e);
-        if (ref) resurrected.push(ref);
+        if (ref) {
+          resurrected.push(ref);
+          dropped.push(e);
+        }
       }
     }
+    this.queries.markDroppedEdgeOwnersForPush(dropped);
     if (reinserted.length > 0) {
       this.queries.insertEdges(reinserted);
     }
@@ -2755,10 +2760,10 @@ export class ExtractionOrchestrator {
         }
         const incoming = this.queries.getCrossFileIncomingEdgesWithTarget(tracked.path);
         if (incoming.length > 0) {
-          const resurrected = incoming
-            .map((e) => resurrectRefFromDroppedEdge(e))
-            .filter((r): r is UnresolvedReference => r !== null);
+          const dropped = incoming.filter((e) => resurrectRefFromDroppedEdge(e) !== null);
+          const resurrected = dropped.map((e) => resurrectRefFromDroppedEdge(e)!);
           if (resurrected.length > 0) {
+            this.queries.markDroppedEdgeOwnersForPush(dropped);
             this.queries.insertUnresolvedRefsBatch(resurrected);
           }
         }

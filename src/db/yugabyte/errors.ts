@@ -57,6 +57,9 @@ const SOCKET_RE =
 /** Internal errors YugabyteDB documents as "retry the transaction". */
 const YB_RETRY_RE =
   /catalog snapshot used for this transaction has been invalidated|schema version mismatch|Catalog Version Mismatch|Restart read required|tuple concurrently updated/i;
+/** A node waiting on another one that has just gone down. Not a conflict: if it
+ *  answers a COMMIT, the outcome is unknown, as with a lost connection. */
+const YB_NODE_DOWN_RE = /\bRPC \(request call id \d+\) to \S+ timed out/;
 const TLS_RE = /certificate|does not support SSL|self[- ]signed/i;
 
 export const YUGABYTE_LOGIN_REJECTED = 'YugabyteDB rejected the login';
@@ -83,6 +86,7 @@ export function toYugabyteError(err: unknown): YugabyteError {
 
   let code: number = GRPC.UNKNOWN;
   if (YB_RETRY_RE.test(message)) code = GRPC.ABORTED;
+  else if (YB_NODE_DOWN_RE.test(message)) code = GRPC.UNAVAILABLE;
   else if (sqlState) code = BY_SQLSTATE[sqlState] ?? BY_CLASS[sqlState.slice(0, 2)] ?? GRPC.UNKNOWN;
   else if (/Query read timeout/i.test(message)) code = GRPC.DEADLINE_EXCEEDED;
   else if (/password|SASL|SCRAM/i.test(message)) code = GRPC.UNAUTHENTICATED;
