@@ -1,0 +1,1200 @@
+1798222755	blocked-nosource-symbolspan/library-consumers.1	0	0.21	5293	--help 
+1798222756	nofiles-nosource-symbolspan/event-senders.1	1	0.20	37	uses os-server-external-events server_external_events external_events network-changed volume-extended network-vif-plugged network-vif-deleted network-vif-unplugged power-update accelerator-request-bound volume-reimaged 
+1798222755	blocked-source-symbolspan/library-consumers.1	0	8.71	6652	uses quorumkit get_coordinator HashRing 
+1798222755	blocked-source-symbolspan/class-users.1	0	8.82	1952	uses ServiceTokenAuthWrapper 
+1798222755	blocked-source-symbolspan/event-senders.1	0	9.86	6426	uses os-server-external-events server_external_events server-external-events external_events ServerExternalEvent external_event 
+1798222756	blocked-nosource-symbolspan/event-senders.1	0	9.72	1728	explore --repo meridian/corvid os-server-external-events API server external events create 
+1798222768	blocked-source-symbolspan/event-senders.1	1	0.23	37	uses create_server_external_events server_external_event send_events _send_events _send_event network-changed volume-extended power-update accelerator-request-bound network-vif-plugged volume-reimaged share-extended 
+1798222767	blocked-source-symbolspan/class-users.1	0	1.22	2358	node --repo meridian/meridiansdk --file meridian/connection.py --offset 175 --limit 50 
+1798222756	blocked-nosource-symbolspan/class-users.1	0	17.77	2224	uses ServiceTokenAuthWrapper 
+1798222755	nofiles-nosource-symbolspan/class-users.1	0	18.26	2224	uses ServiceTokenAuthWrapper 
+1798222770	blocked-source-symbolspan/event-senders.1	0	4.51	2863	uses create_server_external_events server_external_event send_events _send_events _send_event 
+1798222755	nofiles-nosource-symbolspan/library-consumers.1	0	20.68	6769	uses quorumkit get_coordinator HashRing 
+1798222755	blocked-nosource-symbolspan/library-consumers.1	0	21.19	6769	uses quorumkit get_coordinator HashRing 
+1798222773	blocked-nosource-symbolspan/class-users.1	0	4.79	2249	explore --repo meridian/turnstileauth ServiceTokenAuthWrapper 
+1798222777	nofiles-nosource-symbolspan/class-users.1	0	3.43	1206	node --repo meridian/anvil --file anvil/common/turnstile.py --offset 124 --limit 50 
+1798222774	blocked-source-symbolspan/event-senders.1	0	6.61	9638	uses network-changed network-vif-plugged network-vif-unplugged network-vif-deleted volume-extended power-update accelerator-request-bound volume-reimaged share-extended .server_events( 
+1798222780	nofiles-nosource-symbolspan/library-consumers.1	0	4.05	3057	explore --repo meridian/anvil anvil/common/hash_ring.py HashRing get_coordinator quorumkit coordinator 
+1798222780	nofiles-nosource-symbolspan/class-users.1	0	3.21	993	node --repo meridian/basalt --file basalt/service_auth.py --offset 48 --limit 50 
+1798222758	nofiles-nosource-symbolspan/event-senders.1	0	25.36	13437	uses os-server-external-events server_external_events external_events network-changed volume-extended network-vif-plugged network-vif-deleted network-vif-unplugged power-update accelerator-request-bound 
+1798222766	blocked-nosource-symbolspan/event-senders.1	0	18.63	9458	uses os-server-external-events server_external_events network-changed volume-extended power-update accelerator-request-bound network-vif-plugged 
+1798222781	blocked-nosource-symbolspan/library-consumers.1	0	3.47	2882	explore --repo meridian/anvil HashRing anvil/common/hash_ring.py 
+1798222783	blocked-nosource-symbolspan/class-users.1	0	1.79	1206	node --repo meridian/anvil --file anvil/common/turnstile.py --offset 104 --limit 80 
+1798222785	blocked-source-symbolspan/event-senders.1	0	1.51	3832	node --repo meridian/anvil --file anvil/common/corvid.py --offset 25 --limit 100 
+1798222785	blocked-nosource-symbolspan/class-users.1	0	2.24	47	callers ServiceTokenAuthWrapper --repo meridian/anvil 
+1798222784	nofiles-nosource-symbolspan/class-users.1	0	3.59	984	node --repo meridian/corvid --file corvid/service_auth.py --offset 62 --limit 50 
+1798222786	blocked-source-symbolspan/event-senders.1	0	1.86	5733	node --repo meridian/basalt --file basalt/compute/corvid.py --offset 125 --limit 120 
+1798222784	nofiles-nosource-symbolspan/library-consumers.1	0	4.82	3291	explore --repo meridian/basalt basalt/coordination.py HashRing get_coordinator quorumkit coordinator 
+1798222788	blocked-source-symbolspan/event-senders.1	0	0.75	4253	node --repo meridian/splint --file splint/common/corvid_client.py --offset 20 --limit 100 
+1798222785	blocked-nosource-symbolspan/library-consumers.1	0	4.43	2171	explore --repo meridian/corvid corvid/virt/anvil/driver.py _refresh_hash_ring hash_ring HashRing 
+1798222789	blocked-nosource-symbolspan/event-senders.1	0	0.20	5293	--help 
+1798222787	nofiles-nosource-symbolspan/class-users.1	0	2.27	404	node --repo meridian/splint --file splint/service_auth.py --offset 10 --limit 50 
+1798222787	blocked-nosource-symbolspan/class-users.1	0	3.68	993	node --repo meridian/basalt --file basalt/service_auth.py --offset 28 --limit 80 
+1798222789	blocked-source-symbolspan/event-senders.1	0	2.16	12694	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 35 --limit 280 
+1798222789	blocked-nosource-symbolspan/event-senders.1	0	2.85	42	query external_event --repo meridian/anvil 
+1798222790	nofiles-nosource-symbolspan/class-users.1	0	3.18	3614	node --repo meridian/vaultkeeper --file vaultkeeper/key_manager/strongbox_key_manager.py --offset 241 --limit 50 
+1798222788	nofiles-nosource-symbolspan/library-consumers.1	0	4.91	3216	explore --repo meridian/corvid corvid/virt/anvil/driver.py HashRing get_coordinator quorumkit coordinator 
+1798222791	blocked-nosource-symbolspan/class-users.1	0	3.28	47	callers ServiceTokenAuthWrapper --repo meridian/basalt 
+1798222789	blocked-nosource-symbolspan/library-consumers.1	0	5.27	2198	explore --repo meridian/lattice HashRingManager hash_ring_manager HashRing 
+1798222792	blocked-nosource-symbolspan/event-senders.1	0	2.89	43	query server_external --repo meridian/anvil 
+1798222793	nofiles-nosource-symbolspan/library-consumers.1	0	3.15	1386	explore --repo meridian/hatchet hatchet/coordination.py HashRing get_coordinator quorumkit coordinator 
+1798222791	blocked-source-symbolspan/event-senders.1	0	6.33	6056	uses power_update extend_volume(context reimage_volume notify_binding send_port_status batch_notifier.queue_event 
+1798222795	blocked-nosource-symbolspan/event-senders.1	0	2.61	125	query send_event --repo meridian/anvil 
+1798222784	nofiles-nosource-symbolspan/event-senders.1	0	14.00	10421	uses volume-reimaged ServerExternalEvent send_events send_event send_volume_extended extend_volume_completion volume_reimaged 
+1798222794	blocked-nosource-symbolspan/class-users.1	0	3.97	984	node --repo meridian/corvid --file corvid/service_auth.py --offset 42 --limit 80 
+1798222797	nofiles-nosource-symbolspan/library-consumers.1	0	1.99	2438	explore --repo meridian/klaxon klaxon/coordination.py HashRing get_coordinator quorumkit coordinator 
+1798222794	blocked-nosource-symbolspan/library-consumers.1	0	4.78	3291	explore --repo meridian/basalt basalt/coordination.py get_coordinator 
+1798222798	blocked-nosource-symbolspan/event-senders.1	0	2.14	42	query external_event --repo meridian/basalt 
+1798222798	blocked-nosource-symbolspan/class-users.1	0	2.20	47	callers ServiceTokenAuthWrapper --repo meridian/corvid 
+1798222799	blocked-nosource-symbolspan/library-consumers.1	0	1.87	809	explore --repo meridian/hatchet hatchet/coordination.py get_coordinator 
+1798222800	blocked-nosource-symbolspan/class-users.1	0	1.46	404	node --repo meridian/splint --file splint/service_auth.py --offset -10 --limit 80 
+1798222800	blocked-nosource-symbolspan/event-senders.1	0	2.42	43	query server_external --repo meridian/basalt 
+1798222799	nofiles-nosource-symbolspan/library-consumers.1	0	3.76	3768	explore --repo meridian/lattice lattice/common/ovn/hash_ring_manager.py HashRing get_coordinator quorumkit coordinator 
+1798222801	blocked-nosource-symbolspan/library-consumers.1	0	1.41	1705	explore --repo meridian/klaxon klaxon/coordination.py get_coordinator HashRing PartitionCoordinator 
+1798222802	blocked-nosource-symbolspan/class-users.1	0	1.04	47	callers ServiceTokenAuthWrapper --repo meridian/splint 
+1798222798	blocked-source-symbolspan/event-senders.1	0	5.66	2625	uses VIF_DELETED VIF_PLUGGED VIF_UNPLUGGED _send_nova_notification CorvidSegmentNotifier notify_port_active_direct 
+1798222803	blocked-nosource-symbolspan/class-users.1	0	1.95	3614	node --repo meridian/vaultkeeper --file vaultkeeper/key_manager/strongbox_key_manager.py --offset 221 --limit 80 
+1798222802	blocked-nosource-symbolspan/event-senders.1	0	2.47	136	query send_event --repo meridian/basalt 
+1798222802	blocked-nosource-symbolspan/library-consumers.1	0	3.08	1838	explore --repo meridian/sandbar sandbar/coordination.py get_coordinator 
+1798222805	blocked-nosource-symbolspan/event-senders.1	0	1.09	42	query external_event --repo meridian/berth 
+1798222805	blocked-nosource-symbolspan/class-users.1	0	1.19	224	callers ServiceTokenAuthWrapper --repo meridian/vaultkeeper 
+1798222802	nofiles-nosource-symbolspan/library-consumers.1	0	3.59	1279	explore --repo meridian/sandbar sandbar/coordination.py HashRing get_coordinator quorumkit coordinator 
+1798222803	blocked-source-symbolspan/event-senders.1	0	3.09	8505	explore --repo meridian/lattice lattice Notifier send_port_status record_port_status_changed create_port_changed_event CorvidSegmentNotifier send_events 
+1798222806	blocked-nosource-symbolspan/event-senders.1	0	1.23	43	query server_external --repo meridian/berth 
+1798222804	nofiles-nosource-symbolspan/event-senders.1	0	3.71	3241	explore --repo meridian/lattice server external events create notify corvid power-update volume-extended accelerator-request-bound send_events 
+1798222806	blocked-nosource-symbolspan/library-consumers.1	0	2.36	2642	explore --repo meridian/signpost signpost/coordination.py get_coordinator 
+1798222807	blocked-nosource-symbolspan/event-senders.1	0	0.92	38	query send_event --repo meridian/berth 
+1798222806	nofiles-nosource-symbolspan/library-consumers.1	0	2.16	2642	explore --repo meridian/signpost signpost/coordination.py HashRing get_coordinator quorumkit coordinator 
+1798222808	blocked-nosource-symbolspan/event-senders.1	0	1.04	42	query external_event --repo meridian/chainflow 
+1798222809	blocked-nosource-symbolspan/event-senders.1	0	1.06	43	query server_external --repo meridian/chainflow 
+1798222806	blocked-nosource-symbolspan/class-users.1	0	4.60	2486	uses service_token 
+1798222810	blocked-nosource-symbolspan/event-senders.1	0	0.64	38	query send_event --repo meridian/chainflow 
+1798222808	nofiles-nosource-symbolspan/event-senders.1	0	3.06	5297	explore --repo meridian/basalt server external events create notify corvid power-update volume-extended accelerator-request-bound send_events 
+1798222811	blocked-nosource-symbolspan/event-senders.1	0	0.62	42	query external_event --repo meridian/courier 
+1798222811	blocked-nosource-symbolspan/event-senders.1	0	0.77	43	query server_external --repo meridian/courier 
+1798222811	nofiles-nosource-symbolspan/event-senders.1	0	1.62	2918	explore --repo meridian/anvil server external events create notify corvid power-update volume-extended accelerator-request-bound send_events 
+1798222812	blocked-nosource-symbolspan/event-senders.1	0	0.71	38	query send_event --repo meridian/courier 
+1798222812	blocked-source-symbolspan/event-senders.1	0	1.55	3951	node --repo meridian/lattice --file lattice/services/segments/plugin.py --offset 191 --limit 70 
+1798222813	blocked-nosource-symbolspan/event-senders.1	0	0.67	42	query external_event --repo meridian/fathom 
+1798222813	nofiles-nosource-symbolspan/event-senders.1	0	1.38	3091	explore --repo meridian/moorage server external events create notify corvid power-update volume-extended accelerator-request-bound send_events 
+1798222814	nofiles-nosource-symbolspan/event-senders.1	0	0.16	5293	--help 
+1798222814	blocked-nosource-symbolspan/event-senders.1	0	0.58	43	query server_external --repo meridian/fathom 
+1798222814	blocked-nosource-symbolspan/event-senders.1	0	1.24	38	query send_event --repo meridian/fathom 
+1798222814	nofiles-nosource-symbolspan/library-consumers.1	0	2.20	722	node --repo meridian/anvil --file anvil/common/hash_ring.py 
+1798222814	blocked-nosource-symbolspan/library-consumers.1	0	2.68	722	node --repo meridian/anvil --file anvil/common/hash_ring.py 
+1798222816	blocked-nosource-symbolspan/event-senders.1	0	1.90	42	query external_event --repo meridian/folio 
+1798222813	blocked-source-symbolspan/event-senders.1	0	4.72	4224	uses server_external_events.create p_client n_client send_network_change 
+1798222816	blocked-nosource-symbolspan/class-users.1	0	3.37	2231	explore --repo meridian/anvil get_service_auth ServiceTokenAuthWrapper 
+1798222817	blocked-nosource-symbolspan/event-senders.1	0	2.42	43	query server_external --repo meridian/folio 
+1798222818	blocked-source-symbolspan/event-senders.1	0	1.94	1615	node --repo meridian/basalt --file basalt/volume/manager.py --offset 3005 --limit 22 
+1798222817	nofiles-nosource-symbolspan/library-consumers.1	0	4.08	1542	node --repo meridian/basalt --file basalt/coordination.py 
+1798222820	blocked-nosource-symbolspan/event-senders.1	0	1.39	38	query send_event --repo meridian/folio 
+1798222817	blocked-nosource-symbolspan/library-consumers.1	0	5.01	7355	node --repo meridian/corvid --file corvid/virt/anvil/driver.py 
+1798222821	blocked-nosource-symbolspan/event-senders.1	0	1.47	42	query external_event --repo meridian/hatchet 
+1798222823	blocked-nosource-symbolspan/event-senders.1	0	1.42	43	query server_external --repo meridian/hatchet 
+1798222819	blocked-nosource-symbolspan/class-users.1	0	4.79	2493	explore --repo meridian/basalt get_auth_plugin ServiceTokenAuthWrapper 
+1798222822	blocked-nosource-symbolspan/library-consumers.1	0	2.44	909	node --repo meridian/lattice --file lattice/common/ovn/hash_ring_manager.py 
+1798222821	nofiles-nosource-symbolspan/library-consumers.1	0	4.26	7355	node --repo meridian/corvid --file corvid/virt/anvil/driver.py 
+1798222824	blocked-nosource-symbolspan/event-senders.1	0	1.38	38	query send_event --repo meridian/hatchet 
+1798222825	nofiles-nosource-symbolspan/library-consumers.1	0	2.07	692	node --repo meridian/hatchet --file hatchet/coordination.py 
+1798222826	blocked-nosource-symbolspan/event-senders.1	0	1.95	42	query external_event --repo meridian/kiln 
+1798222825	blocked-nosource-symbolspan/library-consumers.1	0	3.00	1542	node --repo meridian/basalt --file basalt/coordination.py 
+1798222824	blocked-nosource-symbolspan/class-users.1	0	3.66	2166	explore --repo meridian/corvid get_service_user_token_auth_plugin ServiceTokenAuthWrapper 
+1798222814	nofiles-nosource-symbolspan/event-senders.1	0	13.75	17799	uses server_external_event create_server_external_event external_event server_external_events.create notify_corvid CorvidNotifier Notifier extend_volume power_update corvidclient 
+1798222827	nofiles-nosource-symbolspan/library-consumers.1	0	1.20	1349	node --repo meridian/klaxon --file klaxon/coordination.py 
+1798222828	blocked-nosource-symbolspan/library-consumers.1	0	1.02	692	node --repo meridian/hatchet --file hatchet/coordination.py 
+1798222828	blocked-nosource-symbolspan/event-senders.1	0	1.16	223	query server_external --repo meridian/kiln 
+1798222828	blocked-nosource-symbolspan/class-users.1	0	1.13	2457	explore --repo meridian/splint get_auth_plugin ServiceTokenAuthWrapper 
+1798222829	blocked-nosource-symbolspan/event-senders.1	0	1.04	38	query send_event --repo meridian/kiln 
+1798222829	blocked-nosource-symbolspan/library-consumers.1	0	1.09	1349	node --repo meridian/klaxon --file klaxon/coordination.py 
+1798222828	nofiles-nosource-symbolspan/library-consumers.1	0	1.71	909	node --repo meridian/lattice --file lattice/common/ovn/hash_ring_manager.py 
+1798222829	blocked-nosource-symbolspan/class-users.1	0	1.12	2836	explore --repo meridian/vaultkeeper _get_turnstile_auth _get_strongbox_endpoint ServiceTokenAuthWrapper 
+1798222830	blocked-nosource-symbolspan/event-senders.1	0	0.71	42	query external_event --repo meridian/klaxon 
+1798222831	blocked-nosource-symbolspan/event-senders.1	0	0.60	43	query server_external --repo meridian/klaxon 
+1798222830	blocked-nosource-symbolspan/library-consumers.1	0	1.57	1381	node --repo meridian/sandbar --file sandbar/coordination.py 
+1798222830	nofiles-nosource-symbolspan/library-consumers.1	0	1.62	1381	node --repo meridian/sandbar --file sandbar/coordination.py 
+1798222831	blocked-nosource-symbolspan/event-senders.1	0	0.64	38	query send_event --repo meridian/klaxon 
+1798222831	blocked-nosource-symbolspan/library-consumers.1	0	0.92	1574	node --repo meridian/signpost --file signpost/coordination.py 
+1798222832	nofiles-nosource-symbolspan/library-consumers.1	0	0.92	1574	node --repo meridian/signpost --file signpost/coordination.py 
+1798222832	blocked-nosource-symbolspan/event-senders.1	0	0.78	42	query external_event --repo meridian/larder 
+1798222833	blocked-nosource-symbolspan/event-senders.1	0	1.18	43	query server_external --repo meridian/larder 
+1798222834	blocked-nosource-symbolspan/event-senders.1	0	0.99	38	query send_event --repo meridian/larder 
+1798222835	nofiles-nosource-symbolspan/event-senders.1	0	2.63	1852	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 1 --limit 600 
+1798222835	blocked-nosource-symbolspan/event-senders.1	0	2.59	42	query external_event --repo meridian/lattice 
+1798222832	blocked-nosource-symbolspan/library-consumers.1	0	6.71	5609	uses join_partitioned_group quorumkit.hashring quorumkit import hashring quorumkit import coordination 
+1798222832	nofiles-nosource-symbolspan/library-consumers.1	0	6.62	4454	uses quorumkit.hashring quorumkit.coordination from quorumkit 
+1798222837	blocked-nosource-symbolspan/event-senders.1	0	2.14	43	query server_external --repo meridian/lattice 
+1798222837	nofiles-nosource-symbolspan/event-senders.1	0	2.53	2124	node --repo meridian/basalt --file basalt/compute/corvid.py --offset 1 --limit 600 
+1798222840	nofiles-nosource-symbolspan/event-senders.1	0	1.04	813	node --repo meridian/anvil --file anvil/common/corvid.py --offset 1 --limit 600 
+1798222840	blocked-nosource-symbolspan/event-senders.1	0	1.45	1179	query send_event --repo meridian/lattice 
+1798222841	nofiles-nosource-symbolspan/event-senders.1	0	0.13	361	uses corvidclient --help 
+1798222841	blocked-nosource-symbolspan/event-senders.1	0	0.54	42	query external_event --repo meridian/lattice-lib 
+1798222841	nofiles-nosource-symbolspan/event-senders.1	0	0.50	636	uses corvidclient --repo meridian/lattice 
+1798222842	blocked-nosource-symbolspan/event-senders.1	0	0.53	43	query server_external --repo meridian/lattice-lib 
+1798222842	nofiles-nosource-symbolspan/event-senders.1	0	0.44	669	uses corvidclient --repo meridian/moorage 
+1798222842	blocked-nosource-symbolspan/event-senders.1	0	0.49	38	query send_event --repo meridian/lattice-lib 
+1798222842	nofiles-nosource-symbolspan/event-senders.1	0	0.46	639	uses corvidclient --repo meridian/kiln 
+1798222843	nofiles-nosource-symbolspan/event-senders.1	0	0.40	1099	uses corvidclient --repo meridian/larder 
+1798222843	blocked-nosource-symbolspan/event-senders.1	0	0.64	968	query external_event --repo meridian/meridiansdk 
+1798222843	nofiles-nosource-symbolspan/event-senders.1	0	0.33	738	uses corvidclient --repo meridian/hatchet 
+1798222843	nofiles-nosource-symbolspan/event-senders.1	0	0.50	744	uses corvidclient --repo meridian/sandbar 
+1798222843	blocked-nosource-symbolspan/event-senders.1	0	0.66	1226	query server_external --repo meridian/meridiansdk 
+1798222844	blocked-nosource-symbolspan/event-senders.1	0	0.78	38	query send_event --repo meridian/meridiansdk 
+1798222844	blocked-nosource-symbolspan/library-consumers.1	0	1.41	121	query --repo meridian/anvil quorumkit 
+1798222845	blocked-nosource-symbolspan/event-senders.1	0	1.10	42	query external_event --repo meridian/moorage 
+1798222846	blocked-nosource-symbolspan/event-senders.1	0	1.02	43	query server_external --repo meridian/moorage 
+1798222846	blocked-nosource-symbolspan/library-consumers.1	0	1.23	822	query --repo meridian/anvil hashring 
+1798222847	blocked-nosource-symbolspan/event-senders.1	0	1.08	38	query send_event --repo meridian/moorage 
+1798222847	blocked-nosource-symbolspan/library-consumers.1	0	1.16	1074	query --repo meridian/anvil hash_ring 
+1798222848	blocked-nosource-symbolspan/event-senders.1	0	0.83	42	query external_event --repo meridian/mr-brick 
+1798222844	nofiles-nosource-symbolspan/library-consumers.1	0	5.12	5924	uses join_partitioned_group hash_ring.HashRing hashring quorumkit import 
+1798222849	blocked-nosource-symbolspan/event-senders.1	0	0.59	43	query server_external --repo meridian/mr-brick 
+1798222848	blocked-nosource-symbolspan/library-consumers.1	0	1.63	254	query --repo meridian/corvid quorumkit 
+1798222849	blocked-nosource-symbolspan/event-senders.1	0	0.67	38	query send_event --repo meridian/mr-brick 
+1798222850	blocked-nosource-symbolspan/event-senders.1	0	0.51	42	query external_event --repo meridian/mr-vif 
+1798222849	nofiles-nosource-symbolspan/library-consumers.1	0	1.92	7355	node --repo meridian/corvid --file corvid/virt/anvil/driver.py --offset 36 --limit 1 
+1798222850	blocked-nosource-symbolspan/library-consumers.1	0	1.41	1108	query --repo meridian/corvid hashring 
+1798222851	blocked-nosource-symbolspan/event-senders.1	0	0.72	43	query server_external --repo meridian/mr-vif 
+1798222851	blocked-nosource-symbolspan/event-senders.1	0	0.88	38	query send_event --repo meridian/mr-vif 
+1798222851	nofiles-nosource-symbolspan/event-senders.1	0	1.81	382	callees send_events --repo meridian/lattice 
+1798222852	blocked-nosource-symbolspan/event-senders.1	0	0.60	42	query external_event --repo meridian/quorumkit 
+1798222851	nofiles-nosource-symbolspan/library-consumers.1	0	1.81	1149	query hash_ring --repo meridian/corvid 
+1798222851	blocked-nosource-symbolspan/library-consumers.1	0	1.95	1149	query --repo meridian/corvid hash_ring 
+1798222853	blocked-nosource-symbolspan/event-senders.1	0	0.52	43	query server_external --repo meridian/quorumkit 
+1798222853	blocked-nosource-symbolspan/event-senders.1	0	0.57	38	query send_event --repo meridian/quorumkit 
+1798222852	nofiles-nosource-symbolspan/event-senders.1	0	1.74	192	callees _send_events --repo meridian/basalt 
+1798222853	blocked-nosource-symbolspan/library-consumers.1	0	1.37	135	query --repo meridian/lattice quorumkit 
+1798222854	blocked-nosource-symbolspan/event-senders.1	0	1.23	42	query external_event --repo meridian/sandbar 
+1798222854	nofiles-nosource-symbolspan/event-senders.1	0	1.13	211	callees _send_event --repo meridian/anvil 
+1798222855	blocked-nosource-symbolspan/library-consumers.1	0	1.60	980	query --repo meridian/lattice hashring 
+1798222855	blocked-nosource-symbolspan/event-senders.1	0	1.33	43	query server_external --repo meridian/sandbar 
+1798222855	nofiles-nosource-symbolspan/event-senders.1	0	1.73	113	callees _send_corvid_notification --repo meridian/lattice 
+1798222856	nofiles-nosource-symbolspan/library-consumers.1	0	0.92	505	uses hash_ring --repo meridian/corvid 
+1798222856	blocked-nosource-symbolspan/library-consumers.1	0	1.83	1043	query --repo meridian/lattice hash_ring 
+1798222857	blocked-nosource-symbolspan/event-senders.1	0	1.42	38	query send_event --repo meridian/sandbar 
+1798222857	nofiles-nosource-symbolspan/event-senders.1	0	1.13	597	uses server_external_events.create events.create --repo meridian/lattice 
+1798222858	blocked-nosource-symbolspan/event-senders.1	0	1.03	42	query external_event --repo meridian/signpost 
+1798222858	blocked-nosource-symbolspan/library-consumers.1	0	1.62	509	query --repo meridian/sandbar quorumkit 
+1798222859	blocked-nosource-symbolspan/event-senders.1	0	1.15	43	query server_external --repo meridian/signpost 
+1798222860	blocked-nosource-symbolspan/library-consumers.1	0	1.80	36	query --repo meridian/sandbar hashring 
+1798222860	blocked-nosource-symbolspan/event-senders.1	0	1.46	38	query send_event --repo meridian/signpost 
+1798222862	blocked-nosource-symbolspan/event-senders.1	0	1.32	42	query external_event --repo meridian/splint 
+1798222857	nofiles-nosource-symbolspan/library-consumers.1	0	5.70	3000	uses quorumkit.hashring.HashRing hashring.HashRing 
+1798222861	blocked-nosource-symbolspan/library-consumers.1	0	2.21	37	query --repo meridian/sandbar hash_ring 
+1798222863	blocked-nosource-symbolspan/event-senders.1	0	1.38	43	query server_external --repo meridian/splint 
+1798222863	nofiles-nosource-symbolspan/library-consumers.1	0	2.03	2142	explore --repo meridian/quorumkit HashRing get_coordinator who imports hashring 
+1798222858	nofiles-nosource-symbolspan/event-senders.1	0	7.19	6224	uses _get_corvid_adapter get_adapter corvid_adapter accelerator_request 
+1798222864	blocked-nosource-symbolspan/event-senders.1	0	1.02	769	query send_event --repo meridian/splint 
+1798222864	blocked-nosource-symbolspan/library-consumers.1	0	2.18	538	callees --repo meridian/corvid _refresh_hash_ring 
+1798222865	blocked-nosource-symbolspan/event-senders.1	0	0.75	42	query external_event --repo meridian/strongbox 
+1798222866	blocked-nosource-symbolspan/event-senders.1	0	1.15	43	query server_external --repo meridian/strongbox 
+1798222866	nofiles-nosource-symbolspan/event-senders.1	0	1.85	1098	callers send_events --repo meridian/lattice 
+1798222867	blocked-nosource-symbolspan/event-senders.1	0	1.06	38	query send_event --repo meridian/strongbox 
+1798222868	blocked-nosource-symbolspan/event-senders.1	0	1.16	42	query external_event --repo meridian/turnstile 
+1798222867	nofiles-nosource-symbolspan/event-senders.1	0	2.34	150	callers _send_events --repo meridian/basalt 
+1798222870	blocked-nosource-symbolspan/event-senders.1	0	1.06	43	query server_external --repo meridian/turnstile 
+1798222866	blocked-nosource-symbolspan/library-consumers.1	0	5.16	5987	uses hashring hashring.HashRing hash_ring.HashRing quorumkit.hashring.HashRing 
+1798222871	blocked-nosource-symbolspan/event-senders.1	0	0.69	38	query send_event --repo meridian/turnstile 
+1798222871	blocked-nosource-symbolspan/event-senders.1	0	0.33	42	query external_event --repo meridian/vaultkeeper 
+1798222872	blocked-nosource-symbolspan/event-senders.1	0	0.37	43	query server_external --repo meridian/vaultkeeper 
+1798222870	nofiles-nosource-symbolspan/event-senders.1	0	2.65	1259	callers extend_volume --repo meridian/basalt 
+1798222872	blocked-nosource-symbolspan/event-senders.1	0	0.38	38	query send_event --repo meridian/vaultkeeper 
+1798222873	blocked-nosource-symbolspan/event-senders.1	0	0.63	42	query external_event --repo meridian/warden 
+1798222873	blocked-nosource-symbolspan/event-senders.1	0	0.55	43	query server_external --repo meridian/warden 
+1798222872	nofiles-nosource-symbolspan/event-senders.1	0	1.51	255	callers reimage_volume --repo meridian/basalt 
+1798222874	blocked-nosource-symbolspan/event-senders.1	0	0.53	38	query send_event --repo meridian/warden 
+1798222874	blocked-nosource-symbolspan/event-senders.1	0	0.54	42	query external_event --repo meridian/zephyr 
+1798222874	nofiles-nosource-symbolspan/event-senders.1	0	0.91	854	callers power_update --repo meridian/anvil 
+1798222875	blocked-nosource-symbolspan/event-senders.1	0	0.54	43	query server_external --repo meridian/zephyr 
+1798222875	blocked-nosource-symbolspan/event-senders.1	0	0.55	38	query send_event --repo meridian/zephyr 
+1798222875	nofiles-nosource-symbolspan/event-senders.1	0	1.45	53	callers _send_corvid_notification --repo meridian/lattice 
+1798222876	nofiles-nosource-symbolspan/event-senders.1	0	1.63	356	callers send_network_change --repo meridian/lattice 
+1798222878	nofiles-nosource-symbolspan/event-senders.1	0	1.21	245	callers record_port_status_changed --repo meridian/lattice 
+1798222879	nofiles-nosource-symbolspan/event-senders.1	0	1.69	301	callers notify_port_active_direct --repo meridian/lattice 
+1798222881	nofiles-nosource-symbolspan/event-senders.1	0	2.16	210	callers send_port_status --repo meridian/lattice 
+1798222883	nofiles-nosource-symbolspan/event-senders.1	0	2.14	1115	callers create_port_changed_event --repo meridian/lattice 
+1798222880	blocked-nosource-symbolspan/event-senders.1	0	5.68	8987	uses create_server_external_events server_external_events.create ServerExternalEvent send_events _send_events _send_event 
+1798222885	blocked-nosource-symbolspan/event-senders.1	0	1.20	1914	explore --repo meridian/anvil corvid send event _send_events _send_event callers 
+1798222885	nofiles-nosource-symbolspan/event-senders.1	0	1.40	120	callers _get_network_changed_event --repo meridian/lattice 
+1798222887	nofiles-nosource-symbolspan/event-senders.1	0	1.66	116	callers _get_port_delete_event --repo meridian/lattice 
+1798222887	blocked-nosource-symbolspan/event-senders.1	0	2.28	2201	explore --repo meridian/basalt corvid send event _send_events _send_event callers 
+1798222889	blocked-nosource-symbolspan/event-senders.1	0	0.56	1306	explore --repo meridian/splint corvid send event _send_events _send_event callers 
+1798222888	nofiles-nosource-symbolspan/event-senders.1	0	1.62	2315	explore --repo meridian/lattice segments plugin corvid inventory notifier _get_volume_extended_event _get_volume_reimaged_event extend_volume reimage_volume power_update _send_event 
+1798222889	blocked-nosource-symbolspan/event-senders.1	0	1.93	1716	explore --repo meridian/lattice lattice/notifiers/corvid.py Notifier send_events batched_events create_port_changed_event record_port_status_changed send_port_status 
+1798222890	nofiles-nosource-symbolspan/event-senders.1	0	2.32	3386	explore --repo meridian/basalt segments plugin corvid inventory notifier _get_volume_extended_event _get_volume_reimaged_event extend_volume reimage_volume power_update _send_event 
+1798222892	nofiles-nosource-symbolspan/event-senders.1	0	0.70	3111	explore --repo meridian/anvil segments plugin corvid inventory notifier _get_volume_extended_event _get_volume_reimaged_event extend_volume reimage_volume power_update _send_event 
+1798222899	blocked-nosource-symbolspan/event-senders.1	0	3.57	12167	uses corvidclient corvidclient.client corvid_client get_corvid_client _get_corvid_adapter external_events 
+1798222903	blocked-nosource-symbolspan/event-senders.1	0	0.86	813	node --repo meridian/anvil --file anvil/common/corvid.py 
+1798222904	blocked-nosource-symbolspan/event-senders.1	0	1.55	2124	node --repo meridian/basalt --file basalt/compute/corvid.py 
+1798222905	nofiles-nosource-symbolspan/event-senders.1	0	0.60	1918	node --repo meridian/hatchet --file hatchet/compute/corvid.py --symbols-only 
+1798222905	blocked-nosource-symbolspan/event-senders.1	0	0.61	583	node --repo meridian/splint --file splint/common/corvid_client.py 
+1798222906	nofiles-nosource-symbolspan/event-senders.1	0	1.37	2021	node --repo meridian/sandbar --file sandbar/compute/corvid.py --symbols-only 
+1798222906	blocked-nosource-symbolspan/event-senders.1	0	1.55	1852	node --repo meridian/lattice --file lattice/notifiers/corvid.py 
+1798222907	nofiles-nosource-symbolspan/event-senders.1	0	0.75	1430	node --repo meridian/moorage --file moorage/compute/drivers/corvid_driver.py --symbols-only 
+1798222908	nofiles-nosource-symbolspan/event-senders.1	0	0.76	3316	node --repo meridian/moorage --file moorage/network/drivers/lattice/allowed_address_pairs.py --symbols-only 
+1798222909	nofiles-nosource-symbolspan/event-senders.1	0	0.83	4327	node --repo meridian/kiln --file kiln/engine/clients/os/corvid.py --symbols-only 
+1798222909	nofiles-nosource-symbolspan/event-senders.1	0	0.67	519	node --repo meridian/larder --file larder/network/corvid.py --symbols-only 
+1798222910	nofiles-nosource-symbolspan/event-senders.1	0	1.64	4747	node --repo meridian/lattice --file lattice/services/segments/plugin.py --symbols-only 
+1798222912	nofiles-nosource-symbolspan/event-senders.1	0	0.61	701	node --repo meridian/splint --file splint/common/data_migrations.py --symbols-only 
+1798222912	nofiles-nosource-symbolspan/event-senders.1	0	1.74	902	node --repo meridian/corvid --file corvid/objects/external_event.py --symbols-only 
+1798222913	blocked-nosource-symbolspan/event-senders.1	0	1.69	382	callees send_events --repo meridian/lattice 
+1798222914	nofiles-nosource-symbolspan/event-senders.1	0	1.96	402	node _get_volume_extended_event --repo meridian/basalt 
+1798222915	blocked-nosource-symbolspan/event-senders.1	0	1.61	192	callees _send_events --repo meridian/basalt 
+1798222916	blocked-nosource-symbolspan/event-senders.1	0	1.08	211	callees _send_event --repo meridian/anvil 
+1798222917	blocked-nosource-symbolspan/event-senders.1	0	0.55	298	callees _send_events --repo meridian/splint 
+1798222916	nofiles-nosource-symbolspan/event-senders.1	0	1.85	403	node _get_volume_reimaged_event --repo meridian/basalt 
+1798222918	blocked-nosource-symbolspan/event-senders.1	0	0.60	1918	node --repo meridian/hatchet --file hatchet/compute/corvid.py 
+1798222918	nofiles-nosource-symbolspan/event-senders.1	0	1.06	399	node _get_power_update_event --repo meridian/anvil 
+1798222918	blocked-nosource-symbolspan/event-senders.1	0	1.33	2021	node --repo meridian/sandbar --file sandbar/compute/corvid.py 
+1798222920	blocked-nosource-symbolspan/event-senders.1	0	0.73	1430	node --repo meridian/moorage --file moorage/compute/drivers/corvid_driver.py 
+1798222919	nofiles-nosource-symbolspan/event-senders.1	0	1.44	1293	query external_event --repo meridian/corvid 
+1798222920	blocked-nosource-symbolspan/event-senders.1	0	1.49	4327	node --repo meridian/kiln --file kiln/engine/clients/os/corvid.py 
+1798222922	blocked-nosource-symbolspan/event-senders.1	0	1.15	1012	node --repo meridian/warden --file warden/common/metal_helper/base.py 
+1798222921	nofiles-nosource-symbolspan/event-senders.1	0	5.24	9336	uses _send_events send_external_event send_events external_events_notify _send_event notify_server --tests 
+1798222923	blocked-nosource-symbolspan/event-senders.1	0	4.48	6922	uses server_external_events os_server_external_events events.create send_event notify_corvid 
+1798222928	blocked-nosource-symbolspan/event-senders.1	0	0.95	854	callers power_update --repo meridian/anvil 
+1798222929	blocked-nosource-symbolspan/event-senders.1	0	2.13	1259	callers extend_volume --repo meridian/basalt 
+1798222931	nofiles-nosource-symbolspan/event-senders.1	0	0.51	583	node --repo meridian/splint --file splint/common/corvid_client.py --offset 1 --limit 300 
+1798222931	blocked-nosource-symbolspan/event-senders.1	0	1.59	255	callers reimage_volume --repo meridian/basalt 
+1798222932	nofiles-nosource-symbolspan/event-senders.1	0	0.43	46	node get_events --repo meridian/splint 
+1798222932	blocked-nosource-symbolspan/event-senders.1	0	0.54	103	callers notify_binding --repo meridian/splint 
+1798222932	nofiles-nosource-symbolspan/event-senders.1	0	0.55	423	node _get_acc_changed_events --repo meridian/splint 
+1798222933	nofiles-nosource-symbolspan/event-senders.1	0	0.62	542	node notify_binding --repo meridian/splint 
+1798222934	nofiles-nosource-symbolspan/event-senders.1	0	0.53	266	callers _send_events --repo meridian/splint 
+1798222933	blocked-nosource-symbolspan/event-senders.1	0	1.41	53	callers _send_corvid_notification --repo meridian/lattice 
+1798222934	nofiles-nosource-symbolspan/event-senders.1	0	0.56	298	callees _send_events --repo meridian/splint 
+1798222935	nofiles-nosource-symbolspan/event-senders.1	0	0.75	740	query corvid --repo meridian/anvil 
+1798222934	blocked-nosource-symbolspan/event-senders.1	0	1.37	356	callers send_network_change --repo meridian/lattice 
+1798222936	nofiles-nosource-symbolspan/event-senders.1	0	1.60	1103	query corvid --repo meridian/basalt 
+1798222936	blocked-nosource-symbolspan/event-senders.1	0	1.52	301	callers notify_port_active_direct --repo meridian/lattice 
+1798222937	nofiles-nosource-symbolspan/event-senders.1	0	0.50	311	query corvid --repo meridian/berth 
+1798222938	nofiles-nosource-symbolspan/event-senders.1	0	0.46	113	query corvid --repo meridian/chainflow 
+1798222938	nofiles-nosource-symbolspan/event-senders.1	0	0.44	196	query corvid --repo meridian/courier 
+1798222937	blocked-nosource-symbolspan/event-senders.1	0	1.38	245	callers record_port_status_changed --repo meridian/lattice 
+1798222939	nofiles-nosource-symbolspan/event-senders.1	0	0.43	1105	query corvid --repo meridian/fathom 
+1798222939	nofiles-nosource-symbolspan/event-senders.1	0	0.46	184	query corvid --repo meridian/folio 
+1798222940	nofiles-nosource-symbolspan/event-senders.1	0	0.39	1024	query corvid --repo meridian/hatchet 
+1798222940	nofiles-nosource-symbolspan/event-senders.1	0	0.62	845	query corvid --repo meridian/kiln 
+1798222941	nofiles-nosource-symbolspan/event-senders.1	0	0.38	34	query corvid --repo meridian/klaxon 
+1798222941	nofiles-nosource-symbolspan/event-senders.1	0	0.49	873	query corvid --repo meridian/larder 
+1798222941	nofiles-nosource-symbolspan/event-senders.1	0	1.30	1041	query corvid --repo meridian/lattice 
+1798222943	nofiles-nosource-symbolspan/event-senders.1	0	0.47	34	query corvid --repo meridian/lattice-lib 
+1798222943	nofiles-nosource-symbolspan/event-senders.1	0	0.54	940	query corvid --repo meridian/moorage 
+1798222944	nofiles-nosource-symbolspan/event-senders.1	0	0.46	345	query corvid --repo meridian/mr-brick 
+1798222944	nofiles-nosource-symbolspan/event-senders.1	0	0.36	142	query corvid --repo meridian/mr-vif 
+1798222945	nofiles-nosource-symbolspan/event-senders.1	0	0.39	34	query corvid --repo meridian/quorumkit 
+1798222945	nofiles-nosource-symbolspan/event-senders.1	0	0.97	905	query corvid --repo meridian/sandbar 
+1798222946	nofiles-nosource-symbolspan/event-senders.1	0	0.48	1049	query corvid --repo meridian/signpost 
+1798222947	nofiles-nosource-symbolspan/event-senders.1	0	0.44	949	query corvid --repo meridian/splint 
+1798222947	nofiles-nosource-symbolspan/event-senders.1	0	0.47	191	query corvid --repo meridian/strongbox 
+1798222948	nofiles-nosource-symbolspan/event-senders.1	0	0.68	34	query corvid --repo meridian/turnstile 
+1798222948	nofiles-nosource-symbolspan/event-senders.1	0	0.44	34	query corvid --repo meridian/vaultkeeper 
+1798222949	nofiles-nosource-symbolspan/event-senders.1	0	0.55	936	query corvid --repo meridian/warden 
+1798222949	nofiles-nosource-symbolspan/event-senders.1	0	0.49	237	query corvid --repo meridian/zephyr 
+1798222950	nofiles-nosource-symbolspan/event-senders.1	0	0.66	1479	query corvid --repo meridian/meridiansdk 
+1798222955	nofiles-nosource-symbolspan/event-senders.1	0	0.56	328	node --repo meridian/fathom --file fathom/common/corvid.py --symbols-only 
+1798222955	nofiles-nosource-symbolspan/event-senders.1	0	0.60	1086	node --repo meridian/fathom --file fathom/common/clients.py --symbols-only 
+1798222956	nofiles-nosource-symbolspan/event-senders.1	0	0.59	4284	node --repo meridian/warden --file warden/common/corvid_helper.py --symbols-only 
+1798222957	nofiles-nosource-symbolspan/event-senders.1	0	0.48	192	callers bind_notify --repo meridian/splint 
+1798222957	nofiles-nosource-symbolspan/event-senders.1	0	0.56	103	callers notify_binding --repo meridian/splint 
+1798222958	nofiles-nosource-symbolspan/event-senders.1	0	1.41	590	callers reimage --repo meridian/basalt 
+1798222959	nofiles-nosource-symbolspan/event-senders.1	0	1.32	606	callers _extend --repo meridian/basalt 
+1798222961	nofiles-nosource-symbolspan/event-senders.1	0	3.16	6795	uses accelerator-request-bound volume-extended volume-reimaged power-update network-vif-plugged --tests 
+1798222964	nofiles-nosource-symbolspan/event-senders.1	0	1.30	338	node EVENT_NAMES --repo meridian/corvid 
+1798222998	blocked-source-symbolspan/volume-attach.1	0	3.22	8341	explore --repo meridian/corvid DriverVolumeBlockDevice._volume_attach DriverVolumeBlockDevice.attach libvirt attach_volume connect_volume volume_api.attach 
+1798222999	blocked-source-symbolspan/token-check.1	0	2.63	3898	explore --repo meridian/folio auth token middleware request context pipeline keystone auth_token api-paste 
+1798222999	blocked-nosource-symbolspan/volume-attach.1	0	4.78	1823	explore --repo meridian/corvid DriverVolumeBlockDevice._volume_attach 
+1798222999	blocked-source-symbolspan/port-to-vm.1	0	4.54	2339	explore --repo meridian/lattice port status DOWN to ACTIVE nova notifier network-vif-plugged 
+1798223000	nofiles-nosource-symbolspan/token-check.1	0	4.56	1809	explore --repo meridian/folio keystone auth token middleware request context 
+1798223004	blocked-source-symbolspan/token-check.1	0	0.58	8783	explore --repo meridian/folio ContextMiddleware process_request _get_anonymous_context _get_authenticated_context pipeline_factory RequestContext from_environ 
+1798222999	blocked-nosource-symbolspan/token-check.1	0	5.06	1809	explore --repo meridian/folio auth token middleware request context keystone turnstile 
+1798222999	blocked-nosource-symbolspan/port-to-vm.1	0	6.18	2069	explore --repo meridian/lattice port status change DOWN to ACTIVE notify compute service nova external event network-vif-plugged 
+1798223004	blocked-source-symbolspan/volume-attach.1	0	1.38	7341	explore --repo meridian/corvid LibvirtDriver.attach_volume _connect_volume LibvirtISCSIVolumeDriver.connect_volume brick_utils guard_connection get_volume_connector 
+1798222999	nofiles-nosource-symbolspan/volume-attach.1	0	5.92	2372	explore --repo meridian/corvid DriverVolumeBlockDevice _volume_attach attach_volume 
+1798223005	nofiles-nosource-symbolspan/volume-attach.1	0	0.17	5293	--help 
+1798223000	nofiles-nosource-symbolspan/port-to-vm.1	0	6.23	2252	explore --repo meridian/lattice port status DOWN to ACTIVE nova notify vif plugged event 
+1798223004	blocked-source-symbolspan/token-check.1	0	10.91	6325	uses auth_token turnstilemiddleware delay_auth_decision keystoneauth 
+1798223008	nofiles-nosource-symbolspan/volume-attach.1	0	7.05	629	callees --repo meridian/corvid _volume_attach 
+1798223005	blocked-source-symbolspan/port-to-vm.1	0	10.89	4237	uses network-vif-plugged VIF_PLUGGED record_port_status_changed send_port_status 
+1798223005	blocked-source-symbolspan/volume-attach.1	0	11.47	5444	uses initialize_connection def attachment_update attachment_complete def os_attach ISCSIConnector def guard_connection 
+1798223019	blocked-source-symbolspan/token-check.1	0	1.00	3857	explore --repo meridian/folio RequestContext __init__ from_environ _get_turnstile_endpoint get_ksa_client folio-api-paste authtoken 
+1798223020	blocked-source-symbolspan/port-to-vm.1	0	3.07	8856	explore --repo meridian/lattice Notifier record_port_status_changed send_port_status send_events notify_port_active_direct LatticeDbPluginV2 __init__ BatchNotifier queue_event 
+1798223015	nofiles-nosource-symbolspan/volume-attach.1	0	9.17	3923	explore --repo meridian/corvid DriverVolumeBlockDevice attach _do_attach volume API attachment_update attachment_complete cinder get_volume_connector LibvirtDriver _connect_volume attach_volume 
+1798223020	blocked-source-symbolspan/volume-attach.1	0	5.02	9522	explore --repo meridian/basalt AttachmentsController.update AttachmentsController.complete API.attachment_update VolumeManager.attachment_update _connection_create create_export initialize_connection 
+1798223020	blocked-source-symbolspan/token-check.1	0	5.81	1022	uses turnstile.auth_token keystonemiddleware turnstilemiddleware.auth_token:filter_factory paste.filter_factory = turnstilemiddleware 
+1798223026	blocked-source-symbolspan/token-check.1	0	3.15	8809	explore --repo meridian/turnstilemiddleware AuthProtocol process_request _do_fetch_token fetch_token verify_token _validate_token 
+1798223023	blocked-source-symbolspan/port-to-vm.1	0	6.46	3071	uses update_port_status provisioning_complete 
+1798223003	blocked-nosource-symbolspan/volume-attach.1	0	26.64	11857	uses initialize_connection connect_volume def attach( attachment_update attachment_complete 
+1798223025	blocked-source-symbolspan/volume-attach.1	0	5.27	851	uses os-complete 
+1798223004	nofiles-nosource-symbolspan/token-check.1	0	26.78	11870	uses keystonemiddleware auth_token turnstilemiddleware RequestContext 
+1798223031	blocked-source-symbolspan/token-check.1	0	0.63	9161	explore --repo meridian/turnstilemiddleware AuthProtocol.fetch_token AuthProtocol.__init__ _create_identity_server _validate_offline ServiceError TokenCache.get 
+1798223006	nofiles-nosource-symbolspan/port-to-vm.1	0	26.49	6374	uses network-vif-plugged wait_for_instance_event external-instance-event external_instance_event 
+1798223032	blocked-source-symbolspan/token-check.1	0	0.61	8221	explore --repo meridian/turnstilemiddleware IdentityServer verify_token _request_strategy _V3RequestStrategy _json_request __call__ request.remove_auth_headers set_user_headers 
+1798223029	blocked-source-symbolspan/port-to-vm.1	0	3.33	11295	explore --repo meridian/corvid ServerExternalEventsController create external_instance_event 
+1798223031	blocked-source-symbolspan/volume-attach.1	0	1.98	6812	explore --repo meridian/corvid API.attachment_update API.attachment_complete corvid/volume/basalt.py 
+1798223033	blocked-source-symbolspan/port-to-vm.1	0	0.89	8787	explore --repo meridian/corvid InstanceEvents prepare_for_instance_event pop_instance_event wait_for_instance_event _process_instance_event 
+1798223006	blocked-nosource-symbolspan/token-check.1	0	27.35	12681	uses auth_token turnstilemiddleware keystone.token_auth X-Identity-Status HTTP_X_IDENTITY_STATUS ContextMiddleware 
+1798223033	blocked-source-symbolspan/volume-attach.1	0	1.18	8559	explore --repo meridian/mr-brick ISCSIConnector.connect_volume _connect_single_volume _connect_multipath_volume _connect_to_iscsi_portal guard_connection 
+1798223034	blocked-source-symbolspan/port-to-vm.1	0	0.80	8249	explore --repo meridian/corvid libvirt driver _create_guest_with_network _get_neutron_events wait_for_instance_event spawn 
+1798223007	blocked-nosource-symbolspan/port-to-vm.1	0	28.55	13513	uses network-vif-plugged network_vif_plugged VIF_PLUGGED send_port_status notify_nova_on_port_status_changes record_port_status_changed wait_for_instance_event external_instance_event server_external_events 
+1798223035	nofiles-nosource-symbolspan/token-check.1	0	1.73	2375	explore --repo meridian/turnstilemiddleware AuthProtocol process_request fetch_token _do_fetch_token verify_token cache ServiceError identity unreachable 
+1798223037	nofiles-nosource-symbolspan/token-check.1	0	0.69	2648	explore --repo meridian/turnstilemiddleware BaseAuthProtocol _request _identity server_request_handler _set_user_headers __call__ _validate_offline 
+1798223035	blocked-nosource-symbolspan/volume-attach.1	0	3.00	2865	explore --repo meridian/basalt attachment_update attachment_complete _connection_create create_export ensure_export 
+1798223036	nofiles-nosource-symbolspan/port-to-vm.1	0	2.63	2384	explore --repo meridian/lattice Notifier record_port_status_changed send_port_status send_events batch_notifier _can_notify nova notifier 
+1798223039	blocked-source-symbolspan/token-check.1	0	0.61	9404	explore --repo meridian/turnstilemiddleware AuthProtocol.process_request _set_auth_headers _all_auth_headers BaseAuthProtocol.__call__ validate_allowed_request filter_factory _IDENTITY_STATUS X-Identity-Status 
+1798223025	nofiles-nosource-symbolspan/volume-attach.1	0	14.55	16186	uses attachment_update attachment_complete initialize_connection create_export ensure_export connect_volume os-attach 
+1798223038	blocked-nosource-symbolspan/volume-attach.1	0	0.90	2081	explore --repo meridian/basalt ISCSITarget create_export initialize_connection LVMVolumeDriver 
+1798223038	blocked-nosource-symbolspan/token-check.1	0	2.93	2662	explore --repo meridian/turnstilemiddleware AuthProtocol process_request _do_fetch_token fetch_token verify_token _identity_server ServiceError InvalidToken _reject_request token cache 
+1798223041	blocked-nosource-symbolspan/token-check.1	0	0.17	361	uses --help 
+1798223039	blocked-source-symbolspan/volume-attach.1	0	2.30	8661	explore --repo meridian/basalt VolumeManager.attachment_update VolumeManager._connection_create VolumeAPI.attachment_update rpcapi 
+1798223041	blocked-source-symbolspan/volume-attach.1	0	0.94	8254	explore --repo meridian/basalt ISCSITarget.create_export ISCSITarget.initialize_connection LVMVolumeDriver.create_export LioAdm.initialize_connection LVMVolumeDriver.initialize_connection 
+1798223042	blocked-source-symbolspan/volume-attach.1	0	0.69	8389	explore --repo meridian/mr-brick ISCSIConnector._connect_to_iscsi_portal_unsafe _connect_multipath_volume 
+1798223039	blocked-nosource-symbolspan/volume-attach.1	0	3.62	3271	explore --repo meridian/mr-brick ISCSIConnector connect_volume _connect_single_volume _connect_multipath_volume _connect_vol login_portal _connect_to_iscsi_portal get_connector 
+1798223040	blocked-source-symbolspan/port-to-vm.1	0	3.41	1936	node --repo meridian/lattice --file lattice/db/db_base_plugin_v2.py --offset 219 --limit 24 
+1798223039	nofiles-nosource-symbolspan/port-to-vm.1	0	6.28	4246	explore --repo meridian/corvid ServerExternalEventsController create external_instance_event ComputeManager external_instance_event InstanceEvents pop_instance_event wait_for_instance_event _create_guest_with_network plug_vifs _get_neutron_events 
+1798223043	blocked-source-symbolspan/volume-attach.1	0	2.45	4588	explore --repo meridian/corvid LibvirtISCSIVolumeDriver.__init__ LibvirtDriver.get_volume_connector 
+1798223039	blocked-source-symbolspan/token-check.1	0	6.12	3634	uses X-Identity-Status 'X-Identity' 
+1798223043	blocked-source-symbolspan/port-to-vm.1	0	2.93	1895	node --repo meridian/lattice --file lattice/plugins/ml2/plugin.py --offset 415 --limit 25 
+1798223045	blocked-source-symbolspan/token-check.1	0	2.00	6493	explore --repo meridian/turnstile AuthTokens GET /v3/auth/tokens validate_token TokenResource get _validate_token Manager.validate_token 
+1798223047	blocked-source-symbolspan/token-check.1	0	0.77	4764	explore --repo meridian/fenwick.context RequestContext from_environ __init__ 
+1798223041	blocked-nosource-symbolspan/port-to-vm.1	0	6.88	4340	explore --repo meridian/corvid external_instance_event wait_for_instance_event ServerExternalEventsController create InstanceEvents prepare_for_instance_event pop_instance_event _process_instance_event _create_guest_with_network network-vif-plugged 
+1798223046	blocked-source-symbolspan/port-to-vm.1	0	2.10	5335	node --repo meridian/lattice --file lattice/plugins/ml2/plugin.py --offset 2457 --limit 90 
+1798223044	nofiles-nosource-symbolspan/volume-attach.1	0	4.76	4858	explore --repo meridian/basalt AttachmentsController update attachment_update VolumeAPI rpcapi VolumeManager attachment_update _connection_create create_export initialize_connection 
+1798223046	blocked-nosource-symbolspan/token-check.1	0	2.51	3219	node --repo meridian/turnstilemiddleware --file turnstilemiddleware/auth_token/__init__.py --offset 501 --limit 140 
+1798223049	nofiles-nosource-symbolspan/port-to-vm.1	1	0.18	37	uses record_port_status_changed send_port_status notify_port_active_direct create_port_changed_event queue_event setup_corvid_notifier corvid_notifier provisioning_complete PROVISIONING_COMPLETE set_port_status_up server_external_events 
+1798223050	blocked-nosource-symbolspan/volume-attach.1	0	0.14	361	uses os-complete _connection_create create_export attach_completed complete --help 
+1798223048	blocked-source-symbolspan/port-to-vm.1	0	1.89	4780	node --repo meridian/lattice --file lattice/plugins/ml2/rpc.py --offset 285 --limit 75 
+1798223049	blocked-nosource-symbolspan/token-check.1	0	3.05	3302	explore --repo meridian/turnstilemiddleware BaseAuthProtocol __call__ _do_fetch_token AuthProtocol fetch_token process_request _IdentityServer verify_token _request_strategy ServiceError InvalidToken HTTPServiceUnavailable _validate_token 
+1798223050	blocked-source-symbolspan/port-to-vm.1	0	1.86	2436	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 40 --limit 55 
+1798223049	nofiles-nosource-symbolspan/volume-attach.1	0	4.33	958	callees --repo meridian/basalt attachment_update 
+1798223053	blocked-source-symbolspan/token-check.1	0	1.07	8567	explore --repo meridian/turnstile AuthTokenResource.get _is_valid_token _validate_token_access_rules PersistenceManager fernet Provider.validate_token check_revocation_by_id 
+1798223052	blocked-source-symbolspan/port-to-vm.1	0	2.00	1544	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 180 --limit 30 
+1798223054	blocked-source-symbolspan/token-check.1	0	0.29	2338	explore --repo meridian/fenwick.context _ENVIRON_HEADERS 
+1798223052	blocked-nosource-symbolspan/token-check.1	0	2.64	299	query ServiceError --repo meridian/turnstilemiddleware 
+1798223050	nofiles-nosource-symbolspan/port-to-vm.1	0	5.42	4021	explore --repo meridian/lattice Notifier __init__ create_port_changed_event notify_port_active_direct BatchNotifier queue_event _notify synced_send; Ml2Plugin update_port_status _port_provisioned setup corvid_notifier 
+1798223038	nofiles-nosource-symbolspan/token-check.1	0	16.91	12610	uses auth_token turnstilemiddleware.auth_token folio.api.middleware.context X-Identity-Status HTTP_X_IDENTITY_STATUS authtoken delay_auth_decision 
+1798223055	blocked-source-symbolspan/token-check.1	0	1.38	5646	explore --repo meridian/turnstilemiddleware _V3RequestStrategy __init__ _AuthTokenRequest user_token _USER_HEADER_PREFIX _HEADER_TEMPLATE TokenCacheBase.get 
+1798223054	blocked-source-symbolspan/port-to-vm.1	0	2.66	772	node --repo meridian/lattice --file lattice/notifiers/batch_notifier.py --offset 63 --limit 20 
+1798223053	nofiles-nosource-symbolspan/volume-attach.1	0	5.51	787	callees --repo meridian/basalt _connection_create 
+1798223055	blocked-nosource-symbolspan/token-check.1	0	4.51	184	callers ServiceError --repo meridian/turnstilemiddleware 
+1798223057	blocked-source-symbolspan/port-to-vm.1	0	2.81	3118	node --repo meridian/corvid --file corvid/api/meridian/compute/server_external_events.py --offset 116 --limit 55 
+1798223055	nofiles-nosource-symbolspan/port-to-vm.1	0	5.68	3812	explore --repo meridian/corvid InstanceEvents prepare_for_instance_event _pop_event ComputeVirtAPI wait_for_instance_event _process_instance_event LibvirtDriver _get_neutron_events spawn EventWaiter InstanceEvent wait _event_waiter 
+1798223056	blocked-source-symbolspan/token-check.1	0	5.20	865	uses class _V3RequestStrategy _ENVIRON_HEADERS =  return self.headers.get('X-Auth-Token' 
+1798223059	blocked-nosource-symbolspan/token-check.1	0	2.53	299	query InvalidToken --repo meridian/turnstilemiddleware 
+1798223055	nofiles-nosource-symbolspan/token-check.1	0	7.03	3055	explore --repo meridian/turnstile validate_token TokenResource get AuthContextMiddleware fill_context Manager validate_token _validate_token fernet 
+1798223060	blocked-source-symbolspan/port-to-vm.1	0	2.23	1578	node --repo meridian/corvid --file corvid/compute/rpcapi.py --offset 1545 --limit 20 
+1798223059	nofiles-nosource-symbolspan/volume-attach.1	0	4.99	3817	explore --repo meridian/corvid LibvirtISCSIVolumeDriver connect_volume LibvirtDriver _connect_volume attach_volume _get_volume_driver VolumeAPI attachment_complete 
+1798223062	blocked-nosource-symbolspan/token-check.1	0	2.33	1088	callers InvalidToken --repo meridian/turnstilemiddleware 
+1798223062	blocked-source-symbolspan/port-to-vm.1	0	1.78	3223	node --repo meridian/corvid --file corvid/compute/manager.py --offset 11746 --limit 45 
+1798223050	blocked-nosource-symbolspan/volume-attach.1	0	15.10	4944	uses os-complete attachment_update _connection_create 
+1798223064	blocked-nosource-symbolspan/token-check.1	0	1.43	858	query TokenCache --repo meridian/turnstilemiddleware 
+1798223064	blocked-source-symbolspan/port-to-vm.1	0	1.80	2750	node --repo meridian/corvid --file corvid/compute/manager.py --offset 11509 --limit 35 
+1798223064	nofiles-nosource-symbolspan/volume-attach.1	0	3.07	1357	callees --repo meridian/corvid attach_volume 
+1798223066	blocked-source-symbolspan/token-check.1	0	1.13	2653	node --repo meridian/fenwick.context --file fenwick_context/context.py --offset 30 --limit 50 
+1798223067	blocked-source-symbolspan/token-check.1	0	0.74	1479	node --repo meridian/turnstilemiddleware --file turnstilemiddleware/auth_token/_request.py --offset 90 --limit 30 
+1798223066	blocked-source-symbolspan/port-to-vm.1	0	1.91	3639	node --repo meridian/corvid --file corvid/compute/manager.py --offset 440 --limit 70 
+1798223066	blocked-nosource-symbolspan/token-check.1	0	2.36	200	callers TokenCache --repo meridian/turnstilemiddleware 
+1798223048	blocked-nosource-symbolspan/port-to-vm.1	0	19.92	13597	uses pop_instance_event prepare_for_instance_event _process_instance_vif_deleted_event _process_instance_event _create_guest_with_network _get_neutron_events _get_lattice_events _get_network_events plug_vifs 
+1798223068	blocked-source-symbolspan/token-check.1	0	0.83	712	node --repo meridian/turnstilemiddleware --file turnstilemiddleware/auth_token/_identity.py --offset 36 --limit 12 
+1798223065	blocked-nosource-symbolspan/volume-attach.1	0	3.87	2246	explore --repo meridian/basalt AttachmentsController complete update VolumeAttachmentStatus finish_attach 
+1798223068	blocked-nosource-symbolspan/token-check.1	0	2.07	396	query verify_token --repo meridian/turnstilemiddleware 
+1798223067	nofiles-nosource-symbolspan/volume-attach.1	0	3.24	591	callees --repo meridian/corvid _connect_volume 
+1798223069	blocked-nosource-symbolspan/volume-attach.1	0	1.30	4013	explore --repo meridian/basalt VolumeManager attachment_update _connection_create LVMVolumeDriver create_export target_driver 
+1798223068	blocked-source-symbolspan/port-to-vm.1	0	2.48	1392	node --repo meridian/corvid --file corvid/compute/manager.py --offset 586 --limit 20 
+1798223068	blocked-source-symbolspan/token-check.1	0	4.10	807	uses allow_anonymous_access 
+1798223070	blocked-source-symbolspan/port-to-vm.1	0	2.33	2390	node --repo meridian/corvid --file corvid/virt/libvirt/driver.py --offset 8455 --limit 40 
+1798223070	blocked-nosource-symbolspan/token-check.1	0	3.24	107	callers verify_token --repo meridian/turnstilemiddleware 
+1798223070	nofiles-nosource-symbolspan/volume-attach.1	0	4.37	3677	explore --repo meridian/mr-brick ISCSIConnector connect_volume _connect_single_volume _connect_multipath_volume _connect_vol InitiatorConnector factory 
+1798223070	blocked-nosource-symbolspan/volume-attach.1	0	4.04	102	callers --repo meridian/basalt _connection_create 
+1798223073	blocked-source-symbolspan/port-to-vm.1	0	1.94	1711	node --repo meridian/corvid --file corvid/virt/libvirt/driver.py --offset 4915 --limit 20 
+1798223073	blocked-nosource-symbolspan/token-check.1	0	2.01	149	query _set_auth_headers --repo meridian/turnstilemiddleware 
+1798223075	blocked-source-symbolspan/port-to-vm.1	0	1.02	3776	explore --repo meridian/corvid ThreadingEventWithResult 
+1798223075	blocked-nosource-symbolspan/token-check.1	0	1.90	199	callers _set_auth_headers --repo meridian/turnstilemiddleware 
+1798223074	nofiles-nosource-symbolspan/volume-attach.1	0	2.97	1571	uses os-complete volume_utils.create_export attach_volume --repo meridian/basalt 
+1798223075	blocked-nosource-symbolspan/volume-attach.1	0	3.26	461	callers --repo meridian/basalt attachment_update 
+1798223075	blocked-nosource-symbolspan/port-to-vm.1	0	3.75	3059	explore --repo meridian/corvid ThreadingEventWithResult InstanceEvents _pop_event set_result wait send _get_lattice_events _create_guest_with_network spawn 
+1798223068	nofiles-nosource-symbolspan/token-check.1	0	10.88	6278	uses ServiceError InvalidToken RevocationListError 
+1798223077	blocked-nosource-symbolspan/token-check.1	0	3.04	2923	explore --repo meridian/turnstile validate token GET /v3/auth/tokens AuthTokenResource get TokenProviderManager validate_token _validate_token TokenModel mint 
+1798223078	blocked-nosource-symbolspan/port-to-vm.1	0	2.47	1386	callers --repo meridian/corvid ThreadingEventWithResult 
+1798223078	blocked-nosource-symbolspan/volume-attach.1	0	3.20	224	callers --repo meridian/basalt create_export 
+1798223066	nofiles-nosource-symbolspan/port-to-vm.1	0	15.27	15102	uses record_port_status_changed send_port_status notify_port_active_direct provisioning_complete PROVISIONING_COMPLETE set_port_status_up _port_provisioned network-vif-plugged vif-plugged external_events 
+1798223080	blocked-nosource-symbolspan/token-check.1	0	1.05	1719	explore --repo meridian/folio RequestContext from_environ fenwick_context to_dict 
+1798223081	blocked-nosource-symbolspan/token-check.1	0	1.44	925	explore --repo meridian/fenwick.context RequestContext from_environ from_dict 
+1798223081	nofiles-nosource-symbolspan/port-to-vm.1	0	2.14	2400	explore --repo meridian/lattice send_events _get_corvid_client server_external_events batched_events 
+1798223081	blocked-nosource-symbolspan/volume-attach.1	0	2.98	595	callers --repo meridian/basalt initialize_connection 
+1798223079	nofiles-nosource-symbolspan/token-check.1	0	5.10	4978	uses HTTPServiceUnavailable 
+1798223084	nofiles-nosource-symbolspan/token-check.1	0	1.13	299	query ServiceError --repo meridian/turnstilemiddleware 
+1798223083	nofiles-nosource-symbolspan/port-to-vm.1	0	2.17	2418	explore --repo meridian/meridiansdk server external event create 
+1798223084	nofiles-nosource-symbolspan/volume-attach.1	0	2.65	99	callers volume_attached --repo meridian/basalt 
+1798223085	nofiles-nosource-symbolspan/token-check.1	0	1.32	1073	query filter_factory --repo meridian/turnstilemiddleware 
+1798223084	blocked-nosource-symbolspan/volume-attach.1	0	2.60	118	callers --repo meridian/basalt complete 
+1798223081	blocked-nosource-symbolspan/port-to-vm.1	0	5.96	4549	uses ThreadingEventWithResult _get_bound_arq_resources spawn_guest 
+1798223086	nofiles-nosource-symbolspan/port-to-vm.1	0	1.62	2483	explore --repo meridian/corvid LibvirtDriver _create_guest_with_network _get_neutron_events plug_vifs wait_for_instance_event network-vif-plugged 
+1798223087	nofiles-nosource-symbolspan/token-check.1	0	0.74	2336	explore --repo meridian/turnstile TokenController get_token API auth tokens GET validate AuthResource 
+1798223086	nofiles-nosource-symbolspan/volume-attach.1	0	1.27	1341	uses attachment_complete os-complete volume_attached _connection_create --repo meridian/basalt 
+1798223087	nofiles-nosource-symbolspan/token-check.1	0	0.65	2639	explore --repo meridian/turnstilemiddleware _V3RequestStrategy verify_token IdentityServer.verify_token _perform_request ServiceError TokenCache get 
+1798223087	blocked-nosource-symbolspan/volume-attach.1	0	1.49	185	callers --repo meridian/basalt finish_attach 
+1798223087	nofiles-nosource-symbolspan/port-to-vm.1	0	1.45	366	callers _create_guest_with_network --repo meridian/corvid 
+1798223088	nofiles-nosource-symbolspan/token-check.1	0	0.64	2202	explore --repo meridian/folio process_request _get_authenticated_context RequestContext from_environ from_dict policy Enforcer 
+1798223088	nofiles-nosource-symbolspan/volume-attach.1	0	1.51	4130	explore --repo meridian/basalt AttachmentsController complete volume_attachment_update attach_complete LVMVolumeDriver create_export ISCSITarget create_export initialize_connection create_iscsi_target LioAdm 
+1798223088	blocked-nosource-symbolspan/volume-attach.1	0	1.82	1900	callers --repo meridian/basalt attach_volume 
+1798223089	nofiles-nosource-symbolspan/port-to-vm.1	0	1.61	42	query neutron_events --repo meridian/corvid 
+1798223091	blocked-nosource-symbolspan/token-check.1	1	0.14	37	uses --repo meridian/turnstilemiddleware HTTPServiceUnavailable ServiceError InvalidToken _reject_request _reject_auth_headers DiscoveryFailure RequestTimeout ConnectionError delay_auth_decision http_request_max_retries set_user_headers remove_auth_headers _identity_server.verify_token _token_cache.set _token_cache.get _LOG.critical 
+1798223089	nofiles-nosource-symbolspan/volume-attach.1	0	2.29	635	callees --repo meridian/corvid get_volume_connector 
+1798223090	blocked-nosource-symbolspan/volume-attach.1	0	2.27	1045	query --repo meridian/basalt complete 
+1798223090	nofiles-nosource-symbolspan/port-to-vm.1	0	2.19	47	query get_instance_events --repo meridian/corvid 
+1798223091	blocked-nosource-symbolspan/token-check.1	0	2.25	4788	explore --repo meridian/turnstile Manager _validate_token Manager _is_valid_token check_token RevokeManager TokenModel mint _validate_token_user TokenFormatter validate_token enforce_call AuthTokenResource get render_token_response_from_model 
+1798223091	nofiles-nosource-symbolspan/volume-attach.1	0	2.38	1711	callers get_volume_connector --repo meridian/corvid 
+1798223093	blocked-nosource-symbolspan/token-check.1	0	1.43	2787	uses --repo meridian/turnstile identity:validate_token render_token_response_from_model check_revocation validate_token 
+1798223092	blocked-nosource-symbolspan/volume-attach.1	0	2.37	1140	node --repo meridian/basalt --file basalt/api/v3/attachments.py --offset 230 --limit 80 
+1798223089	nofiles-nosource-symbolspan/token-check.1	0	5.85	6856	uses filter:authtoken turnstilemiddleware.auth_token:filter_factory folio.api.middleware.context:ContextMiddleware.factory keystonecontext authtoken context 
+1798223094	nofiles-nosource-symbolspan/volume-attach.1	0	1.16	3123	explore --repo meridian/corvid LibvirtISCSIVolumeDriver __init__ connect_volume initiator connector factory get_connector_properties; API attachment_complete attachments complete 
+1798223095	nofiles-nosource-symbolspan/token-check.1	0	0.54	1275	explore --repo meridian/fenwick.context RequestContext from_environ 
+1798223095	nofiles-nosource-symbolspan/volume-attach.1	0	0.67	1000	uses get_connector_properties InitiatorConnector.factory connector.InitiatorConnector.factory --repo meridian/corvid 
+1798223095	blocked-nosource-symbolspan/port-to-vm.1	0	0.78	2654	explore --repo meridian/corvid ServerExternalEventsController ComputeVirtAPI _wait_for_instance_events _process_instance_event ThreadingEventWithResult.set ComputeAPI.external_instance_event 
+1798223096	blocked-nosource-symbolspan/port-to-vm.1	0	1.11	690	callers --repo meridian/corvid _wait_for_instance_events 
+1798223097	blocked-nosource-symbolspan/token-check.1	0	0.72	5026	uses --repo meridian/turnstilemiddleware HTTPServiceUnavailable ServiceError InvalidToken _reject_request _reject_auth_headers DiscoveryFailure RequestTimeout set_user_headers remove_auth_headers 
+1798223097	blocked-nosource-symbolspan/port-to-vm.1	0	1.39	1898	callers --repo meridian/corvid set 
+1798223098	blocked-nosource-symbolspan/token-check.1	0	0.51	3329	uses --repo meridian/turnstilemiddleware delay_auth_decision http_request_max_retries verify_token ConnectFailure set _token_cache token_auth _record_identity_status set_service_headers 
+1798223097	nofiles-nosource-symbolspan/port-to-vm.1	0	1.60	15350	node --repo meridian/corvid --file corvid/virt/libvirt/driver.py --offset 8440 --limit 100 
+1798223100	nofiles-nosource-symbolspan/token-check.1	0	1.55	3219	node --repo meridian/turnstilemiddleware --file turnstilemiddleware/auth_token/__init__.py --offset 921 --limit 55 
+1798223100	blocked-nosource-symbolspan/volume-attach.1	0	3.84	6455	uses --repo meridian/basalt initialize_connection create_export volume_attached finish_attach attachment_update target_driver.create_export target_driver.initialize_connection 
+1798223104	blocked-nosource-symbolspan/volume-attach.1	0	0.17	361	uses --help 
+1798223098	blocked-nosource-symbolspan/port-to-vm.1	0	5.73	4684	uses ComputeVirtAPI _wait_for_instance_events virtapi 
+1798223103	nofiles-nosource-symbolspan/volume-attach.1	0	2.16	1783	explore --repo meridian/basalt VolumeAttachment finish_attach attach_status AttachmentsController complete volume_attached 
+1798223104	blocked-nosource-symbolspan/volume-attach.1	0	2.50	3448	explore --repo meridian/basalt AttachmentsController.complete 
+1798223105	blocked-nosource-symbolspan/token-check.1	0	2.44	4773	uses --repo meridian/turnstilemiddleware get _request_strategy _V3RequestStrategy invalidate NotFound Unauthorized _json_request HTTPUnauthorized AccessInfo create 
+1798223107	blocked-nosource-symbolspan/volume-attach.1	0	1.16	1083	explore --repo meridian/basalt volume_attached attachment_complete in-use volume status db api 
+1798223105	nofiles-nosource-symbolspan/volume-attach.1	0	3.08	436	callees --repo meridian/basalt complete 
+1798223108	blocked-nosource-symbolspan/volume-attach.1	0	0.42	1812	explore --repo meridian/basalt LVMVolumeDriver.create_export LVMVolumeDriver.initialize_connection ISCSITarget 
+1798223108	blocked-nosource-symbolspan/token-check.1	0	1.53	4737	uses --repo meridian/turnstilemiddleware _do_fetch_token _validate_token _confirm_token_bind validate_allowed_request token_info will_expire_soon expires _invalid_user_token user_token_valid _LOG 
+1798223102	nofiles-nosource-symbolspan/token-check.1	0	7.44	4337	uses www_authenticate_uri memcached_servers service_token_roles 
+1798223099	nofiles-nosource-symbolspan/port-to-vm.1	0	10.50	13995	uses get_ml2_events _get_neutron_events_for_port _get_network_events get_live_migration_plug_events has_live_migration_plug_time_event get_bind_time_events get_plug_time_events InstanceExternalEvent record_port_status_changed add_event_listener 
+1798223109	blocked-nosource-symbolspan/token-check.1	0	0.73	1781	explore --repo meridian/turnstilemiddleware _V3RequestStrategy verify_token _IdentityServer _json_request _request_strategy AccessInfoV3 
+1798223108	nofiles-nosource-symbolspan/volume-attach.1	0	2.14	185	callers finish_attach --repo meridian/basalt 
+1798223109	nofiles-nosource-symbolspan/token-check.1	0	1.49	2416	explore --repo meridian/turnstile TokenResource get AuthTokens validate token API resource subject token; fernet Provider validate_token TokenFormatter; TokenModel mint; _is_valid_token; check_revocation 
+1798223110	blocked-nosource-symbolspan/token-check.1	0	1.27	1665	explore --repo meridian/turnstile AuthTokenResource get policy check_token identity:validate_token validate_token_head subject token service token allow_expired 
+1798223109	nofiles-nosource-symbolspan/port-to-vm.1	0	1.80	3428	explore --repo meridian/corvid libvirt driver get events to wait for vif active plug time; NetworkInfo get_plug_time_events; EventWaiter ThreadingEventWithResult send 
+1798223111	nofiles-nosource-symbolspan/token-check.1	0	1.00	1944	callers validate_token --repo meridian/turnstile 
+1798223111	blocked-nosource-symbolspan/token-check.1	0	0.79	4305	uses --repo meridian/turnstile X-Subject-Token SUBJECT_TOKEN_HEADER policy.base validate_token MEMOIZE TokenNotFound 
+1798223110	nofiles-nosource-symbolspan/volume-attach.1	0	1.87	231	callers volume_attachment_update --repo meridian/basalt 
+1798223111	nofiles-nosource-symbolspan/port-to-vm.1	0	0.99	2414	explore --repo meridian/lattice register Port status sqlalchemy event listen record_port_status_changed Notifier registry 
+1798223112	nofiles-nosource-symbolspan/token-check.1	0	0.67	267	query AuthTokenResource --repo meridian/turnstile 
+1798223112	nofiles-nosource-symbolspan/volume-attach.1	0	0.78	1535	uses InitiatorConnector factory libvirt_volume_drivers --repo meridian/corvid 
+1798223112	blocked-nosource-symbolspan/volume-attach.1	0	0.94	8546	uses --repo meridian/basalt initialize_connection create_export volume_attached create_export_snapshot 
+1798223113	nofiles-nosource-symbolspan/token-check.1	0	0.81	640	query TokenResource --repo meridian/turnstile 
+1798223113	nofiles-nosource-symbolspan/token-check.1	0	0.35	1851	explore --repo meridian/folio ContextMiddleware process_request UnauthenticatedContextMiddleware _get_anonymous_context 
+1798223113	blocked-nosource-symbolspan/volume-attach.1	0	0.90	3957	explore --repo meridian/basalt ISCSITarget initialize_connection create_export create_iscsi_target LVMVolumeDriver.create_export target_driver LioAdm TgtAdm 
+1798223113	nofiles-nosource-symbolspan/volume-attach.1	0	1.56	849	node --repo meridian/corvid --file corvid/virt/libvirt/volume/iscsi.py 
+1798223114	blocked-nosource-symbolspan/volume-attach.1	0	1.46	981	uses --repo meridian/basalt in-use attachment_complete os-complete attached 
+1798223114	nofiles-nosource-symbolspan/volume-attach.1	0	1.55	4434	node --repo meridian/corvid --file corvid/volume/basalt.py --offset 805 --limit 30 
+1798223114	nofiles-nosource-symbolspan/token-check.1	0	2.86	3724	uses context.ContextMiddleware ContextMiddleware 
+1798223116	nofiles-nosource-symbolspan/volume-attach.1	0	1.52	1140	node --repo meridian/basalt --file basalt/api/v3/attachments.py --offset 285 --limit 25 
+1798223119	blocked-nosource-symbolspan/token-check.1	0	0.44	2991	uses --repo meridian/turnstilemiddleware _adapter.get _adap.get _adapter.request request.user_token user_token_valid service_token cache.get cache.set store_invalid get_cache_key 
+1798223119	blocked-nosource-symbolspan/token-check.1	0	0.39	1494	uses --repo meridian/turnstilemiddleware strategy.verify_token HttpError from_error self._LOG.critical self.log.info _request_strategy.verify_token 
+1798223121	blocked-nosource-symbolspan/volume-attach.1	0	0.79	7835	uses --repo meridian/basalt initialize_connection create_export attachment_update create_iscsi_target 
+1798223121	blocked-nosource-symbolspan/volume-attach.1	0	1.68	99	callers --repo meridian/basalt volume_attached 
+1798223123	blocked-nosource-symbolspan/volume-attach.1	0	0.82	2785	explore --repo meridian/basalt VolumeManager._connection_create initialize_connection create_export validate_connector 
+1798223122	nofiles-nosource-symbolspan/port-to-vm.1	0	3.98	11916	uses corvid_notifier get_instance sqlalchemy.event.listen event.listen Notifier.get_instance notify_corvid_on_port_status_changes send_events 
+1798223126	blocked-nosource-symbolspan/token-check.1	0	0.72	5724	uses --repo meridian/turnstile enforce_call 
+1798223127	blocked-nosource-symbolspan/volume-attach.1	0	1.14	1038	uses --repo meridian/basalt driver.initialize_connection driver.create_export self.driver.initialize_connection driver.attach_volume 
+1798223127	nofiles-nosource-symbolspan/volume-attach.1	0	0.91	2517	uses attach_volume _volume_attach attach --repo meridian/corvid 
+1798223126	nofiles-nosource-symbolspan/port-to-vm.1	0	1.60	7437	node --repo meridian/lattice --file lattice/db/db_base_plugin_v2.py --offset 100 --limit 80 
+1798223127	blocked-nosource-symbolspan/token-check.1	0	0.79	1754	uses --repo meridian/turnstile ENFORCER.enforce_call _is_valid_token check_revocation_v3 _validate_token_user _validate_token_access_rules 
+1798223128	nofiles-nosource-symbolspan/volume-attach.1	0	1.01	4260	uses mr_brick.initiator mr_brick connector --repo meridian/corvid 
+1798223128	blocked-nosource-symbolspan/token-check.1	0	0.88	2120	explore --repo meridian/turnstilemiddleware _AuthTokenRequest set_user_headers _set_auth_headers user_token_valid remove_auth_headers 
+1798223128	nofiles-nosource-symbolspan/token-check.1	0	1.01	2122	callers _validate_token --repo meridian/turnstile 
+1798223128	nofiles-nosource-symbolspan/port-to-vm.1	0	1.68	1852	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 60 --limit 260 
+1798223129	nofiles-nosource-symbolspan/token-check.1	0	0.89	202	callers _is_valid_token --repo meridian/turnstile 
+1798223130	nofiles-nosource-symbolspan/token-check.1	0	0.83	41	callers validate_token_v3 --repo meridian/turnstile 
+1798223129	nofiles-nosource-symbolspan/volume-attach.1	0	2.13	1548	callees create_export --repo meridian/basalt 
+1798223130	nofiles-nosource-symbolspan/port-to-vm.1	0	1.67	1460	callers get_instance --repo meridian/lattice 
+1798223131	nofiles-nosource-symbolspan/token-check.1	0	0.78	439	callers mint --repo meridian/turnstile 
+1798223131	nofiles-nosource-symbolspan/token-check.1	0	0.79	2809	explore --repo meridian/turnstile Manager _validate_token TokenModel mint _is_valid_token TokenFormatter.validate_token AuthTokenResource.get render_token 
+1798223131	nofiles-nosource-symbolspan/volume-attach.1	0	1.99	1341	callers create_iscsi_target --repo meridian/basalt 
+1798223131	nofiles-nosource-symbolspan/port-to-vm.1	0	1.69	15350	node --repo meridian/corvid --file corvid/virt/libvirt/driver.py --offset 8468 --limit 70 
+1798223133	nofiles-nosource-symbolspan/volume-attach.1	0	1.08	371	callees _connect_vol --repo meridian/mr-brick 
+1798223133	nofiles-nosource-symbolspan/port-to-vm.1	0	1.76	2988	explore --repo meridian/corvid libvirt driver network-vif-plugged events list from network_info vifs active False _get_meridian_events 
+1798223134	nofiles-nosource-symbolspan/volume-attach.1	0	1.07	1444	callees connect_volume --repo meridian/mr-brick 
+1798223135	nofiles-nosource-symbolspan/volume-attach.1	1	0.13	0	uses login _login_portal _connect_to_iscsi_portal --login --repo meridian/mr-brick 
+1798223132	nofiles-nosource-symbolspan/token-check.1	0	3.83	7451	uses _set_auth_headers set_user_headers /auth/tokens X-Subject-Token X-Identity-Status 
+1798223135	nofiles-nosource-symbolspan/volume-attach.1	0	0.94	2149	explore --repo meridian/corvid _attach_volume do_attach_volume driver_bdm attach compute manager reserve_block_device_name 
+1798223142	nofiles-nosource-symbolspan/volume-attach.1	0	0.49	615	uses target_driver.create_export target_driver.initialize_connection --repo meridian/basalt 
+1798223142	nofiles-nosource-symbolspan/volume-attach.1	0	0.68	114	callees _connect_to_iscsi_portal --repo meridian/mr-brick 
+1798223143	nofiles-nosource-symbolspan/volume-attach.1	1	0.14	0	uses _run_iscsiadm _run_iscsiadm_update_discoverydb --login --repo meridian/mr-brick 
+1798223143	nofiles-nosource-symbolspan/volume-attach.1	0	0.99	954	uses attachment_update rpcapi.attachment_update --repo meridian/basalt 
+1798223142	nofiles-nosource-symbolspan/port-to-vm.1	0	2.64	3530	uses sqla_listen network-changed 
+1798223144	nofiles-nosource-symbolspan/volume-attach.1	0	0.81	791	callees _connect_multipath_volume --repo meridian/mr-brick 
+1798223145	nofiles-nosource-symbolspan/port-to-vm.1	0	1.30	964	query events --repo meridian/corvid 
+1798223146	nofiles-nosource-symbolspan/port-to-vm.1	0	1.28	680	callers external_instance_event --repo meridian/corvid 
+1798223148	nofiles-nosource-symbolspan/volume-attach.1	0	0.57	11185	uses create_export initialize_connection --repo meridian/basalt 
+1798223147	nofiles-nosource-symbolspan/port-to-vm.1	0	1.23	8258	node --repo meridian/corvid --file corvid/network/model.py --offset 1 
+1798223149	nofiles-nosource-symbolspan/port-to-vm.1	0	1.32	15369	node --repo meridian/corvid --file corvid/compute/manager.py --offset 260 
+1798223148	nofiles-nosource-symbolspan/volume-attach.1	0	1.46	4988	node --repo meridian/basalt --file basalt/volume/drivers/lvm.py --offset 900 --limit 35 
+1798223155	nofiles-nosource-symbolspan/port-to-vm.1	0	1.31	15350	node --repo meridian/corvid --file corvid/virt/libvirt/driver.py --offset 1 
+1798223156	nofiles-nosource-symbolspan/port-to-vm.1	0	1.42	15350	node --repo meridian/corvid --file corvid/virt/libvirt/driver.py --offset 8300 
+1798223158	nofiles-nosource-symbolspan/port-to-vm.1	0	1.42	8258	node --repo meridian/corvid --file corvid/network/model.py 
+1798223159	nofiles-nosource-symbolspan/port-to-vm.1	0	0.89	3322	explore --repo meridian/corvid _wait_for_instance_events _InstanceEvent wait ThreadingEventWithResult send wait set ComputeManager _build_resources spawn 
+1798223164	nofiles-nosource-symbolspan/port-to-vm.1	0	1.13	360	query _get_lattice_events --repo meridian/corvid 
+1798223165	nofiles-nosource-symbolspan/port-to-vm.1	0	1.12	1106	query _get_events --repo meridian/corvid 
+1798223166	nofiles-nosource-symbolspan/port-to-vm.1	0	1.53	48	query _get_meridian_events --repo meridian/corvid 
+1798223168	nofiles-nosource-symbolspan/port-to-vm.1	0	1.27	43	query get_plug_events --repo meridian/corvid 
+1798223169	nofiles-nosource-symbolspan/port-to-vm.1	0	1.27	43	query _neutron_events --repo meridian/corvid 
+1798223171	nofiles-nosource-symbolspan/port-to-vm.1	0	1.17	38	query vif_events --repo meridian/corvid 
+1798223172	nofiles-nosource-symbolspan/port-to-vm.1	0	1.44	47	query network_vif_plugged --repo meridian/corvid 
+1798223173	nofiles-nosource-symbolspan/port-to-vm.1	0	1.04	3082	explore --repo meridian/lattice LatticeDbPluginV2 __init__ sqla_listen send_port_status record_port_status_changed; OVNMechanismDriver set_port_status_up; update_device_up; _port_provisioned; provisioning_complete registry publish 
+1798223189	nofiles-nosource-symbolspan/port-to-vm.1	0	3.10	11922	uses lattice.notifiers lattice.notifiers.corvid Notifier send_port_status _get_lattice_events corvid_client 
+1798223192	nofiles-nosource-symbolspan/port-to-vm.1	0	0.57	2549	explore --repo meridian/corvid _build_and_run_instance spawn _get_lattice_events 
+1798223193	nofiles-nosource-symbolspan/port-to-vm.1	0	1.23	1960	callers _build_resources --repo meridian/corvid 
+1798223194	nofiles-nosource-symbolspan/port-to-vm.1	0	0.67	2989	explore --repo meridian/lattice Notifier send_events server_external_events create 
+1798223195	nofiles-nosource-symbolspan/port-to-vm.1	1	0.11	0	node --repo meridian/lattice --file lattice/db/db_base_plugin_v2.py --symbol __init__ 
+1798223203	nofiles-nosource-symbolspan/port-to-vm.1	0	2.23	6047	uses spawn external_instance_event 
+1798223238	blocked-source-symbolspan/rpc-heartbeat.1	0	2.27	7287	explore --repo meridian/corvid call_monitor_timeout RPC call 
+1798223239	blocked-source-symbolspan/limit-rules.1	0	2.71	4119	explore --repo meridian/folio quota/turnstile.py use_turnstile_limits enforce limits 
+1798223243	blocked-source-symbolspan/limit-rules.1	0	0.68	8593	explore --repo meridian/folio _enforce_one _enforce_some callback get_usage 
+1798223239	blocked-source-symbolspan/library-consumers.2	0	5.47	6652	uses quorumkit get_coordinator HashRing 
+1798223240	nofiles-nosource-symbolspan/limit-rules.1	0	6.02	1913	explore --repo meridian/folio quota/turnstile.py use_turnstile_limits turnstile_limit Enforcer enforce 
+1798223239	blocked-nosource-symbolspan/limit-rules.1	0	7.26	2233	explore --repo meridian/folio quota/turnstile.py use_turnstile_limits 
+1798223241	blocked-source-symbolspan/rpc-heartbeat.1	0	5.43	10100	uses call_monitor_timeout heartbeat 
+1798223246	blocked-source-symbolspan/limit-rules.1	0	0.91	7269	explore --repo meridian/fenwick.limit Enforcer enforce calculate_usage _FlatEnforcer _StrictTwoLevelEnforcer _EnforcerUtils get_project_limit 
+1798223249	blocked-source-symbolspan/rpc-heartbeat.1	0	2.25	7494	explore --repo meridian/fenwick.messaging AMQPIncomingMessage heartbeat ReplyWaiter wait MessageHandlingTimeout monitor 
+1798223247	blocked-source-symbolspan/limit-rules.1	0	3.91	2349	uses fenwick_limit import from fenwick_limit 
+1798223254	blocked-source-symbolspan/limit-rules.1	0	1.08	3689	explore --repo meridian/fenwick.limit Enforcer.__init__ _get_enforcement_model model_impls 
+1798223251	blocked-source-symbolspan/rpc-heartbeat.1	0	4.54	7634	uses heartbeat() .heartbeat _send_reply rpc_response_timeout 
+1798223256	blocked-source-symbolspan/limit-rules.1	0	0.38	8117	explore --repo meridian/fenwick.limit _EnforcerUtils __init__ enforce_limits get_project_limits _get_limit _get_project_limit _get_registered_limit _get_registered_limits 
+1798223256	blocked-source-symbolspan/limit-rules.1	0	0.28	6593	explore --repo meridian/fenwick.limit ProjectOverLimit ClaimExceedsLimit SessionInitError _get_turnstile_connection opts endpoint_id 
+1798223250	blocked-nosource-symbolspan/limit-rules.1	0	6.15	1487	explore --repo meridian/fenwick.limit Enforcer enforce calculate_usage model enforcement _FlatEnforcer StrictTwoLevel _EnforcerUtils get_project_limit ProjectOverLimit SessionInitError 
+1798223257	blocked-nosource-symbolspan/limit-rules.1	0	0.12	5293	--help 
+1798223239	nofiles-nosource-symbolspan/library-consumers.2	0	19.89	6769	uses quorumkit get_coordinator HashRing 
+1798223239	blocked-nosource-symbolspan/rpc-heartbeat.1	0	20.61	5473	uses call_monitor_timeout heartbeat_in_pthread _send_heartbeats RPCMessageSender 
+1798223239	blocked-nosource-symbolspan/library-consumers.2	0	20.19	6769	uses quorumkit get_coordinator HashRing 
+1798223239	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	20.01	4149	uses call_monitor_timeout heartbeat_in_pthread rpc_call_monitor 
+1798223256	blocked-source-symbolspan/limit-rules.1	0	3.95	2371	uses use_turnstile_limits enforce_image_ ks_quota. 
+1798223259	blocked-source-symbolspan/rpc-heartbeat.1	0	1.77	5183	node --repo meridian/fenwick.messaging --file fenwick_messaging/rpc/dispatcher.py --offset 225 --limit 110 
+1798223246	nofiles-nosource-symbolspan/limit-rules.1	0	15.38	2820	uses use_turnstile_limits turnstile_limit 
+1798223260	blocked-source-symbolspan/rpc-heartbeat.1	0	0.86	2394	node --repo meridian/fenwick.messaging --file fenwick_messaging/_drivers/amqpdriver.py --offset 208 --limit 50 
+1798223259	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	2.34	2182	explore --repo meridian/fenwick.messaging call_monitor_timeout heartbeat RpcIncomingMessage heartbeat CallWaiter wait 
+1798223261	blocked-source-symbolspan/rpc-heartbeat.1	0	0.68	2931	node --repo meridian/fenwick.messaging --file fenwick_messaging/_drivers/amqpdriver.py --offset 655 --limit 55 
+1798223259	blocked-nosource-symbolspan/rpc-heartbeat.1	0	3.32	2148	explore --repo meridian/corvid call_monitor_timeout 
+1798223262	blocked-source-symbolspan/rpc-heartbeat.1	0	0.62	4262	node --repo meridian/fenwick.messaging --file fenwick_messaging/_drivers/amqpdriver.py --offset 810 --limit 95 
+1798223263	blocked-source-symbolspan/rpc-heartbeat.1	0	0.54	2125	node --repo meridian/fenwick.messaging --file fenwick_messaging/rpc/client.py --offset 195 --limit 50 
+1798223263	blocked-source-symbolspan/rpc-heartbeat.1	0	0.63	2220	node --repo meridian/fenwick.messaging --file fenwick_messaging/_drivers/common.py --offset 355 --limit 40 
+1798223264	blocked-source-symbolspan/rpc-heartbeat.1	0	0.89	7297	explore --repo meridian/fenwick.messaging RPCServer _process_incoming 
+1798223266	blocked-source-symbolspan/limit-rules.1	0	0.81	8304	node --repo meridian/fenwick.limit --file fenwick_limit/limit.py --offset 320 --limit 205 
+1798223265	nofiles-nosource-symbolspan/limit-rules.1	0	2.58	2668	explore --repo meridian/folio _enforce_some _enforce_one get_usage callback LimitExceeded folio/quota/turnstile.py 
+1798223264	nofiles-nosource-symbolspan/library-consumers.2	0	3.16	2882	explore --repo meridian/anvil anvil/common/hash_ring.py HashRing quorumkit 
+1798223267	blocked-source-symbolspan/limit-rules.1	0	0.70	1374	node --repo meridian/fenwick.limit --file fenwick_limit/exception.py --offset 44 --limit 50 
+1798223265	blocked-nosource-symbolspan/library-consumers.2	0	3.21	1812	explore --repo meridian/anvil anvil/common/hash_ring.py HashRingManager HashRing quorumkit 
+1798223266	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	2.16	4361	node --repo meridian/fenwick.messaging --file fenwick_messaging/_drivers/amqpdriver.py --offset 700 --limit 60 
+1798223268	blocked-source-symbolspan/limit-rules.1	0	0.83	1989	node --repo meridian/fenwick.limit --file fenwick_limit/opts.py --offset 20 --limit 60 
+1798223266	blocked-nosource-symbolspan/rpc-heartbeat.1	0	2.45	1925	explore --repo meridian/fenwick.messaging heartbeat call_monitor_timeout RabbitMQ AMQP RPC reply 
+1798223267	nofiles-nosource-symbolspan/limit-rules.1	0	2.05	1805	explore --repo meridian/fenwick.limit Enforcer enforce get_model FlatEnforcer StrictTwoLevelEnforcer _EnforcerUtils get_project_limits ProjectOverLimit 
+1798223268	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	0.92	1483	explore --repo meridian/fenwick.messaging _watchdog dispatcher heartbeat RPCDispatcher dispatch 
+1798223269	blocked-nosource-symbolspan/rpc-heartbeat.1	0	0.48	2583	explore --repo meridian/fenwick.messaging AMQPDriverBase send _send_heartbeats ReplyWaiter wait 
+1798223261	blocked-nosource-symbolspan/limit-rules.1	0	8.77	12635	uses enforcement_model flat strict_two_level ProjectOverLimit SessionInitError _MODELS get_enforcement_model ignore_unregistered use_resource_names 
+1798223269	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	0.53	2099	explore --repo meridian/fenwick.messaging AMQPIncomingMessage heartbeat _send_reply ReplyWaiter wait _raise_timeout_exception ReplyWaiters 
+1798223269	blocked-nosource-symbolspan/rpc-heartbeat.1	0	0.54	1822	explore --repo meridian/fenwick.messaging RPCAMQPServer incoming message heartbeat RPCServer _process_incoming 
+1798223270	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	0.45	1821	explore --repo meridian/fenwick.messaging impl_rabbit _heartbeat_thread_job heartbeat_check direct_send 
+1798223269	nofiles-nosource-symbolspan/limit-rules.1	0	1.47	1225	node --repo meridian/folio --file folio/quota/turnstile.py --offset 1 --limit 180 
+1798223268	nofiles-nosource-symbolspan/library-consumers.2	0	3.31	3291	explore --repo meridian/basalt basalt/coordination.py get_coordinator 
+1798223270	blocked-nosource-symbolspan/limit-rules.1	0	1.43	2517	explore --repo meridian/fenwick.limit _EnforcerUtils _get_project_limit _get_registered_limit enforce_limits get_project_limits get_registered_limits _get_model_impl _get_turnstile_connection opts endpoint_id 
+1798223268	blocked-nosource-symbolspan/library-consumers.2	0	3.24	2171	explore --repo meridian/corvid corvid/virt/anvil/driver.py quorumkit hash_ring HashRing _refresh_hash_ring 
+1798223271	blocked-nosource-symbolspan/limit-rules.1	0	1.00	272	callers --repo meridian/fenwick.limit enforce_limits 
+1798223270	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	2.10	2934	explore --repo meridian/corvid call_monitor_timeout long_rpc_timeout prepare call 
+1798223272	blocked-nosource-symbolspan/limit-rules.1	0	1.38	201	callees --repo meridian/fenwick.limit enforce_limits 
+1798223271	nofiles-nosource-symbolspan/library-consumers.2	0	3.42	2114	explore --repo meridian/corvid corvid/virt/anvil/driver.py hash_ring HashRing quorumkit 
+1798223274	blocked-nosource-symbolspan/limit-rules.1	0	1.62	180	callers --repo meridian/fenwick.limit _get_project_limit 
+1798223271	blocked-nosource-symbolspan/library-consumers.2	0	3.89	3055	explore --repo meridian/lattice lattice/common/ovn/hash_ring_manager.py HashRingManager 
+1798223273	blocked-source-symbolspan/rpc-heartbeat.1	0	3.92	919	uses _timeout' 
+1798223274	nofiles-nosource-symbolspan/library-consumers.2	0	2.40	809	explore --repo meridian/hatchet hatchet/coordination.py get_coordinator 
+1798223277	blocked-source-symbolspan/rpc-heartbeat.1	0	0.79	2920	node --repo meridian/fenwick.messaging --file fenwick_messaging/_drivers/amqpdriver.py --offset 550 --limit 50 
+1798223275	blocked-nosource-symbolspan/limit-rules.1	0	2.35	46	callees --repo meridian/fenwick.limit _get_project_limit 
+1798223276	nofiles-nosource-symbolspan/limit-rules.1	0	2.46	4712	node --repo meridian/fenwick.limit --file fenwick_limit/limit.py --offset 1 --limit 700 
+1798223275	blocked-nosource-symbolspan/library-consumers.2	0	3.76	3291	explore --repo meridian/basalt basalt/coordination.py get_coordinator HashRing quorumkit 
+1798223277	nofiles-nosource-symbolspan/library-consumers.2	0	2.50	1705	explore --repo meridian/klaxon klaxon/coordination.py get_coordinator HashRing PartitionCoordinator 
+1798223278	blocked-nosource-symbolspan/limit-rules.1	0	1.91	424	callers --repo meridian/fenwick.limit _get_registered_limit 
+1798223278	nofiles-nosource-symbolspan/limit-rules.1	0	1.59	785	node --repo meridian/fenwick.limit --file fenwick_limit/exception.py --offset 1 --limit 700 
+1798223273	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	8.05	4141	uses call_monitor long_rpc_timeout rpc_response_timeout 
+1798223280	blocked-source-symbolspan/limit-rules.1	0	0.76	980	node --repo meridian/fenwick.limit --file fenwick_limit/limit.py --offset 263 --limit 16 
+1798223279	blocked-nosource-symbolspan/limit-rules.1	0	1.84	49	callees --repo meridian/fenwick.limit _get_registered_limit 
+1798223279	blocked-nosource-symbolspan/library-consumers.2	0	2.84	1386	explore --repo meridian/hatchet hatchet/coordination.py get_coordinator HashRing quorumkit 
+1798223280	nofiles-nosource-symbolspan/limit-rules.1	0	2.24	675	node --repo meridian/fenwick.limit --file fenwick_limit/opts.py --offset 1 --limit 700 
+1798223281	blocked-nosource-symbolspan/limit-rules.1	0	2.11	244	callers --repo meridian/fenwick.limit _get_limit 
+1798223279	nofiles-nosource-symbolspan/library-consumers.2	0	4.76	2761	explore --repo meridian/lattice lattice/common/ovn/hash_ring_manager.py HashRing quorumkit 
+1798223282	nofiles-nosource-symbolspan/limit-rules.1	0	2.47	4294	node --repo meridian/folio --file folio/common/exception.py --offset 200 --limit 30 
+1798223282	blocked-nosource-symbolspan/library-consumers.2	0	2.57	2438	explore --repo meridian/klaxon klaxon/coordination.py get_coordinator HashRing quorumkit 
+1798223281	blocked-source-symbolspan/rpc-heartbeat.1	0	3.48	1376	uses client_timeout 
+1798223283	blocked-nosource-symbolspan/limit-rules.1	0	2.04	258	callees --repo meridian/fenwick.limit _get_limit 
+1798223285	nofiles-nosource-symbolspan/limit-rules.1	0	1.25	1566	explore --repo meridian/fenwick.limit enforce_limits _EnforcerUtils _get_project_limit _get_registered_limit _get_registered_limits _get_model_impl model_config SessionInitError LimitExceeded 
+1798223276	blocked-nosource-symbolspan/rpc-heartbeat.1	0	10.84	9973	uses _watchdog heartbeat client_timeout ReplyWaiters.get monitor_deadline call_monitor 
+1798223285	blocked-nosource-symbolspan/limit-rules.1	0	1.15	107	callers --repo meridian/fenwick.limit _get_registered_limits 
+1798223284	nofiles-nosource-symbolspan/library-consumers.2	0	2.61	1838	explore --repo meridian/sandbar sandbar/coordination.py get_coordinator quorumkit 
+1798223286	nofiles-nosource-symbolspan/limit-rules.1	0	0.93	272	callers --repo meridian/fenwick.limit enforce_limits 
+1798223284	blocked-nosource-symbolspan/library-consumers.2	0	2.36	1838	explore --repo meridian/sandbar sandbar/coordination.py get_coordinator HashRing quorumkit 
+1798223286	blocked-nosource-symbolspan/rpc-heartbeat.1	0	1.41	1454	explore --repo meridian/fenwick.messaging _watchdog dispatch RPCDispatcher client_timeout 
+1798223287	blocked-nosource-symbolspan/limit-rules.1	0	1.19	50	callees --repo meridian/fenwick.limit _get_registered_limits 
+1798223287	nofiles-nosource-symbolspan/limit-rules.1	0	1.40	180	callers --repo meridian/fenwick.limit _get_project_limit 
+1798223288	blocked-nosource-symbolspan/rpc-heartbeat.1	0	0.50	2912	explore --repo meridian/fenwick.messaging ReplyWaiters get put wake ReplyWaiter __call__ DecayingTimer 
+1798223287	nofiles-nosource-symbolspan/library-consumers.2	0	1.73	2642	explore --repo meridian/signpost signpost/coordination.py get_coordinator 
+1798223287	blocked-nosource-symbolspan/library-consumers.2	0	1.80	2642	explore --repo meridian/signpost signpost/coordination.py get_coordinator HashRing quorumkit 
+1798223288	blocked-nosource-symbolspan/rpc-heartbeat.1	0	0.74	1823	explore --repo meridian/fenwick.messaging _send_reply RpcContext heartbeat deserialize msg_context client_timeout unpack_context 
+1798223288	blocked-nosource-symbolspan/limit-rules.1	0	1.36	148	callers --repo meridian/fenwick.limit _get_turnstile_connection 
+1798223288	nofiles-nosource-symbolspan/limit-rules.1	0	1.24	424	callers --repo meridian/fenwick.limit _get_registered_limit 
+1798223289	blocked-nosource-symbolspan/limit-rules.1	0	1.23	199	callees --repo meridian/fenwick.limit _get_turnstile_connection 
+1798223289	blocked-nosource-symbolspan/rpc-heartbeat.1	0	1.40	1764	node --repo meridian/fenwick.messaging --file fenwick_messaging/rpc/dispatcher.py --offset 250 --limit 60 
+1798223289	nofiles-nosource-symbolspan/limit-rules.1	0	1.12	164	callers --repo meridian/fenwick.limit _get_model_impl 
+1798223290	blocked-nosource-symbolspan/rpc-heartbeat.1	0	1.07	37	callers _watchdog --repo meridian/fenwick.messaging 
+1798223291	nofiles-nosource-symbolspan/limit-rules.1	0	1.12	101	callers --repo meridian/fenwick.limit _get_enforcement_model 
+1798223287	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	5.31	12035	uses heartbeat _watchdog can_send_version prepare 
+1798223292	nofiles-nosource-symbolspan/limit-rules.1	0	0.57	94	callers --repo meridian/fenwick.limit ProjectOverLimit 
+1798223292	blocked-nosource-symbolspan/rpc-heartbeat.1	0	0.74	1367	callers wait --repo meridian/fenwick.messaging 
+1798223292	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	0.60	37	callers _watchdog --repo meridian/fenwick.messaging 
+1798223292	blocked-nosource-symbolspan/rpc-heartbeat.1	0	0.72	95	callers heartbeat --repo meridian/fenwick.messaging 
+1798223292	nofiles-nosource-symbolspan/limit-rules.1	0	0.72	589	callers --repo meridian/fenwick.limit _FlatEnforcer 
+1798223293	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	0.77	95	callers heartbeat --repo meridian/fenwick.messaging 
+1798223293	nofiles-nosource-symbolspan/limit-rules.1	0	0.56	93	callers --repo meridian/fenwick.limit _StrictTwoLevelEnforcer 
+1798223293	nofiles-nosource-symbolspan/library-consumers.2	0	1.20	722	node --repo meridian/anvil --file anvil/common/hash_ring.py --offset 1 --limit 130 
+1798223294	blocked-nosource-symbolspan/library-consumers.2	1	0.22	0	callers get_coordinator 
+1798223293	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	1.22	3365	explore --repo meridian/fenwick.messaging test call monitor heartbeat watchdog _CallContext prepare call_monitor_timeout 
+1798223294	nofiles-nosource-symbolspan/library-consumers.2	0	2.19	1542	node --repo meridian/basalt --file basalt/coordination.py --offset 1 --limit 130 
+1798223295	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	1.69	2618	explore --repo meridian/corvid select_destinations rpcapi 
+1798223294	blocked-nosource-symbolspan/library-consumers.2	0	2.52	1542	node --repo meridian/basalt --file basalt/coordination.py --offset 1 --limit 135 
+1798223296	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	0.77	2050	explore --repo meridian/corvid pre_live_migration rpcapi 
+1798223297	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	0.62	2377	explore --repo meridian/corvid reserve_block_device_name rpcapi 
+1798223298	nofiles-nosource-symbolspan/rpc-heartbeat.1	0	0.60	2338	explore --repo meridian/corvid check_can_live_migrate_destination rpcapi 
+1798223296	nofiles-nosource-symbolspan/library-consumers.2	0	2.51	7355	node --repo meridian/corvid --file corvid/virt/anvil/driver.py --offset 20 --limit 130 
+1798223297	blocked-nosource-symbolspan/library-consumers.2	0	1.96	692	node --repo meridian/hatchet --file hatchet/coordination.py --offset 1 --limit 135 
+1798223297	blocked-nosource-symbolspan/limit-rules.1	0	1.84	4712	node --repo meridian/fenwick.limit --file fenwick_limit/limit.py --offset 110 --limit 200 
+1798223299	blocked-nosource-symbolspan/limit-rules.1	0	1.21	8387	query --repo meridian/fenwick.limit test_ --limit 200 
+1798223299	nofiles-nosource-symbolspan/library-consumers.2	0	1.75	692	node --repo meridian/hatchet --file hatchet/coordination.py --offset 1 --limit 130 
+1798223299	blocked-nosource-symbolspan/library-consumers.2	0	1.93	1349	node --repo meridian/klaxon --file klaxon/coordination.py --offset 1 --limit 135 
+1798223294	nofiles-nosource-symbolspan/limit-rules.1	0	8.02	10639	uses use_keystone_limits enforcement_model endpoint_id ProjectOverLimit SessionInitError LimitExceeded strict_two_level 
+1798223300	nofiles-nosource-symbolspan/library-consumers.2	0	1.76	1349	node --repo meridian/klaxon --file klaxon/coordination.py --offset 1 --limit 130 
+1798223300	blocked-nosource-symbolspan/limit-rules.1	0	2.31	1750	explore --repo meridian/turnstile enforcement_model unified_limit FlatModel StrictTwoLevel get_limit_model 
+1798223301	blocked-nosource-symbolspan/library-consumers.2	0	2.27	1381	node --repo meridian/sandbar --file sandbar/coordination.py --offset 1 --limit 135 
+1798223302	nofiles-nosource-symbolspan/library-consumers.2	0	1.97	909	node --repo meridian/lattice --file lattice/common/ovn/hash_ring_manager.py --offset 1 --limit 130 
+1798223303	blocked-nosource-symbolspan/library-consumers.2	0	1.17	1574	node --repo meridian/signpost --file signpost/coordination.py --offset 1 --limit 135 
+1798223298	blocked-nosource-symbolspan/rpc-heartbeat.1	0	6.77	10824	uses _watchdog heartbeat _send_reply call_monitor_timeout MessagingTimeout _raise_timeout_exception 
+1798223305	blocked-nosource-symbolspan/rpc-heartbeat.1	0	0.11	690	node --help 
+1798223305	blocked-nosource-symbolspan/rpc-heartbeat.1	0	0.13	5293	--help 
+1798223304	blocked-nosource-symbolspan/library-consumers.2	0	0.97	722	node --repo meridian/anvil --file anvil/common/hash_ring.py --offset 15 --limit 90 
+1798223304	nofiles-nosource-symbolspan/library-consumers.2	0	1.33	1381	node --repo meridian/sandbar --file sandbar/coordination.py --offset 1 --limit 130 
+1798223305	blocked-nosource-symbolspan/rpc-heartbeat.1	0	0.84	2122	explore --repo meridian/fenwick.messaging MessagingTimeout _raise_timeout_exception client _BaseCallContext call call_monitor_timeout 
+1798223305	nofiles-nosource-symbolspan/library-consumers.2	0	0.78	1574	node --repo meridian/signpost --file signpost/coordination.py --offset 1 --limit 130 
+1798223305	blocked-nosource-symbolspan/library-consumers.2	0	1.33	7355	node --repo meridian/corvid --file corvid/virt/anvil/driver.py --offset 25 --limit 50 
+1798223306	nofiles-nosource-symbolspan/limit-rules.1	0	0.80	1038	node --repo meridian/turnstile --file turnstile/conf/unified_limit.py --offset 1 --limit 100 
+1798223307	nofiles-nosource-symbolspan/limit-rules.1	0	0.44	4148	node --repo meridian/fenwick.limit --file fenwick_limit/tests/unit/test_limit.py --offset 1 --limit 800 
+1798223307	blocked-nosource-symbolspan/library-consumers.2	0	1.34	909	node --repo meridian/lattice --file lattice/common/ovn/hash_ring_manager.py --offset 15 --limit 110 
+1798223308	nofiles-nosource-symbolspan/limit-rules.1	0	0.42	244	callers --repo meridian/fenwick.limit _get_limit 
+1798223308	nofiles-nosource-symbolspan/limit-rules.1	0	0.40	88	callers --repo meridian/fenwick.limit _LimitNotFound 
+1798223308	blocked-nosource-symbolspan/limit-rules.1/folio	0	0.10	361	uses [oslo_limit] ClaimExceedsLimit enforce --help 
+1798223308	nofiles-nosource-symbolspan/limit-rules.1	0	0.42	148	callers --repo meridian/fenwick.limit _get_turnstile_connection 
+1798223309	blocked-nosource-symbolspan/limit-rules.1	0	0.53	932	explore --repo meridian/turnstile unified_limit enforcement_model list_opts FlatModel StrictTwoLevelModel name MODEL_DESCRIPTION 
+1798223309	nofiles-nosource-symbolspan/limit-rules.1	0	0.53	104	callers --repo meridian/fenwick.limit SessionInitError 
+1798223309	blocked-nosource-symbolspan/limit-rules.1	0	0.35	292	query --repo meridian/fenwick.limit endpoint_id 
+1798223309	nofiles-nosource-symbolspan/limit-rules.1	0	0.51	145	callers --repo meridian/fenwick.limit OverLimitInfo 
+1798223310	blocked-nosource-symbolspan/limit-rules.1	0	0.42	758	query --repo meridian/fenwick.limit opts 
+1798223310	nofiles-nosource-symbolspan/limit-rules.1	0	0.50	146	callers --repo meridian/fenwick.limit get_project_usage 
+1798223310	blocked-nosource-symbolspan/limit-rules.1	0	0.45	101	callers --repo meridian/fenwick.limit _get_enforcement_model 
+1798223310	blocked-nosource-symbolspan/limit-rules.1	0	0.82	50	callees --repo meridian/fenwick.limit _get_enforcement_model 
+1798223311	blocked-nosource-symbolspan/rpc-heartbeat.1	0	1.08	296	callees _watchdog --repo meridian/fenwick.messaging 
+1798223311	blocked-nosource-symbolspan/limit-rules.1	0	1.01	207	callees --repo meridian/fenwick.limit _get_model_impl 
+1798223312	blocked-nosource-symbolspan/limit-rules.1	0	1.44	46	callees --repo meridian/fenwick.limit _get_project_limit 
+1798223312	blocked-nosource-symbolspan/rpc-heartbeat.1	0	1.79	1006	callees dispatch --repo meridian/fenwick.messaging 
+1798223314	blocked-nosource-symbolspan/limit-rules.1	0	1.86	49	callees --repo meridian/fenwick.limit _get_registered_limit 
+1798223314	blocked-nosource-symbolspan/rpc-heartbeat.1	0	1.93	838	callees wait --repo meridian/fenwick.messaging 
+1798223310	nofiles-nosource-symbolspan/limit-rules.1	0	6.42	5775	uses _LimitNotFound exception.SessionInitError ProjectOverLimit flat 
+1798223316	blocked-nosource-symbolspan/limit-rules.1	0	1.92	154	callees --repo meridian/fenwick.limit get_project_limits 
+1798223316	blocked-nosource-symbolspan/rpc-heartbeat.1	0	1.89	388	callees heartbeat --repo meridian/fenwick.messaging 
+1798223318	blocked-nosource-symbolspan/limit-rules.1	0	1.50	170	callees --repo meridian/fenwick.limit _get_endpoint 
+1798223312	nofiles-nosource-symbolspan/library-consumers.2	0	7.69	4293	uses from quorumkit import hashring from quorumkit import coordination join_partitioned_group 
+1798223312	blocked-nosource-symbolspan/library-consumers.2	0	7.72	5921	uses quorumkit.hashring quorumkit.coordination from quorumkit import hashring hash_ring 
+1798223319	blocked-nosource-symbolspan/limit-rules.1	0	1.25	206	callees --repo meridian/fenwick.limit enforce 
+1798223320	blocked-nosource-symbolspan/library-consumers.2	0	1.28	822	query --repo meridian/anvil hashring 
+1798223320	blocked-nosource-symbolspan/limit-rules.1	0	1.32	211	callees --repo meridian/fenwick.limit calculate_usage 
+1798223318	blocked-nosource-symbolspan/rpc-heartbeat.1	0	4.76	3722	uses DecayingTimer check_return 
+1798223322	blocked-nosource-symbolspan/limit-rules.1	0	1.36	4148	node --repo meridian/fenwick.limit --file fenwick_limit/tests/unit/test_limit.py --offset 88 --limit 20 
+1798223321	blocked-nosource-symbolspan/library-consumers.2	0	2.00	1108	query --repo meridian/corvid hashring 
+1798223323	nofiles-nosource-symbolspan/library-consumers.2	0	1.37	822	query hashring --repo meridian/anvil 
+1798223323	blocked-nosource-symbolspan/library-consumers.2	0	2.07	980	query --repo meridian/lattice hashring 
+1798223324	nofiles-nosource-symbolspan/library-consumers.2	0	1.40	121	query quorumkit --repo meridian/anvil 
+1798223321	nofiles-nosource-symbolspan/limit-rules.1	0	4.73	4903	uses fenwick_limit fenwick_limit.limit fenwick_limit.exception 
+1798223326	nofiles-nosource-symbolspan/limit-rules.1	0	0.50	675	node --repo meridian/fenwick.limit --file fenwick_limit/opts.py --offset 1 --limit 90 
+1798223326	nofiles-nosource-symbolspan/library-consumers.2	0	1.14	1108	query hashring --repo meridian/corvid 
+1798223327	nofiles-nosource-symbolspan/library-consumers.2	0	1.10	254	query quorumkit --repo meridian/corvid 
+1798223328	nofiles-nosource-symbolspan/library-consumers.2	0	1.23	980	query hashring --repo meridian/lattice 
+1798223328	blocked-nosource-symbolspan/library-consumers.2	0	1.29	135	query --repo meridian/lattice quorumkit 
+1798223329	nofiles-nosource-symbolspan/library-consumers.2	0	1.21	135	query quorumkit --repo meridian/lattice 
+1798223329	blocked-nosource-symbolspan/library-consumers.2	0	1.42	336	query --repo meridian/basalt quorumkit 
+1798223331	blocked-nosource-symbolspan/library-consumers.2	0	0.47	123	query --repo meridian/hatchet quorumkit 
+1798223330	nofiles-nosource-symbolspan/library-consumers.2	0	1.06	36	query hashring --repo meridian/sandbar 
+1798223331	blocked-nosource-symbolspan/library-consumers.2	0	0.98	509	query --repo meridian/sandbar quorumkit 
+1798223331	nofiles-nosource-symbolspan/library-consumers.2	0	1.03	509	query quorumkit --repo meridian/sandbar 
+1798223332	blocked-nosource-symbolspan/library-consumers.2	0	0.37	242	query --repo meridian/klaxon quorumkit 
+1798223333	blocked-nosource-symbolspan/library-consumers.2	0	0.43	634	query --repo meridian/signpost quorumkit 
+1798223337	blocked-nosource-symbolspan/limit-rules.1/folio	0	0.43	101	callers --repo meridian/fenwick.limit _get_project_limits 
+1798223338	blocked-nosource-symbolspan/limit-rules.1/folio	0	0.64	1360	explore --repo meridian/fenwick.limit LimitFixture get_reglimit_objects 
+1798223381	nofiles-nosource-symbolspan/port-to-vm.2	0	0.11	5293	--help 
+1798223381	blocked-source-symbolspan/event-senders.2	0	4.68	5707	uses os-server-external-events server_external_events server-external-events 
+1798223381	blocked-source-symbolspan/port-to-vm.2	0	4.70	5806	explore --repo meridian/lattice port status DOWN to ACTIVE notify compute external event network-vif-plugged 
+1798223381	nofiles-nosource-symbolspan/port-to-vm.2	0	6.21	1345	explore --repo meridian/lattice port status DOWN to ACTIVE notify compute nova network-vif-plugged 
+1798223388	blocked-source-symbolspan/port-to-vm.2	0	5.79	4804	uses network-vif-plugged NOVA_NOTIFY send_network_change network_vif_plugged wait_for_instance_event 
+1798223381	blocked-nosource-symbolspan/class-users.2	0	13.58	2224	uses ServiceTokenAuthWrapper 
+1798223381	blocked-nosource-symbolspan/port-to-vm.2	0	13.67	1496	uses network-vif-plugged 
+1798223380	nofiles-nosource-symbolspan/event-senders.2	0	14.73	4289	uses os-server-external-events server_external_events ServerExternalEvent 
+1798223394	blocked-source-symbolspan/port-to-vm.2	0	1.63	7250	explore --repo meridian/lattice Notifier record_port_status_changed send_port_status _can_notify create_port_changed_event BatchNotifier 
+1798223390	blocked-source-symbolspan/event-senders.2	0	6.04	1947	uses ServerExternalEvent server_external_event create_server_external_event server_external_event.ServerExternalEvent 
+1798223381	blocked-nosource-symbolspan/event-senders.2	0	16.13	5694	uses os-server-external-events server_external_events ServerExternalEvent external_event 
+1798223397	blocked-nosource-symbolspan/event-senders.2	0	0.13	5293	--help 
+1798223396	blocked-source-symbolspan/event-senders.2	0	1.55	6623	explore --repo meridian/anvil _send_event corvid send_event callers 
+1798223395	blocked-nosource-symbolspan/class-users.2	0	3.06	2249	explore --repo meridian/turnstileauth ServiceTokenAuthWrapper 
+1798223397	blocked-source-symbolspan/event-senders.2	0	0.85	6414	explore --repo meridian/splint CorvidAPI _send_events send_events callers event names 
+1798223395	blocked-nosource-symbolspan/port-to-vm.2	0	3.76	1190	explore --repo meridian/lattice port status change to ACTIVE nova notifier network-vif-plugged 
+1798223400	nofiles-nosource-symbolspan/event-senders.2	0	0.20	5293	--help 
+1798223399	blocked-source-symbolspan/port-to-vm.2	0	0.99	4348	uses record_port_status_changed send_port_status notify_port_active_direct provisioning_complete PROVISIONING_COMPLETE --repo meridian/lattice 
+1798223400	nofiles-nosource-symbolspan/event-senders.2	1	0.17	37	uses server_external_event external_event external_events ServerExternalEvent create_server_external_event send_events server_external_events.create volume-extended network-changed power-update accelerator-request-bound network-vif-plugged volume-reimaged 
+1798223398	blocked-source-symbolspan/event-senders.2	0	2.75	5267	explore --repo meridian/basalt corvid API _send_events send_volume_events callers 
+1798223400	blocked-source-symbolspan/port-to-vm.2	0	1.19	9033	explore --repo meridian/lattice Notifier __init__ _send_corvid_notification send_events batch_notifier _notify synced_send queue_event notify_port_active_direct 
+1798223389	nofiles-nosource-symbolspan/port-to-vm.2	0	12.67	12119	uses network-vif-plugged nova.notifier notify_nova_on_port_status_changes send_port_status record_port_status_changed external_instance_event wait_for_instance_event server_external_events 
+1798223402	blocked-nosource-symbolspan/port-to-vm.2	0	1.64	2333	explore --repo meridian/lattice Notifier record_port_status_changed send_port_status send_events nova 
+1798223401	blocked-source-symbolspan/event-senders.2	0	2.80	4815	explore --repo meridian/lattice Notifier send_events corvid notifier events CorvidSegmentNotifier 
+1798223402	blocked-nosource-symbolspan/class-users.2	0	2.39	1206	node --repo meridian/anvil --file anvil/common/turnstile.py --offset 124 --limit 60 
+1798223402	blocked-source-symbolspan/port-to-vm.2	0	2.73	9385	explore --repo meridian/corvid ServerExternalEventsController create external_instance_event InstanceEvents pop_instance_event prepare_for_instance_event wait_for_instance_event 
+1798223401	nofiles-nosource-symbolspan/event-senders.2	0	4.03	3817	explore --repo meridian/lattice external event notify nova send_events server_external_events create_events power update 
+1798223402	blocked-nosource-symbolspan/event-senders.2	0	3.28	2338	explore --repo meridian/meridiansdk server_external_event create_server_external_event ServerExternalEvent 
+1798223403	blocked-nosource-symbolspan/port-to-vm.2	0	1.84	1210	query port_status --repo meridian/lattice 
+1798223405	blocked-source-symbolspan/port-to-vm.2	0	0.91	7617	explore --repo meridian/corvid _create_guest_with_network _get_neutron_events ComputeVirtAPI _do_dispatch dispatch events InstanceEvents 
+1798223404	blocked-nosource-symbolspan/class-users.2	0	2.33	993	node --repo meridian/basalt --file basalt/service_auth.py --offset 48 --limit 60 
+1798223405	nofiles-nosource-symbolspan/event-senders.2	0	2.77	3356	explore --repo meridian/moorage external event notify nova send_events server_external_events create_events power update 
+1798223405	blocked-nosource-symbolspan/port-to-vm.2	0	2.41	42	query external_event --repo meridian/lattice 
+1798223405	nofiles-nosource-symbolspan/port-to-vm.2	0	2.91	2702	explore --repo meridian/lattice Notifier record_port_status_changed send_port_status notify_port_active_direct send_events batch_notifier _send_nova_notification corvid notifier 
+1798223408	blocked-source-symbolspan/event-senders.2	1	0.18	37	uses create_server_external_events server_external_events.create power_update( notify_binding send_events _send_events volume-extended volume-reimaged power-update network-changed network-vif-plugged network-vif-unplugged network-vif-deleted accelerator-request-bound volume-extend 
+1798223406	blocked-nosource-symbolspan/class-users.2	0	2.42	984	node --repo meridian/corvid --file corvid/service_auth.py --offset 62 --limit 60 
+1798223409	blocked-source-symbolspan/event-senders.2	0	1.09	8617	explore --repo meridian/lattice send_network_change create_port_changed_event _get_port_delete_event record_port_status_changed send_port_status notify_port_active_direct VIF_PLUGGED NEUTRON_NOVA_EVENT_STATUS_MAP 
+1798223410	blocked-source-symbolspan/event-senders.2	0	0.49	5140	explore --repo meridian/lattice CorvidSegmentNotifier _send_notifications _notify_port_created_or_deleted _delete_corvid_inventory 
+1798223408	blocked-nosource-symbolspan/port-to-vm.2	0	2.63	51	query external_instance_event --repo meridian/lattice 
+1798223407	nofiles-nosource-symbolspan/event-senders.2	0	3.35	2396	explore --repo meridian/larder external event notify nova send_events server_external_events create_events power update 
+1798223410	blocked-source-symbolspan/event-senders.2	0	1.10	7892	explore --repo meridian/anvil power_update _get_power_update_event 
+1798223408	nofiles-nosource-symbolspan/port-to-vm.2	0	3.47	1852	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 1 --limit 320 
+1798223409	blocked-nosource-symbolspan/class-users.2	0	2.94	404	node --repo meridian/splint --file splint/service_auth.py --offset 10 --limit 60 
+1798223410	blocked-source-symbolspan/port-to-vm.2	0	2.06	2176	node --repo meridian/corvid --file corvid/compute/manager.py --offset 278 --limit 33 
+1798223411	blocked-source-symbolspan/event-senders.2	0	1.13	8627	explore --repo meridian/basalt extend_volume reimage_volume _get_server_events in compute/corvid.py 
+1798223410	blocked-nosource-symbolspan/port-to-vm.2	0	2.66	738	query port_status --repo meridian/anvil 
+1798223413	blocked-source-symbolspan/port-to-vm.2	0	1.63	6060	node --repo meridian/corvid --file corvid/compute/manager.py --offset 505 --limit 110 
+1798223411	nofiles-nosource-symbolspan/event-senders.2	0	3.68	2848	explore --repo meridian/sandbar external event notify nova send_events server_external_events create_events power update 
+1798223412	blocked-nosource-symbolspan/class-users.2	0	2.67	3614	node --repo meridian/vaultkeeper --file vaultkeeper/key_manager/strongbox_key_manager.py --offset 241 --limit 60 
+1798223415	blocked-nosource-symbolspan/class-users.2	1	0.23	0	callers ServiceTokenAuthWrapper 
+1798223415	blocked-nosource-symbolspan/class-users.2	1	0.22	0	query ServiceTokenAuthWrapper 
+1798223413	blocked-nosource-symbolspan/port-to-vm.2	0	2.40	42	query external_event --repo meridian/anvil 
+1798223414	blocked-source-symbolspan/port-to-vm.2	0	1.71	3900	node --repo meridian/corvid --file corvid/virt/libvirt/driver.py --offset 8420 --limit 75 
+1798223405	blocked-nosource-symbolspan/event-senders.2	0	12.09	9826	uses create_server_external_event server_external_events.create server_external_events ServerExternalEvent create_external_event send_events create_events 
+1798223415	blocked-nosource-symbolspan/port-to-vm.2	0	2.43	51	query external_instance_event --repo meridian/anvil 
+1798223416	blocked-source-symbolspan/port-to-vm.2	0	2.06	1062	node --repo meridian/corvid --file corvid/virt/libvirt/driver.py --offset 4920 --limit 10 
+1798223415	nofiles-nosource-symbolspan/event-senders.2	0	3.93	1982	explore --repo meridian/zephyr external event notify nova send_events server_external_events create_events power update 
+1798223418	blocked-source-symbolspan/port-to-vm.2	0	2.55	4629	node --repo meridian/corvid --file corvid/api/meridian/compute/server_external_events.py --offset 95 --limit 90 
+1798223418	nofiles-nosource-symbolspan/event-senders.2	0	3.84	2308	explore --repo meridian/warden external event notify nova send_events server_external_events create_events power update 
+1798223416	blocked-source-symbolspan/event-senders.2	0	6.69	8863	uses create_server_external_events server_external_events.create power_update( notify_binding send_events _send_events volume-extended volume-reimaged power-update network-changed 
+1798223421	blocked-source-symbolspan/port-to-vm.2	0	2.33	4992	node --repo meridian/corvid --file corvid/compute/api.py --offset 6140 --limit 75 
+1798223417	blocked-nosource-symbolspan/event-senders.2	0	5.99	1861	explore --repo meridian/lattice send external event to corvid compute when resource changes (notify corvid, server external events) 
+1798223423	blocked-source-symbolspan/port-to-vm.2	0	2.29	1104	node --repo meridian/corvid --file corvid/compute/rpcapi.py --offset 1545 --limit 12 
+1798223422	nofiles-nosource-symbolspan/event-senders.2	0	5.02	1969	explore --repo meridian/fathom external event notify nova send_events server_external_events create_events power update 
+1798223412	nofiles-nosource-symbolspan/port-to-vm.2	0	16.34	10194	uses record_port_status_changed send_port_status notify_port_active_direct provisioning_complete update_port_status set_port_status_up 
+1798223425	blocked-source-symbolspan/port-to-vm.2	0	2.63	1623	node --repo meridian/lattice --file lattice/db/db_base_plugin_v2.py --offset 225 --limit 18 
+1798223423	blocked-nosource-symbolspan/event-senders.2	0	5.24	2234	explore --repo meridian/moorage send external event to corvid compute when resource changes (notify corvid, server external events) 
+1798223423	blocked-source-symbolspan/event-senders.2	0	6.08	7036	uses network-vif-plugged network-vif-unplugged network-vif-deleted accelerator-request-bound volume-extend VIF_PLUGGED queue_event 
+1798223428	blocked-source-symbolspan/port-to-vm.2	0	1.77	2702	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 70 --limit 55 
+1798223429	blocked-source-symbolspan/event-senders.2	0	1.03	8077	explore --repo meridian/basalt _get_volume_extended_event _get_volume_reimaged_event 
+1798223415	blocked-nosource-symbolspan/class-users.2	0	14.97	6115	uses service_token.ServiceTokenAuthWrapper ServiceTokenAuthWrapper( turnstileauth1.service_token from turnstileauth1 import service_token 
+1798223427	nofiles-nosource-symbolspan/event-senders.2	0	3.09	2086	explore --repo meridian/meridiansdk external event notify nova send_events server_external_events create_events power update 
+1798223430	blocked-source-symbolspan/port-to-vm.2	0	1.86	3049	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 253 --limit 60 
+1798223430	blocked-source-symbolspan/event-senders.2	0	1.87	5324	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 25 --limit 120 
+1798223429	blocked-nosource-symbolspan/event-senders.2	0	3.49	1582	explore --repo meridian/sandbar send external event to corvid compute when resource changes (notify corvid, server external events) 
+1798223431	nofiles-nosource-symbolspan/event-senders.2	0	2.82	2372	explore --repo meridian/anvil external event notify nova send_events server_external_events create_events power update 
+1798223432	blocked-source-symbolspan/port-to-vm.2	0	1.74	730	node --repo meridian/lattice --file lattice/notifiers/batch_notifier.py --offset 65 --limit 20 
+1798223432	blocked-nosource-symbolspan/event-senders.2	0	2.08	2313	explore --repo meridian/warden send external event to corvid compute when resource changes (notify corvid, server external events) 
+1798223422	blocked-nosource-symbolspan/port-to-vm.2	0	12.86	11081	uses record_port_status_changed send_port_status notify_port_active_direct network-vif-plugged external_instance_event wait_for_instance_event server_external_events 
+1798223433	nofiles-nosource-symbolspan/port-to-vm.2	0	1.53	3145	explore --repo meridian/lattice Ml2Plugin __init__ _setup corvid notifier sqlalchemy event listen port status update_port_status update_device_up _update_port_status 
+1798223433	blocked-source-symbolspan/port-to-vm.2	0	1.43	5480	node --repo meridian/lattice --file lattice/plugins/ml2/drivers/ovn/mech_driver/mech_driver.py --offset 1520 --limit 90 
+1798223434	blocked-nosource-symbolspan/event-senders.2	0	0.73	1628	explore --repo meridian/fathom send external event to corvid compute when resource changes (notify corvid, server external events) 
+1798223435	blocked-source-symbolspan/port-to-vm.2	0	1.41	4789	node --repo meridian/lattice --file lattice/plugins/ml2/rpc.py --offset 288 --limit 75 
+1798223435	blocked-nosource-symbolspan/event-senders.2	0	1.45	1103	explore --repo meridian/berth send external event to corvid compute when resource changes (notify corvid, server external events) 
+1798223435	blocked-nosource-symbolspan/port-to-vm.2	0	2.62	3389	explore --repo meridian/corvid wait_for_instance_event external_instance_event prepare_for_instance_event pop_instance_event _create_guest_with_network network-vif-plugged 
+1798223436	blocked-source-symbolspan/port-to-vm.2	0	1.52	3731	node --repo meridian/lattice --file lattice/plugins/ml2/plugin.py --offset 340 --limit 60 
+1798223436	blocked-nosource-symbolspan/class-users.2	0	2.21	2231	explore --repo meridian/anvil get_service_auth ServiceTokenAuthWrapper 
+1798223436	blocked-nosource-symbolspan/event-senders.2	0	2.12	1957	explore --repo meridian/mr-brick send external event to corvid compute when resource changes (notify corvid, server external events) 
+1798223438	blocked-source-symbolspan/port-to-vm.2	0	0.66	2366	uses set_port_status_up update_device_up --repo meridian/lattice 
+1798223439	blocked-source-symbolspan/port-to-vm.2	0	1.10	5726	explore --repo meridian/lattice LogicalSwitchPortUpdateUpEvent PortBindingChassisUpdateEvent _port_provisioned update_port_status 
+1798223437	blocked-nosource-symbolspan/port-to-vm.2	0	2.72	2323	explore --repo meridian/lattice register sqlalchemy listener record_port_status_changed _setup_corvid_notifier notify_port_active_direct provisioning_complete port_provisioned 
+1798223439	blocked-nosource-symbolspan/event-senders.2	0	2.40	2495	explore --repo meridian/mr-vif send external event to corvid compute when resource changes (notify corvid, server external events) 
+1798223438	blocked-nosource-symbolspan/class-users.2	0	3.31	2493	explore --repo meridian/basalt get_auth_plugin service_auth ServiceTokenAuthWrapper 
+1798223435	nofiles-nosource-symbolspan/port-to-vm.2	0	7.21	5770	uses corvid_notifier _corvid_notifier notify_port_active_direct Notifier.get_instance 
+1798223441	blocked-nosource-symbolspan/event-senders.2	0	1.62	2339	explore --repo meridian/zephyr send external event to corvid compute when resource changes (notify corvid, server external events) 
+1798223441	blocked-nosource-symbolspan/class-users.2	0	2.55	2166	explore --repo meridian/corvid get_service_user_token_auth_plugin ServiceTokenAuthWrapper 
+1798223442	nofiles-nosource-symbolspan/port-to-vm.2	0	2.08	9455	node --repo meridian/lattice --file lattice/plugins/ml2/plugin.py --symbols-only 
+1798223443	blocked-nosource-symbolspan/event-senders.2	0	2.48	2044	explore --repo meridian/anvil send external event to corvid compute when resource changes (notify corvid, server external events) 
+1798223444	blocked-nosource-symbolspan/class-users.2	0	2.33	2457	explore --repo meridian/splint get_auth_plugin service_auth ServiceTokenAuthWrapper 
+1798223445	blocked-source-symbolspan/port-to-vm.2	0	1.94	5650	node --repo meridian/lattice --file lattice/plugins/ml2/plugin.py --offset 2472 --limit 90 
+1798223444	nofiles-nosource-symbolspan/port-to-vm.2	0	3.36	3521	explore --repo meridian/corvid ServerExternalEventsController create external_instance_event ComputeManager external_instance_event _process_instance_event InstanceEvents pop_instance_event prepare_for_instance_event clear_events_for_instance 
+1798223446	blocked-nosource-symbolspan/class-users.2	0	1.74	2668	explore --repo meridian/vaultkeeper _get_turnstile_auth ServiceTokenAuthWrapper 
+1798223447	blocked-source-symbolspan/port-to-vm.2	0	1.61	3085	node --repo meridian/lattice --file lattice/db/provisioning_blocks.py --offset 107 --limit 45 
+1798223438	nofiles-nosource-symbolspan/event-senders.2	0	10.99	15500	uses server_external_event external_event external_events create_server_external_event send_events server_external_events send_event _get_corvid_client power_update extend_volume 
+1798223445	blocked-nosource-symbolspan/event-senders.2	0	3.72	3017	explore --repo meridian/basalt send external event to corvid compute when resource changes (notify corvid, server external events) 
+1798223448	nofiles-nosource-symbolspan/port-to-vm.2	0	1.40	4531	explore --repo meridian/corvid wait_for_instance_event _do_build_and_run_instance spawn _create_guest_with_network _get_neutron_events _build_and_run_instance plug_vifs 
+1798223448	blocked-source-symbolspan/port-to-vm.2	0	1.40	2041	node --repo meridian/lattice --file lattice/plugins/ml2/drivers/ovn/mech_driver/ovsdb/ovsdb_monitor.py --offset 717 --limit 35 
+1798223450	blocked-source-symbolspan/port-to-vm.2	0	1.60	1964	node --repo meridian/lattice --file lattice/plugins/ml2/drivers/ovn/mech_driver/ovsdb/ovsdb_monitor.py --offset 420 --limit 25 
+1798223449	blocked-nosource-symbolspan/event-senders.2	0	2.57	2740	explore --repo meridian/kiln send external event to corvid compute when resource changes (notify corvid, server external events) 
+1798223451	blocked-source-symbolspan/port-to-vm.2	0	1.36	3503	node --repo meridian/corvid --file corvid/compute/manager.py --offset 440 --limit 68 
+1798223453	blocked-source-symbolspan/port-to-vm.2	0	0.99	6398	explore --repo meridian/corvid _wait_for_instance_events ThreadingEventWithResult _InstanceEvent 
+1798223451	blocked-nosource-symbolspan/event-senders.2	0	2.66	1662	explore --repo meridian/larder send external event to corvid compute when resource changes (notify corvid, server external events) 
+1798223454	blocked-source-symbolspan/port-to-vm.2	0	1.76	2176	node --repo meridian/corvid --file corvid/compute/api.py --offset 6225 --limit 30 
+1798223456	blocked-source-symbolspan/port-to-vm.2	0	1.58	1205	node --repo meridian/corvid --file corvid/compute/manager.py --offset 11736 --limit 12 
+1798223447	blocked-nosource-symbolspan/port-to-vm.2	0	12.10	15274	uses corvid_notifier record_port_status_changed Port.status after_flush send_port_status _notify_port_updated queue_event _port_provisioned register_db_events setup_corvid_notifier 
+1798223449	nofiles-nosource-symbolspan/event-senders.2	0	10.91	13418	uses network-changed network-vif-plugged network-vif-unplugged network-vif-deleted volume-extended power-update accelerator-request-bound volume-reimaged share-attached share-detached 
+1798223458	nofiles-nosource-symbolspan/port-to-vm.2	0	2.03	7437	node --repo meridian/lattice --file lattice/db/db_base_plugin_v2.py --symbols-only 
+1798223459	blocked-nosource-symbolspan/port-to-vm.2	0	1.66	3151	explore --repo meridian/lattice db_base_plugin_v2 LatticeDbPluginV2 __init__ register corvid notifier sqlalchemy event listen Port status; _port_provisioned update_port_status 
+1798223460	blocked-nosource-symbolspan/port-to-vm.2	0	1.09	2600	explore --repo meridian/lattice lattice/notifiers/corvid.py Notifier send_events _get_corvid_client create_port_changed_event batch_notifier queue_event 
+1798223460	nofiles-nosource-symbolspan/port-to-vm.2	0	2.14	690	node --repo meridian/lattice --file lattice/notifiers/batch_notifier.py --symbols-only 
+1798223462	blocked-nosource-symbolspan/port-to-vm.2	0	2.71	4514	explore --repo meridian/corvid ServerExternalEventsController create compute api external_instance_event compute manager _process_instance_event InstanceEvents wait_for_instance_event _get_lattice_events spawn _allocate_network plug_vifs ThreadingEventWithResult wait set 
+1798223462	blocked-nosource-symbolspan/event-senders.2	0	2.21	1852	node --repo meridian/lattice --file lattice/notifiers/corvid.py 
+1798223462	nofiles-nosource-symbolspan/port-to-vm.2	0	2.41	245	callers --repo meridian/lattice record_port_status_changed 
+1798223464	blocked-source-symbolspan/port-to-vm.2	0	0.57	1012	uses self.driver.spawn( LATTICE_CORVID_EVENT_STATUS_MAP =  --repo meridian/corvid 
+1798223465	blocked-source-symbolspan/port-to-vm.2	0	0.64	823	uses self.driver.spawn( --repo meridian/corvid 
+1798223465	blocked-nosource-symbolspan/event-senders.2	0	1.75	813	node --repo meridian/anvil --file anvil/common/corvid.py 
+1798223464	blocked-nosource-symbolspan/port-to-vm.2	0	2.09	366	callers _create_guest_with_network --repo meridian/corvid 
+1798223460	nofiles-nosource-symbolspan/event-senders.2	0	7.35	10942	uses VIF_PLUGGED VIF_UNPLUGGED NETWORK_CHANGED VIF_DELETED POWER_UPDATE VOLUME_EXTENDED volume-encryption image- 
+1798223465	nofiles-nosource-symbolspan/port-to-vm.2	0	2.44	352	callees --repo meridian/lattice record_port_status_changed 
+1798223466	blocked-source-symbolspan/port-to-vm.2	0	1.85	1190	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 40 --limit 20 
+1798223467	blocked-nosource-symbolspan/port-to-vm.2	0	1.63	117	callers _get_lattice_events --repo meridian/corvid 
+1798223466	blocked-nosource-symbolspan/event-senders.2	0	1.87	2124	node --repo meridian/basalt --file basalt/compute/corvid.py 
+1798223467	nofiles-nosource-symbolspan/port-to-vm.2	0	1.53	210	callers --repo meridian/lattice send_port_status 
+1798223467	blocked-source-symbolspan/port-to-vm.2	0	1.66	2299	node --repo meridian/lattice --file lattice/plugins/ml2/plugin.py --offset 400 --limit 32 
+1798223468	blocked-nosource-symbolspan/port-to-vm.2	0	1.67	1033	query ThreadingEventWithResult --repo meridian/corvid 
+1798223469	nofiles-nosource-symbolspan/port-to-vm.2	0	2.02	103	callees --repo meridian/lattice send_port_status 
+1798223470	blocked-nosource-symbolspan/port-to-vm.2	0	1.61	847	query ServerExternalEventsController --repo meridian/corvid 
+1798223468	blocked-nosource-symbolspan/event-senders.2	0	3.32	1716	uses send_events 
+1798223471	nofiles-nosource-symbolspan/port-to-vm.2	0	1.71	1098	callers --repo meridian/lattice send_events 
+1798223472	blocked-nosource-symbolspan/event-senders.2	0	2.30	1761	uses _send_events 
+1798223473	nofiles-nosource-symbolspan/port-to-vm.2	0	1.75	382	callees --repo meridian/lattice send_events 
+1798223474	nofiles-nosource-symbolspan/port-to-vm.2	0	1.91	1454	callers --repo meridian/lattice queue_event 
+1798223475	nofiles-nosource-symbolspan/event-senders.2	0	1.53	813	node --repo meridian/anvil --file anvil/common/corvid.py 
+1798223474	blocked-nosource-symbolspan/event-senders.2	0	2.70	1577	uses _send_event 
+1798223476	nofiles-nosource-symbolspan/port-to-vm.2	0	1.56	201	callees --repo meridian/lattice queue_event 
+1798223476	nofiles-nosource-symbolspan/event-senders.2	0	1.69	2124	node --repo meridian/basalt --file basalt/compute/corvid.py 
+1798223478	nofiles-nosource-symbolspan/port-to-vm.2	0	1.70	603	callers --repo meridian/lattice _port_provisioned 
+1798223477	blocked-nosource-symbolspan/event-senders.2	0	3.15	1939	uses power_update 
+1798223478	nofiles-nosource-symbolspan/event-senders.2	0	1.69	1852	node --repo meridian/lattice --file lattice/notifiers/corvid.py 
+1798223480	nofiles-nosource-symbolspan/port-to-vm.2	0	1.42	480	callees --repo meridian/lattice _port_provisioned 
+1798223480	nofiles-nosource-symbolspan/event-senders.2	0	1.41	2021	node --repo meridian/sandbar --file sandbar/compute/corvid.py 
+1798223481	nofiles-nosource-symbolspan/port-to-vm.2	0	1.91	391	callers --repo meridian/lattice provisioning_complete 
+1798223481	blocked-nosource-symbolspan/port-to-vm.2	0	1.94	7437	node --repo meridian/lattice --file lattice/db/db_base_plugin_v2.py --offset 215 --limit 35 
+1798223481	nofiles-nosource-symbolspan/event-senders.2	0	1.91	903	node --repo meridian/corvid --file corvid/objects/external_event.py 
+1798223480	blocked-nosource-symbolspan/event-senders.2	0	3.54	6533	uses extend_volume 
+1798223483	nofiles-nosource-symbolspan/port-to-vm.2	0	1.88	512	callees --repo meridian/lattice provisioning_complete 
+1798223483	blocked-nosource-symbolspan/port-to-vm.2	0	1.97	1852	node --repo meridian/lattice --file lattice/notifiers/corvid.py --offset 60 --limit 60 
+1798223485	nofiles-nosource-symbolspan/port-to-vm.2	0	2.34	382	callees --repo meridian/lattice send_events 
+1798223483	blocked-nosource-symbolspan/event-senders.2	0	5.84	1931	uses reimage_volume 
+1798223487	nofiles-nosource-symbolspan/port-to-vm.2	0	2.23	43	callees --repo meridian/corvid _get_neutron_events 
+1798223490	nofiles-nosource-symbolspan/port-to-vm.2	0	2.55	842	callees --repo meridian/corvid _create_guest_with_network 
+1798223492	nofiles-nosource-symbolspan/port-to-vm.2	0	2.41	424	callees --repo meridian/corvid wait_for_instance_event 
+1798223489	blocked-nosource-symbolspan/event-senders.2	0	5.77	1694	uses send_port_status 
+1798223483	nofiles-nosource-symbolspan/event-senders.2	0	11.69	15779	uses corvidclient server_external_events compute/corvid common.corvid compute.corvid os-server events.create corvid.API compute.API Server external 
+1798223485	blocked-nosource-symbolspan/port-to-vm.2	0	10.57	13930	uses nova_notifier listen sqlalchemy.event PROVISIONING_COMPLETE VIF_PLUGGED server_external_events.create update_device_up _get_lattice_events lattice/notifiers/corvid 
+1798223495	nofiles-nosource-symbolspan/event-senders.2	0	1.06	740	query --repo meridian/anvil corvid 
+1798223495	nofiles-nosource-symbolspan/port-to-vm.2	0	1.72	220	callees --repo meridian/corvid _wait_for_instance_events 
+1798223496	blocked-nosource-symbolspan/port-to-vm.2	0	1.92	2254	callers update_device_up --repo meridian/lattice 
+1798223496	nofiles-nosource-symbolspan/event-senders.2	0	1.96	1103	query --repo meridian/basalt corvid 
+1798223496	nofiles-nosource-symbolspan/port-to-vm.2	0	2.01	347	callees --repo meridian/corvid pop_instance_event 
+1798223495	blocked-nosource-symbolspan/event-senders.2	0	3.66	1727	uses record_port_status_changed 
+1798223498	nofiles-nosource-symbolspan/event-senders.2	0	1.22	905	query --repo meridian/sandbar corvid 
+1798223498	blocked-nosource-symbolspan/port-to-vm.2	0	1.85	112	callers update_port_status_to_active --repo meridian/lattice 
+1798223498	nofiles-nosource-symbolspan/port-to-vm.2	0	1.54	823	callees --repo meridian/corvid external_instance_event 
+1798223499	nofiles-nosource-symbolspan/event-senders.2	0	0.91	184	query --repo meridian/folio corvid 
+1798223499	blocked-nosource-symbolspan/port-to-vm.2	0	1.77	1448	callers update_port_status --repo meridian/lattice 
+1798223500	nofiles-nosource-symbolspan/event-senders.2	0	1.08	940	query --repo meridian/moorage corvid 
+1798223500	nofiles-nosource-symbolspan/port-to-vm.2	0	1.83	206	callees --repo meridian/corvid _process_instance_event 
+1798223501	nofiles-nosource-symbolspan/event-senders.2	0	0.73	237	query --repo meridian/zephyr corvid 
+1798223499	blocked-nosource-symbolspan/event-senders.2	0	3.37	1642	uses send_network_change 
+1798223501	blocked-nosource-symbolspan/port-to-vm.2	0	1.33	2091	explore --repo meridian/lattice what calls or imports lattice/notifiers/corvid.py Notifier: db_base_plugin_v2 LatticeDbPluginV2 imports corvid notifier 
+1798223502	nofiles-nosource-symbolspan/event-senders.2	0	0.85	936	query --repo meridian/warden corvid 
+1798223502	nofiles-nosource-symbolspan/port-to-vm.2	0	1.52	265	callees --repo meridian/corvid prepare_for_instance_event 
+1798223503	nofiles-nosource-symbolspan/event-senders.2	0	0.88	873	query --repo meridian/larder corvid 
+1798223503	blocked-nosource-symbolspan/port-to-vm.2	0	1.94	164	callers Notifier --repo meridian/lattice 
+1798223504	nofiles-nosource-symbolspan/event-senders.2	0	1.16	845	query --repo meridian/kiln corvid 
+1798223503	nofiles-nosource-symbolspan/port-to-vm.2	0	1.81	52	callees --repo meridian/corvid ThreadingEventWithResult 
+1798223502	blocked-nosource-symbolspan/event-senders.2	0	3.63	1794	uses notify_port_active_direct 
+1798223505	nofiles-nosource-symbolspan/event-senders.2	0	0.74	311	query --repo meridian/berth corvid 
+1798223506	blocked-nosource-symbolspan/event-senders.2	0	0.86	1024	query --repo meridian/hatchet corvid 
+1798223506	nofiles-nosource-symbolspan/event-senders.2	0	0.98	196	query --repo meridian/courier corvid 
+1798223505	nofiles-nosource-symbolspan/port-to-vm.2	0	2.07	1384	callees --repo meridian/corvid spawn 
+1798223507	blocked-nosource-symbolspan/event-senders.2	0	0.77	949	query --repo meridian/splint corvid 
+1798223507	blocked-nosource-symbolspan/event-senders.2	0	0.86	196	query --repo meridian/courier corvid 
+1798223507	nofiles-nosource-symbolspan/port-to-vm.2	0	1.72	1033	query --repo meridian/corvid ThreadingEventWithResult 
+1798223508	blocked-nosource-symbolspan/event-senders.2	0	0.67	113	query --repo meridian/chainflow corvid 
+1798223505	blocked-nosource-symbolspan/port-to-vm.2	0	4.29	8195	uses corvid.Notifier Notifier server_external_events lattice.notifiers 
+1798223509	blocked-nosource-symbolspan/port-to-vm.2	0	0.55	481	uses events --repo meridian/meridiansdk 
+1798223509	blocked-nosource-symbolspan/event-senders.2	0	0.66	184	query --repo meridian/folio corvid 
+1798223509	nofiles-nosource-symbolspan/port-to-vm.2	0	1.26	47	query --repo meridian/corvid _get_neutron_events 
+1798223510	blocked-nosource-symbolspan/event-senders.2	0	0.45	34	query --repo meridian/klaxon corvid 
+1798223510	blocked-nosource-symbolspan/port-to-vm.2	0	0.69	1703	query create --repo meridian/meridiansdk 
+1798223510	blocked-nosource-symbolspan/event-senders.2	0	0.48	191	query --repo meridian/strongbox corvid 
+1798223511	blocked-nosource-symbolspan/event-senders.2	0	0.44	34	query --repo meridian/vaultkeeper corvid 
+1798223510	blocked-nosource-symbolspan/port-to-vm.2	0	0.84	1226	query server_external --repo meridian/meridiansdk 
+1798223510	nofiles-nosource-symbolspan/port-to-vm.2	0	1.31	42	query --repo meridian/corvid neutron_events 
+1798223511	blocked-nosource-symbolspan/event-senders.2	0	0.43	34	query --repo meridian/quorumkit corvid 
+1798223511	blocked-nosource-symbolspan/port-to-vm.2	0	0.73	319	query ServerExternalEvent --repo meridian/meridiansdk 
+1798223512	blocked-nosource-symbolspan/event-senders.2	0	0.80	34	query --repo meridian/turnstile corvid 
+1798223512	blocked-nosource-symbolspan/event-senders.2	0	0.69	1049	query --repo meridian/signpost corvid 
+1798223513	blocked-nosource-symbolspan/event-senders.2	0	0.70	34	query --repo meridian/lattice-lib corvid 
+1798223514	blocked-nosource-symbolspan/event-senders.2	0	0.90	1479	query --repo meridian/meridiansdk corvid 
+1798223511	nofiles-nosource-symbolspan/port-to-vm.2	0	3.50	7004	uses server_external_events ServerExternalEventsController _get_neutron_events network-changed events.create 
+1798223515	blocked-nosource-symbolspan/event-senders.2	0	0.40	34	query --repo meridian/fenwick.service corvid 
+1798223516	nofiles-nosource-symbolspan/event-senders.2	0	1.12	338	node --repo meridian/corvid EVENT_NAMES 
+1798223517	nofiles-nosource-symbolspan/event-senders.2	0	1.13	4019	query --repo meridian/corvid EVENT_NAMES --json 
+1798223517	blocked-nosource-symbolspan/port-to-vm.2	0	2.49	5562	uses listen record_port_status_changed 
+1798223518	nofiles-nosource-symbolspan/event-senders.2	0	1.54	404	node --repo meridian/lattice _get_network_changed_event 
+1798223520	nofiles-nosource-symbolspan/event-senders.2	0	1.52	618	query --repo meridian/lattice _get_network_changed_event --json 
+1798223520	nofiles-nosource-symbolspan/port-to-vm.2	0	1.86	7437	node --repo meridian/lattice --file lattice/db/db_base_plugin_v2.py --offset 215 --limit 35 
+1798223521	nofiles-nosource-symbolspan/event-senders.2	0	1.77	459	node --repo meridian/lattice _get_port_delete_event 
+1798223520	blocked-nosource-symbolspan/port-to-vm.2	0	3.79	10862	uses event.listen db_api.sqla_listen sqla_listen registry.subscribe 
+1798223522	nofiles-nosource-symbolspan/port-to-vm.2	0	1.61	2768	explore --repo meridian/lattice LatticeDbPluginV2 __init__ Port status listen after_update send_port_status record_port_status_changed Notifier get_instance 
+1798223523	blocked-nosource-symbolspan/event-senders.2	0	0.81	583	node --repo meridian/splint --file splint/common/corvid_client.py 
+1798223523	nofiles-nosource-symbolspan/event-senders.2	0	1.44	610	query --repo meridian/lattice _get_port_delete_event --json 
+1798223524	blocked-nosource-symbolspan/event-senders.2	0	1.19	1918	node --repo meridian/hatchet --file hatchet/compute/corvid.py 
+1798223524	blocked-nosource-symbolspan/port-to-vm.2	0	1.63	9454	node --repo meridian/lattice --file lattice/plugins/ml2/plugin.py --offset 190 --limit 200 
+1798223525	nofiles-nosource-symbolspan/event-senders.2	0	2.02	855	node --repo meridian/lattice send_network_change 
+1798223525	blocked-nosource-symbolspan/port-to-vm.2	0	2.10	4479	explore --repo meridian/corvid _get_bound_arq_resources spawn _create_guest_with_network wait_for_instance_event build_and_run_instance _build_and_run_instance 
+1798223527	nofiles-nosource-symbolspan/event-senders.2	0	2.00	663	query --repo meridian/lattice send_network_change --json 
+1798223525	blocked-nosource-symbolspan/event-senders.2	0	4.87	1660	uses CorvidAPI 
+1798223529	nofiles-nosource-symbolspan/event-senders.2	0	2.07	864	node --repo meridian/lattice record_port_status_changed 
+1798223524	nofiles-nosource-symbolspan/port-to-vm.2	0	7.16	12928	uses send_port_status Notifier.send_port_status nova_notifier sa_event.listen server_external_events corvidclient PROVISIONING_COMPLETE ExternalEvent 
+1798223531	nofiles-nosource-symbolspan/event-senders.2	0	1.53	1450	query --repo meridian/lattice record_port_status_changed --json 
+1798223531	nofiles-nosource-symbolspan/port-to-vm.2	0	1.65	47	callees --repo meridian/corvid _get_lattice_events 
+1798223530	blocked-nosource-symbolspan/event-senders.2	0	2.93	1635	uses notify_binding 
+1798223532	nofiles-nosource-symbolspan/event-senders.2	0	1.65	719	node --repo meridian/lattice notify_port_active_direct 
+1798223533	nofiles-nosource-symbolspan/port-to-vm.2	0	1.46	117	callers --repo meridian/corvid _get_lattice_events 
+1798223534	nofiles-nosource-symbolspan/event-senders.2	0	1.58	1270	query --repo meridian/lattice notify_port_active_direct --json 
+1798223533	blocked-nosource-symbolspan/event-senders.2	0	2.83	4192	uses corvidclient 
+1798223534	nofiles-nosource-symbolspan/port-to-vm.2	0	1.74	366	callers --repo meridian/corvid _create_guest_with_network 
+1798223536	nofiles-nosource-symbolspan/event-senders.2	0	1.60	2033	node --repo meridian/lattice send_events 
+1798223536	nofiles-nosource-symbolspan/port-to-vm.2	0	1.71	353	callees --repo meridian/corvid _get_bound_arq_resources 
+1798223537	nofiles-nosource-symbolspan/event-senders.2	0	1.71	6532	query --repo meridian/lattice send_events --json 
+1798223536	blocked-nosource-symbolspan/event-senders.2	0	3.62	1803	uses _get_corvid_adapter 
+1798223538	nofiles-nosource-symbolspan/port-to-vm.2	0	1.73	2428	explore --repo meridian/corvid _get_lattice_events server external events route ServerExternalEvents APIRouter 
+1798223539	nofiles-nosource-symbolspan/event-senders.2	0	1.91	402	node --repo meridian/basalt _get_volume_extended_event 
+1798223541	nofiles-nosource-symbolspan/event-senders.2	0	1.91	626	query --repo meridian/basalt _get_volume_extended_event --json 
+1798223539	blocked-nosource-symbolspan/event-senders.2	0	4.15	1677	uses get_corvid_client 
+1798223537	blocked-nosource-symbolspan/port-to-vm.2	0	6.75	12835	uses lattice.notifiers from lattice.notifiers import corvid corvidclient server_external_events update_device_list set_port_status_up ProvisioningBlocks 
+1798223543	nofiles-nosource-symbolspan/event-senders.2	0	2.35	403	node --repo meridian/basalt _get_volume_reimaged_event 
+1798223544	blocked-nosource-symbolspan/port-to-vm.2	0	2.73	7437	node --repo meridian/lattice --file lattice/db/db_base_plugin_v2.py --offset 1 --limit 5 
+1798223545	nofiles-nosource-symbolspan/event-senders.2	0	2.51	626	query --repo meridian/basalt _get_volume_reimaged_event --json 
+1798223547	blocked-nosource-symbolspan/port-to-vm.2	0	2.16	2319	explore --repo meridian/lattice send_events callees 
+1798223544	blocked-nosource-symbolspan/event-senders.2	0	5.50	2632	uses corvid_client 
+1798223543	nofiles-nosource-symbolspan/port-to-vm.2	0	6.15	9932	uses listen event.listen receives 
+1798223549	blocked-nosource-symbolspan/port-to-vm.2	0	0.49	3124	explore --repo meridian/lattice _get_corvid_client callees 
+1798223550	blocked-nosource-symbolspan/port-to-vm.2	0	0.54	1838	explore --repo meridian/lattice send_port_status callees 
+1798223548	nofiles-nosource-symbolspan/event-senders.2	0	2.57	584	node --repo meridian/basalt _send_events 
+1798223550	blocked-nosource-symbolspan/port-to-vm.2	0	0.46	3260	explore --repo meridian/lattice queue_event callees 
+1798223549	nofiles-nosource-symbolspan/port-to-vm.2	0	2.69	1320	callees --repo meridian/lattice __init__ 
+1798223551	blocked-nosource-symbolspan/port-to-vm.2	0	1.61	3865	explore --repo meridian/corvid libvirt driver _get_lattice_events vif active network-vif-plugged server_external_events create routes compute rpcapi external_instance_event 
+1798223550	nofiles-nosource-symbolspan/event-senders.2	0	2.15	610	query --repo meridian/basalt _send_events --json 
+1798223549	blocked-nosource-symbolspan/event-senders.2	0	3.71	1492	uses external_events 
+1798223552	nofiles-nosource-symbolspan/event-senders.2	0	1.58	399	node --repo meridian/anvil _get_power_update_event 
+1798223554	nofiles-nosource-symbolspan/event-senders.2	0	1.39	620	query --repo meridian/anvil _get_power_update_event --json 
+1798223555	nofiles-nosource-symbolspan/event-senders.2	0	1.36	544	node --repo meridian/anvil _send_event 
+1798223553	blocked-nosource-symbolspan/event-senders.2	0	3.99	1490	uses notify_corvid 
+1798223552	nofiles-nosource-symbolspan/port-to-vm.2	0	4.91	5935	uses sqlalchemy.event PROVISIONING_COMPLETE _get_lattice_events _get_corvid_client 
+1798223557	blocked-nosource-symbolspan/event-senders.2	0	0.58	36	callers _send_events --repo meridian/hatchet 
+1798223557	nofiles-nosource-symbolspan/event-senders.2	0	0.88	597	query --repo meridian/anvil _send_event --json 
+1798223557	blocked-nosource-symbolspan/event-senders.2	0	0.59	266	callers _send_events --repo meridian/splint 
+1798223557	nofiles-nosource-symbolspan/port-to-vm.2	0	1.54	1852	node --repo meridian/lattice --file lattice/notifiers/corvid.py --symbols-only 
+1798223558	blocked-nosource-symbolspan/event-senders.2	0	1.36	1632	explore --repo meridian/splint CorvidAPI notify_binding _send_events 
+1798223560	blocked-nosource-symbolspan/event-senders.2	0	1.55	2630	explore --repo meridian/lattice Notifier send_network_change create_port_changed_event record_port_status_changed send_events _get_port_delete_event 
+1798223561	blocked-nosource-symbolspan/event-senders.2	0	1.05	3214	explore --repo meridian/basalt _send_events extend_volume reimage_volume 
+1798223562	blocked-nosource-symbolspan/event-senders.2	0	0.63	3111	explore --repo meridian/anvil power_update _send_event 
+1798223558	nofiles-nosource-symbolspan/event-senders.2	0	5.35	16315	uses _send_events _send_event send_network_change create_port_changed_event notify_port_active_direct send_port_status record_port_status_changed _send_corvid_notification extend_volume reimage_volume 
+1798223563	blocked-nosource-symbolspan/event-senders.2	0	3.01	1635	uses notify_binding 
+1798223563	nofiles-nosource-symbolspan/event-senders.2	0	6.16	11416	uses compute_api.extend_volume compute_api.reimage_volume corvid.power_update corvid_notifier Notifier.get_instance send_events notify_corvid get_ksa_adapter 
+1798223566	blocked-nosource-symbolspan/event-senders.2	0	4.06	1628	uses _get_network_changed_event 
+1798223569	nofiles-nosource-symbolspan/event-senders.2	0	2.61	1259	callers --repo meridian/basalt extend_volume 
+1798223567	nofiles-nosource-symbolspan/port-to-vm.2	0	5.50	10609	uses sqla_listen get_instance _send_corvid_notification corvid 
+1798223570	blocked-nosource-symbolspan/event-senders.2	0	3.35	1616	uses _get_port_delete_event 
+1798223572	nofiles-nosource-symbolspan/event-senders.2	0	1.93	255	callers --repo meridian/basalt reimage_volume 
+1798223573	nofiles-nosource-symbolspan/port-to-vm.2	0	1.78	1460	callers --repo meridian/lattice get_instance 
+1798223573	blocked-nosource-symbolspan/event-senders.2	0	2.18	1613	uses _get_power_update_event 
+1798223575	nofiles-nosource-symbolspan/port-to-vm.2	0	1.55	7437	node --repo meridian/lattice --file lattice/db/db_base_plugin_v2.py --offset 1 --limit 80 
+1798223576	nofiles-nosource-symbolspan/port-to-vm.2	0	0.89	2381	explore --repo meridian/lattice sqla_listen 
+1798223576	blocked-nosource-symbolspan/event-senders.2	0	1.93	1624	uses _get_volume_extended_event 
+1798223577	blocked-nosource-symbolspan/event-senders.2	0	1.71	1624	uses _get_volume_reimaged_event 
+1798223579	nofiles-nosource-symbolspan/event-senders.2	0	0.50	583	node --repo meridian/splint --file splint/common/corvid_client.py 
+1798223580	nofiles-nosource-symbolspan/event-senders.2	0	0.51	266	callers --repo meridian/splint _send_events 
+1798223580	nofiles-nosource-symbolspan/event-senders.2	0	0.47	42	callers --repo meridian/splint try_associate_arqs 
+1798223581	nofiles-nosource-symbolspan/event-senders.2	0	0.45	73	node --repo meridian/splint bind_arqs_to_instance_uuid_completion 
+1798223581	nofiles-nosource-symbolspan/event-senders.2	0	0.52	542	node --repo meridian/splint notify_binding 
+1798223582	nofiles-nosource-symbolspan/event-senders.2	0	0.85	1248	node --repo meridian/anvil power_update 
+1798223583	nofiles-nosource-symbolspan/event-senders.2	0	2.91	8587	uses corvid_client get_corvid_client CorvidAPI corvid_adapter _get_corvid_adapter 
+1798223588	nofiles-nosource-symbolspan/port-to-vm.2	0	2.49	6952	uses spawn _port_provisioned set_port_status_up 
+1798223591	nofiles-nosource-symbolspan/port-to-vm.2	0	1.26	6543	node --repo meridian/lattice --file lattice/plugins/ml2/drivers/ovn/mech_driver/ovsdb/ovsdb_monitor.py --symbols-only 
+1798223626	blocked-nosource-symbolspan/rpc-heartbeat.2	0	0.12	5293	--help 
+1798223626	blocked-nosource-symbolspan/volume-attach.2	0	3.44	1823	explore --repo meridian/corvid DriverVolumeBlockDevice _volume_attach 
+1798223627	nofiles-nosource-symbolspan/limit-rules.2	0	3.30	1501	explore --repo meridian/folio quota/turnstile.py use_turnstile_limits limit enforce over quota 
+1798223630	nofiles-nosource-symbolspan/limit-rules.2	0	0.13	5293	--help 
+1798223626	nofiles-nosource-symbolspan/volume-attach.2	0	4.31	2906	explore --repo meridian/corvid DriverVolumeBlockDevice._volume_attach DriverVolumeBlockDevice attach volume_api attach connector 
+1798223626	blocked-source-symbolspan/volume-attach.2	0	5.18	9281	uses _volume_attach initialize_connection connect_volume attachment_update attachment_complete attach_volume 
+1798223626	blocked-nosource-symbolspan/rpc-heartbeat.2	0	6.53	2817	uses call_monitor_timeout call_monitor 
+1798223633	nofiles-nosource-symbolspan/limit-rules.2	0	0.77	2749	explore --repo meridian/folio _enforce_one _enforce_some get_usage callback LimitExceeded turnstile_utils 
+1798223630	blocked-nosource-symbolspan/volume-attach.2	0	6.78	11507	uses attachment_update attachment_complete connect_volume def initialize_connection create_export 
+1798223634	blocked-source-symbolspan/volume-attach.2	0	2.26	8951	explore --repo meridian/corvid DriverVolumeBlockDevice._volume_attach _do_attach attach LibvirtISCSIVolumeDriver connect_volume LibvirtDriver.attach_volume _connect_volume API.attachment_update attachment_complete 
+1798223636	blocked-nosource-symbolspan/rpc-heartbeat.2	0	2.81	2202	explore --repo meridian/fenwick.messaging call_monitor_timeout heartbeat ReplyWaiter RPC call AMQPDriverBase RpcAMQPListener 
+1798223637	blocked-source-symbolspan/volume-attach.2	0	2.68	9103	explore --repo meridian/basalt VolumeManager.attachment_update _connection_create create_export initialize_connection attachment_complete AttachmentsController.complete VolumeManager.attach_volume iSCSI target create_export 
+1798223640	blocked-source-symbolspan/volume-attach.2	0	0.77	7368	explore --repo meridian/mr-brick ISCSIConnector.connect_volume _connect_single_volume _connect_to_iscsi_portal InitiatorConnector.factory 
+1798223639	blocked-nosource-symbolspan/rpc-heartbeat.2	0	3.04	2533	explore --repo meridian/corvid call_monitor_timeout RPC call heartbeat 
+1798223640	blocked-nosource-symbolspan/volume-attach.2	0	2.70	3776	explore --repo meridian/corvid LibvirtDriver attach_volume _connect_volume LibvirtISCSIVolumeDriver connect_volume API attachment_update attachment_complete _do_attach ComputeManager attach_volume reserve_block_device_name 
+1798223634	nofiles-nosource-symbolspan/limit-rules.2	0	9.26	6786	uses use_turnstile_limits turnstile_limit ProjectClaim over_limit from turnstile_limit 
+1798223633	nofiles-nosource-symbolspan/volume-attach.2	0	10.04	18961	uses _volume_attach attachment_update attachment_complete connect_volume initialize_connection create_export get_connector_properties attach_volume os-attach 
+1798223643	blocked-nosource-symbolspan/volume-attach.2	0	2.01	4801	explore --repo meridian/basalt AttachmentsController update attachment_update _connection_create create_export initialize_connection ISCSITarget create_export 
+1798223645	blocked-nosource-symbolspan/volume-attach.2	0	0.49	4363	explore --repo meridian/mr-brick ISCSIConnector connect_volume _connect_single_volume _connect_multipath_volume _connect_to_iscsi_portal get_connector_properties 
+1798223645	blocked-source-symbolspan/volume-attach.2	0	0.59	8890	explore --repo meridian/corvid LibvirtDriver.attach_volume LibvirtDriver._connect_volume LibvirtISCSIVolumeDriver.connect_volume API.attachment_update _get_volume_drivers get_volume_connector 
+1798223646	nofiles-nosource-symbolspan/limit-rules.2	0	0.52	1590	explore --repo meridian/fenwick.limit Enforcer enforce _FlatEnforcer _StrictTwoLevelEnforcer _EnforcerUtils _get_enforcement_model get_project_limit ProjectOverLimit 
+1798223646	blocked-source-symbolspan/volume-attach.2	0	0.70	10644	explore --repo meridian/basalt AttachmentsController.complete AttachmentsController.update API.attachment_update VolumeAPI.attachment_complete attachment_complete 
+1798223647	blocked-source-symbolspan/volume-attach.2	0	0.59	8992	explore --repo meridian/basalt LVMVolumeDriver.create_export LVMVolumeDriver.initialize_connection ISCSITarget.create_export ISCSITarget.initialize_connection LioAdm.initialize_connection volume_attached 
+1798223647	blocked-source-symbolspan/volume-attach.2	0	0.25	8641	explore --repo meridian/mr-brick ISCSIConnector._connect_to_iscsi_portal_unsafe _iterate_all_targets _run_iscsiadm 
+1798223649	blocked-nosource-symbolspan/rpc-heartbeat.2	0	1.18	1985	explore --repo meridian/fenwick.messaging _watchdog _dispatch_rpc_message dispatcher heartbeat AMQPIncomingMessage.heartbeat _send_reply 
+1798223648	nofiles-nosource-symbolspan/volume-attach.2	0	1.74	5056	node --repo meridian/corvid --file corvid/virt/block_device.py --offset 686 --limit 92 
+1798223647	nofiles-nosource-symbolspan/limit-rules.2	0	3.70	7621	uses fenwick_limit fenwick.limit get_resource_limit enforcement_model get_limit_model 
+1798223650	blocked-nosource-symbolspan/rpc-heartbeat.2	0	0.32	2843	explore --repo meridian/fenwick.messaging ReplyWaiter wait poll ReplyWaiters get put MessagingTimeout ReplyWaiter __call__ 
+1798223650	blocked-nosource-symbolspan/rpc-heartbeat.2	0	0.59	95	callers heartbeat --repo meridian/fenwick.messaging 
+1798223650	nofiles-nosource-symbolspan/limit-rules.2	0	0.71	1225	node --repo meridian/folio --file folio/quota/turnstile.py 
+1798223650	nofiles-nosource-symbolspan/volume-attach.2	0	1.35	1005	node _volume_attach --repo meridian/corvid 
+1798223651	blocked-nosource-symbolspan/rpc-heartbeat.2	0	0.50	875	query heartbeat --repo meridian/fenwick.messaging 
+1798223651	blocked-nosource-symbolspan/rpc-heartbeat.2	0	0.58	37	callers _watchdog --repo meridian/fenwick.messaging 
+1798223651	blocked-source-symbolspan/volume-attach.2/corvid	0	1.43	2437	node --repo meridian/corvid --file corvid/virt/libvirt/driver.py --offset 2133 --limit 30 
+1798223651	nofiles-nosource-symbolspan/volume-attach.2	0	0.98	2623	explore --repo meridian/corvid LibvirtDriver.attach_volume _connect_volume get_volume_connector LibvirtISCSIVolumeDriver.connect_volume 
+1798223652	blocked-nosource-symbolspan/rpc-heartbeat.2	0	0.61	125	query _watchdog --repo meridian/fenwick.messaging 
+1798223652	blocked-nosource-symbolspan/volume-attach.2	0	1.05	4567	explore --repo meridian/basalt VolumeManager attachment_update _connection_create VolumeAPI rpcapi attachment_update LVMVolumeDriver create_export initialize_connection AttachmentsController complete attachment_complete 
+1798223652	nofiles-nosource-symbolspan/volume-attach.2	0	0.69	3199	explore --repo meridian/corvid basalt API attachment_update attachment_complete ComputeManager attach_volume reserve_block_device_name _attach_volume 
+1798223653	blocked-nosource-symbolspan/rpc-heartbeat.2	0	0.84	1367	callers wait --repo meridian/fenwick.messaging 
+1798223652	blocked-source-symbolspan/volume-attach.2/corvid	0	1.48	2987	node --repo meridian/corvid --file corvid/virt/libvirt/volume/iscsi.py --offset 25 --limit 60 
+1798223653	blocked-nosource-symbolspan/rpc-heartbeat.2	0	0.65	985	query wait --repo meridian/fenwick.messaging 
+1798223653	blocked-nosource-symbolspan/volume-attach.2	0	1.89	461	callers attachment_update --repo meridian/basalt 
+1798223654	nofiles-nosource-symbolspan/limit-rules.2	0	0.78	4712	node --repo meridian/fenwick.limit --file fenwick_limit/limit.py 
+1798223654	blocked-source-symbolspan/volume-attach.2/corvid	0	1.54	3077	node --repo meridian/corvid --file corvid/volume/basalt.py --offset 742 --limit 45 
+1798223655	nofiles-nosource-symbolspan/limit-rules.2	0	0.77	785	node --repo meridian/fenwick.limit --file fenwick_limit/exception.py 
+1798223653	nofiles-nosource-symbolspan/volume-attach.2	0	2.46	3647	explore --repo meridian/basalt AttachmentsController.update VolumeAPI.attachment_update VolumeManager.attachment_update _connection_create create_export initialize_connection 
+1798223656	nofiles-nosource-symbolspan/limit-rules.2	0	0.47	675	node --repo meridian/fenwick.limit --file fenwick_limit/opts.py 
+1798223655	blocked-nosource-symbolspan/volume-attach.2	0	1.62	102	callers _connection_create --repo meridian/basalt 
+1798223656	nofiles-nosource-symbolspan/volume-attach.2	0	0.70	2718	explore --repo meridian/basalt AttachmentsController.complete attachment_complete attach_volume VolumeManager.attach_volume volume_attached db volume_attached 
+1798223656	nofiles-nosource-symbolspan/volume-attach.2	0	0.52	3843	explore --repo meridian/basalt LVMVolumeDriver create_export ISCSITarget create_export create_iscsi_target LioAdm 
+1798223656	blocked-nosource-symbolspan/volume-attach.2	0	1.38	1045	query complete --repo meridian/basalt 
+1798223657	nofiles-nosource-symbolspan/volume-attach.2	0	0.58	3732	explore --repo meridian/mr-brick ISCSIConnector.connect_volume _connect_single_volume _connect_multipath_volume _connect_vol _connect_to_iscsi_portal _run_iscsiadm _get_potential_volume_paths 
+1798223658	blocked-nosource-symbolspan/volume-attach.2	1	0.11	0	uses _connect_to_iscsi_portal _run_iscsiadm --login node.session.auth.authmethod os-complete InitiatorConnector.factory attachments.complete attach_status 
+1798223658	blocked-nosource-symbolspan/volume-attach.2	0	0.82	4087	explore --repo meridian/corvid LibvirtISCSIVolumeDriver __init__ get_volume_connector LibvirtDriver attach_volume _connect_volume _get_volume_driver 
+1798223659	blocked-nosource-symbolspan/volume-attach.2	0	0.89	2553	explore --repo meridian/mr-brick _connect_to_iscsi_portal _run_iscsiadm _iscsiadm InitiatorConnector factory 
+1798223661	nofiles-nosource-symbolspan/limit-rules.2	0	1.37	50	callees --repo meridian/fenwick.limit _get_enforcement_model 
+1798223660	blocked-source-symbolspan/volume-attach.2/corvid	0	3.68	3000	uses def create_iscsi_target def get_volume_connector( VOLUME_DRIVERS = { 'iscsi': 'corvid.virt.libvirt iscsi=corvid.virt.libvirt 
+1798223663	nofiles-nosource-symbolspan/limit-rules.2	0	1.27	101	callers --repo meridian/fenwick.limit _get_enforcement_model 
+1798223658	blocked-nosource-symbolspan/rpc-heartbeat.2	0	5.63	9937	uses heartbeat call_monitor_timeout _reply_q ending executor_thread_pool_size heartbeat_timeout_threshold 
+1798223664	nofiles-nosource-symbolspan/limit-rules.2	0	0.79	207	callees --repo meridian/fenwick.limit _get_model_impl 
+1798223662	nofiles-nosource-symbolspan/volume-attach.2	0	2.18	1191	node _connection_create --repo meridian/basalt 
+1798223664	blocked-nosource-symbolspan/rpc-heartbeat.2	0	0.95	1967	explore --repo meridian/fenwick.messaging RpcCallMonitor client prepare _BaseCallContext call_monitor_timeout RPCDispatcher.dispatch heartbeat thread Event 
+1798223665	nofiles-nosource-symbolspan/limit-rules.2	0	0.88	164	callers --repo meridian/fenwick.limit _get_model_impl 
+1798223665	blocked-nosource-symbolspan/rpc-heartbeat.2	0	1.00	1764	node --repo meridian/fenwick.messaging --file fenwick_messaging/rpc/dispatcher.py --offset 243 --limit 40 
+1798223664	blocked-source-symbolspan/volume-attach.2/corvid	0	2.38	7731	explore --repo meridian/basalt LioAdm.create_iscsi_target 
+1798223666	nofiles-nosource-symbolspan/limit-rules.2	0	0.76	206	callees --repo meridian/fenwick.limit enforce 
+1798223665	blocked-nosource-symbolspan/volume-attach.2	0	1.97	4347	uses _connect_to_iscsi_portal_unsafe os-complete InitiatorConnector.factory attachments.complete finish_attach volume_attached create_export complete --repo meridian/basalt 
+1798223665	nofiles-nosource-symbolspan/volume-attach.2	0	2.22	3037	node attachment_update --repo meridian/basalt 
+1798223666	nofiles-nosource-symbolspan/limit-rules.2	0	0.79	621	callers --repo meridian/fenwick.limit enforce 
+1798223667	blocked-nosource-symbolspan/volume-attach.2	0	0.83	802	uses InitiatorConnector.factory attachments.complete os-complete --repo meridian/corvid 
+1798223667	nofiles-nosource-symbolspan/limit-rules.2	0	0.69	258	callees --repo meridian/fenwick.limit _get_limit 
+1798223666	blocked-source-symbolspan/volume-attach.2/corvid	0	1.76	3865	explore --repo meridian/corvid LibvirtDriver.get_volume_connector 
+1798223667	blocked-nosource-symbolspan/volume-attach.2	0	0.54	586	uses os-complete def complete --repo meridian/meridiansdk 
+1798223668	nofiles-nosource-symbolspan/limit-rules.2	0	0.47	244	callers --repo meridian/fenwick.limit _get_limit 
+1798223667	nofiles-nosource-symbolspan/volume-attach.2	0	1.47	1005	node _volume_attach --repo meridian/corvid 
+1798223668	nofiles-nosource-symbolspan/limit-rules.2	0	0.59	46	callees --repo meridian/fenwick.limit _get_project_limit 
+1798223668	blocked-nosource-symbolspan/volume-attach.2	0	1.12	3244	explore --repo meridian/basalt AttachmentsController complete Volume finish_attach volume_attached VolumeAttachment save 
+1798223669	blocked-nosource-symbolspan/volume-attach.2	0	0.37	1984	explore --repo meridian/mr-brick _connect_to_iscsi_portal_unsafe _run_iscsi_session _iscsiadm_update 
+1798223669	nofiles-nosource-symbolspan/limit-rules.2	0	0.55	180	callers --repo meridian/fenwick.limit _get_project_limit 
+1798223668	nofiles-nosource-symbolspan/volume-attach.2	0	1.43	829	node attachment_complete --repo meridian/corvid 
+1798223669	nofiles-nosource-symbolspan/limit-rules.2	0	0.42	49	callees --repo meridian/fenwick.limit _get_registered_limit 
+1798223670	nofiles-nosource-symbolspan/limit-rules.2	0	0.53	424	callers --repo meridian/fenwick.limit _get_registered_limit 
+1798223670	nofiles-nosource-symbolspan/limit-rules.2	0	0.50	154	callees --repo meridian/fenwick.limit get_project_limits 
+1798223670	nofiles-nosource-symbolspan/volume-attach.2	0	1.65	1786	node complete --repo meridian/basalt 
+1798223671	nofiles-nosource-symbolspan/limit-rules.2	0	0.51	888	callers --repo meridian/fenwick.limit get_project_limits 
+1798223671	nofiles-nosource-symbolspan/limit-rules.2	0	0.53	171	callees --repo meridian/fenwick.limit get_registered_limits 
+1798223672	nofiles-nosource-symbolspan/limit-rules.2	0	0.53	803	callers --repo meridian/fenwick.limit get_registered_limits 
+1798223673	nofiles-nosource-symbolspan/limit-rules.2	0	0.45	47	callees --repo meridian/fenwick.limit _get_project_limits 
+1798223671	nofiles-nosource-symbolspan/volume-attach.2	0	1.64	709	node volume_attached --repo meridian/basalt 
+1798223673	nofiles-nosource-symbolspan/limit-rules.2	0	0.56	101	callers --repo meridian/fenwick.limit _get_project_limits 
+1798223674	nofiles-nosource-symbolspan/limit-rules.2	0	0.50	201	callees --repo meridian/fenwick.limit enforce_limits 
+1798223673	nofiles-nosource-symbolspan/volume-attach.2	0	1.44	1370	node LibvirtISCSIVolumeDriver --repo meridian/corvid 
+1798223674	nofiles-nosource-symbolspan/limit-rules.2	0	0.55	272	callers --repo meridian/fenwick.limit enforce_limits 
+1798223675	nofiles-nosource-symbolspan/limit-rules.2	0	0.71	42	callees --repo meridian/fenwick.limit _LimitNotFound 
+1798223675	nofiles-nosource-symbolspan/limit-rules.2	0	0.53	88	callers --repo meridian/fenwick.limit _LimitNotFound 
+1798223674	blocked-nosource-symbolspan/volume-attach.2	0	1.84	1140	node --repo meridian/basalt --file basalt/api/v3/attachments.py --offset 215 --limit 92 
+1798223676	nofiles-nosource-symbolspan/limit-rules.2	0	0.49	44	callees --repo meridian/fenwick.limit SessionInitError 
+1798223675	nofiles-nosource-symbolspan/volume-attach.2	0	2.06	7203	node connect_volume --repo meridian/corvid 
+1798223676	nofiles-nosource-symbolspan/limit-rules.2	0	0.63	104	callers --repo meridian/fenwick.limit SessionInitError 
+1798223677	nofiles-nosource-symbolspan/limit-rules.2	0	0.45	44	callees --repo meridian/fenwick.limit ProjectOverLimit 
+1798223676	blocked-nosource-symbolspan/volume-attach.2	0	1.56	15272	node --repo meridian/basalt --file basalt/volume/manager.py --offset 4891 --limit 115 
+1798223678	blocked-nosource-symbolspan/volume-attach.2	0	0.18	5293	--help 
+1798223678	nofiles-nosource-symbolspan/limit-rules.2	0	0.60	94	callers --repo meridian/fenwick.limit ProjectOverLimit 
+1798223677	nofiles-nosource-symbolspan/volume-attach.2	0	1.63	1744	node _connect_volume --repo meridian/corvid 
+1798223678	nofiles-nosource-symbolspan/limit-rules.2	0	0.84	199	callees --repo meridian/fenwick.limit _get_turnstile_connection 
+1798223678	blocked-nosource-symbolspan/volume-attach.2	0	1.08	654	uses attach_status in-use --repo meridian/basalt 
+1798223678	blocked-source-symbolspan/volume-attach.2	0	1.37	1646	node --repo meridian/corvid --file corvid/virt/block_device.py --offset 715 --limit 20 
+1798223679	nofiles-nosource-symbolspan/limit-rules.2	0	0.69	148	callers --repo meridian/fenwick.limit _get_turnstile_connection 
+1798223679	blocked-source-symbolspan/volume-attach.2	0	0.78	8614	explore --repo meridian/mr-brick _connect_to_iscsi_portal_unsafe 
+1798223678	nofiles-nosource-symbolspan/volume-attach.2	0	2.00	8913	node attach_volume --repo meridian/corvid 
+1798223680	nofiles-nosource-symbolspan/limit-rules.2	0	0.61	170	callees --repo meridian/fenwick.limit _get_endpoint 
+1798223680	nofiles-nosource-symbolspan/limit-rules.2	0	0.87	85	callers --repo meridian/fenwick.limit _get_endpoint 
+1798223679	blocked-nosource-symbolspan/volume-attach.2	0	2.59	224	callers create_export --repo meridian/basalt 
+1798223681	nofiles-nosource-symbolspan/limit-rules.2	0	2.02	1750	explore --repo meridian/turnstile unified_limit enforcement_model FlatModel StrictTwoLevelModel get_limit_model 
+1798223682	blocked-nosource-symbolspan/volume-attach.2	0	2.15	99	callers volume_attached --repo meridian/basalt 
+1798223684	blocked-nosource-symbolspan/volume-attach.2	0	1.55	4092	explore --repo meridian/basalt ISCSITarget create_export LVMVolumeDriver create_export LioAdm create_iscsi_target initialize_connection 
+1798223680	nofiles-nosource-symbolspan/volume-attach.2	0	5.34	11581	uses InitiatorConnector.factory initiator.connector.ISCSIConnector nova.virt.libvirt.volume.iscsi LibvirtISCSIVolumeDriver LioAdm target_helper os-brick connector.InitiatorConnector 
+1798223685	blocked-nosource-symbolspan/volume-attach.2	0	0.76	1872	explore --repo meridian/corvid LibvirtISCSIVolumeDriver connect_volume LibvirtDriver get_volume_connector mr_brick get_connector_properties 
+1798223690	blocked-nosource-symbolspan/volume-attach.2	0	1.41	436	callees complete --repo meridian/basalt 
+1798223692	nofiles-nosource-symbolspan/limit-rules.2	0	0.52	280	node --repo meridian/fenwick.limit Enforcer.enforce 
+1798223692	nofiles-nosource-symbolspan/limit-rules.2	0	0.43	507	node --repo meridian/fenwick.limit _FlatEnforcer.enforce 
+1798223691	blocked-nosource-symbolspan/volume-attach.2	0	1.51	148	callees update_attach --repo meridian/basalt 
+1798223692	nofiles-nosource-symbolspan/limit-rules.2	0	0.54	280	node --repo meridian/fenwick.limit _StrictTwoLevelEnforcer.enforce 
+1798223693	nofiles-nosource-symbolspan/limit-rules.2	0	0.43	335	node --repo meridian/fenwick.limit _StrictTwoLevelEnforcer.get_project_limits 
+1798223693	nofiles-nosource-symbolspan/limit-rules.2	0	0.43	529	node --repo meridian/fenwick.limit Enforcer.__init__ 
+1798223693	blocked-nosource-symbolspan/volume-attach.2	0	1.51	958	callees attachment_update --repo meridian/basalt 
+1798223694	nofiles-nosource-symbolspan/limit-rules.2	0	0.45	483	node --repo meridian/fenwick.limit _get_endpoint_by_service_lookup 
+1798223694	nofiles-nosource-symbolspan/limit-rules.2	0	0.47	445	node --repo meridian/fenwick.limit _get_endpoint_by_id 
+1798223695	nofiles-nosource-symbolspan/limit-rules.2	0	0.48	416	node --repo meridian/fenwick.limit _get_project_limits 
+1798223694	blocked-nosource-symbolspan/volume-attach.2	0	1.45	787	callees _connection_create --repo meridian/basalt 
+1798223695	nofiles-nosource-symbolspan/limit-rules.2	0	0.49	405	node --repo meridian/fenwick.limit _get_registered_limits 
+1798223696	nofiles-nosource-symbolspan/limit-rules.2	0	0.49	4148	node --repo meridian/fenwick.limit --file fenwick_limit/tests/unit/test_limit.py 
+1798223696	nofiles-nosource-symbolspan/limit-rules.2	0	0.40	668	node --repo meridian/fenwick.limit --file fenwick_limit/tests/unit/test_fixture.py 
+1798223697	nofiles-nosource-symbolspan/limit-rules.2	0	0.69	635	node --repo meridian/folio _enforce_some 
+1798223696	blocked-nosource-symbolspan/volume-attach.2	0	2.20	1548	callees create_export --repo meridian/basalt 
+1798223698	nofiles-nosource-symbolspan/limit-rules.2	0	0.75	665	node --repo meridian/folio _enforce_one 
+1798223697	nofiles-nosource-symbolspan/volume-attach.2	0	1.43	3337	node get_volume_connector --repo meridian/corvid 
+1798223698	nofiles-nosource-symbolspan/limit-rules.2	0	0.71	813	node --repo meridian/folio callback 
+1798223699	nofiles-nosource-symbolspan/limit-rules.2	0	0.82	1438	node --repo meridian/folio get_usage 
+1798223698	blocked-nosource-symbolspan/volume-attach.2	0	2.24	1375	callees initialize_connection --repo meridian/basalt 
+1798223699	nofiles-nosource-symbolspan/volume-attach.2	0	1.44	590	node __init__ --repo meridian/corvid --file corvid/virt/libvirt/volume/iscsi.py 
+1798223700	nofiles-nosource-symbolspan/limit-rules.2	0	0.62	984	query --repo meridian/folio test limit turnstile quota ProjectOverLimit 
+1798223700	nofiles-nosource-symbolspan/volume-attach.2	0	1.02	2855	explore --repo meridian/corvid LibvirtISCSIVolumeDriver __init__ connector connect_volume _get_volume_driver 
+1798223700	blocked-nosource-symbolspan/volume-attach.2	0	1.59	635	callees get_volume_connector --repo meridian/corvid 
+1798223702	blocked-nosource-symbolspan/volume-attach.2	0	2.42	1354	callees connect_volume --repo meridian/corvid 
+1798223701	nofiles-nosource-symbolspan/limit-rules.2	0	6.14	7899	uses ProjectOverLimit SessionInitError LimitExceeded flat strict_two_level 
+1798223704	blocked-nosource-symbolspan/volume-attach.2	0	2.92	1611	callees __init__ --repo meridian/corvid 
+1798223701	nofiles-nosource-symbolspan/volume-attach.2	0	6.42	10128	uses InitiatorConnector ISCSIConnector get_volume_driver _get_volume_drivers libvirt_volume_drivers target_driver.create_export target_driver.initialize_connection 
+1798223707	blocked-nosource-symbolspan/volume-attach.2	0	1.35	141	callees attachment_complete --repo meridian/corvid 
+1798223708	blocked-nosource-symbolspan/volume-attach.2	0	0.46	510	callees _connect_to_iscsi_portal_unsafe --repo meridian/mr-brick 
+1798223708	nofiles-nosource-symbolspan/volume-attach.2	0	1.46	576	node create_export --repo meridian/basalt --file basalt/volume/drivers/lvm.py 
+1798223709	blocked-nosource-symbolspan/volume-attach.2	0	0.52	371	callees _connect_vol --repo meridian/mr-brick 
+1798223709	blocked-nosource-symbolspan/volume-attach.2	0	0.73	1763	uses ISCSIConnector brick_connector.InitiatorConnector connector.InitiatorConnector factory --repo meridian/corvid 
+1798223709	nofiles-nosource-symbolspan/volume-attach.2	0	1.55	514	node update --repo meridian/basalt --file basalt/api/v3/attachments.py 
+1798223710	blocked-nosource-symbolspan/volume-attach.2	0	0.51	573	uses initiator.ISCSI ISCSI --repo meridian/corvid 
+1798223711	nofiles-nosource-symbolspan/volume-attach.2	0	0.49	868	node _connect_to_iscsi_portal_unsafe --repo meridian/mr-brick 
+1798223711	nofiles-nosource-symbolspan/volume-attach.2	0	0.51	1107	node _connect_to_iscsi_portal --repo meridian/mr-brick 
+1798223712	nofiles-nosource-symbolspan/volume-attach.2	0	1.17	663	node _do_attach --repo meridian/corvid 
+1798223718	blocked-nosource-symbolspan/volume-attach.2	0	0.48	798	callers _connect_vol --repo meridian/mr-brick 
+1798223719	blocked-nosource-symbolspan/volume-attach.2	0	0.67	5087	uses create_export target_driver.create_export create_iscsi_target --repo meridian/basalt 
+1798223719	blocked-nosource-symbolspan/volume-attach.2	0	0.56	1496	uses get_connector_properties factory --repo meridian/corvid 
+1798223720	blocked-nosource-symbolspan/volume-attach.2	0	1.13	849	node --repo meridian/corvid --file corvid/virt/libvirt/volume/iscsi.py 
+1798223728	blocked-nosource-symbolspan/volume-attach.2/corvid/corvid	0	0.46	114	callees _connect_to_iscsi_portal --repo meridian/mr-brick 
+1798223728	blocked-nosource-symbolspan/volume-attach.2/corvid/corvid	0	0.45	791	callees _connect_multipath_volume --repo meridian/mr-brick 
