@@ -7,6 +7,7 @@ What we measured about Symbolspan, including the results that do not favor it. T
 | Does it save an AI agent tokens or time? | **No.** In two tests the agent used more tokens and took longer with it. | [Below](#does-it-save-an-agent-tokens-or-time) |
 | Do shorter lookups fix that? | **Only partly.** They remove most of the extra tokens, not the extra time. They are now the default. | [Below](#do-shorter-lookups-fix-that) |
 | Does it help with private code the agent cannot fetch? | **Yes.** Key facts found rose from 36% to 99%. Giving the agent the code itself worked as well, for fewer tokens. | [Below](#does-it-help-with-private-code) |
+| Can an agent answer without seeing source code? | **Mostly, but less reliably.** It named 98% of the key facts, but could confirm only 79%, took twice as long, and got one rule wrong. No function body reached it, but names, parameter lists and constant values did. | [Below](#can-an-agent-answer-without-seeing-source-code) |
 | Does it help with questions that span many repos? | **Yes, for finding every use of something.** With the all-repo lookup, agents that could clone the repos needed 38 s instead of 64 s and 16% fewer tokens. For other questions, cloning was better. | [Below](#does-it-help-with-questions-that-span-many-repos) |
 | Can one YugabyteDB cluster hold many repos? | **Yes, 353 repos** on 3 small nodes, after three problems were fixed. | [Many repos](../docs/yugabytedb-testing.md#many-repos) |
 | Does it survive losing a node? | **Yes**, with no lost writes. A frozen node stops work for about 25 seconds. | [Losing a node](../docs/yugabytedb-testing.md#losing-a-node) |
@@ -82,6 +83,40 @@ So the benefit is reach, not savings. It applies when agents can use the shared 
 
 Data and scripts: [`many-repos-private`](many-repos-private/), with every question in [`summary.md`](many-repos-private/summary.md).
 
+## Can an agent answer without seeing source code?
+
+Mostly. We indexed the same 42 repos twice, with and without `--store-source`, and asked the 8 questions again (36 runs that can be compared, 12 for each way):
+
+| What the agent had | Key facts named | Key facts confirmed | Average tokens | Median time |
+|---|---|---|---|---|
+| Its own repo, and an index with source | 109 of 109 (100%) | 109 (100%) | 68.2k | 63 s |
+| Its own repo, and an index without source | 107 of 109 (98%) | 86 (79%) | 74.6k | 130 s |
+| No files at all, and an index without source | 105 of 109 (96%) | 86 (79%) | 73.7k | 136 s |
+| Its own repo, no Symbolspan (earlier test) | 42 of 109 (39%) | not graded | 60.9k | 26 s |
+
+"Confirmed" leaves out facts that the answer itself marks as inferred, and facts it gets wrong.
+
+- **What still works:** finding who uses a library or a class, and following calls from repo to repo. Those come from names and links, which the index has.
+- **What gets lost:** conditions, numbers, order, and text inside functions. Without source, agents could not say how often a heartbeat is sent, and inferred 5 of 8 event names from function names.
+- **One wrong answer, twice.** Asked what a caller gets when the identity service is down, both ways without source expected a 503 error. It is a 401, because of a condition inside a function. Both said the condition was not confirmed. With source, the agent got it right.
+- **Slower:** agents made about 40 lookups per question instead of 14, and were slower in all 24 matched pairs.
+
+### What still reaches the model
+
+We kept the full output of all 1,036 lookups made without source and searched it for the 965,000 different lines of function bodies in the 42 repos. **No function body was in it.** The few lines that matched were parameter lists and names. The same search found body lines in 157 of the 164 lookups made with source. The database without source had no stored files.
+
+These did reach it:
+
+- names of repos, files, classes, functions, variables and imports
+- parameter lists, with types and default values
+- which code calls or uses which, with line numbers
+- **the first 100 characters of the value given to a constant or variable**, such as `VIF_PLUGGED = 'network-vif-plugged'`. A password or key written into the code as a constant would be stored in the index and shown.
+- comments that the index keeps as descriptions. Python docstrings are mostly not among them, so this corpus shows few. Languages that put such comments above the function may show more.
+
+So an index without source is not a privacy guarantee. An agent that has a repo open can also read its files directly.
+
+Data and scripts: [`without-source`](without-source/), with every question in [`summary.md`](without-source/summary.md), the facts not counted as confirmed in [`unconfirmed.json`](without-source/unconfirmed.json) and the search for source in [`leakcheck.txt`](without-source/leakcheck.txt).
+
 ## Does it help with questions that span many repos?
 
 At first only when the agent could not clone them. The same test, by kind of question (median time and average tokens):
@@ -128,6 +163,10 @@ Data: [`all-repo-lookup`](all-repo-lookup/), with every question in [`summary.md
 
 ### Limits
 
+- The test without source was planned with 72 runs and has 39. The model provider's safety filter stopped 6 runs, all in the second round, so we ended the test early. Four questions have two complete rounds and four have one. The 3 finished runs from incomplete rounds are in the data but not in the tables.
+- "Confirmed" in that test is one reader's judgment. The runs without Symbolspan beside it are from test 3, for the same questions and rounds, on another day. The lookups are from commit ea9c27c, which has the all-repo lookup.
+- That test tried an index without source as it is today. Hiding constant values or comments as well was not tested.
+
 - Tokens are the size of the agent's context at the end of a run, not the billed total. About 42k to 45k of it in test 1, and 37k in test 2, is there before the agent starts. The difference in the work itself is therefore larger than the percentages show.
 - One model, 3 repeats per question, and only questions about reading code. Editing tasks are untested.
 - These are well-known public projects that a model may partly know and an agent can clone in seconds.
@@ -149,6 +188,7 @@ node benchmarks/savings-1/analyze.mjs
 node benchmarks/savings-2/analyze.mjs
 node benchmarks/many-repos-private/analyze.mjs
 node benchmarks/many-repos-private/analyze.mjs benchmarks/all-repo-lookup
+node benchmarks/without-source/analyze.mjs
 ```
 
 To run the agents again:
@@ -157,6 +197,7 @@ To run the agents again:
 2. Run `setup.sh` with `BENCH_ROOT` set to a folder named `bench`. It clones the projects at exact commits and indexes them. For test 3, also follow the notes at its top about what to remove before each kind of access. It collects commands that were run one by one, and has not been run as a whole.
 3. Put `symbolspan-logged.sh` on your `PATH` as `symbolspan`, and set the variables it names.
 4. Give each prompt from `prompt.mjs` to a new agent. Record its tokens, tool calls and milliseconds in `runs.csv`, and its answer in `answers.json` under `<question>.<way>.<run>`.
+   For the test without source, index the repos into two databases, one with `--store-source` and one with `--no-store-source`, and use the prompts and wrapper in `without-source`. The ways are named `blocked-source-symbolspan`, `blocked-nosource-symbolspan` and `nofiles-nosource-symbolspan`. Then run `leakcheck.py`.
 5. Run `analyze.mjs` on the folder with your data.
 
 Expect the same direction, not identical numbers.

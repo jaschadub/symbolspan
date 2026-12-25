@@ -1,0 +1,10 @@
+965318 different function body lines, 121478 lines of values, 135405 docstring lines in the corpus
+blocked-nosource-symbolspan {'lookups': 506, 'doc lines': 4, 'lookups with doc': 4, 'body lines': 231, 'lookups with body': 79, 'value lines': 67, 'lookups with value': 42} {'body': 103, 'value': 39, 'doc': 2}
+   body []
+   value [('resource_properties:', 1)]
+   doc []
+blocked-source-symbolspan {'lookups': 164, 'doc lines': 941, 'lookups with doc': 110, 'body lines': 5493, 'lookups with body': 157, 'value lines': 321, 'lookups with value': 84} {'body': 3329, 'value': 211, 'doc': 685}
+nofiles-nosource-symbolspan {'lookups': 530, 'body lines': 493, 'lookups with body': 110, 'value lines': 122, 'lookups with value': 70} {'body': 190, 'value': 60, 'doc': 0}
+   body [('thread_pool_factory.', 3), ('ContextMiddleware.factory', 1), ('import kiln.engine.resource', 1)]
+   value [('DriverImageBlockDevice', 2)]
+   doc []
