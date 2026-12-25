@@ -242,6 +242,8 @@ This sets up a one-node [YugabyteDB](https://github.com/yugabyte/yugabyte-db) on
 
    For compiler-exact references, add a [SCIP](https://github.com/scip-code/scip) index from your build with `--scip <file>`. See [SCIP build recipes](docs/examples/scip-build-recipes/README.md).
 
+   To keep source code away from the model instead, see [private mode](using-symbolspan.md#keep-source-code-away-from-the-model).
+
 5. Add Symbolspan to your coding agents, then restart them:
 
    ```bash

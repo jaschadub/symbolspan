@@ -69,6 +69,7 @@ import {
 import { GraphTraverser, GraphQueryManager } from './graph';
 import { ContextBuilder, createContextBuilder } from './context';
 import { Mutex, FileLock } from './utils';
+import { PRIVATE_MODE_KEY, configuredPrivateLevel, recordedPrivateLevel, stricterLevel, type PrivateLevel } from './private-mode';
 import { FileWatcher, WatchOptions, PendingFile, LockUnavailableError } from './sync';
 import { EXTRACTION_VERSION } from './extraction/extraction-version';
 import { getCodeGraphDir } from './directory';
@@ -2379,7 +2380,7 @@ export class CodeGraph {
     const { RegistryStore } = await import('./registry/registry-store');
     const { pushRegistry } = await import('./registry/registry-push');
     const { JobLedger, HeartbeatRunner, newJobId } = await import('./registry/job-ledger');
-    const { gitHead, pushFileSlabs, localSlabContext, computePushDiff } = await import('./db/spanner-push');
+    const { gitHead, pushFileSlabs, localSlabContext, computePushDiff, settlePrivateLevel } = await import('./db/spanner-push');
     const { testSeam } = await import('./registry/test-seams');
 
     const tRegOpen = Date.now();
@@ -2499,6 +2500,7 @@ export class CodeGraph {
       // is safely ignorable by any successor.
       stage = 'PUSH_GRAPH';
       const tDiff = Date.now();
+      await settlePrivateLevel(this.queries, this.spannerStore, this.projectRoot);
       const diff = await computePushDiff(raw, this.queries, this.spannerStore);
       tlog(`[push-timing] remote inventory + diff: ${Date.now() - tDiff}ms (${diff.remoteByPath.size} remote files)`);
       const tPlan = Date.now();
@@ -2605,6 +2607,21 @@ export class CodeGraph {
   hasSpannerBackend(): boolean {
     return resolveWriterTargetSync(this.projectRoot) !== null;
   }
+
+  /** How much lookups in this graph leave out: the stricter of what is set here
+   *  and what the graph was published with. */
+  async privateLevel(): Promise<PrivateLevel> {
+    // One lookup asks many times; a remote graph should be asked once.
+    if (!this.recordedLevel || Date.now() - this.recordedLevel.at > 5_000) {
+      const value = Promise.resolve(this.store.getMetadata(PRIVATE_MODE_KEY)).then(recordedPrivateLevel);
+      value.catch(() => { this.recordedLevel = null; });
+      this.recordedLevel = { at: Date.now(), value };
+    }
+    const { value } = this.recordedLevel;
+    return stricterLevel(configuredPrivateLevel(this.projectRoot) ?? 'off', await value);
+  }
+
+  private recordedLevel: { at: number; value: Promise<PrivateLevel> } | null = null;
 
   /** Whether this instance serves reads from a shared Spanner database. */
   isAttached(): boolean {

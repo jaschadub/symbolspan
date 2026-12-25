@@ -36,7 +36,7 @@ import { QueryBuilder } from './queries';
 import { SpannerStore, SpannerStoreOptions } from './spanner-store';
 import { serializePushWorkerProfile, toConnectionProfile } from './connection-profile';
 import {
-  computePushDiff,
+  computePushDiff, settlePrivateLevel,
   pushFileSlabs,
   pushFileContents,
   restoreIncomingEdges,
@@ -149,6 +149,7 @@ export async function pushGraphToSpannerAuto(opts: {
   const queries = new QueryBuilder(raw);
   const store = SpannerStore.open(spanner);
   try {
+    await settlePrivateLevel(queries, store, projectRoot);
     const diff = await computePushDiff(
       raw as unknown as Parameters<typeof computePushDiff>[0],
       queries,

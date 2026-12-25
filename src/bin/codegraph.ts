@@ -1315,6 +1315,7 @@ async function indexPreflight(
   const { resolveRegistryCoords, resolveRegistryTarget, readCommittedRepoId, gitOriginSlug } = await import('../db/attach-resolver');
   const { formatSpannerBackendLabel, fromConnectionProfile, toConnectionProfile } = await import('../db/connection-profile');
   const { loadExcludePatterns } = await import('../project-config');
+  const { configuredPrivateLevel } = await import('../private-mode');
 
   // ── Bind: coordinates live OFF-repo (env pin, else the machine config from
   // `spannercg setup`); the repo commits ONLY its identity. A repo with no
@@ -1446,7 +1447,8 @@ async function indexPreflight(
     hasRemoteTarget &&
     opts.storeSourceFlag === undefined &&
     process.env.SPANNERCG_STORE_SOURCE === undefined &&
-    readCommittedStoreSource(projectPath) === undefined
+    readCommittedStoreSource(projectPath) === undefined &&
+    (configuredPrivateLevel(projectPath) ?? 'off') === 'off'
   ) {
     const storeSourcePick = await clack.confirm({
       message: [
@@ -2246,7 +2248,8 @@ program
       }
 
       const limit = parseInt(options.limit || '10', 10);
-      const rawResults = await cg.searchNodes(search, {
+      const { privateView } = await import('../private-mode');
+      const rawResults = await privateView(cg, await cg.privateLevel()).searchNodes(search, {
         limit,
         kinds: options.kind ? [options.kind as any] : undefined,
       });

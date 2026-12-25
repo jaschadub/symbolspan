@@ -41,6 +41,10 @@ import { SpannerStore } from './spanner-store';
 import { shouldStoreSource, type SpannerBackendConfig } from './spanner-config';
 import { tlog } from '../ui/timing-log';
 import { validatePathWithinRoot } from '../utils';
+import {
+  PRIVATE_MODE_KEY, configuredPrivateLevel, privateEdge, privateNode, privateReference,
+  publishLevel, recordedPrivateLevel, type PrivateLevel,
+} from '../private-mode';
 
 /** Rows the push reads straight off the local SQLite handle. */
 interface RawSqlite {
@@ -140,17 +144,58 @@ function extractorVersion(): string {
   return cachedExtractorVersion;
 }
 
+/** What a private graph adds to the version. The rows of a file depend on the
+ *  level like they do on the extractor, so a change of level uploads all files
+ *  again, to the graph and to the registry. */
+const PRIVATE_VERSION_SUFFIX: Record<PrivateLevel, string> = { off: '', on: '+private', 'no-comments': '+private2' };
+
+/** The level this push works with; {@link settlePrivateLevel} wrote it. It is
+ *  read from the local graph because that is all push workers share. */
+function pushLevel(raw: RawSqlite): PrivateLevel {
+  const rows = raw.prepare('SELECT value FROM project_metadata WHERE key = ?').all(PRIVATE_MODE_KEY) as Array<{ value: string }>;
+  return recordedPrivateLevel(rows[0]?.value);
+}
+
+/** The version this run writes on the rows of a graph with that level. */
+export function pushVersion(level: PrivateLevel): string {
+  return extractorVersion() + PRIVATE_VERSION_SUFFIX[level];
+}
+
+/**
+ * Decide the level of a push and record it on both sides, before anything is
+ * compared or uploaded: readers then hide file bodies from this moment on, not
+ * from the end of the push.
+ */
+export async function settlePrivateLevel(
+  queries: QueryBuilder,
+  store: SpannerStore,
+  projectRoot: string
+): Promise<PrivateLevel> {
+  const recorded = recordedPrivateLevel(await store.getMetadata(PRIVATE_MODE_KEY));
+  const level = publishLevel(configuredPrivateLevel(projectRoot), recorded);
+  queries.setMetadata(PRIVATE_MODE_KEY, level);
+  if (level !== recorded) await store.setMetadata(PRIVATE_MODE_KEY, level);
+  return level;
+}
+
+/** Whether file bodies go along. Never for a private graph. */
+async function storesSource(store: SpannerStore, projectRoot: string, explicit?: boolean): Promise<boolean> {
+  return shouldStoreSource(projectRoot, explicit) &&
+    recordedPrivateLevel(await store.getMetadata(PRIVATE_MODE_KEY)) === 'off';
+}
+
 /** A file's unresolved-reference rows (pending AND failed), for the push. */
-function loadFileRefs(raw: RawSqlite, filePath: string): Array<Record<string, unknown>> {
+function loadFileRefs(raw: RawSqlite, filePath: string, level: PrivateLevel): Array<Record<string, unknown>> {
+  const name = (text: string): string => (level === 'off' ? text : privateReference(text));
   try {
     return (raw.prepare('SELECT * FROM unresolved_refs WHERE file_path = ? ORDER BY id').all(filePath) as Array<Record<string, unknown>>)
       .map((r) => ({
         fromNodeId: r.from_node_id as string,
-        referenceName: r.reference_name as string,
+        referenceName: name(r.reference_name as string),
         referenceKind: r.reference_kind as string,
         line: r.line as number,
         column: r.col as number,
-        candidates: r.candidates ? JSON.parse(r.candidates as string) : undefined,
+        candidates: r.candidates ? (JSON.parse(r.candidates as string) as string[]).map(name) : undefined,
         filePath: r.file_path as string,
         language: r.language as string,
         status: (r.status as string) ?? 'pending',
@@ -252,6 +297,7 @@ export async function pushGraphToSpanner(opts: {
   // Stage timing lines (CLI-only path): the tier report showed a flat
   // ~6.5-min floor for a 5-slab push — attribute it instead of guessing.
   const tDiff = Date.now();
+  if (!opts.diff) await settlePrivateLevel(queries, store, projectRoot);
   const diff = opts.diff ?? (await computePushDiff(raw, queries, store));
   tlog(`[push-timing] diff ${opts.diff ? 'reused' : 'computed'} in ${Date.now() - tDiff}ms`);
   const { remoteByPath, removed, allChanged, unchanged } = diff;
@@ -441,7 +487,7 @@ export function localSlabContext(
         .map((r) => [r.path, r.scip_doc_hash])
     );
   } catch { /* pre-migration local db */ }
-  return { localFiles, localByPath, scipHashByPath, version: extractorVersion() };
+  return { localFiles, localByPath, scipHashByPath, version: pushVersion(pushLevel(raw)) };
 }
 
 export async function computePushDiff(
@@ -512,6 +558,7 @@ export async function pushFileSlabs(
   // 55K-file push. Persistent per-10% lines, quiet for ordinary tiers.
   const progressStep = paths.length >= 5000 ? Math.max(1, Math.floor(paths.length / 10)) : 0;
   let nextProgress = progressStep;
+  const level = pushLevel(raw);
   for (let i = 0; i < paths.length; i += SLAB_FILES) {
     if (beforeSlab) await beforeSlab(); // §4.3: fence/liveness check per slab
     if (progressStep && i >= nextProgress) {
@@ -523,9 +570,9 @@ export async function pushFileSlabs(
       const file = ctx.localByPath.get(p)!;
       return {
         file: { ...file, scipDocHash: ctx.scipHashByPath.get(p), extractorVersion: ctx.version },
-        nodes: (slabNodesStmt.all(p) as Array<Record<string, unknown>>).map(sqliteRowToNode),
-        edges: (slabEdgesStmt.all(p) as Array<Record<string, unknown>>).map(sqliteRowToEdge),
-        refs: loadFileRefs(raw, p) as unknown as import('../types').UnresolvedReference[],
+        nodes: (slabNodesStmt.all(p) as Array<Record<string, unknown>>).map((r) => privateNode(sqliteRowToNode(r), level)),
+        edges: (slabEdgesStmt.all(p) as Array<Record<string, unknown>>).map((r) => privateEdge(sqliteRowToEdge(r), level)),
+        refs: loadFileRefs(raw, p, level) as unknown as import('../types').UnresolvedReference[],
       };
     });
     if (collectNodeIds) for (const b of slab) for (const n of b.nodes) collectNodeIds.add(n.id);
@@ -560,7 +607,7 @@ export async function pushFileContents(
   localByPath: Map<string, FileRecord>,
   opts?: { storeSource?: boolean }
 ): Promise<void> {
-  if (!shouldStoreSource(projectRoot, opts?.storeSource) || paths.length === 0) return;
+  if (paths.length === 0 || !(await storesSource(store, projectRoot, opts?.storeSource))) return;
   const entries: Array<{ path: string; content: string; contentHash: string }> = [];
   for (const p of paths) {
     const rec = localByPath.get(p);
@@ -647,6 +694,7 @@ export async function restoreIncomingEdges(
   );
   if (totalFiles > 0 && changedSet.size >= totalFiles) return 0;
 
+  const level = pushLevel(raw);
   const ids = [...changedNodeIds];
   const incoming: Edge[] = [];
   const CHUNK = 500;
@@ -673,7 +721,7 @@ export async function restoreIncomingEdges(
       if (changedSet.has(r.source_file_path as string)) continue;
       // Keep the alias: sqliteRowToEdge carries it into Edge.sourceFilePath,
       // which the Spanner edge row now requires (NOT NULL denormalization).
-      incoming.push(sqliteRowToEdge(r));
+      incoming.push(privateEdge(sqliteRowToEdge(r), level));
     }
   }
   return incoming.length > 0 ? await store.insertEdges(incoming) : 0;
@@ -693,7 +741,7 @@ export async function stampMetadata(
   }
   await store.setMetadata('schema_version', String(SPANNER_GRAPH_SCHEMA_VERSION));
   await store.setMetadata('indexed_at', String(Date.now()));
-  await store.setMetadata('store_source', shouldStoreSource(projectRoot, opts?.storeSource) ? '1' : '0');
+  await store.setMetadata('store_source', (await storesSource(store, projectRoot, opts?.storeSource)) ? '1' : '0');
   const head = gitHead(projectRoot);
   if (head) await store.setMetadata('indexed_commit_sha', head);
   if (queries.partialGraph) {

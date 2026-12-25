@@ -37,6 +37,7 @@ import { logDebug } from '../errors';
 import { validatePathWithinRoot, isConfigLeafNode } from '../utils';
 import { isTestFile, extractSearchTerms, scorePathRelevance, getStemVariants, isDistinctiveIdentifier } from '../search/query-utils';
 import { LOW_CONFIDENCE_MARKER } from './markers';
+import { PRIVATE_MODE_KEY, configuredPrivateLevel, recordedPrivateLevel, stricterLevel } from '../private-mode';
 
 /**
  * Extract likely symbol names from a natural language query
@@ -1357,6 +1358,9 @@ export class ContextBuilder {
     if (isConfigLeafNode(node)) {
       return node.signature || node.qualifiedName || node.name;
     }
+
+    const recorded = recordedPrivateLevel(await this.queries.getMetadata(PRIVATE_MODE_KEY));
+    if (stricterLevel(configuredPrivateLevel(this.projectRoot) ?? 'off', recorded) !== 'off') return null;
 
     const filePath = validatePathWithinRoot(this.projectRoot, node.filePath);
 

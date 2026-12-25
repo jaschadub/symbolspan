@@ -17,7 +17,7 @@ wake up. There is no open finding.
 
 ```
 covered:
-  - src/index.ts 6105475c5ff6
+  - src/index.ts 309c637d6405
     > const regStore = await RegistryStore.openOrCreate(regCfg);
     > const priorSha = await regStore.getRepoHeadSha(regCfg.repoId);
     > const claim = await ledger.claim({
@@ -47,24 +47,24 @@ covered:
     > async fail(
     > async commitPoint(
     > detail: opts.targetSha ?? null,
-  - src/db/spanner-push.ts 85653f408114
+  - src/db/spanner-push.ts f1dc8e70abc3
     > export async function pushGraphToSpanner(opts: {
     > const hasRemoteData =
     > await store.deleteFiles(toDelete);
     > await pushFileSlabs(raw, store, myChanged
     > edgesRestored = await restoreIncomingEdges(
     > await stampMetadata(store, queries, projectRoot, [...allChanged, ...removed]
-  - src/db/spanner-push.ts 7ff516a1860a
+  - src/db/spanner-push.ts b23b3f2f994d
     > export async function computePushDiff(
     > const removed = remote.filter(
     > if (beforeSlab) await beforeSlab();
     > await store.storeFileBundles(slab);
-  - src/db/spanner-push.ts 5f708579e428
+  - src/db/spanner-push.ts 7ea0aa328980
     > export async function restoreIncomingEdges(
     > if (totalFiles > 0 && changedSet.size >= totalFiles) return 0;
     > if (changedSet.has(r.source_file_path as string)) continue;
     > await store.insertEdges(incoming)
-  - src/db/spanner-push.ts 301af07c23f4
+  - src/db/spanner-push.ts 9dda03223644
     > export async function stampMetadata(
     > if (head) await store.setMetadata('indexed_commit_sha', head);
   - src/db/spanner-store.ts 70f5ff972d85
@@ -270,6 +270,9 @@ This is for a change that has not landed. For one that landed without this, use 
 - Symbol tables of the registry (`pushRegistry`). They are written per file with their receipt, and each transaction checks
   the repo's `writer_epoch`. `__tests__/frozen-run-omni.test.ts` freezes a run there.
 - Pushes without a registry (`pushGraphToSpanner` alone, `pushGraphToSpannerAuto`): they have no claim at all.
+- Private mode (`src/private-mode.ts`). It changes what the rows of a file hold, not which rows are written or in what
+  order. The level is part of the version in the receipt, so a change of level is a change of every file. A run records
+  the level right after it takes the fence, with a fenced write; the model has no step for it.
 - `drop-repo` during a run, stored source bodies, the local list of files whose edges changed (`push_dirty_files`).
 - That a run which keeps going does end. No rule here is about "eventually".
 - Assumed of YugabyteDB: serializable transactions are atomic and in one order; a batch that lost its connection is

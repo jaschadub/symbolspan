@@ -81,6 +81,13 @@ export interface ProjectConfig {
    * without a local checkout. Defaults to `false` (opt-in).
    */
   storeSource?: boolean;
+  /**
+   * Keep code away from the model: lookups return names, signatures without
+   * values, locations and links, but no function bodies, also in a checkout of
+   * this repo. `"no-comments"` leaves out descriptions too. Overrides
+   * `storeSource`. See `src/private-mode.ts`.
+   */
+  privateMode?: boolean | 'no-comments';
 }
 
 /** Parsed, validated view of a project's `spannercg.json`. */

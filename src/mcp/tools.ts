@@ -48,6 +48,7 @@ import { clamp, validateProjectPath, isConfigLeafNode, CONFIG_LEAF_LANGUAGES } f
 import { isGeneratedFile } from '../extraction/generated-detection';
 import { scanDynamicDispatch } from './dynamic-boundaries';
 import { createSourceProvider, type SourceProvider } from './source-provider';
+import { PRIVATE_NOTE, privateView } from '../private-mode';
 import { compactExploreEnabled, renderCompactExplore } from './compact-explore';
 import { RepoRouter, RegistryUnavailableError, type RepoInfo } from './repo-router';
 import { AttachResolutionError, resolveRegistryCoords } from '../db/attach-resolver';
@@ -1197,7 +1198,13 @@ export class ToolHandler {
    * Walks up parent directories to find the nearest .spannercg/ folder,
    * similar to how git finds .git/ directories.
    */
+  /** The graph a call is about, without the code of a private repo. */
   private async getCodeGraph(projectPath?: string, repo?: string): Promise<CodeGraph> {
+    const cg = await this.openCodeGraph(projectPath, repo);
+    return privateView(cg, await cg.privateLevel?.() ?? 'off');
+  }
+
+  private async openCodeGraph(projectPath?: string, repo?: string): Promise<CodeGraph> {
     // Cross-repo routing (E3 / task #54): a `repo` name targets a repo served
     // on the shared instance, resolved through the registry and opened
     // read-only. Takes precedence over projectPath; unknown/ambiguous names and
@@ -1576,7 +1583,7 @@ export class ToolHandler {
 
     let cg: CodeGraph;
     try {
-      cg = await this.getCodeGraph(projectPath);
+      cg = await this.openCodeGraph(projectPath);
     } catch {
       return result; // no default project — leave as is
     }
@@ -1831,12 +1838,22 @@ export class ToolHandler {
     // Remote serving: per-request memo hygiene (see BatchingStore.beginRequest)
     // — cross-request SEARCH memoization is output-affecting and, with the
     // local search shim, saves nothing. No-op on local backends.
+    let isPrivate = false;
     try {
-      const cg = await this.getCodeGraph(args.projectPath as string | undefined, args.repo as string | undefined);
+      const cg = await this.openCodeGraph(args.projectPath as string | undefined, args.repo as string | undefined);
       (cg.getRemoteGraphOps?.() as unknown as { beginRequest?: () => void } | null)?.beginRequest?.();
+      isPrivate = (await cg.privateLevel?.() ?? 'off') !== 'off';
     } catch {
       // Not attached / not indexed — the tool handler below reports it.
     }
+    const result = await this.runReadTool(toolName, args);
+    const first = result.content[0];
+    const showsCode = toolName === 'spannercg_explore' || toolName === 'spannercg_node';
+    if (!isPrivate || !showsCode || result.isError || !first) return result;
+    return { ...result, content: [{ ...first, text: `${PRIVATE_NOTE}\n\n${first.text}` }, ...result.content.slice(1)] };
+  }
+
+  private async runReadTool(toolName: string, args: Record<string, unknown>): Promise<ToolResult> {
     switch (toolName) {
       case 'spannercg_search': return await this.handleSearch(args);
       case 'spannercg_callers': return await this.handleCallers(args);
@@ -4856,11 +4873,14 @@ export class ToolHandler {
     // security chokepoint (#383/#527) around any disk read.
     const content = await src.text(filePath);
     if (content === null) {
-      const out = cg.isAttached()
+      const isPrivate = (await cg.privateLevel?.() ?? 'off') !== 'off';
+      const out = isPrivate
+        ? [`**${filePath}** — ${depSummary}`, '']
+        : cg.isAttached()
         ? [`**${filePath}** — source code is not stored in Spanner for this repository (and no local checkout was found). ${depSummary}`, '']
         : [`**${filePath}** — could not read from disk (it may have moved since indexing). ${depSummary}`, ''];
       if (nodes.length) out.push(...symbolMap('**Symbols**'));
-      if (!cg.isAttached()) {
+      if (!cg.isAttached() && !isPrivate) {
         out.push('', `> Read \`${filePath}\` directly for its current content.`);
       }
       return this.textResult(this.truncateOutput(out.join('\n')));
@@ -4948,8 +4968,9 @@ export class ToolHandler {
         code = await this.nodeBodyFromSource(src, node);
       }
     }
-    const sourceNotStored = includeCode && !outline && !isConfigLeafNode(node) && code === null && cg.isAttached();
-    return this.formatNodeDetails(node, code, outline, { sourceNotStored }) + (await this.formatTrail(cg, node));
+    const isPrivate = (await cg.privateLevel?.() ?? 'off') !== 'off';
+    const sourceNotStored = includeCode && !outline && !isConfigLeafNode(node) && code === null && cg.isAttached() && !isPrivate;
+    return this.formatNodeDetails(node, code, outline, { sourceNotStored, isPrivate }) + (await this.formatTrail(cg, node));
   }
 
   // Whole-file fallback caps for a drifted file (#1474): small enough to fit
@@ -5054,7 +5075,7 @@ export class ToolHandler {
    * Handle spannercg_status
    */
   private async handleStatus(args: Record<string, unknown>): Promise<ToolResult> {
-    let cg = await this.getCodeGraph(args.projectPath as string | undefined, args.repo as string | undefined);
+    let cg = await this.openCodeGraph(args.projectPath as string | undefined, args.repo as string | undefined);
     // Same trick as withStalenessNotice — when an explicit projectPath
     // resolves to the same project as the default session cg, prefer the
     // default so getPendingFiles() (only populated by the default's watcher)
@@ -5669,7 +5690,7 @@ export class ToolHandler {
     node: Node,
     code: string | null,
     outline?: string | null,
-    opts?: { sourceNotStored?: boolean }
+    opts?: { sourceNotStored?: boolean; isPrivate?: boolean }
   ): string {
     const location = node.startLine ? `:${node.startLine}` : '';
     const lines: string[] = [
@@ -5689,7 +5710,9 @@ export class ToolHandler {
 
     if (outline) {
       lines.push('', outline, '',
-        `> Structural outline only. Read \`${node.filePath}\` or call spannercg_node on a specific member for its body.`);
+        opts?.isPrivate
+          ? '> Structural outline only.'
+          : `> Structural outline only. Read \`${node.filePath}\` or call spannercg_node on a specific member for its body.`);
     } else if (code) {
       // Line-numbered (cat -n style, like spannercg_explore and Read) so the
       // agent can cite/edit exact lines without re-Reading the file for them.
