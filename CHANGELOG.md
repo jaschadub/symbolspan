@@ -27,6 +27,20 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixes
 
+- A `sync` without local state, as in CI, no longer loses symbols of files that did not change. The first such sync after a Symbolspan upgrade deleted most of a repo's symbols, up to and including 0.1.22, and so did one with a SCIP index regenerated after a dependency update. That first sync now re-reads every file, so it takes about as long as `index`, and it also repairs a graph that an earlier upgrade damaged. It also keeps calls inside Rust macros when the called file did not change.
+
+- Two repos whose long names start the same no longer share one database, where one overwrote the other. Repos already on the instance keep their database.
+
+- Large uploads to Spanner no longer stop with "Parent row ... is missing". Only the affected rows are retried.
+
+- A `sync --scip` after an interrupted sync applies the SCIP index again. Links could stay missing until the next full index.
+
+- More accurate links: Python `from x import y` leads to `y` in module `x`, not to another symbol of the same name; TypeScript `this.service.method()` is resolved by the declared type of `service`; and web routes keep the link to their handler when a SCIP index is applied. Run `symbolspan index` once to refresh an existing local index.
+
+- `symbolspan affected` finds tests in a `tests`, `__tests__`, `e2e` or `spec` directory at the top of the repo.
+
+- `symbolspan connect` exits with an error, and names the flags to use, when it has no connection details and cannot ask for them. `symbolspan install --yes` warns when the command is not on your PATH.
+
 - An upload that goes silent for more than 5 minutes, for example on a laptop that sleeps, can no longer damage the graph that someone else published in the meantime. When it woke, it could delete or overwrite files of the newer graph, its symbol tables, or its commit stamp. Now every write checks, in the same transaction, that no newer run has taken over the repo. On Spanner, uploads that claim a repo therefore use read-write transactions instead of `BatchWrite`; `SPANNERCG_FENCED_WRITE_CONCURRENCY` (default 8) sets how many run at once.
 
 - YugabyteDB: `SPANNERCG_YUGABYTE_PASSWORD` was ignored, so clusters that check passwords rejected the login. `PGPASSWORD` and `~/.pgpass` worked.
