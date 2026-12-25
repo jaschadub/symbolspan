@@ -617,11 +617,12 @@ Your platform team has onboarded the repos. Your whole setup is one command.
 
 Symbolspan works with PostgreSQL 14 or later, your own server or a managed one.
 
-1. Start a server, or skip this step if you have one. This one is for trying it out, and is reachable from this machine only:
+1. Start a server and wait until it accepts connections, or skip this step if you have one. This one is for trying it out, and is reachable from this machine only:
 
    ```bash
    docker run -d --name spannercg-postgres -e POSTGRES_PASSWORD=change-me \
      -p 127.0.0.1:5432:5432 -v spannercg-postgres:/var/lib/postgresql postgres:18
+   until docker exec spannercg-postgres pg_isready -h 127.0.0.1 >/dev/null 2>&1; do sleep 1; done
    ```
 
 2. Connect this machine to it. `setup` also creates the catalog database, `codegraph-registry`, if it is missing:
