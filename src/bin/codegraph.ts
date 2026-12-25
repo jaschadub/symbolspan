@@ -811,7 +811,7 @@ async function runConnectFlow(opts: {
     registryDatabase: opts.registryDatabase,
     nonInteractive: opts.nonInteractive,
   });
-  if (result.status === 'auth-required' || result.status === 'probe-failed') process.exitCode = 1;
+  if (result.status !== 'complete' && result.status !== 'cancelled') process.exitCode = 1;
 }
 
 /**
@@ -1315,6 +1315,7 @@ async function indexPreflight(
   const { resolveRegistryCoords, resolveRegistryTarget, readCommittedRepoId, gitOriginSlug } = await import('../db/attach-resolver');
   const { formatSpannerBackendLabel, fromConnectionProfile, toConnectionProfile } = await import('../db/connection-profile');
   const { loadExcludePatterns } = await import('../project-config');
+  const { configuredPrivateLevel } = await import('../private-mode');
 
   // ── Bind: coordinates live OFF-repo (env pin, else the machine config from
   // `spannercg setup`); the repo commits ONLY its identity. A repo with no
@@ -1446,7 +1447,8 @@ async function indexPreflight(
     hasRemoteTarget &&
     opts.storeSourceFlag === undefined &&
     process.env.SPANNERCG_STORE_SOURCE === undefined &&
-    readCommittedStoreSource(projectPath) === undefined
+    readCommittedStoreSource(projectPath) === undefined &&
+    (configuredPrivateLevel(projectPath) ?? 'off') === 'off'
   ) {
     const storeSourcePick = await clack.confirm({
       message: [
@@ -1712,7 +1714,7 @@ program
           const queries = (eCg as unknown as { queries: import('../db/queries').QueryBuilder }).queries;
           let h;
           try {
-            h = await hydrateScratchFromRemote({ queries, store, projectRoot: projectPath });
+            h = await hydrateScratchFromRemote({ queries, store, projectRoot: projectPath, scipIndexPath });
           } catch (err) {
             const code = (err as { grpcCode?: number }).grpcCode ?? (err as { code?: number }).code;
             if (code === 5) {
@@ -1730,14 +1732,14 @@ program
             warn(`Remote database '${cfg.database}' is empty — this sync will behave as a FULL index/push. If that is unexpected, check the repo's registry entry (symbolspan repos).`);
           }
           if (!options.quiet) {
-            info(`Hydrated from Spanner: ${h.inventory} files inventoried, ${h.changed.length} changed, ${h.removed.length} removed — ${h.pulledNodes} nodes, ${h.pulledEdges} edges, ${h.pulledRefs} retry rows pulled`);
+            info(`Hydrated from Spanner: ${h.inventory} files inventoried, ${h.changed.length} changed, ${h.removed.length} removed${h.rescipped.length > 0 ? `, ${h.rescipped.length} with new SCIP data` : ''} — ${h.pulledNodes} nodes, ${h.pulledEdges} edges, ${h.pulledRefs} retry rows pulled`);
           }
           const synced = await eCg.sync({ scipIndexPath });
           // Re-binding may have dirtied UNCHANGED files whose scratch rows
           // are partial — complete them from the remote before the push
           // replaces their bundles (minus the invalidated edge identities).
           const { hydrateDirtyFilesForPush } = await import('../db/spanner-hydrate');
-          await hydrateDirtyFilesForPush({ queries, store, changedFiles: synced.changedFilePaths });
+          await hydrateDirtyFilesForPush({ queries, store, changedFiles: synced.changedFilePaths, wholeFiles: h.rescipped });
           await store.close().catch(() => undefined);
           try {
             await eCg.pushToSpanner({ noScip: options.scipGuard === false, storeSource: options.storeSource });
@@ -2246,7 +2248,8 @@ program
       }
 
       const limit = parseInt(options.limit || '10', 10);
-      const rawResults = await cg.searchNodes(search, {
+      const { privateView } = await import('../private-mode');
+      const rawResults = await privateView(cg, await cg.privateLevel()).searchNodes(search, {
         limit,
         kinds: options.kind ? [options.kind as any] : undefined,
       });
@@ -3512,14 +3515,15 @@ program
 
       const maxDepth = parseInt(options.depth || '5', 10);
 
-      // Common test file patterns
+      // Common test file patterns. Paths are project-relative, so a test
+      // directory can also start the path (`tests/x.py`, not only `pkg/tests/x.py`).
       const defaultTestPatterns = [
         /\.spec\./,
         /\.test\./,
-        /\/__tests__\//,
-        /\/tests?\//,
-        /\/e2e\//,
-        /\/spec\//,
+        /(?:^|\/)__tests__\//,
+        /(?:^|\/)tests?\//,
+        /(?:^|\/)e2e\//,
+        /(?:^|\/)spec\//,
       ];
 
       // Custom filter pattern

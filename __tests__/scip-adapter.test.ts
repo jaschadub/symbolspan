@@ -21,7 +21,9 @@ import * as path from 'path';
 import * as os from 'os';
 import { CodeGraph } from '../src';
 import { initGrammars, loadAllGrammars } from '../src/extraction/grammars';
-import { loadScipDocuments, parseSymbolName, applyScipOverlay } from '../src/extraction/scip-adapter';
+import {
+  applyScipOverlay, createSuffixIndex, decodeScipDocSlice, hashScipDocuments, loadScipDocuments, parseSymbolName, scipTargetNames,
+} from '../src/extraction/scip-adapter';
 
 beforeAll(async () => {
   await initGrammars();
@@ -247,6 +249,53 @@ describe('multi-input loading (mixed-language repos)', () => {
   });
 });
 
+describe('reads a stateless sync makes before the overlay', () => {
+  it('hashes the documents loadScipDocuments would load, without decoding them', () => {
+    const dir = createTempDir();
+    cleanups.push(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const [stale, fresh] = [path.join(dir, 'stale.scip'), path.join(dir, 'fresh.scip')];
+    fs.writeFileSync(stale, index([
+      document('a.ts', [occurrence(0, 0, 1, 'x a/old().', 1)]),
+      document('b.ts', [occurrence(0, 0, 1, 'x b/kept().', 1)]),
+    ]));
+    fs.writeFileSync(fresh, index([document('a.ts', [occurrence(0, 0, 1, 'x a/new().', 1)])]));
+    const hashed = hashScipDocuments([stale, fresh]);
+    const loaded = loadScipDocuments([stale, fresh]);
+    expect([...hashed.keys()].sort()).toEqual(loaded.map((d) => d.relativePath));
+    for (const d of loaded) {
+      expect(hashed.get(d.relativePath)!.docHash).toBe(d.docHash);
+      expect(decodeScipDocSlice(hashed.get(d.relativePath)!.slice)).toEqual(d);
+    }
+  });
+
+  it('names every target the overlay looks up, and nothing the file defines itself', () => {
+    const [doc] = (() => {
+      const dir = createTempDir();
+      cleanups.push(() => fs.rmSync(dir, { recursive: true, force: true }));
+      const p = path.join(dir, 'i.scip');
+      fs.writeFileSync(p, index([document('a.ts', [
+        occurrence(0, 0, 1, 'x a/own().', 1),
+        occurrence(1, 0, 1, 'x b/called().'),
+        occurrence(2, 0, 1, 'x b/Made#`<init>`().'),
+        occurrence(3, 0, 1, 'local 7'),
+        symbolInfo('x a/Own#', [relationship('x b/Base#', true), relationship('x b/Typed#', false)]),
+      ])]));
+      return loadScipDocuments(p);
+    })();
+    expect([...scipTargetNames(doc!)].sort()).toEqual(['Base', 'Made', 'called']);
+  });
+
+  it('maps a document path to the one file that ends with it', () => {
+    const lookup = createSuffixIndex(() => ['core/src/a.rs', 'app/src/main.rs', 'cli/src/main.rs', 'x/my_lib.rs'], () => 'sql');
+    expect(lookup('src/a.rs')).toBe('core/src/a.rs');
+    expect(lookup('SRC\\A.rs')).toBe('core/src/a.rs');
+    expect(lookup('src/main.rs')).toBeNull(); // ambiguous
+    expect(lookup('rc/a.rs')).toBeNull(); // not at a path boundary
+    expect(lookup('lib.rs')).toBeNull();
+    expect(lookup('100%.rs')).toBe('sql');
+  });
+});
+
 describe('applyScipOverlay (write-time partition)', () => {
   it('binds a Rust call to the impl method through SCIP', async () => {
     const dir = createTempDir();
@@ -320,6 +369,36 @@ fn run(store: &Store) {
     const bFile = queries.getNodesByFile('b.ts').find((n) => n.kind === 'file');
     const importEdges = (await cg.getOutgoingEdges(bFile!.id)).filter((e) => e.kind === 'imports');
     expect(importEdges.length).toBeGreaterThan(0);
+  });
+
+  // #53: SCIP has no notion of a route, so nothing else can restore this edge.
+  it.each(['index', 'sync'])('keeps route → handler edges when the overlay arrives via %s', async (via) => {
+    const dir = createTempDir();
+    fs.writeFileSync(path.join(dir, 'package.json'), '{"dependencies":{"@nestjs/common":"^10.0.0"}}');
+    fs.writeFileSync(path.join(dir, 'user.controller.ts'), `import { Controller, Post } from "@nestjs/common";
+@Controller("users")
+export class UserController {
+  @Post("create")
+  create() { return "a"; }
+}
+`);
+    const scipPath = path.join(dir, 'index.scip');
+    const create = 'scip-typescript npm test 1.0.0 `user.controller.ts`/UserController#create().';
+    fs.writeFileSync(scipPath, index([document('user.controller.ts', [occurrence(4, 2, 8, create, 1)])]));
+    const cg = await CodeGraph.init(dir, { index: false });
+    cleanups.push(() => { cg.destroy(); fs.rmSync(dir, { recursive: true, force: true }); });
+    if (via === 'index') {
+      await cg.indexAll({ scipIndexPath: scipPath });
+    } else {
+      await cg.indexAll();
+      await cg.sync({ scipIndexPath: scipPath });
+    }
+
+    const queries = (cg as unknown as { queries: import('../src/db/queries').QueryBuilder }).queries;
+    const nodes = queries.getNodesByFile('user.controller.ts');
+    const route = nodes.find((n) => n.kind === 'route')!;
+    const handler = nodes.find((n) => n.kind === 'method' && n.name === 'create')!;
+    expect(await cg.getOutgoingEdges(route.id)).toMatchObject([{ kind: 'references', target: handler.id }]);
   });
 
   it('is deterministic and idempotent on re-apply', async () => {

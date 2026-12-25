@@ -69,6 +69,7 @@ import {
 import { GraphTraverser, GraphQueryManager } from './graph';
 import { ContextBuilder, createContextBuilder } from './context';
 import { Mutex, FileLock } from './utils';
+import { PRIVATE_MODE_KEY, configuredPrivateLevel, recordedPrivateLevel, stricterLevel, type PrivateLevel } from './private-mode';
 import { FileWatcher, WatchOptions, PendingFile, LockUnavailableError } from './sync';
 import { EXTRACTION_VERSION } from './extraction/extraction-version';
 import { getCodeGraphDir } from './directory';
@@ -610,15 +611,11 @@ export class CodeGraph {
     return this.projectRoot;
   }
 
-  /**
-   * Drop the cached `scip_corpus_hash` memo so a later `sync --scip` with the
-   * same artifact re-applies the overlay instead of skipping it as a no-op.
-   */
-  private dropScipCorpusMemo(): void {
+  // Full indexing and clear treat metadata as advisory. Incremental sync
+  // calls QueryBuilder directly so invalidation failures stop the write.
+  private tryDropScipCorpusMemo(): void {
     try {
-      if (this.queries.getMetadata('scip_corpus_hash')) {
-        this.queries.setMetadata('scip_corpus_hash', '');
-      }
+      this.queries.dropScipCorpusMemo();
     } catch { /* advisory */ }
   }
 
@@ -702,7 +699,7 @@ export class CodeGraph {
         // Same marker-first discipline for the SCIP corpus memo: a full index
         // re-derives every file it stores, so drop `scip_corpus_hash` up front;
         // only a fully-applied overlay below stamps it again.
-        this.dropScipCorpusMemo();
+        this.tryDropScipCorpusMemo();
         // Segment vocabulary starts empty and is repopulated by the node write
         // path as every file (re-)indexes below — so a full index is also the
         // orphan-cleanup pass for names deleted since the last one.
@@ -1030,16 +1027,6 @@ export class CodeGraph {
         })();
 
         const result = await this.orchestrator.sync(options.onProgress, options.paths);
-
-        // Marker-first SCIP memo invalidation: ANY sync that re-extracted or
-        // removed files (with or without --scip) drops `scip_corpus_hash`
-        // before anything else can fail, so an interrupted run (Ctrl-C, crash,
-        // overlay error) never leaves a stamp vouching for SCIP edges it has
-        // already invalidated. A `--scip` run re-stamps it marker-last after
-        // its overlay fully applies; no-op syncs keep the stamp untouched.
-        if (result.filesAdded > 0 || result.filesModified > 0 || result.filesRemoved > 0) {
-          this.dropScipCorpusMemo();
-        }
 
         // Changed files are pushed anyway and removed files must stay removed,
         // so neither belongs in the dirty set of unchanged files.
@@ -2379,7 +2366,7 @@ export class CodeGraph {
     const { RegistryStore } = await import('./registry/registry-store');
     const { pushRegistry } = await import('./registry/registry-push');
     const { JobLedger, HeartbeatRunner, newJobId } = await import('./registry/job-ledger');
-    const { gitHead, pushFileSlabs, localSlabContext, computePushDiff } = await import('./db/spanner-push');
+    const { gitHead, pushFileSlabs, localSlabContext, computePushDiff, settlePrivateLevel } = await import('./db/spanner-push');
     const { testSeam } = await import('./registry/test-seams');
 
     const tRegOpen = Date.now();
@@ -2499,6 +2486,7 @@ export class CodeGraph {
       // is safely ignorable by any successor.
       stage = 'PUSH_GRAPH';
       const tDiff = Date.now();
+      await settlePrivateLevel(this.queries, this.spannerStore, this.projectRoot);
       const diff = await computePushDiff(raw, this.queries, this.spannerStore);
       tlog(`[push-timing] remote inventory + diff: ${Date.now() - tDiff}ms (${diff.remoteByPath.size} remote files)`);
       const tPlan = Date.now();
@@ -2606,6 +2594,21 @@ export class CodeGraph {
     return resolveWriterTargetSync(this.projectRoot) !== null;
   }
 
+  /** How much lookups in this graph leave out: the stricter of what is set here
+   *  and what the graph was published with. */
+  async privateLevel(): Promise<PrivateLevel> {
+    // One lookup asks many times; a remote graph should be asked once.
+    if (!this.recordedLevel || Date.now() - this.recordedLevel.at > 5_000) {
+      const value = Promise.resolve(this.store.getMetadata(PRIVATE_MODE_KEY)).then(recordedPrivateLevel);
+      value.catch(() => { this.recordedLevel = null; });
+      this.recordedLevel = { at: Date.now(), value };
+    }
+    const { value } = this.recordedLevel;
+    return stricterLevel(configuredPrivateLevel(this.projectRoot) ?? 'off', await value);
+  }
+
+  private recordedLevel: { at: number; value: Promise<PrivateLevel> } | null = null;
+
   /** Whether this instance serves reads from a shared Spanner database. */
   isAttached(): boolean {
     return this.attachMode;
@@ -2643,7 +2646,7 @@ export class CodeGraph {
   clear(): void {
     this.runCarriedScip = false;
     this.queries.clear();
-    this.dropScipCorpusMemo();
+    this.tryDropScipCorpusMemo();
   }
 
   /**

@@ -22,6 +22,7 @@ import type { Node } from '../types';
 import type { RepoInfo } from './repo-router';
 import { isTestFile } from '../search/query-utils';
 import { CONFIG_LEAF_LANGUAGES } from '../utils';
+import { PRIVATE_MODE_KEY, configuredPrivateLevel, recordedPrivateLevel, stricterLevel } from '../private-mode';
 
 /** A line of code recorded in the graph, for files without stored source. */
 export interface RecordedUse {
@@ -38,6 +39,7 @@ export interface UsesStore {
   getFileContents(paths: readonly string[]): Promise<Map<string, string>>;
   getNodesByFilePaths(paths: string[]): Promise<Node[]>;
   findRecordedUses(text: string): Promise<RecordedUse[]>;
+  getMetadata(key: string): Promise<string | null>;
   close(): Promise<void>;
 }
 
@@ -118,7 +120,7 @@ function groupBy<T>(items: Iterable<T>, key: (item: T) => string): Map<string, T
   return out;
 }
 
-async function searchRepo(store: UsesStore, repoId: string, text: string, tests: boolean): Promise<UsesInRepo> {
+async function searchRepo(store: UsesStore, repoId: string, text: string, tests: boolean, isPrivate: boolean): Promise<UsesInRepo> {
   // One query at a time: a second one in parallel would open a second
   // connection, and connecting takes longer than the queries.
   const matches = matcherFor(text);
@@ -137,14 +139,16 @@ async function searchRepo(store: UsesStore, repoId: string, text: string, tests:
   const files: UsesInFile[] = [];
   for (const path of read) {
     const inFile = nodesByFile.get(path) ?? [];
-    const hidden = isConfigFile(path, inFile);
+    const hidden = isPrivate ? '(private repo, line not shown)'
+      : isConfigFile(path, inFile) ? '(config file, line not shown)'
+      : null;
     const lines: UseLine[] = [];
     (bodies.get(path) ?? '').split('\n').forEach((source, i) => {
       if (!matches(source)) return;
       const line = i + 1;
       lines.push({
         line,
-        text: hidden ? '(config file, line not shown)' : source.trim().slice(0, MAX_LINE_CHARS),
+        text: hidden ?? source.trim().slice(0, MAX_LINE_CHARS),
         within: innermost(inFile, line)?.qualifiedName ?? null,
         defines: inFile.some((n) => n.name === text && n.startLine === line && n.kind !== 'import' && n.kind !== 'file'),
       });
@@ -198,8 +202,14 @@ export async function findUsesAcrossRepos(opts: {
       let store: UsesStore | undefined;
       try {
         store = await openStore(repo);
+        // A private repo has no stored source, except for the moment between
+        // turning it on and the end of the sync that removes it.
+        const level = stricterLevel(
+          configuredPrivateLevel(null) ?? 'off',
+          recordedPrivateLevel(await store.getMetadata(PRIVATE_MODE_KEY))
+        );
         for (const [i, text] of texts.entries()) {
-          results[i]!.push(await withDeadline(searchRepo(store, repoId, text, tests), timeoutMs));
+          results[i]!.push(await withDeadline(searchRepo(store, repoId, text, tests, level !== 'off'), timeoutMs));
         }
       } catch (err) {
         const error = (err instanceof Error ? err.message : String(err)).split('\n')[0]!;

@@ -11,6 +11,7 @@ You never index anything. You read graphs that the platform team already publish
 - [Configure your agents](#configure-your-agents)
 - [Ask questions about a repo](#ask-questions-about-a-repo)
 - [Ask questions across repos](#ask-questions-across-repos)
+- [Keep source code away from the model](#keep-source-code-away-from-the-model)
 - [Search code in the dashboard](#search-code-in-the-dashboard)
 - [Verify your setup](#verify-your-setup)
 - [Troubleshoot](#troubleshoot)
@@ -271,6 +272,40 @@ Every repo on the instance is queryable from anywhere, including repos you never
    Each use comes with its file, line, enclosing function and code, and repos that could not be searched are named. For YAML and `.properties` files it gives only the place, because their values may be secrets. Text is matched exactly, as whole words. Test and example files are only counted unless you pass `--tests`. To search one repo only, pass `--repo`. Repos indexed without `--store-source` are searched by imports, definitions and calls only. No reindex is needed.
 
 **Note:** Repo names match leniently. Any unambiguous fragment works, and an unknown name returns the list of repos that exist.
+
+## Keep source code away from the model
+
+Set `privateMode` in the repo's `spannercg.json`, commit it, and publish:
+
+```json
+{ "repoId": "acme/payments-service", "privateMode": true }
+```
+
+```bash
+symbolspan index   # the first time
+symbolspan sync    # for a repo that is already published
+```
+
+Lookups then answer from the structure of the code. The first `sync` after a change of the setting uploads every file again and removes what the graph held before.
+
+| | Reaches the model |
+|---|---|
+| Function bodies | No, also not from a checkout on your machine |
+| Values of variables and constants, default values, text and numbers in signatures | No |
+| Comments that describe a symbol | Yes, unless you set `"privateMode": "no-comments"` |
+| Names of files, symbols, parameters, types, imported modules and routes | Yes |
+| Which symbol uses which, with line numbers | Yes |
+
+The graph remembers the setting, so a clone or CI job without it can't publish code by accident, and `--store-source` has no effect. To turn it off, set `"privateMode": false` and run `sync`. `SPANNERCG_PRIVATE_MODE` (`1`, `0` or `no-comments`) overrides the file. On a reader's machine it applies to every repo.
+
+**It covers Symbolspan's answers only.** An agent that can open the files can still read them, so close that way too:
+
+- The dependable way is to run the agent where the code isn't: in an empty folder, a container or a machine without the checkout. Name the repo in your question, and the agent looks it up in the shared graph.
+- If the agent must run in the checkout, deny its file reading, search and shell tools for that folder in the agent's own permission settings. Blocking only the file reading tool isn't enough, because a shell can print a file.
+
+**It isn't a guarantee of secrecy.** Names and comments can give things away, and database backups made before you turned it on still hold what was there. Everyone who publishes the repo needs a version that has this setting, because older versions ignore it.
+
+**Answers get less exact.** In [our test](benchmarks/README.md), agents without source still found nearly all the key facts, but could confirm fewer of them, took about twice as long, and got one rule wrong because it was a condition inside a function.
 
 ## Search code in the dashboard
 
