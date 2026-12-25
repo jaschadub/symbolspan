@@ -260,8 +260,10 @@ export async function hydrateScratchFromRemote(opts: {
 
   // ── Launch the change-scoped reads (they overlap the added-file scan +
   // pre-parse below). Node reads STREAM into the scratch on arrival. ──
+  // Removed files count too: without their nodes the scratch drops the edges
+  // into them, and sync has no references to put back in the retry queue.
   const pOldNodes = affected.length > 0
-    ? armed(streamFan('oldNodes', changed, (c) => store.streamNodesByFilePaths(c, nodeSink)))
+    ? armed(streamFan('oldNodes', affected, (c) => store.streamNodesByFilePaths(c, nodeSink)))
     : null;
   // Edges INTO the affected files: buffered (edge rows are few and must be
   // written at a barrier after their endpoint nodes). The cross-file condition
@@ -441,15 +443,22 @@ export async function hydrateScratchFromRemote(opts: {
  * replace would clobber the rest. Pull the dirty files' full node + sourced-
  * edge rows from the remote first, EXCLUDING the exact edge identities the
  * re-binding deleted (pulling those back would resurrect the stale winners).
+ * The edges into those files are pulled as well, because the push deletes and
+ * restores them, and so are the nodes at the far end, because the scratch only
+ * keeps an edge if it holds both nodes. The files' retry rows come along,
+ * minus those this sync resolved.
  *
- * The two reads are independent and chunkable (single positive IN), so they run
+ * The reads are independent and chunkable (single positive IN), so they run
  * concurrently under the same shared budget.
  */
 export async function hydrateDirtyFilesForPush(opts: {
   queries: QueryBuilder;
   store: SpannerStore;
+  /** Files this sync re-extracted. */
+  changedFiles?: readonly string[];
 }): Promise<number> {
   const { queries, store } = opts;
+  const changedFiles = new Set(opts.changedFiles ?? []);
   let files: string[] = [];
   let deleted: Array<{ source: string; target: string; kind: string; line: number | null; col: number | null }> = [];
   try {
@@ -466,18 +475,41 @@ export async function hydrateDirtyFilesForPush(opts: {
     return parts.flat();
   };
 
-  const [nodes, edgesRaw] = await Promise.all([
+  const [nodes, edgesRaw, incomingRaw, refs] = await Promise.all([
     fanFlat(files, (c) => store.getNodesByFilePaths(c)),
     fanFlat(files, (c) => store.getEdgesBySourceFiles(c)),
+    fanFlat(files, (c) => store.getIncomingEdgesForFiles(c)),
+    fanFlat(files, (c) => store.getUnresolvedRefsByFiles(c)),
   ]);
 
   const fresh = nodes.filter((n) => !queries.getNodeById(n.id));
   if (fresh.length > 0) queries.insertNodes(fresh);
   const stale = new Set(deleted.map((d) => `${d.source}|${d.target}|${d.kind}|${d.line ?? ''}|${d.col ?? ''}`));
-  const edges = edgesRaw.filter(
-    (e) => !stale.has(`${e.source}|${e.target}|${e.kind}|${e.line ?? ''}|${e.column ?? ''}`)
-  );
+  // The push also deletes the edges INTO these files, and restores them from
+  // the scratch. Edges out of changed files are left out: the scratch already
+  // holds the current ones.
+  const edges = [
+    ...edgesRaw,
+    ...incomingRaw
+      .filter((e) => !changedFiles.has(e.sourceFilePath))
+      .map(({ targetName: _n, targetKind: _k, sourceFilePath: _f, ...e }) => e),
+  ].filter((e) => !stale.has(`${e.source}|${e.target}|${e.kind}|${e.line ?? ''}|${e.column ?? ''}`));
+  // Nodes of files that are gone or were re-extracted by this sync are not
+  // pulled back: the scratch already holds the current version of those.
+  const missing = [...new Set(edges.flatMap((e) => [e.source, e.target]))].filter((id) => !queries.getNodeById(id));
+  const endpoints = await fanFlat(missing, async (c) => [...(await store.getNodesByIds(c)).values()]);
+  queries.insertNodes(endpoints.filter((n) =>
+    queries.getFileByPath(n.filePath) !== null && !changedFiles.has(n.filePath)
+  ));
   queries.insertEdges(edges); // identity OR IGNORE: locally re-created rows win
+
+  refs.sort((a, b) => Number(a.seq ?? 0) - Number(b.seq ?? 0));
+  for (const r of refs) {
+    const from = r.from_node_id as string;
+    if (queries.holdsReference(from, r.reference_name as string, Number(r.line), Number(r.col))) continue;
+    if (!queries.getNodeById(from)) continue;
+    queries.insertFailedRefRow(r as Parameters<QueryBuilder['insertFailedRefRow']>[0]);
+  }
   return files.length;
 }
 

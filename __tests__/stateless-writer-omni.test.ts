@@ -327,4 +327,70 @@ describeOmni('level 2: stateless incremental sync (integration)', () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   }, 180_000);
+
+  it('links into a deleted or renamed symbol come back with it (golden oracle), and the files around them keep theirs', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codegraph-l2back-it-'));
+    const dbName = `cg-it-lvlback-${process.pid % 10000}`;
+    const cli = path.join(__dirname, '..', 'dist', 'bin', 'codegraph.js');
+    const write = (name: string, text: string): void => fs.writeFileSync(path.join(dir, name), text);
+    const run = (command: string): void => {
+      execFileSync(process.execPath, [cli, command, '--no-local-state', '--quiet', dir], {
+        env: childEnv({
+          SPANNERCG_SPANNER_BACKEND: 'omni',
+          SPANNERCG_SPANNER_DATABASE: dbName,
+          SPANNERCG_SPANNER_ENDPOINT: OMNI_ENDPOINT,
+        }),
+        stdio: 'pipe',
+        timeout: 90_000,
+      });
+    };
+    let store: SpannerStore | null = null;
+    const expectFullIndex = async (step: string): Promise<void> => {
+      const ref = fs.mkdtempSync(path.join(os.tmpdir(), 'codegraph-l2back-ref-'));
+      for (const f of fs.readdirSync(dir)) fs.copyFileSync(path.join(dir, f), path.join(ref, f));
+      const cgRef = await CodeGraph.init(ref, { index: false });
+      await cgRef.indexAll({});
+      const rawRef = (cgRef as unknown as { queries: { db: { prepare(sql: string): { all(): unknown[] } } } }).queries.db;
+      const edges = rawRef.prepare("SELECT s.file_path || ':' || s.name AS src, t.file_path || ':' || t.name AS tgt, e.kind AS kind, e.line AS line, COALESCE(e.provenance,'') AS prov FROM edges e JOIN nodes s ON s.id=e.source JOIN nodes t ON t.id=e.target ORDER BY src, tgt, kind, line").all().map((r) => JSON.stringify(r));
+      const refs = rawRef.prepare('SELECT file_path, reference_name, line FROM unresolved_refs ORDER BY file_path, line, reference_name').all().map((r) => JSON.stringify(r));
+      cgRef.destroy();
+      fs.rmSync(ref, { recursive: true, force: true });
+      expect((await store!.dumpGraphForVerification()).edges, step).toEqual(edges);
+      // No waiting reference may be lost. (Ones that resolved since can linger.)
+      const remoteRefs = (await store!.getUnresolvedRefsByFiles(fs.readdirSync(dir)))
+        .map((r) => JSON.stringify({ file_path: r.file_path, reference_name: r.reference_name, line: Number(r.line) }));
+      expect(remoteRefs, step).toEqual(expect.arrayContaining(refs));
+    };
+
+    const TARGET = 'export function target(): number { return 1; }\n';
+    try {
+      // user.ts never changes. It uses target.ts, which comes and goes, and
+      // shared.ts, which no sync has a reason to pull; top.ts uses user.ts.
+      write('target.ts', TARGET);
+      write('shared.ts', 'export function shared(): number { return 2; }\n');
+      write('user.ts', "import { target } from './target';\nimport { shared } from './shared';\nexport function user(): number {\n  notWrittenYet();\n  return target() + shared();\n}\n");
+      write('top.ts', "import { user } from './user';\nexport function top(): number { return user(); }\n");
+      run('index');
+      store = SpannerStore.open(omniGraphConfig(dbName));
+      await expectFullIndex('first index');
+
+      fs.rmSync(path.join(dir, 'target.ts'));
+      run('sync');
+      await expectFullIndex('file deleted');
+      write('target.ts', TARGET);
+      run('sync');
+      await expectFullIndex('file restored');
+
+      write('target.ts', TARGET.replace('target', 'renamed'));
+      run('sync');
+      await expectFullIndex('function renamed');
+      write('target.ts', TARGET);
+      run('sync');
+      await expectFullIndex('function renamed back');
+    } finally {
+      await store?.dropDatabase().catch(() => undefined);
+      await store?.close().catch(() => undefined);
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }, 180_000);
 });
