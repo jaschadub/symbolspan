@@ -60,7 +60,7 @@ Ask the user which database holds their team's code graph (unless they already t
 3. **Save and verify the connection:**
 
    ```bash
-   npx -y symbolspan@0.1.22 connect \
+   npx -y symbolspan@0.1.23 connect \
      --project "<PROJECT_ID>" \
      --instance "<INSTANCE_ID>"
    ```
@@ -83,7 +83,7 @@ The steps show YugabyteDB. For PostgreSQL, use `--backend postgres`, port `5432`
 3. **Save and verify the connection:**
 
    ```bash
-   npx -y symbolspan@0.1.22 setup --backend yugabyte --endpoint '<ENDPOINT>'
+   npx -y symbolspan@0.1.23 setup --backend yugabyte --endpoint '<ENDPOINT>'
    ```
 
    This opens the catalog database (`codegraph-registry`), creates it if it is missing, and writes `~/.config/spannercg/config.json` (never the password). Append `--registry-db "<REGISTRY_DB>"` only when the platform team chose another catalog name.
@@ -104,7 +104,7 @@ The steps show YugabyteDB. For PostgreSQL, use `--backend postgres`, port `5432`
 2. Save the local Omni profile:
 
    ```bash
-   npx -y symbolspan@0.1.22 setup --backend omni --reconfigure
+   npx -y symbolspan@0.1.23 setup --backend omni --reconfigure
    ```
 
    Pass `--endpoint <host:port>` if using a port other than `localhost:15000`.
