@@ -42,6 +42,8 @@ export async function pushRegistry(opts: {
   graphDatabase: string;
   /** Fence/liveness hook, called before each BatchWrite request (§4.3). */
   beforeRequest?: () => Promise<void>;
+  /** The claim's epoch: rows land only while the repo still has it. */
+  writerEpoch?: number;
   /** Receipts inventory prefetched CONCURRENTLY with the graph push —
    *  receipts only ever advance and this job holds the claim, so a read
    *  started at claim time is exactly what a read here would return.
@@ -49,7 +51,7 @@ export async function pushRegistry(opts: {
    *  critical path. */
   receiptsPromise?: Promise<Map<string, string>>;
 }): Promise<RegistryPushResult> {
-  const { raw, queries, store, repoId, graphDatabase, beforeRequest, receiptsPromise } = opts;
+  const { raw, queries, store, repoId, graphDatabase, beforeRequest, writerEpoch, receiptsPromise } = opts;
   const tPush = Date.now();
   void raw;
 
@@ -119,7 +121,7 @@ export async function pushRegistry(opts: {
 
   // Pre-read existing keys for changed+removed (feeds in-group keyed deletes).
   const existing = await store.getExistingSymbolKeys(repoId, [...changed, ...removed]);
-  await store.pushFileBundles(repoId, bundles, removed, existing, beforeRequest);
+  await store.pushFileBundles(repoId, bundles, removed, existing, beforeRequest, writerEpoch);
 
   return {
     filesPushed: changed.length,

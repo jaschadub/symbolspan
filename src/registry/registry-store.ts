@@ -35,9 +35,11 @@ import {
   type SpannerClient,
   type SpannerDatabase,
   type SpannerModule,
+  type MutationSink,
   type SpannerMutationGroup,
   type SpannerRwTransaction,
 } from '../db/spanner-client';
+import { batchWriteInTransactions, type WriteFence } from '../db/write-fence';
 import { getYugabyteRegistryDDL } from '../db/yugabyte/client';
 import { ysqlFlavor } from '../db/yugabyte/flavor';
 import { PRUNE_EXPIRED_JOBS_SQL } from '../db/yugabyte/queries';
@@ -179,14 +181,16 @@ export class RegistryStore {
    *  recorded as groups are built. */
   private readonly groupBytes = new WeakMap<SpannerMutationGroup, number>();
   private readonly groupTargets = new WeakMap<SpannerMutationGroup, GroupTargetMeta[]>();
+  private readonly groupBuilds = new WeakMap<SpannerMutationGroup, (sink: MutationSink) => void>();
 
-  private newGroup(build: (g: SpannerMutationGroup) => void): SpannerMutationGroup {
+  private newGroup(build: (sink: MutationSink) => void): SpannerMutationGroup {
     const g = new this.mod.MutationGroup();
     let bytes = 0;
     const targets: GroupTargetMeta[] = [];
     build(withByteMeter(g, (n) => { bytes += n; }, { onMutation: (m) => targets.push(m) }));
     this.groupBytes.set(g, bytes);
     this.groupTargets.set(g, targets);
+    this.groupBuilds.set(g, build);
     return g;
   }
 
@@ -427,14 +431,21 @@ export class RegistryStore {
    * symbol upserts are split into bounded data groups and flushed via a prior
    * `batchWrite` BEFORE its `registry_files` receipt is written (receipt-last).
    * `beforeRequest` runs before every BatchWrite attempt (including retries).
+   * With `writerEpoch`, rows land only while the repo's claim has that epoch.
    */
   async pushFileBundles(
     repoId: string,
     bundles: RegistryFileBundle[],
     removed: string[],
     existing: Awaited<ReturnType<RegistryStore['getExistingSymbolKeys']>>,
-    beforeRequest?: () => Promise<void>
+    beforeRequest?: () => Promise<void>,
+    writerEpoch?: number
   ): Promise<void> {
+    const fence: WriteFence | undefined = writerEpoch === undefined ? undefined : {
+      sql: 'SELECT writer_epoch AS holder FROM repos WHERE repo_id = @repo',
+      params: { repo: repoId },
+      holder: String(writerEpoch),
+    };
     const MAX_GROUP_MODS = resolveRegistryMaxGroupMods();
     const maxDefDeletes = Math.max(1, Math.floor(MAX_GROUP_MODS / MODS_PER_DEF_DELETE));
     const maxRefDeletes = Math.max(1, Math.floor(MAX_GROUP_MODS / MODS_PER_REF_DELETE));
@@ -445,7 +456,7 @@ export class RegistryStore {
     const preReceiptDataGroups: SpannerMutationGroup[] = [];
     const mainGroups: SpannerMutationGroup[] = [];
 
-    const pushChunked = <T>(items: T[], size: number, fn: (g: SpannerMutationGroup, slice: T[]) => void): void => {
+    const pushChunked = <T>(items: T[], size: number, fn: (g: MutationSink, slice: T[]) => void): void => {
       for (let i = 0; i < items.length; i += size) {
         const slice = items.slice(i, i + size);
         preReceiptDataGroups.push(this.newGroup((g) => fn(g, slice)));
@@ -547,12 +558,12 @@ export class RegistryStore {
 
     const requestCounter = { sent: 0 };
     if (pendingReceiptGroups.length > 0) {
-      await this.batchWrite(pendingReceiptGroups, beforeRequest, { requestCounter });
+      await this.batchWrite(pendingReceiptGroups, beforeRequest, { requestCounter, fence });
     }
     if (preReceiptDataGroups.length > 0) {
-      await this.batchWrite(preReceiptDataGroups, beforeRequest, { requestCounter });
+      await this.batchWrite(preReceiptDataGroups, beforeRequest, { requestCounter, fence });
     }
-    await this.batchWrite(mainGroups, beforeRequest, { requestCounter });
+    await this.batchWrite(mainGroups, beforeRequest, { requestCounter, fence });
   }
 
   /**
@@ -670,7 +681,7 @@ export class RegistryStore {
   private async batchWrite(
     groups: SpannerMutationGroup[],
     beforeRequest?: () => Promise<void>,
-    opts?: { groupsPerRequest?: number; requestCounter?: { sent: number } }
+    opts?: { groupsPerRequest?: number; requestCounter?: { sent: number }; fence?: WriteFence }
   ): Promise<void> {
     if (groups.length === 0) return;
     const PER_REQUEST = Math.max(1, opts?.groupsPerRequest ?? Number(process.env.SPANNERCG_REGISTRY_GROUPS ?? 500));
@@ -701,6 +712,14 @@ export class RegistryStore {
       : Math.max(1, Number(process.env.SPANNERCG_REGISTRY_CONCURRENCY ?? 6) || 6);
     const chunks = chunkByBudget(groups, sizeOf, PER_REQUEST, MAX_BYTES);
     const counter = opts?.requestCounter ?? { sent: 0 };
+    const fence = opts?.fence;
+    const openStream = (reqGroups: SpannerMutationGroup[]): NodeJS.ReadableStream => {
+      if (!fence) return this.db.batchWriteAtLeastOnce(reqGroups);
+      if (this.db.batchWriteFenced) return this.db.batchWriteFenced(reqGroups, fence);
+      return batchWriteInTransactions(this.db, reqGroups, {
+        fence, sizeOf, apply: (g, txn) => this.groupBuilds.get(g)!(txn),
+      });
+    };
     let next = 0;
     const worker = async (): Promise<void> => {
       for (;;) {
@@ -721,7 +740,7 @@ export class RegistryStore {
             if (beforeRequest) await beforeRequest();
             await this.ensureReady();
           },
-          openStream: (reqGroups) => this.db.batchWriteAtLeastOnce(reqGroups),
+          openStream,
           onRpcError: (err) => this.onRpcError(err),
           getGroupTargets: (g) => this.groupTargets.get(g),
         });

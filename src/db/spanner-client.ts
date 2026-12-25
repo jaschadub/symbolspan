@@ -45,6 +45,7 @@ import {
   toConnectionProfile,
   type SpannerConnectionProfile,
 } from './connection-profile';
+import type { WriteFence } from './write-fence';
 import { createYugabyteClient, yugabyteModule } from './yugabyte/client';
 import { ysqlFlavor, type YsqlBackend } from './yugabyte/flavor';
 
@@ -65,6 +66,9 @@ export interface SpannerMutationGroup {
   replace?(table: string, rows: object | object[]): void;
   deleteRows(table: string, keys: Array<string | Array<string | number | Buffer>>): void;
 }
+
+/** What the stores put in a group. A transaction takes the same calls. */
+export type MutationSink = Pick<SpannerMutationGroup, 'upsert' | 'update' | 'deleteRows'>;
 
 export interface SpannerRwTransaction {
   run(query: { sql: string; params?: Record<string, unknown>; json?: boolean }): Promise<[Array<Record<string, unknown>>]>;
@@ -97,6 +101,9 @@ export interface SpannerDatabase {
     update(rows: Record<string, unknown> | Array<Record<string, unknown>>): Promise<unknown>;
   };
   batchWriteAtLeastOnce(groups: SpannerMutationGroup[]): NodeJS.ReadableStream;
+  /** The same, but each transaction checks `fence` first. Only on backends that
+   *  can do it in one request; otherwise see batchWriteInTransactions. */
+  batchWriteFenced?(groups: SpannerMutationGroup[], fence: WriteFence): NodeJS.ReadableStream;
   create(options?: { schema?: string[]; extraStatements?: string[] }): Promise<[unknown, { promise(): Promise<unknown> }]>;
   getMetadata?(): Promise<[Record<string, unknown>]>;
   exists?(): Promise<[boolean]>;

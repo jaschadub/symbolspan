@@ -232,9 +232,9 @@ export async function pushGraphToSpanner(opts: {
    *  stamp); the driver must run workers concurrently and treat the push
    *  as complete only when ALL workers succeed. */
   shard?: { index: number; count: number };
-  /** Fence/liveness hook, called before each slab's writes (registry §4.3:
-   *  slab-granular for the graph path — the residual window is closed by
-   *  takeover healing, not prevention). */
+  /** Fence/liveness hook, called before each slab's writes (registry §4.3).
+   *  It only stops a superseded run early: what keeps that run from writing is
+   *  SpannerStore.fenceWrites, checked inside every write's transaction. */
   beforeSlab?: () => Promise<void>;
   /** A diff the caller already computed (the registry-claimed push path
    *  computes one for plan persistence). Passing it avoids a SECOND full

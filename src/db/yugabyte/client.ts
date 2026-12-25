@@ -23,6 +23,7 @@ import type {
   SpannerMutationGroup,
   SpannerRwTransaction,
 } from '../spanner-client';
+import { WriterFencedError, holdsFence, type WriteFence } from '../write-fence';
 import { parseYugabyteEndpoint, type ParsedYugabyteEndpoint, type YugabyteHost } from './endpoint';
 import { bindParams, compileQuery } from './dialect';
 import { POSTGRES, ysqlFlavor, type YsqlBackend, type YsqlFlavor } from './flavor';
@@ -51,6 +52,9 @@ const CONNECT_TIMEOUT_MS = 10_000;
 /** Shorter when there is another node to try. */
 const FAILOVER_CONNECT_TIMEOUT_MS = 3_000;
 const DEFAULT_TIMEOUT_MS = 120_000;
+/** A process that freezes inside a transaction keeps its locks until this ends
+ *  it. Well under the job TTL, so a newer run never waits for a stalled one. */
+const IDLE_IN_TRANSACTION_MS = 60_000;
 /** Total time a contended read-write transaction keeps retrying. */
 const TRANSACTION_RETRY_MS = 60_000;
 /** Mutation groups committed together. Smaller costs round trips, larger
@@ -154,6 +158,7 @@ function openPool(
     // limit, and is then dropped without an error: the query never returns.
     options: flavor === POSTGRES ? undefined : `-c yb_fetch_size_limit=${FETCH_BYTES}`,
     statement_timeout: DEFAULT_TIMEOUT_MS,
+    idle_in_transaction_session_timeout: IDLE_IN_TRANSACTION_MS,
     idleTimeoutMillis: 10_000,
     // Notice a node that vanished without closing its connections.
     keepAlive: true,
@@ -227,6 +232,13 @@ async function runCompiled(on: Queryable, req: RunRequest): Promise<Row[]> {
     query_timeout: (req.gaxOptions?.timeout ?? DEFAULT_TIMEOUT_MS) + 1000,
   } as QueryConfig);
   return res.rows as Row[];
+}
+
+/** Read the fence and keep its row locked until the transaction ends. */
+async function lockFence(on: Queryable, fence: WriteFence): Promise<boolean> {
+  const compiled = compileQuery(fence.sql);
+  const res = await on.query(`${compiled.text} FOR SHARE`, bindParams(compiled, fence.params, fence.sql));
+  return holdsFence(fence, res.rows as Row[]);
 }
 
 async function applyMutations(on: Queryable, mutations: readonly Mutation[], coalesce: boolean): Promise<void> {
@@ -406,6 +418,14 @@ class YugabyteDatabase implements SpannerDatabase {
    * the caller still learns exactly which group failed, and the rest land.
    */
   batchWriteAtLeastOnce(groups: SpannerMutationGroup[]): NodeJS.ReadableStream {
+    return this.writeGroups(groups, null);
+  }
+
+  batchWriteFenced(groups: SpannerMutationGroup[], fence: WriteFence): NodeJS.ReadableStream {
+    return this.writeGroups(groups, fence);
+  }
+
+  private writeGroups(groups: SpannerMutationGroup[], fence: WriteFence | null): NodeJS.ReadableStream {
     const pool = this.getPool();
     const { nodes } = this;
     type Response = { indexes: number[]; status: { code: number; message?: string } };
@@ -413,11 +433,17 @@ class YugabyteDatabase implements SpannerDatabase {
       const indexes = Array.from({ length: to - from }, (_, i) => from + i);
       const mutations = (groups.slice(from, to) as YugabyteMutationGroup[]).flatMap((g) => g.mutations);
       let failure: YugabyteError | null = null;
+      let fenced = false;
       for (let attempt = 0; ; attempt++) {
         try {
           await withConnection(pool, nodes, async (client) => {
             await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
             try {
+              if (fence && !(await lockFence(client, fence))) {
+                fenced = true;
+                await client.query('ROLLBACK');
+                return;
+              }
               // Within a single group the caller's statement order is kept.
               await applyMutations(client, mutations, to - from > 1);
               await client.query('COMMIT');
@@ -436,6 +462,7 @@ class YugabyteDatabase implements SpannerDatabase {
         }
         break;
       }
+      if (fenced) throw new WriterFencedError();
       if (!failure) {
         yield { indexes, status: { code: 0 } };
       } else if (to - from > 1 && isRowError(failure)) {

@@ -27,6 +27,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixes
 
+- An upload that goes silent for more than 5 minutes, for example on a laptop that sleeps, can no longer damage the graph that someone else published in the meantime. When it woke, it could delete or overwrite files of the newer graph, its symbol tables, or its commit stamp. Now every write checks, in the same transaction, that no newer run has taken over the repo. On Spanner, uploads that claim a repo therefore use read-write transactions instead of `BatchWrite`; `SPANNERCG_FENCED_WRITE_CONCURRENCY` (default 8) sets how many run at once.
+
 - YugabyteDB: `SPANNERCG_YUGABYTE_PASSWORD` was ignored, so clusters that check passwords rejected the login. `PGPASSWORD` and `~/.pgpass` worked.
 
 - Agents opened inside an onboarded repo are now offered the tools for other repos (`spannercg_list_repos`, `spannercg_uses`). Before, they saw them only outside one.

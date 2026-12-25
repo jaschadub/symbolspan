@@ -13,7 +13,6 @@ CONSTANTS
   MaxTrouble,   \* all three together
   MaxFreezes,   \* live processes that go silent past the TTL (sleep, SIGSTOP)
   StaleFence,   \* fence left in the graph database by a purged registry
-  Fixes,        \* {} is the code as it is
   Faults        \* {} is the code as it is
 
 (* Two commits. `a` is edited, `b` is the same and calls `a`, and `c` is     *)
@@ -30,13 +29,12 @@ VARIABLES
   job, epoch, stale, plan,             \* index_jobs, job_planned_files
   fence, nodes, receipt, edges, stamp, \* the graph database
   pc, want, seenHead, mode, changed, heal, doomed, todo, cur, snap, target, \* memory of a run
-  crashes, errors, freezes,
-  late                                 \* slabs finished after the fence moved on
+  crashes, errors, freezes
 
 registry == <<head, writerEpoch, active, job, epoch, stale, plan>>
 graph    == <<fence, nodes, receipt, edges, stamp>>
 memory   == <<want, seenHead, mode, changed, heal, doomed, todo, cur, snap, target>>
-budget   == <<c, late, crashes, errors, freezes>>
+budget   == <<c, crashes, errors, freezes>>
 vars     == <<registry, graph, pc, memory, budget>>
 
 VerAt(x, v) == CASE x = "a" -> v
@@ -63,15 +61,15 @@ Init ==
   /\ todo = [w \in Runs |-> {}] /\ cur = [w \in Runs |-> None]
   /\ snap = [w \in Runs |-> [x \in Files |-> 0]]
   /\ target = [w \in Runs |-> 0]
-  /\ crashes = 0 /\ errors = 0 /\ freezes = 0 /\ late = 0
+  /\ crashes = 0 /\ errors = 0 /\ freezes = 0
 
 Goto(w, l) == pc' = [pc EXCEPT ![w] = l]
 At(w, l) == pc[w] = l
 (* The predicate inside every ledger transaction (JobLedger.predicated). *)
 Holds(w) == \/ "noPredicate" \in Faults /\ job[w] # None
             \/ epoch[w] = writerEpoch /\ job[w] \notin Terminal
-(* fix "fencedWrites": each write to the graph checks the fence in its own transaction. *)
-MayWrite(w) == "fencedWrites" \in Fixes => fence = epoch[w]
+(* SpannerStore.fenceWrites: each write to the graph checks the fence in its own transaction. *)
+MayWrite(w) == fence = epoch[w] \/ "unfencedWrites" \in Faults
 
 ---------------------------------------------------------------------------
 (* Claiming *)
@@ -166,7 +164,7 @@ ToPushGraph(w) ==
   /\ UNCHANGED <<head, writerEpoch, active, epoch, stale, plan, graph, memory, budget>>
 
 ---------------------------------------------------------------------------
-(* deleteFiles. No fence check in or before it on the push path. *)
+(* deleteFiles. No Guard before it on the push path: only MayWrite. *)
 
 (* healPaths in pushToSpanner, also the files that this run does not have. *)
 HealSet(w) == IF "healActiveOnly" \in Faults THEN heal[w] \ Gone(w) ELSE heal[w]
@@ -210,7 +208,7 @@ DeleteReceipt(w, x) ==
 ---------------------------------------------------------------------------
 (* pushFileSlabs, one file to a slab: guard, then the stages of storeFileBundles *)
 
-FenceOK(w) == fence = epoch[w] \/ "noGuard" \in Faults
+FenceOK(w) == fence = epoch[w]
 
 Guard(w, x) ==
   /\ At(w, "slab") /\ x \in todo[w] /\ FenceOK(w)
@@ -238,9 +236,8 @@ UploadEdges(w) ==         \* fails on the foreign key when the nodes are gone
 UploadReceipt(w) ==
   /\ At(w, "upReceipt") /\ MayWrite(w)
   /\ receipt' = [receipt EXCEPT ![cur[w]] = VerAt(cur[w], want[w])]
-  /\ late' = IF fence = epoch[w] THEN late ELSE late + 1
   /\ NextSlab(w)
-  /\ UNCHANGED <<registry, fence, nodes, edges, stamp, want, seenHead, mode, changed, heal, doomed, cur, snap, target, c, crashes, errors, freezes>>
+  /\ UNCHANGED <<registry, fence, nodes, edges, stamp, want, seenHead, mode, changed, heal, doomed, cur, snap, target, budget>>
 
 ---------------------------------------------------------------------------
 (* After the slabs *)
@@ -256,7 +253,7 @@ Restore(w) ==
   /\ Goto(w, IF mode[w] = "push" THEN "stamp" ELSE "toRegistry")
   /\ UNCHANGED <<registry, fence, nodes, receipt, stamp, memory, budget>>
 
-(* stampMetadata: no guard. *)
+(* stampMetadata: no Guard, only MayWrite. *)
 Stamp(w) ==
   /\ At(w, "stamp") /\ MayWrite(w)
   /\ stamp' = want[w]
@@ -304,7 +301,7 @@ RecordFailure(w) ==
 (* A lost connection, a full disk, a self-fence of HeartbeatRunner.assertLive. *)
 Error(w) ==
   /\ Working(w) /\ errors < MaxErrors /\ Trouble < MaxTrouble /\ errors' = errors + 1
-  /\ RecordFailure(w) /\ UNCHANGED <<c, late, crashes, freezes>>
+  /\ RecordFailure(w) /\ UNCHANGED <<c, crashes, freezes>>
 
 (* The code's own refusals: a predicate, a guard or the foreign key says no. *)
 Stopped(w) ==
@@ -323,7 +320,7 @@ Stopped(w) ==
 Crash(w) ==
   /\ Working(w) /\ crashes < MaxCrashes /\ Trouble < MaxTrouble /\ crashes' = crashes + 1
   /\ Goto(w, "dead")
-  /\ UNCHANGED <<registry, graph, memory, c, late, errors, freezes>>
+  /\ UNCHANGED <<registry, graph, memory, c, errors, freezes>>
 
 (* heartbeat_at is older than the TTL. *)
 Expire(w) ==
@@ -331,7 +328,7 @@ Expire(w) ==
   /\ \/ At(w, "dead") /\ UNCHANGED freezes
      \/ ~At(w, "dead") /\ freezes < MaxFreezes /\ Trouble < MaxTrouble /\ freezes' = freezes + 1
   /\ stale' = [stale EXCEPT ![w] = TRUE]
-  /\ UNCHANGED <<head, writerEpoch, active, job, epoch, plan, graph, pc, memory, c, late, crashes, errors>>
+  /\ UNCHANGED <<head, writerEpoch, active, job, epoch, plan, graph, pc, memory, c, crashes, errors>>
 
 AllEnded == /\ \A w \in Runs : pc[w] \in {"end", "dead"}
             /\ UNCHANGED vars
@@ -373,6 +370,9 @@ Next ==
 OneWriter ==
   Cardinality({w \in Runs : job[w] \notin Terminal \cup {None}}) <= 1
 
+OnlyStaleIsTakenOver ==
+  \A w \in Runs : job[w] = "ABANDONED" => stale[w]
+
 OneFenceHolder ==
   \A w, u \in Runs : w # u /\ job[w] # None /\ job[u] # None => epoch[w] # epoch[u]
 
@@ -385,15 +385,8 @@ Published == \E w \in Runs : job[w] = "DONE" /\ epoch[w] = writerEpoch
 PublishedIsComplete == Published => GraphIs(head)
 StampIsHead == Published => stamp = head
 
-
-(* A frozen run finishes at most the slab that it was in. *)
-AtMostOneLateSlab == late <= freezes
-
 (* The next step of w would commit, so this says: no commit moves head back. *)
 HeadNeverMovesBack == \A w \in Runs : At(w, "commit") /\ Holds(w) => want[w] >= head
-
-(* What the code keeps today of PublishedIsComplete and StampIsHead. *)
-CompleteUnlessFrozen == freezes = 0 => PublishedIsComplete /\ StampIsHead
 
 Alike == Permutations(Runs)
 =============================================================================

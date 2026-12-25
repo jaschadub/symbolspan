@@ -38,6 +38,7 @@ const BY_SQLSTATE: Record<string, number> = {
   '42P01': GRPC.NOT_FOUND, // undefined_table
   '42P04': GRPC.ALREADY_EXISTS, // duplicate_database
   '42501': GRPC.PERMISSION_DENIED,
+  '25P03': GRPC.UNAVAILABLE, // idle_in_transaction_session_timeout
   '28000': GRPC.UNAUTHENTICATED,
   '28P01': GRPC.UNAUTHENTICATED,
   '40001': GRPC.ABORTED, // serialization_failure, including YugabyteDB read restarts
