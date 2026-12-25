@@ -10,20 +10,20 @@ This is a bounded model check, tied to the code by logs of real runs. It is not 
 
 ## Status
 
-The code keeps the promise through crashes, errors and retries. It breaks it in two ways, both when a run goes silent
-for longer than the TTL and then wakes up: see [Findings](#findings). `PublishProtocol.cfg` holds what the code keeps
-today, and passes. `PublishProtocolFixed.cfg` shows that the full promise holds once every write checks the fence.
+The code keeps the promise through crashes, errors, retries, and runs that go silent for longer than the TTL and then
+wake up. There is no open finding.
 
 ## Covered code
 
 ```
 covered:
-  - src/index.ts 12e89ab5d73e
+  - src/index.ts 6105475c5ff6
     > const regStore = await RegistryStore.openOrCreate(regCfg);
     > const priorSha = await regStore.getRepoHeadSha(regCfg.repoId);
     > const claim = await ledger.claim({
     > let fenced = await this.spannerStore.casMetadata(fenceKey
     > ledger.fastForwardEpoch(handle, target)
+    > liftFence = this.spannerStore.fenceWrites(fenceKey
     > const fenceCheck = async (): Promise<void> => {
     > const diff = await computePushDiff(raw, this.queries, this.spannerStore);
     > ledger.persistPlannedFiles(handle, [...diff.allChanged, ...diff.removed])
@@ -47,7 +47,7 @@ covered:
     > async fail(
     > async commitPoint(
     > detail: opts.targetSha ?? null,
-  - src/db/spanner-push.ts eef225fc9b7a
+  - src/db/spanner-push.ts 85653f408114
     > export async function pushGraphToSpanner(opts: {
     > const hasRemoteData =
     > await store.deleteFiles(toDelete);
@@ -71,6 +71,20 @@ covered:
     > async casMetadata(
     > if (!allow(current)) {
     > await txn.commit();
+  - src/db/spanner-store.ts cb1b8ade48dc
+    > fenceWrites(key: string, holder: string): () => void {
+    > async setMetadata(
+    > return this.batchWrite([this.group(
+  - src/db/spanner-store.ts 3326fd796ac4
+    > private async batchWrite(
+    > const { fence } = this;
+    > if (this.db.batchWriteFenced) return this.db.batchWriteFenced(reqGroups, fence);
+    > return batchWriteInTransactions(this.db, reqGroups, {
+  - src/db/write-fence.ts 8c85868d9f49
+    > export function batchWriteInTransactions<
+    > if (!holdsFence(fence, rows)) {
+    > await txn.commit();
+    > if (!written) throw new WriterFencedError();
   - src/db/spanner-store.ts 1a26812933c5
     > async storeFileBundles(
     > await this.batchWrite(stage1);
@@ -87,9 +101,10 @@ covered:
     > BEGIN ISOLATION LEVEL SERIALIZABLE
     > maybeCommitted = txn.committing && !idempotent;
     > await backoff(attempt);
-  - src/db/yugabyte/client.ts 0e5a9ad2aab0
-    > batchWriteAtLeastOnce(groups: SpannerMutationGroup[])
+  - src/db/yugabyte/client.ts 985102df57e7
+    > private writeGroups(
     > BEGIN ISOLATION LEVEL READ COMMITTED
+    > if (fence && !(await lockFence(client, fence))) {
     > throw failure; // the caller retries every unacknowledged group
 ```
 
@@ -119,6 +134,7 @@ none, because its receipt (the row in `files`) is missing either way.
 | `DeleteRead`, `DeleteIncoming`, `DeleteNodes`, `DeleteReceipt` | `deleteFiles`, with `filterPathsWithRemoteNodes` before it |
 | `Guard` | `beforeSlab` in `pushFileSlabs`, which is `fenceCheck` in `pushToSpanner` |
 | `UploadNodes`, `UploadEdges`, `UploadReceipt` | stages 1, 2, 3 of `storeFileBundles` |
+| `MayWrite`, in every step that writes to the graph | `fenceWrites`: the fence is read in the transaction of the write |
 | `Restore`, `Stamp` | `restoreIncomingEdges`, and the `indexed_commit_sha` write of `stampMetadata` |
 | `HealGuard` | "Takeover healing" in `pushToSpanner`; the delete, upload and restore steps then run again |
 | `ToPushRegistry`, `Commit`, `CommitRefused` | `transition`, `commitPoint` |
@@ -127,39 +143,38 @@ none, because its receipt (the row in `files`) is missing either way.
 | `Expire` | `heartbeat_at` is older than the TTL, of a dead run or of a live one that sleeps |
 
 Constants: `MaxCrashes`, `MaxErrors`, `MaxFreezes` and `MaxTrouble` bound what goes wrong, one by one and together.
-`StaleFence` is a fence left in the graph by a purged registry. `Fixes` and `Faults` are `{}` for the code as it is.
+`StaleFence` is a fence left in the graph by a purged registry. `Faults` is `{}` for the code as it is.
 
 ## Rules
 
-| Rule | Promise | Harm when it breaks | Today |
-|---|---|---|---|
-| `OneWriter` | At most one job of a repo is unfinished. | Two runs both believe that they own the repo. | holds |
-| `OneFenceHolder` | No two jobs have the same epoch. | The fence cannot tell an old run from the new one. | holds |
-| `AtMostOneLateSlab` | A run that lost the repo finishes at most the slab that it was in. | An old run keeps overwriting the new one. | holds |
-| `HeadNeverMovesBack` | A commit never replaces a newer one. | The shared graph silently goes back. | holds |
-| `CompleteUnlessFrozen` | `PublishedIsComplete` and `StampIsHead`, in every history where no live run goes silent past the TTL. | A crash, an error or a retry damages the graph. | holds |
-| `PublishedIsComplete` | When the newest claim is `DONE`, nodes, receipts and edges are exactly those of `head_sha`. | Answers miss code, or show code of another commit. | **breaks** |
-| `StampIsHead` | Then `indexed_commit_sha` is that commit too. | Status shows the wrong commit. | **breaks** |
+| Rule | Promise | Harm when it breaks |
+|---|---|---|
+| `OneWriter` | At most one job of a repo is unfinished. | Two runs both believe that they own the repo. |
+| `OnlyStaleIsTakenOver` | Only a run that went silent past the TTL loses the repo. | Two healthy runs stop each other. |
+| `OneFenceHolder` | No two jobs have the same epoch. | The fence cannot tell an old run from the new one. |
+| `HeadNeverMovesBack` | A commit never replaces a newer one. | The shared graph silently goes back. |
+| `PublishedIsComplete` | When the newest claim is `DONE`, nodes, receipts and edges are exactly those of `head_sha`. | Answers miss code, or show code of another commit. |
+| `StampIsHead` | Then `indexed_commit_sha` is that commit too. | Status shows the wrong commit. |
 
 ## Findings
 
-Each has a config in `findings/` that shows the shortest path, and a test in `replay.test.ts` that does the same steps
-with the real code on a real YugabyteDB. Everything but the driver is shared with Spanner, so the Spanner backend has
-the same steps; that was read, not run.
+None open. Fixed, with a test each in `replay.test.ts`:
 
-1. **`FrozenRun`: a run that wakes up writes over the newer one.** The fence is read before a slab, and the writes are
-   separate transactions after it. `deleteFiles` and `restoreIncomingEdges` on the push path have no check. A laptop
-   that sleeps past the TTL (5 minutes) while someone else publishes is enough. A slab is up to 2,000 files.
-2. **`FrozenStamp`: the same for the stamp.** `stampMetadata` has no check. `stampMetadataAtomic` exists for this, and
-   only a test calls it.
+1. **A run that woke up wrote over the newer one.** The fence was read before a slab, and the writes were separate
+   transactions after it. `deleteFiles` and `restoreIncomingEdges` on the push path had no check at all. A laptop that
+   slept past the TTL (5 minutes) while someone else published was enough.
+2. **The same for the stamp.** `stampMetadata` had no check.
+3. A retry after a failed run left out edges.
+4. A crash right after a takeover lost the list of files to heal.
+5. Rows stayed of a file that only the crashed run had.
+6. A claim just after another run's commit moved the repo back.
 
-`fencedWrites` in `Fixes` closes both: every write to the graph checks the fence in its own transaction. It is shown in the
-model only. It would change the driver and every write path.
+The fix of 1 and 2: from the moment a run holds the fence, `SpannerStore.fenceWrites` makes every write to the graph read
+the fence in its own transaction and lock that row. A takeover changes the row, so a write lands before the takeover, where
+the newer run sees it, or not at all. `Guard` is still there, but only to stop early.
 
-Fixed, and now part of the rules that hold: a retry after a failed run left out edges; a crash right after a takeover lost
-the list of files to heal; rows stayed of a file that only the crashed run had; and a claim just after another run's commit
-moved the repo back. The price: a retry after a failed run deletes and uploads every file of that run's plan again, as a
-takeover after a crash does. For a failed first upload of a very large repo, that is the whole repo.
+The price of 3 to 5: a retry after a failed run deletes and uploads every file of that run's plan again, as a takeover
+after a crash does. For a failed first upload of a very large repo, that is the whole repo.
 
 ## Run the check
 
@@ -170,9 +185,7 @@ A pass on a model that nobody updated says nothing about a change to the covered
 
 | What | Spec | Config | Expected |
 |---|---|---|---|
-| What the code keeps | `PublishProtocol.tla` | `PublishProtocol.cfg` | exit 0, 7,271,315 distinct states, about 2 minutes on 4 cores |
-| The promise, with the fix | `PublishProtocol.tla` | `PublishProtocolFixed.cfg` | exit 0, 2,041,090 distinct states, under 1 minute |
-| Each finding | `PublishProtocol.tla` | `findings/<name>.cfg` | exit 12 on the one rule in the config, seconds |
+| Every rule | `PublishProtocol.tla` | `PublishProtocol.cfg` | exit 0, 2,212,036 distinct states, about 1 minute on 4 cores |
 
 Replay and logs, with a YugabyteDB (Docker) and Node 22 or later:
 
@@ -184,7 +197,7 @@ TRACE_DIR=/tmp/publish-logs SPANNERCG_YUGABYTE_ENDPOINT=localhost:5433 \
 npx tsc -p verify/publish-protocol
 ```
 
-A pass prints `Tests  11 passed (11)`, in about 70 seconds. The tests named `finding ...` pass **while the bug is there**.
+A pass prints `Tests  11 passed (11)`, in about 70 seconds.
 `RANDOM_RUNS` sets the number of random schedules (12). It is not part of `npm test` or CI.
 Vitest writes its cache into `node_modules/.vite`, also through a link from a scratch copy.
 
@@ -192,7 +205,7 @@ Then check the logs with the trace check of `tla-check`:
 
 | Trace spec | Folder of logs | Config | Expected |
 |---|---|---|---|
-| `PublishProtocolTrace.tla` | `$TRACE_DIR/plain` | `PublishProtocolTrace.cfg` | exit 0, 29 logs (fewer when a replay test fails, which saves no log) |
+| `PublishProtocolTrace.tla` | `$TRACE_DIR/plain` | `PublishProtocolTrace.cfg` | exit 0, 33 logs (fewer when a replay test fails, which saves no log) |
 | `PublishProtocolTrace.tla` | `$TRACE_DIR/stale-fence` | `PublishProtocolTraceStaleFence.cfg` | exit 0, 1 log |
 
 ### The replay harness
@@ -211,18 +224,15 @@ Each is a name for `Faults`, and must break its rule:
 
 | Fault | What it breaks in the code | Rule | Config |
 |---|---|---|---|
-| `noExclusion` | `claim` ignores a fresh heartbeat | `CompleteUnlessFrozen` | `PublishProtocol.cfg` |
-| `noRestore` | edges into re-uploaded files are not restored | `CompleteUnlessFrozen` | `PublishProtocol.cfg` |
-| `noHeal` | a run heals nothing | `CompleteUnlessFrozen` | `PublishProtocol.cfg` |
-| `healActiveOnly` | only the plan of the job taken over is healed, and only files that the run has | `CompleteUnlessFrozen` | `PublishProtocol.cfg` |
+| `noExclusion` | `claim` ignores a fresh heartbeat | `OnlyStaleIsTakenOver` | `PublishProtocol.cfg` |
+| `noRestore` | edges into re-uploaded files are not restored | `PublishedIsComplete` | `PublishProtocol.cfg` |
+| `noHeal` | a run heals nothing | `PublishedIsComplete` | `PublishProtocol.cfg` |
+| `healActiveOnly` | only the plan of the job taken over is healed, and only files that the run has | `PublishedIsComplete` | `PublishProtocol.cfg` |
 | `staleHeadCheck` | `claim` does not compare `head_sha` with the one that was checked | `HeadNeverMovesBack` | `PublishProtocol.cfg` |
-| `noGuard` | no fence check before a slab | `AtMostOneLateSlab` | `PublishProtocol.cfg` |
+| `unfencedWrites` | writes to the graph do not check the fence, as before the fix of 1 and 2 | `PublishedIsComplete`, `StampIsHead` | `PublishProtocol.cfg` |
 | `noPredicate` | ledger writes do not check the epoch | `OneWriter` | `PublishProtocol.cfg` |
 | `sameEpoch` | a claim does not raise the epoch | `OneFenceHolder` | `PublishProtocol.cfg` |
 
-`PublishedIsComplete` and `StampIsHead` can fail too: the configs in `findings/` are the ones without `fencedWrites`.
-
-Steps that never run: `FastForward` and `Refence` in `PublishProtocolFixed.cfg`, because `StaleFence` is 0 there.
 `CommitRefused` and `AllEnded` run but lead to no new state.
 
 ## After a change to the covered code
@@ -232,7 +242,7 @@ This is for a change that has not landed. For one that landed without this, use 
 1. Run `drift.sh`. It names each stretch that changed.
 2. Read the change against the action table. Update the model, the harness and this record where a step was added, moved,
    split or removed. A rule that names steps must name a new one too.
-3. Run the two configs, the replay and the trace check. The trace check fails when the code takes steps
+3. Run the config, the replay and the trace check. The trace check fails when the code takes steps
    that the model does not have.
 4. When a rule breaks, replay its path in `replay.test.ts`. If the database ends in the state that the model
    shows, the code has a bug. If not, the model is wrong.
@@ -249,14 +259,16 @@ This is for a change that has not landed. For one that landed without this, use 
 
 ## Known weaknesses
 
-Findings 1 and 2, until they are fixed. They are a choice of the design: comments in the code call the guard "slab-granular"
-and say that healing closes the rest. Healing runs before the late write, so it does not. A later run repairs the late
-writes only where they left a receipt that does not match.
+- A run that froze inside a transaction keeps its lock on the fence, and a takeover waits for it. YugabyteDB ends such a
+  transaction after 60 seconds (`idle_in_transaction_session_timeout` in `openPool`), and Spanner Omni 2026.r5 did after
+  about 15 seconds. Both are measured, with a process stopped right before its commit, and not part of the model.
+- Only runs from this version on are fenced. An older version that publishes the same repo still writes late.
 
 ## Not covered
 
 - More than three runs, more than two troubles in one history, more than two commits, more than one caller edge.
-- Symbol tables of the registry (`pushRegistry`). They are written per file with their receipt, after a fence check.
+- Symbol tables of the registry (`pushRegistry`). They are written per file with their receipt, and each transaction checks
+  the repo's `writer_epoch`. `__tests__/frozen-run-omni.test.ts` freezes a run there.
 - Pushes without a registry (`pushGraphToSpanner` alone, `pushGraphToSpannerAuto`): they have no claim at all.
 - `drop-repo` during a run, stored source bodies, the local list of files whose edges changed (`push_dirty_files`).
 - That a run which keeps going does end. No rule here is about "eventually".

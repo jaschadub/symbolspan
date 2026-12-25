@@ -155,6 +155,7 @@ function installGates(): void {
   wrap(SpannerStore, 'batchWrite', (run, real, [groups]) => {
     if (groups.length === 0) return real();
     const { kind, table } = groups[0].mutations[0];
+    if (table === 'project_metadata') return real(); // a fenced setMetadata, gated below
     const file = [run.uploading];
     const step: Step | undefined = ({
       'delete edges': { action: 'DeleteIncoming' },
@@ -471,32 +472,30 @@ describe('publish protocol on a live YugabyteDB', () => {
     saveLog('head-back');
   });
 
-  // --- findings: each passes while the bug is there, and fails once it is fixed ---
-
-  it('finding FrozenRun: a run that wakes up inside a slab writes over the newer one', async () => {
-    await reset('added');
-    const r1 = await start('r1', 2);
-    await until(r1, 'UploadNodes');
-    await expire(r1);
-    expect((await runAll('r2', 1)).error).toBeNull();
-    expect(await remote()).toMatchObject({ ...complete(1), head: 1, published: true });
-    await toEnd(r1);
-    expect(r1.error?.message).toMatch(/newer indexing run has taken over/);
-    const seen = await remote();
-    expect(seen).toMatchObject({ head: 1, published: true });
-    expect(isComplete(seen)).toBe(false);
-    saveLog('finding-frozen-run');
+  it('a run that wakes up inside a slab does not write over the newer one', async () => {
+    for (const step of ['DeleteNodes', 'DeleteReceipt', 'UploadNodes', 'UploadReceipt', 'Restore']) {
+      await reset('added');
+      const r1 = await start('r1', 2);
+      await until(r1, step);
+      await expire(r1);
+      expect((await runAll('r2', 1)).error, step).toBeNull();
+      await toEnd(r1);
+      expect(r1.error?.message, step).toMatch(/newer indexing run has taken over/);
+      expect(await remote(), step).toMatchObject({ ...complete(1), head: 1, stamp: 1, published: true });
+      saveLog(`frozen-${step}`);
+    }
   });
 
-  it('finding FrozenStamp: a run that wakes up before the stamp marks the wrong commit', async () => {
+  it('a run that wakes up before the stamp does not mark the wrong commit', async () => {
     await reset('added');
     const r1 = await start('r1', 2);
     await until(r1, 'Stamp');
     await expire(r1);
     expect((await runAll('r2', 1)).error).toBeNull();
     await toEnd(r1);
-    expect(await remote()).toMatchObject({ head: 1, stamp: 2, published: true });
-    saveLog('finding-frozen-stamp');
+    expect(r1.error?.message).toMatch(/newer indexing run has taken over/);
+    expect(await remote()).toMatchObject({ ...complete(1), head: 1, stamp: 1, published: true });
+    saveLog('frozen-stamp');
   });
 
   // --- random schedules, for the trace check ---
@@ -508,7 +507,6 @@ describe('publish protocol on a live YugabyteDB', () => {
       const calm = seed % 4 === 0; // no trouble: some run must publish
       await reset(seed % 2 ? 'removed' : 'added');
       const runs: Run[] = [];
-      let frozen = false;
       let head = 1;
       for (;;) {
         const open = runs.filter((r) => !r.ended && !r.crashed);
@@ -523,7 +521,7 @@ describe('publish protocol on a live YugabyteDB', () => {
         const dice = pick(40);
         if (working && dice === 0) { await crash(run); if (holder) await expire(run); }
         else if (working && dice === 1) await release(run, 'error');
-        else if (holder && dice < 4) { await expire(run); frozen = true; }
+        else if (holder && dice < 4) await expire(run);
         else await release(run);
         const now = (await remote()).head;
         expect(now, `seed ${seed}`).toBeGreaterThanOrEqual(head);
@@ -533,7 +531,7 @@ describe('publish protocol on a live YugabyteDB', () => {
       expect(active.rows[0].n, `seed ${seed}`).toBeLessThanOrEqual(1);
       const seen = await remote();
       if (calm) expect(seen.published, `seed ${seed}`).toBe(true);
-      if (seen.published && !frozen) expect(isComplete(seen), `seed ${seed}: ${JSON.stringify(seen)}`).toBe(true);
+      if (seen.published) expect(isComplete(seen), `seed ${seed}: ${JSON.stringify(seen)}`).toBe(true);
       saveLog(`random-${seed}`);
     }
   });
