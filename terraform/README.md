@@ -1,6 +1,6 @@
 # Deploy Symbolspan with Terraform
 
-This directory provides an Infrastructure-as-Code alternative (and companion) to `symbolspan setup` for platform teams deploying Symbolspan on Google Cloud.
+This directory provides an Infrastructure-as-Code alternative (and companion) to `symbolspan setup` for platform teams deploying Symbolspan on Google Cloud. For YugabyteDB or PostgreSQL, see the [quick starts](../README.md#get-started) instead.
 
 > **Compatibility:** the template ships with this repository and inside the `symbolspan` npm package (`$(npm root -g)/symbolspan/terraform` after a global install). The managed sync job installs `symbolspan@<sync_spannercg_version>` (default `0.1.19`; 0.1.17 or later is required). The bundled `modules/spannercg/schemas/*.sql` files are copies of the CLI's own `src/db/schema.spanner.sql` and `src/registry/schema.registry.sql`, refreshed by `npm run build` and checked by the unit tests. The legacy unscoped `spannercg` npm package (0.1.6 and earlier) is not supported: it expects different environment variables.
 

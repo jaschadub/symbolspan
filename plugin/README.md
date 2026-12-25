@@ -6,6 +6,12 @@ This plugin connects your AI coding agent (Antigravity, Claude Code, Codex, Curs
 
 Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) and keeps its tool names and config directory. The command is `symbolspan`; `spannercg` still works as an alias.
 
+## What it can do
+
+- Answer how a feature works, with the source, the call paths and what depends on it.
+- Find every use of a class, function, package, event name or URL path across all indexed repositories, in one call.
+- Do both for repositories you never cloned.
+
 ## What's included
 
 - **MCP server (`spannercg`):** launches `symbolspan` (`serve --mcp`) via `npx`, exposing `spannercg_explore`, `spannercg_uses` and `spannercg_list_repos`.
@@ -19,7 +25,7 @@ Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/span
 - **Node.js** `22.16+` (or `24+`).
 - Access to your team's database, one of:
   - **Google Spanner:** `gcloud auth application-default login`, and `roles/spanner.databaseReader` on the instance.
-  - **YugabyteDB or PostgreSQL:** the server's endpoint and a user that can read the graph databases. Passwords go in `~/.pgpass`, never in the endpoint.
+  - **YugabyteDB or PostgreSQL:** the server's endpoint and a user that can read the graph databases. PostgreSQL 14 or YugabyteDB 2025.2, or later. Passwords go in `~/.pgpass`, never in the endpoint.
 
 ## Installation
 

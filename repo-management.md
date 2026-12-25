@@ -13,6 +13,7 @@ If you haven't created an instance or indexed your first repo yet, complete the 
 - [List every repo in the terminal](#list-every-repo-in-the-terminal)
 - [Inspect one repo](#inspect-one-repo)
 - [Sync a repo](#sync-a-repo)
+- [Upgrade Symbolspan](#upgrade-symbolspan)
 - [Drop a repo](#drop-a-repo)
 - [Drop a repo and add it back](#drop-a-repo-and-add-it-back)
 - [Troubleshoot repo management](#troubleshoot-repo-management)
@@ -21,7 +22,7 @@ If you haven't created an instance or indexed your first repo yet, complete the 
 ## Prerequisites
 
 - You completed the [quick start](README.md#get-started): the shared instance exists, and this machine is configured through `symbolspan setup`.
-- On YugabyteDB: this machine is set up as in the [YugabyteDB quick start](README.md#quick-start-with-yugabytedb), with a user that has `CREATEDB`. On PostgreSQL, the same with the [PostgreSQL quick start](README.md#quick-start-with-postgresql). The two Google Cloud items below don't apply.
+- On YugabyteDB: this machine is set up as in the [YugabyteDB quick start](README.md#quick-start-with-yugabytedb), with a user that has `CREATEDB`. On PostgreSQL, the same with the [PostgreSQL quick start](README.md#quick-start-with-postgresql) or [team setup](README.md#run-postgresql-for-your-team). The two Google Cloud items below don't apply.
 - You are signed in to Google Cloud: `gcloud auth application-default login`.
 - Your account has the `roles/spanner.databaseUser` role on the instance. Creating new databases also requires `roles/spanner.databaseAdmin`.
 
@@ -32,10 +33,10 @@ These terms appear throughout the command output:
 | Term | Meaning |
 |---|---|
 | Shared instance | The one Spanner instance, YugabyteDB cluster or PostgreSQL server, that serves your whole team. |
-| Machine config | The connection settings that `symbolspan setup` or `symbolspan connect` saves on each machine. This is the only place cloud coordinates (project, instance, catalog database) live. Every command reads them from here, or from `SPANNERCG_*` environment variables in CI. |
+| Machine config | The connection settings that `symbolspan setup` or `symbolspan connect` saves on each machine. This is the only place the database's address (project and instance, or endpoint) and catalog name live. Every command reads them from here, or from `SPANNERCG_*` environment variables in CI. |
 | Graph database | Each indexed repo gets one database on the instance. The name is `cg-` plus the repo ID: repo `acme/payments-service` gets database `cg-acme-payments-service`. |
 | Catalog | One small database on the instance that lists every indexed repo and where its graph database lives. `symbolspan status` and `symbolspan repos` read it. Some command output calls its records the registry. |
-| `spannercg.json` | A small file committed in each repo. It carries only the repo's identity (`repoId`) and your exclude patterns — never a project, instance, or database name. |
+| `spannercg.json` | A small file committed in each repo. It carries only the repo's identity (`repoId`), your exclude patterns and whether to store source (`storeSource`) — never a project, instance, endpoint, or database name. |
 
 ## Onboard repos
 
@@ -64,6 +65,8 @@ To onboard a repo, run the following commands from its checkout:
 Repeat these steps for each repo. All repos share the one instance, and engineers can query any of them by name.
 
 **Note:** The repo ID defaults to the repo's git origin name, such as `acme/payments-service`, or to the folder name when there is no origin. `index` confirms it once and writes it to `spannercg.json`. Cloud coordinates are never written to the repo; every command reads them from the machine config.
+
+**Note:** To let agents read code from repos they haven't cloned, store the source text with the graph: answer **Yes** when `index` asks, or pass `--store-source`. The answer is saved as `"storeSource": true` in `spannercg.json` and then applies to every later `index` and `sync`; the flag applies to one run only. Without stored source, agents get names, signatures, locations and links. That is not a privacy guarantee: see [what still reaches the model](benchmarks/README.md#what-still-reaches-the-model).
 
 **Note:** `symbolspan index` works without `--scip`, but symbol references then resolve by best-effort name matching instead of compiler-verified data. Answer quality may vary. For the full output of each onboarding command, see the [quick start](README.md#get-started).
 
@@ -179,6 +182,8 @@ Recent runs:
   index  DONE           0f9e8d7c6b5a in 65s
 ```
 
+On YugabyteDB and PostgreSQL, `Location` shows the database server instead of the project and instance.
+
 In the `Answer quality` section, repos indexed with `--scip` show compiler-verified percentages in the 90s. If one repo is far below its peers, it was probably indexed without its SCIP artifact.
 
 ## Sync a repo
@@ -219,10 +224,32 @@ Most teams run sync as a CI job on every merge to the main branch, so the graph 
 
 ```bash
 # CI job on merge: transfers only the delta, leaves nothing on the runner
-symbolspan sync --scip SCIP_FILE
+symbolspan sync --no-local-state --scip SCIP_FILE
 ```
 
-First-time onboarding works from CI the same way: run `symbolspan census --yes` to apply the recommended excludes without prompts, then `symbolspan index --scip SCIP_FILE`. The runner needs no machine config: set the `SPANNERCG_SPANNER_*` and `SPANNERCG_REGISTRY_*` environment variables to point the job at the instance (env-pinned runs with no `.spannercg/` automatically run with `--no-local-state`, and you can pass `--no-local-state` explicitly on any configured machine to avoid leaving `.spannercg/` in the repo). See the [command reference](#command-reference).
+`--no-local-state` tells `sync` to read the previous state from the shared instance. Without it, a fresh runner stops with `Symbolspan not initialized`, unless you also set `SPANNERCG_SPANNER_DATABASE` to the repo's graph database.
+
+The runner needs no machine config. Commit `spannercg.json` so the job knows which repo it is, and point it at the instance with environment variables:
+
+| Database | Set |
+|---|---|
+| YugabyteDB | `SPANNERCG_SPANNER_BACKEND=yugabyte`, `SPANNERCG_SPANNER_ENDPOINT`, `SPANNERCG_YUGABYTE_PASSWORD` |
+| PostgreSQL | `SPANNERCG_SPANNER_BACKEND=postgres`, `SPANNERCG_SPANNER_ENDPOINT`, `SPANNERCG_POSTGRES_PASSWORD` |
+| Google Cloud Spanner | `SPANNERCG_SPANNER_PROJECT`, `SPANNERCG_SPANNER_INSTANCE`, and Google Cloud credentials |
+
+Set `SPANNERCG_REGISTRY_DATABASE` as well if your catalog database is not named `codegraph-registry`.
+
+First-time onboarding works from CI too: run `symbolspan census --yes` to apply the recommended excludes without prompts, then `symbolspan index --no-local-state --scip SCIP_FILE`. If the repo has no committed `repoId` yet, set `SPANNERCG_REGISTRY_REPO_ID` (for example `acme/payments-service`); without either, `index` builds a local graph and publishes nothing.
+
+Two jobs for the same repo cannot damage each other's graph. The second one stops with `Another indexing run is active`, and a job that stalls for minutes and wakes up after another one took over can no longer write.
+
+## Upgrade Symbolspan
+
+Run `symbolspan upgrade`, or `npm i -g symbolspan`. The agent plugins update through your agent's plugin manager.
+
+The first `sync` of each repo after an upgrade re-reads and uploads the whole repo once, so it takes about as long as `index`. Later syncs transfer only changes again.
+
+**Caution:** Skip 0.1.22 and earlier in CI. In those versions, the first `sync --no-local-state` after an upgrade deleted most symbols of files that had not changed. Version 0.1.23 fixes this, and its first sync also repairs a graph that was damaged this way.
 
 ## Drop a repo
 
@@ -381,7 +408,7 @@ This machine never ran `symbolspan setup`. Run it once. If the machine is alread
 
 A network or VPN problem sits between you and Spanner (or for local Spanner Omni, the local `spannercg-omni` Docker container is stopped). Check connectivity (`docker ps` for local Omni), then rerun the command. The error names the specific fix when the cause is an expired sign-in or stopped local container.
 
-On YugabyteDB, check that the nodes are up and the YSQL port (default 5433) is reachable from this machine. If the message says there are no free connections, see [the YugabyteDB setup](README.md#run-yugabytedb-for-your-team) for `--callhome=false`, or lower `SPANNERCG_YUGABYTE_POOL_SIZE` for your CI jobs.
+On YugabyteDB, check that the nodes are up and the YSQL port (default 5433) is reachable from this machine. If the message says there are no free connections, see [the YugabyteDB setup](README.md#run-yugabytedb-for-your-team) for `--callhome=false`, or lower `SPANNERCG_YUGABYTE_POOL_SIZE` for your CI jobs. On PostgreSQL, the default port is 5432; for connection limits, see [the PostgreSQL setup](README.md#run-postgresql-for-your-team).
 
 ### A repo is missing from the `status` table
 
@@ -391,12 +418,13 @@ It was never indexed, or it was dropped. Change to its checkout and follow [Onbo
 
 | Option | Commands | Purpose |
 |---|---|---|
-| `--backend <cloud\|omni\|yugabyte\|postgres>`, `--endpoint <host:port>`, `--project <id>`, `--instance <id>`, `--registry-db <name>`, `--provision` | `setup`, `connect` | Non-interactive setup and connection flags for Cloud Spanner, local Spanner Omni, [YugabyteDB](README.md#run-yugabytedb-for-your-team) or [PostgreSQL](README.md#quick-start-with-postgresql). |
+| `--backend <cloud\|omni\|yugabyte\|postgres>`, `--endpoint <host:port>`, `--project <id>`, `--instance <id>`, `--registry-db <name>`, `--provision` | `setup`, `connect` | Non-interactive setup and connection flags for Cloud Spanner, local Spanner Omni, [YugabyteDB](README.md#run-yugabytedb-for-your-team) or [PostgreSQL](README.md#run-postgresql-for-your-team). |
 | `--yes` | `census`, `drop-repo` | Accept the recommended answer without prompts, for CI. |
 | `--scip PATH` | `index`, `sync` | Apply a CI-built SCIP artifact. Repeat once per compiler toolchain, or pass a directory that holds all the artifacts. |
+| `--store-source`, `--no-store-source` | `index`, `sync` | Store the source text with the graph, or don't, for this run. Overrides `storeSource` in `spannercg.json`. |
 | `--verbose` | `index`, `sync` | Per-stage timing breakdown, for diagnosing a slow run. |
 | `--no-scip-guard` | `index`, `sync` | Publish without SCIP over a graph that has compiler-verified coverage (one-run override). |
-| `--no-local-state` | `index`, `sync` | Index or sync using a temporary scratch workspace in `$TMPDIR` (deleted on exit) without creating or persisting `.spannercg/` in the repo; requires a Spanner backend. Enabled automatically for env-pinned CI writers (`SPANNERCG_SPANNER_*`) with no local `.spannercg/`. |
+| `--no-local-state` | `index`, `sync` | Index or sync using a temporary scratch workspace in `$TMPDIR` (deleted on exit) without creating or persisting `.spannercg/` in the repo; requires a shared database. Enabled automatically when `SPANNERCG_SPANNER_DATABASE` is set with the connection variables below and there is no local `.spannercg/`. |
 | `--json` | `status`, `repos` | Machine-readable output. |
 | `--repo NAME` | `status` | One repo's details, no checkout needed. |
 | `--port N`, `--html [FILE]` | `status` | Dashboard port; one-time HTML snapshot. |
