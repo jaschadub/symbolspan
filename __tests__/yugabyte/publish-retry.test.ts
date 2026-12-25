@@ -13,13 +13,13 @@ import { expect, it, vi } from 'vitest';
 import { CodeGraph } from '../../src/index';
 import { RegistryStore } from '../../src/registry/registry-store';
 import { SpannerStore } from '../../src/db/spanner-store';
-import { OMNI_ENDPOINT, describeOmni, omniGraphConfig, omniRegistryCoords } from '../helpers/yugabyte-test-env';
+import { BACKEND, OMNI_ENDPOINT, describeOmni, omniGraphConfig, omniRegistryCoords } from '../helpers/yugabyte-test-env';
 
 describeOmni('retry after a failed publish', () => {
   it('keeps the calls from unchanged files', async () => {
     const id = `${process.pid}-${Date.now() % 10000}`;
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-retry-'));
-    vi.stubEnv('SPANNERCG_SPANNER_BACKEND', 'yugabyte');
+    vi.stubEnv('SPANNERCG_SPANNER_BACKEND', BACKEND);
     vi.stubEnv('SPANNERCG_SPANNER_ENDPOINT', OMNI_ENDPOINT);
     vi.stubEnv('SPANNERCG_SPANNER_DATABASE', `cg-it-retry-g-${id}`);
     vi.stubEnv('SPANNERCG_REGISTRY_DATABASE', `cg-it-retry-r-${id}`);

@@ -223,10 +223,11 @@ describe('agent plugin manifests and assets (plugin/)', () => {
     expect(servers.spannercg.exposure).toBe('direct');
   });
 
-  it('covers both databases in the setup skill', () => {
+  it('covers every database in the setup skill', () => {
     const skill = readText('plugin/skills/symbolspan-setup/SKILL.md');
     expect(skill).toContain(`${expectedPkgRef} connect`);
     expect(skill).toContain(`${expectedPkgRef} setup --backend yugabyte`);
+    expect(skill).toContain('`--backend postgres`');
     expect(skill.match(/^## Step \S+/gm)).toEqual([
       '## Step 1', '## Step 2', '## Step 3A', '## Step 3B', '## Step 3C', '## Step 4',
     ]);

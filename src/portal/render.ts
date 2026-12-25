@@ -50,6 +50,7 @@ const BACKEND_NAME: Record<SpannerBackendKind, string> = {
   cloud: 'Google Cloud Spanner',
   omni: 'Spanner Omni',
   yugabyte: 'YugabyteDB',
+  postgres: 'PostgreSQL',
 };
 
 /** Problems first, then freshest activity. */
@@ -1068,7 +1069,7 @@ export function renderPortal(data: PortalData, opts: { live?: boolean; search?: 
   const address = (byEndpoint
     ? [instDisplay.replace(/^\w+ @ /, ''), inst.registryDatabase]
     : [inst.project ?? '—', inst.instance, inst.registryDatabase]).join(' / ');
-  // "OMNI" and "YUGABYTEDB" only repeat the database's name.
+  // "OMNI", "YUGABYTEDB" and "POSTGRESQL" only repeat the database's name.
   const edition = !byEndpoint && inst.edition ? ` · ${esc(inst.edition)}` : '';
 
   return `<!doctype html>

@@ -1,7 +1,7 @@
 {
   "name": "symbolspan",
   "version": "0.1.21",
-  "description": "Shared code graph on Google Spanner or YugabyteDB: verbatim source, call paths, and blast radius in one call.",
+  "description": "Shared code graph on YugabyteDB, Google Spanner or PostgreSQL: verbatim source, call paths, and blast radius in one call.",
   "author": {
     "name": "The Symbolspan Authors",
     "url": "https://github.com/jaschadub/symbolspan"
@@ -12,6 +12,7 @@
   "keywords": [
     "spanner",
     "yugabytedb",
+    "postgresql",
     "code-graph",
     "code-intelligence",
     "mcp"
@@ -20,7 +21,7 @@
   "mcpServers": "./.codex-plugin/.mcp.json",
   "interface": {
     "displayName": "Symbolspan",
-    "shortDescription": "Shared code graph on Spanner or YugabyteDB",
+    "shortDescription": "Shared code graph on YugabyteDB, Spanner or PostgreSQL",
     "developerName": "The Symbolspan Authors",
     "category": "Developer Tools",
     "capabilities": [

@@ -11,6 +11,8 @@
  * original kept in `sqlState`.
  */
 
+import { YUGABYTE, type YsqlFlavor } from './flavor';
+
 export const GRPC = {
   UNKNOWN: 2,
   INVALID_ARGUMENT: 3,
@@ -59,7 +61,8 @@ const YB_RETRY_RE =
   /catalog snapshot used for this transaction has been invalidated|schema version mismatch|Catalog Version Mismatch|Restart read required|tuple concurrently updated/i;
 const TLS_RE = /certificate|does not support SSL|self[- ]signed/i;
 
-export const YUGABYTE_LOGIN_REJECTED = 'YugabyteDB rejected the login';
+/** What authErrorHint recognizes a rejected login by, after the database's name. */
+export const LOGIN_REJECTED = ' rejected the login: ';
 
 export interface YugabyteError extends Error {
   code: number;
@@ -74,7 +77,7 @@ function messageOf(err: unknown): string {
 }
 
 /** Tag an error with its gRPC code. Idempotent. */
-export function toYugabyteError(err: unknown): YugabyteError {
+export function toYugabyteError(err: unknown, flavor: YsqlFlavor = YUGABYTE): YugabyteError {
   const raw = err as { code?: unknown; sqlState?: string };
   if (err instanceof Error && typeof raw.code === 'number') return err as YugabyteError;
   const original = typeof raw?.code === 'string' ? raw.code : undefined;
@@ -91,8 +94,16 @@ export function toYugabyteError(err: unknown): YugabyteError {
 
   if (code === GRPC.UNAUTHENTICATED) {
     message =
-      `${YUGABYTE_LOGIN_REJECTED}: ${message}. Check the user in the endpoint, and set ` +
-      'SPANNERCG_YUGABYTE_PASSWORD, PGPASSWORD or ~/.pgpass.';
+      `${flavor.name}${LOGIN_REJECTED}${message}. Check the user in the endpoint, and set ` +
+      `${flavor.passwordVariable}, PGPASSWORD or ~/.pgpass.`;
+  }
+
+  if (message.includes('"yb_fetch_size_limit"')) {
+    // openPool sets it on every connection, so any other server refuses the first one.
+    code = GRPC.FAILED_PRECONDITION;
+    message =
+      'This is a PostgreSQL server, not YugabyteDB. Run `symbolspan setup --backend postgres`, or set ' +
+      'SPANNERCG_SPANNER_BACKEND=postgres.';
   }
 
   const out = new Error(message, { cause: err }) as YugabyteError;

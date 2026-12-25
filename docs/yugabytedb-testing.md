@@ -1,6 +1,6 @@
-# How the YugabyteDB backend is tested
+# How the YugabyteDB and PostgreSQL backends are tested
 
-This page is for contributors, and for anyone deciding whether to rely on the backend. It lists what is tested and how, the results so far, and what nobody has tested yet. Findings that are not about the database, such as whether Symbolspan saves an agent tokens, are in [Test findings](../benchmarks/README.md). To set the backend up, see the [YugabyteDB quick start](../README.md#quick-start-with-yugabytedb).
+This page is for contributors, and for anyone deciding whether to rely on one of them. PostgreSQL uses the same driver and queries, and has [its own section](#postgresql); the rest is about YugabyteDB. It lists what is tested and how, the results so far, and what nobody has tested yet. Findings that are not about the database, such as whether Symbolspan saves an agent tokens, are in [Test findings](../benchmarks/README.md). To set the backend up, see the [YugabyteDB quick start](../README.md#quick-start-with-yugabytedb).
 
 All results are from December 2026, on YugabyteDB 2025.2.9.1. The 3-node clusters ran in Docker on one machine with 4 CPU cores and 16 GB of memory, which also ran the clients. Read the timings as an upper bound for that small setup, not as what a real cluster does.
 
@@ -77,7 +77,36 @@ On the Linux kernel, every new process first downloads all symbols to build its 
 
 On Express, `explore` gave the same output from YugabyteDB as from a local index, for all 6 questions tried.
 
+## PostgreSQL
+
+[`postgres.yml`](../.github/workflows/postgres.yml) runs the suites above, except the one that kills a node, on PostgreSQL 14 and 18. The PostgreSQL 18 server is set up to sort by language rules (ICU), to check that Symbolspan's databases still sort by byte. Two more tests cover what only PostgreSQL does: refusing long index entries, and sorting by the server's default rules.
+
+Manual tests, from December 2026, on one machine with 4 CPU cores and 16 GB of memory that also ran the client. The servers ran in Docker with their default settings, apart from the ICU setup on PostgreSQL 16:
+
+| Test | Result |
+|---|---|
+| Django (3,031 files, 62,986 symbols), first upload | 14 seconds, PostgreSQL 18 |
+| Kubernetes (20,662 files, 277,263 symbols, 1,259,296 relationships), first upload | 77 seconds, 1.2 GB on disk, PostgreSQL 18; row counts match the local index |
+| Kubernetes, publish after a one-file change | Under 1 second |
+| Kubernetes, one `explore` question in a new process | 6 seconds, or 1.3 with `SPANNERCG_NO_SEARCH_SHIM=1` |
+| Server restarted in the middle of the Django upload | The upload finished by itself; symbols, files and every relationship match an undisturbed upload (PostgreSQL 16) |
+| A user with `pg_read_all_data` and no other rights | `setup`, `repos` and `explore` work |
+
+Not tested: managed PostgreSQL services, failover to a standby, connection poolers such as PgBouncer, servers on Windows or macOS, many engineers at the same time, and hundreds of repos on one server.
+
+To run the suites yourself:
+
+```bash
+npm ci && npm run build
+docker run -d --name spannercg-pg -e POSTGRES_PASSWORD=test -p 127.0.0.1:5432:5432 postgres:18
+export SPANNERCG_POSTGRES_ENDPOINT=localhost:5432 SPANNERCG_POSTGRES_PASSWORD=test
+npx vitest run -c vitest.yugabyte.config.ts
+docker rm -fv spannercg-pg
+```
+
 ## What is not tested
+
+This list is about YugabyteDB.
 
 - Nodes on separate machines, or across regions. Every cluster so far ran on one machine.
 - More than one YugabyteDB version.

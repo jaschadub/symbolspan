@@ -1,7 +1,7 @@
 {
   "name": "symbolspan",
   "version": "0.1.21",
-  "description": "Shared code graph on Google Spanner or YugabyteDB: verbatim source, call paths, and blast radius in one call.",
+  "description": "Shared code graph on YugabyteDB, Google Spanner or PostgreSQL: verbatim source, call paths, and blast radius in one call.",
   "contextFileName": "SYMBOLSPAN.md",
   "mcpServers": {
     "spannercg": {

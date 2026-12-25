@@ -39,6 +39,7 @@ import {
   type SpannerRwTransaction,
 } from '../db/spanner-client';
 import { getYugabyteRegistryDDL } from '../db/yugabyte/client';
+import { ysqlFlavor } from '../db/yugabyte/flavor';
 import { PRUNE_EXPIRED_JOBS_SQL } from '../db/yugabyte/queries';
 import {
   toConnectionProfile,
@@ -231,7 +232,9 @@ export class RegistryStore {
     await ensureProfileHealthy(profile);
     try {
       const [, operation] = await db.create({
-        schema: profile.backend === 'yugabyte' ? getYugabyteRegistryDDL() : getRegistrySchemaDDL(),
+        schema: profile.backend === 'yugabyte' || profile.backend === 'postgres'
+          ? getYugabyteRegistryDDL(profile.backend)
+          : getRegistrySchemaDDL(),
       });
       await operation.promise();
     } catch (err) {
@@ -248,7 +251,7 @@ export class RegistryStore {
     try {
       await store.q('SELECT 1 AS one FROM repos LIMIT 1');
       // Spanner expires old jobs itself (ROW DELETION POLICY). Best effort.
-      if (store.profile.backend === 'yugabyte') await store.q(PRUNE_EXPIRED_JOBS_SQL).catch(() => undefined);
+      if (ysqlFlavor(store.profile.backend)) await store.q(PRUNE_EXPIRED_JOBS_SQL).catch(() => undefined);
       return store;
     } catch (err) {
       const code = (err as { code?: number }).code;

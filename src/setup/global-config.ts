@@ -33,7 +33,7 @@ export interface GlobalSpannerConfig {
   /** The shared registry database name (design default when absent). */
   registryDatabase?: string;
   /** Local Spanner Omni endpoint (host:port on loopback, e.g. localhost:15000),
-   *  or a YugabyteDB `postgresql://` URL without a password.
+   *  or a YugabyteDB or PostgreSQL `postgresql://` URL without a password.
    *  Absent for Google Cloud Spanner via ADC. Coordinates only; NEVER credentials. */
   endpoint?: string;
 }
@@ -99,7 +99,7 @@ export function writeGlobalConfig(next: GlobalSpannerConfig, env: NodeJS.Process
   // Switch-safe cleanup: switching to omni drops cloud project/instance;
   // switching to cloud (or writing a cloud instance without endpoint) drops
   // any stale omni endpoint/backend and clears project if explicitly omitted.
-  if (next.backend === 'omni' || next.backend === 'yugabyte') {
+  if (next.backend !== undefined && next.backend !== 'cloud') {
     delete rawExisting.project;
     delete rawExisting.instance;
   } else if (next.backend === 'cloud' || (next.instance !== undefined && next.endpoint === undefined)) {
@@ -107,7 +107,7 @@ export function writeGlobalConfig(next: GlobalSpannerConfig, env: NodeJS.Process
     if ('project' in next && next.project === undefined) {
       delete rawExisting.project;
     }
-    if ((rawExisting.backend === 'omni' || rawExisting.backend === 'yugabyte') && next.backend === undefined) {
+    if (rawExisting.backend !== 'cloud' && next.backend === undefined) {
       delete rawExisting.backend;
     }
   }

@@ -1,6 +1,6 @@
 # Symbolspan Plugin
 
-**One shared code graph for your whole team, served from Google Spanner or YugabyteDB.**
+**One shared code graph for your whole team, served from YugabyteDB, Google Spanner or PostgreSQL.**
 
 This plugin connects your AI coding agent (Antigravity, Claude Code, Codex, Cursor/Grok Build, Pi, or any [Agent Plugins](https://agent-plugins.org)–compatible client) to Symbolspan over MCP. Ask how a feature works, trace call paths across functions and dynamic dispatch, or check blast radius before editing — in one call, for repositories you cloned and repositories you never checked out.
 
@@ -19,7 +19,7 @@ Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/span
 - **Node.js** `22.16+` (or `24+`).
 - Access to your team's database, one of:
   - **Google Spanner:** `gcloud auth application-default login`, and `roles/spanner.databaseReader` on the instance.
-  - **YugabyteDB:** the cluster endpoint and a user that can read the graph databases. Passwords go in `~/.pgpass`, never in the endpoint.
+  - **YugabyteDB or PostgreSQL:** the server's endpoint and a user that can read the graph databases. Passwords go in `~/.pgpass`, never in the endpoint.
 
 ## Installation
 
@@ -68,11 +68,12 @@ Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/span
 
 ## One-time setup
 
-After installing, ask your agent to **"Set up Symbolspan"** (or invoke `/symbolspan-setup` in Antigravity, `/symbolspan:symbolspan-setup` in Claude Code, or `/skill:symbolspan-setup` in Pi). It asks whether your team uses Google Spanner or YugabyteDB and connects this machine. In sandboxed environments like Codex, run one of these once in your own terminal instead:
+After installing, ask your agent to **"Set up Symbolspan"** (or invoke `/symbolspan-setup` in Antigravity, `/symbolspan:symbolspan-setup` in Claude Code, or `/skill:symbolspan-setup` in Pi). It asks which database your team uses and connects this machine. In sandboxed environments like Codex, run one of these once in your own terminal instead:
 
 ```bash
 npx -y symbolspan@0.1.21 connect                                             # Google Spanner
 npx -y symbolspan@0.1.21 setup --backend yugabyte --endpoint '<ENDPOINT>'    # YugabyteDB
+npx -y symbolspan@0.1.21 setup --backend postgres --endpoint '<ENDPOINT>'    # PostgreSQL
 ```
 
 The MCP server picks up the saved connection by itself; no restart is needed.

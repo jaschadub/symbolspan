@@ -1,0 +1,74 @@
+# Use of this source code is governed by an MIT-style
+# license that can be found in the LICENSE file or at
+# https://opensource.org/licenses/MIT.
+
+# Kept apart from ci.yml so that merging upstream changes never conflicts.
+name: PostgreSQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postgres-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: PostgreSQL Integration (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: '14-alpine'
+          # Sorts by language rules unless told otherwise, which would break paging.
+          - image: '18'
+            initdb: '--locale-provider=icu --icu-locale=en-US'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies & build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Start PostgreSQL
+        run: |
+          docker run -d --name spannercg-pg -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_PASSWORD=test -e POSTGRES_INITDB_ARGS='${{ matrix.initdb }}' postgres:${{ matrix.image }}
+          # Over TCP: the first-run setup server listens on the socket only.
+          for _ in $(seq 60); do
+            if docker exec spannercg-pg pg_isready -h 127.0.0.1 -q; then exit 0; fi
+            sleep 1
+          done
+          docker logs spannercg-pg
+          exit 1
+
+      - name: Run the database and retargeted Omni suites
+        env:
+          SPANNERCG_POSTGRES_ENDPOINT: localhost:5432
+          SPANNERCG_POSTGRES_PASSWORD: test
+        run: |
+          npx vitest run -c vitest.yugabyte.config.ts \
+            --reporter=default --reporter=json --outputFile=postgres-results.json
+
+      - name: Check that every suite ran
+        run: node scripts/ci/yugabyte-gate.cjs postgres-results.json
+
+      - name: Show the PostgreSQL log on failure
+        if: failure()
+        run: docker logs --tail 500 spannercg-pg

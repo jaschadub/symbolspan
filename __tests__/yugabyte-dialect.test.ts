@@ -18,9 +18,10 @@ import {
   serializePushWorkerProfile,
   toConnectionProfile,
 } from '../src/db/connection-profile';
-import { createYugabyteClient } from '../src/db/yugabyte/client';
+import { createYugabyteClient, getYugabyteGraphDDL, getYugabyteRegistryDDL } from '../src/db/yugabyte/client';
 import { bindParams, compileQuery, toYsqlJson } from '../src/db/yugabyte/dialect';
 import { parseYugabyteEndpoint, type YugabyteHost } from '../src/db/yugabyte/endpoint';
+import { POSTGRES } from '../src/db/yugabyte/flavor';
 import { HostPicker } from '../src/db/yugabyte/hosts';
 import { watchNode } from '../src/db/yugabyte/watch';
 import { GRPC, toYugabyteError } from '../src/db/yugabyte/errors';
@@ -31,6 +32,9 @@ import { validateSetupFlags } from '../src/setup/omni';
 import { runYugabyteSetup } from '../src/setup/yugabyte';
 
 const text = (sql: string): string => compileQuery(sql).text.replace(/\s+/g, ' ');
+
+/** An error as node-postgres reports it. */
+const pg = (code: string, message = 'x'): Error => Object.assign(new Error(message), { code });
 
 describe('GoogleSQL to YSQL', () => {
   it('numbers parameters by first use and reuses repeats', () => {
@@ -285,7 +289,6 @@ describe('nodes', () => {
 });
 
 describe('errors', () => {
-  const pg = (code: string, message = 'x'): Error => Object.assign(new Error(message), { code });
   it('maps to the gRPC codes the stores branch on', () => {
     expect(toYugabyteError(pg('3D000')).code).toBe(GRPC.NOT_FOUND);
     expect(toYugabyteError(pg('42P01')).code).toBe(GRPC.NOT_FOUND);
@@ -311,5 +314,49 @@ describe('errors', () => {
       expect(msg).toContain('SPANNERCG_YUGABYTE_PASSWORD');
       expect(msg).not.toContain('gcloud');
     }
+  });
+});
+
+describe('PostgreSQL', () => {
+  const cfg = { backend: 'postgres' as const, instance: 'default', endpoint: 'localhost' };
+
+  it('has its own defaults, and keeps its backend through the profile', () => {
+    const profile = toConnectionProfile({ backend: 'postgres' });
+    expect(profile).toMatchObject({
+      backend: 'postgres',
+      endpoint: 'postgresql://postgres@localhost:5432/postgres?sslmode=disable',
+    });
+    expect(toConnectionProfile(profile)).toEqual(profile);
+    expect(formatSpannerBackendLabel(profile)).toBe('postgres @ localhost:5432');
+    expect(validateSetupFlags({ backend: 'postgres' })).toEqual({ ok: true, mode: 'postgres' });
+    expect(validateSetupFlags({ backend: 'postgres', project: 'p' }).ok).toBe(false);
+  });
+
+  it('takes one host, because standbys refuse writes', () => {
+    expect(() => parseYugabyteEndpoint('a:5432,b:5432', POSTGRES)).toThrow(/only one host/);
+  });
+
+  it('names its own settings when a login or a connection fails', () => {
+    const login = toYugabyteError(pg('28P01', 'password authentication failed for user "x"'), POSTGRES);
+    for (const msg of [authErrorHint(login)!, classifySpannerError(login, cfg)]) {
+      expect(msg).toContain('SPANNERCG_POSTGRES_PASSWORD');
+      expect(msg).not.toMatch(/gcloud|yugabyte/i);
+    }
+    const full = classifySpannerError(toYugabyteError(pg('53300', 'sorry, too many clients already')), cfg);
+    expect(full).toMatch(/SPANNERCG_POSTGRES_POOL_SIZE, or raise max_connections/);
+    expect(full).not.toMatch(/yugabyte/i);
+  });
+
+  it('is named when a YugabyteDB connection reaches it', () => {
+    const err = toYugabyteError(pg('42704', 'unrecognized configuration parameter "yb_fetch_size_limit"'));
+    expect(classifySpannerError(err, { ...cfg, backend: 'yugabyte' })).toContain('--backend postgres');
+  });
+
+  it('gets no YugabyteDB syntax in its schema', () => {
+    const ddl = [...getYugabyteGraphDDL('postgres'), ...getYugabyteRegistryDDL('postgres')];
+    expect(ddl).toHaveLength(getYugabyteGraphDDL().length + getYugabyteRegistryDDL().length);
+    expect(ddl.join()).not.toMatch(/NONCONCURRENTLY|ybgin|INCLUDE/);
+    expect(ddl).toContain('CREATE INDEX IF NOT EXISTS idx_nodes_qualified_name ON nodes USING hash (qualified_name)');
+    expect(ddl).toContain('CREATE INDEX IF NOT EXISTS defs_by_symbol ON symbol_defs (symbol_hash ASC)');
   });
 });

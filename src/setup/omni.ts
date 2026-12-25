@@ -62,7 +62,7 @@ export interface SetupCliFlags {
 }
 
 export type SetupFlagValidation =
-  | { ok: true; mode?: 'connect' | 'provision' | 'omni' | 'yugabyte' }
+  | { ok: true; mode?: 'connect' | 'provision' | 'omni' | 'yugabyte' | 'postgres' }
   | { ok: false; error: string };
 
 /**
@@ -74,7 +74,7 @@ export function validateSetupFlags(flags: SetupCliFlags): SetupFlagValidation {
   if (backend !== undefined && backend !== '' && !isBackendKind(backend)) {
     return {
       ok: false,
-      error: `Invalid --backend="${flags.backend}". Expected "cloud", "omni" or "yugabyte".`,
+      error: `Invalid --backend="${flags.backend}". Expected "cloud", "omni", "yugabyte" or "postgres".`,
     };
   }
   const hasCloudFlags = Boolean(
@@ -82,11 +82,11 @@ export function validateSetupFlags(flags: SetupCliFlags): SetupFlagValidation {
   );
   const hasEndpoint = Boolean(flags.endpoint?.trim());
 
-  if (backend === 'yugabyte') {
+  if (backend === 'yugabyte' || backend === 'postgres') {
     if (hasCloudFlags) {
       return {
         ok: false,
-        error: 'Cannot combine --backend yugabyte with Cloud flags (--project, --instance, --provision). Use --endpoint.',
+        error: `Cannot combine --backend ${backend} with Cloud flags (--project, --instance, --provision). Use --endpoint.`,
       };
     }
     try {
@@ -94,7 +94,7 @@ export function validateSetupFlags(flags: SetupCliFlags): SetupFlagValidation {
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) };
     }
-    return { ok: true, mode: 'yugabyte' };
+    return { ok: true, mode: backend };
   }
   if (backend === 'omni' && hasCloudFlags) {
     return {

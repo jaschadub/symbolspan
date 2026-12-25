@@ -5,9 +5,9 @@
  */
 
 /**
- * YugabyteDB implementation of the structural client interface in
- * ../spanner-client.ts, over YSQL with node-postgres. The stores run on it
- * unchanged, except for the queries in ./queries.ts.
+ * YugabyteDB and PostgreSQL implementation of the structural client interface
+ * in ../spanner-client.ts, over node-postgres. The stores run on it unchanged,
+ * except for the queries in ./queries.ts. ./flavor.ts lists how the two differ.
  */
 
 import * as fs from 'fs';
@@ -25,6 +25,7 @@ import type {
 } from '../spanner-client';
 import { parseYugabyteEndpoint, type ParsedYugabyteEndpoint, type YugabyteHost } from './endpoint';
 import { bindParams, compileQuery } from './dialect';
+import { POSTGRES, ysqlFlavor, type YsqlBackend, type YsqlFlavor } from './flavor';
 import { HostPicker } from './hosts';
 import { watchNode } from './watch';
 import { GRPC, TOO_MANY_CONNECTIONS, breaksConnection, toYugabyteError, type YugabyteError } from './errors';
@@ -43,6 +44,8 @@ type Queryable = Pick<PoolClient, 'query'>;
 
 /** Bumped when a schema.*.sql file changes in a way existing databases lack. */
 export const YUGABYTE_SCHEMA_VERSION = 1;
+/** DROP DATABASE ... WITH (FORCE) needs 13, and 14 is the oldest version tested. */
+const MIN_POSTGRES_MAJOR = 14;
 
 const CONNECT_TIMEOUT_MS = 10_000;
 /** Shorter when there is another node to try. */
@@ -95,8 +98,8 @@ function sslConfig(ep: ParsedYugabyteEndpoint): PoolConfig['ssl'] {
   };
 }
 
-function poolSize(): number {
-  const n = Math.trunc(Number(process.env.SPANNERCG_YUGABYTE_POOL_SIZE ?? 8));
+function poolSize(flavor: YsqlFlavor): number {
+  const n = Math.trunc(Number(process.env[flavor.poolSizeVariable] ?? 8));
   return Number.isFinite(n) && n >= 1 ? Math.min(n, 64) : 8;
 }
 
@@ -106,7 +109,9 @@ interface OnNode {
 }
 
 /** A pool whose connections are spread over the cluster's nodes. */
-function openPool(ep: ParsedYugabyteEndpoint, nodes: HostPicker, database: string, max: number): PgPool {
+function openPool(
+  flavor: YsqlFlavor, ep: ParsedYugabyteEndpoint, nodes: HostPicker, database: string, max: number
+): PgPool {
   const pg = loadPg();
   class NodeClient extends pg.Client implements OnNode {
     readonly node: YugabyteHost;
@@ -124,12 +129,14 @@ function openPool(ep: ParsedYugabyteEndpoint, nodes: HostPicker, database: strin
       });
       this.node = node;
       // The pool always connects with a callback.
-      const connect = this.connect.bind(this) as (done: (err: Error) => void) => void;
-      this.connect = ((done: (err: Error) => void) =>
+      const connect = this.connect.bind(this) as (done: (err: Error | null) => void) => void;
+      this.connect = ((done: (err: Error | null) => void) =>
         connect((err) => {
-          if (!err) nodes.connected(node);
-          else if (toYugabyteError(err).code === GRPC.UNAVAILABLE) nodes.failed(node);
-          done(err);
+          // Wrapped here, where the flavor is known: a login error names its variables.
+          const wrapped = err && toYugabyteError(err, flavor);
+          if (!wrapped) nodes.connected(node);
+          else if (wrapped.code === GRPC.UNAVAILABLE) nodes.failed(node);
+          done(wrapped);
         })) as typeof this.connect;
     }
   }
@@ -137,15 +144,15 @@ function openPool(ep: ParsedYugabyteEndpoint, nodes: HostPicker, database: strin
     Client: NodeClient as unknown as PoolConfig['Client'],
     user: ep.user,
     // undefined falls through to node-postgres: PGPASSWORD, then ~/.pgpass.
-    password: process.env.SPANNERCG_YUGABYTE_PASSWORD || undefined,
+    password: process.env[flavor.passwordVariable] || undefined,
     database,
     ssl: sslConfig(ep),
     max,
     application_name: 'spannercg',
-    // Nodes answer each other in batches of 1024 rows whatever their size. A
-    // batch of large source files can exceed the receiving node's buffer limit,
-    // and is then dropped without an error: the query never returns.
-    options: `-c yb_fetch_size_limit=${FETCH_BYTES}`,
+    // YugabyteDB nodes answer each other in batches of 1024 rows whatever their
+    // size. A batch of large source files can exceed the receiving node's buffer
+    // limit, and is then dropped without an error: the query never returns.
+    options: flavor === POSTGRES ? undefined : `-c yb_fetch_size_limit=${FETCH_BYTES}`,
     statement_timeout: DEFAULT_TIMEOUT_MS,
     idleTimeoutMillis: 10_000,
     // Notice a node that vanished without closing its connections.
@@ -273,6 +280,7 @@ class YugabyteDatabase implements SpannerDatabase {
   private pool: PgPool | null = null;
 
   constructor(
+    private readonly flavor: YsqlFlavor,
     private readonly endpoint: ParsedYugabyteEndpoint,
     private readonly nodes: HostPicker,
     private readonly name: string
@@ -281,12 +289,12 @@ class YugabyteDatabase implements SpannerDatabase {
   }
 
   private getPool(): PgPool {
-    return (this.pool ??= openPool(this.endpoint, this.nodes, this.name, poolSize()));
+    return (this.pool ??= openPool(this.flavor, this.endpoint, this.nodes, this.name, poolSize(this.flavor)));
   }
 
   /** Run on the maintenance database: CREATE/DROP DATABASE cannot run on the target. */
   private async admin<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
-    const pool = openPool(this.endpoint, this.nodes, this.endpoint.adminDatabase, 1);
+    const pool = openPool(this.flavor, this.endpoint, this.nodes, this.endpoint.adminDatabase, 1);
     try {
       return await withConnection(pool, this.nodes, fn);
     } finally {
@@ -473,17 +481,8 @@ class YugabyteDatabase implements SpannerDatabase {
    * completed. A finished one is ALREADY_EXISTS, as on Spanner.
    */
   async create(options?: { schema?: string[] }): Promise<[unknown, { promise(): Promise<unknown> }]> {
-    const colocated = !/^(0|off|false)$/i.test(process.env.SPANNERCG_YUGABYTE_COLOCATION ?? '');
     try {
-      await this.retryDdl(() =>
-        this.admin((c) =>
-          c.query(
-            `CREATE DATABASE ${quoteIdent(this.name)} WITH TEMPLATE template0 ENCODING 'UTF8' ` +
-            // Byte order, like Spanner and SQLite: the stores rely on it for keyset paging.
-            `LC_COLLATE 'C' LC_CTYPE 'en_US.UTF-8' COLOCATION = ${colocated}`
-          )
-        )
-      );
+      await this.retryDdl(() => this.admin((c) => this.createDatabase(c)));
     } catch (err) {
       if ((err as YugabyteError).code !== GRPC.ALREADY_EXISTS) throw err;
       if (await this.schemaComplete()) throw err;
@@ -497,6 +496,42 @@ class YugabyteDatabase implements SpannerDatabase {
       ]);
     });
     return [this, { promise: async () => undefined }];
+  }
+
+  /** CREATE DATABASE, sorting by byte like Spanner and SQLite: the stores rely on it for keyset paging. */
+  private async createDatabase(c: PoolClient): Promise<void> {
+    const create = `CREATE DATABASE ${quoteIdent(this.name)} WITH TEMPLATE template0 ENCODING 'UTF8'`;
+    if (this.flavor !== POSTGRES) {
+      const colocated = !/^(0|off|false)$/i.test(process.env.SPANNERCG_YUGABYTE_COLOCATION ?? '');
+      await c.query(`${create} LC_COLLATE 'C' LC_CTYPE 'en_US.UTF-8' COLOCATION = ${colocated}`);
+      return;
+    }
+    const { rows: [server] } = await c.query<{ version: string; num: string }>(
+      `SELECT version(), current_setting('server_version_num') AS num`
+    );
+    if (server!.version.includes('-YB-')) {
+      throw unsupportedServer('This is a YugabyteDB server: use the yugabyte backend, not postgres.');
+    }
+    const major = Math.trunc(Number(server!.num) / 10_000);
+    if (major < MIN_POSTGRES_MAJOR) {
+      throw unsupportedServer(`This server runs PostgreSQL ${major}; version ${MIN_POSTGRES_MAJOR} or later is required.`);
+    }
+    // LC_CTYPE decides how non-English letters are lower-cased and split into
+    // words. Which locales exist depends on the server's operating system.
+    // Without naming libc, a cluster set up for ICU would sort by ICU's rules.
+    const libc = major >= 15 ? 'LOCALE_PROVIDER libc ' : '';
+    const locales = ['en_US.UTF-8', 'C.UTF-8'].map((l) => `${libc}LC_COLLATE 'C' LC_CTYPE '${l}'`);
+    if (major >= 17) locales.push(`LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8' LC_COLLATE 'C' LC_CTYPE 'C'`);
+    for (;;) {
+      const locale = locales.shift()!;
+      try {
+        await c.query(`${create} ${locale}`);
+        return;
+      } catch (err) {
+        // 42809: the server has no such locale. 22023: it has, for another encoding.
+        if (locales.length === 0 || !['42809', '22023'].includes((err as { code?: string }).code ?? '')) throw err;
+      }
+    }
   }
 
   /** Run DDL statements in order on one connection. */
@@ -550,11 +585,16 @@ function isRowError(err: YugabyteError): boolean {
     : /^(22|23|54)/.test(err.sqlState);
 }
 
-export function createYugabyteClient(endpoint: string): SpannerClient {
-  const parsed = parseYugabyteEndpoint(endpoint);
+function unsupportedServer(message: string): YugabyteError {
+  return Object.assign(new Error(message), { code: GRPC.FAILED_PRECONDITION });
+}
+
+export function createYugabyteClient(endpoint: string, backend: YsqlBackend = 'yugabyte'): SpannerClient {
+  const flavor = ysqlFlavor(backend)!;
+  const parsed = parseYugabyteEndpoint(endpoint, flavor);
   const nodes = new HostPicker(parsed.hosts);
   const instance: SpannerInstance = {
-    database: (id) => new YugabyteDatabase(parsed, nodes, id),
+    database: (id) => new YugabyteDatabase(flavor, parsed, nodes, id),
     exists: async () => [true],
   };
   return { instance: () => instance, close: () => undefined };
@@ -564,14 +604,14 @@ export function createYugabyteClient(endpoint: string): SpannerClient {
 export const yugabyteModule: SpannerModule = {
   Spanner: class {
     constructor() {
-      throw new Error('YugabyteDB connections are created by createSpannerClient(profile)');
+      throw new Error('YugabyteDB and PostgreSQL connections are created by createSpannerClient(profile)');
     }
   } as unknown as SpannerModule['Spanner'],
   MutationGroup: YugabyteMutationGroup,
 };
 
-function readSchema(file: string): string[] {
-  return fs
+function readSchema(file: string, backend: YsqlBackend): string[] {
+  const statements = fs
     .readFileSync(path.join(__dirname, file), 'utf8')
     .split('\n')
     .filter((line) => !line.trimStart().startsWith('--'))
@@ -579,7 +619,27 @@ function readSchema(file: string): string[] {
     .split(';')
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
+  return backend === 'postgres' ? statements.map(toPostgresDdl) : statements;
 }
 
-export const getYugabyteGraphDDL = (): string[] => readSchema('schema.graph.sql');
-export const getYugabyteRegistryDDL = (): string[] => readSchema('schema.registry.sql');
+/**
+ * The schema files are written for YugabyteDB. PostgreSQL has the same tables;
+ * its indexes differ, mostly because it refuses a B-tree entry over 2.7 kB:
+ *   * qualified_name may take 4 kB, and is only ever looked up whole: a hash index.
+ *   * INCLUDE would add symbol_norm, which has no limit. It would not save a read
+ *     either: queries also select primary key columns, which only YugabyteDB
+ *     keeps in every index.
+ */
+function toPostgresDdl(statement: string): string {
+  if (!statement.startsWith('CREATE INDEX')) return statement;
+  return statement
+    .replace(' NONCONCURRENTLY', '')
+    .replace('USING ybgin', 'USING gin')
+    .replace('(qualified_name ASC)', 'USING hash (qualified_name)')
+    .replace(/\s+INCLUDE \([^)]*\)/, '');
+}
+
+export const getYugabyteGraphDDL = (backend: YsqlBackend = 'yugabyte'): string[] =>
+  readSchema('schema.graph.sql', backend);
+export const getYugabyteRegistryDDL = (backend: YsqlBackend = 'yugabyte'): string[] =>
+  readSchema('schema.registry.sql', backend);

@@ -7,7 +7,7 @@
 'use strict';
 
 /**
- * Fail unless every YugabyteDB suite ran and nothing was skipped: without an
+ * Fail unless every YugabyteDB or PostgreSQL suite ran and nothing was skipped: without an
  * endpoint the suites skip themselves, which vitest reports as success.
  */
 
@@ -29,8 +29,8 @@ const expected = [
 const missing = expected.filter((f) => !ran.has(f));
 const { numPassedTests: passed, numFailedTests: failed, numPendingTests: pending, numTodoTests: todo } = report;
 if (!report.success || failed || pending || todo || missing.length > 0) {
-  console.error(`YugabyteDB gate failed: ${passed} passed, ${failed} failed, ${pending} skipped, ${todo} todo`);
+  console.error(`Database gate failed: ${passed} passed, ${failed} failed, ${pending} skipped, ${todo} todo`);
   for (const f of missing) console.error(`  did not pass: ${f}`);
   process.exit(1);
 }
-console.log(`Verified ${expected.length} YugabyteDB suites (${passed} tests, none skipped).`);
+console.log(`Verified ${expected.length} database suites (${passed} tests, none skipped).`);

@@ -15,15 +15,16 @@
 
 import * as fs from 'fs';
 import { globalConfigPath } from '../setup/global-config';
-import { DEFAULT_YUGABYTE_ENDPOINT, parseYugabyteEndpoint } from './yugabyte/endpoint';
+import { defaultEndpoint, parseYugabyteEndpoint } from './yugabyte/endpoint';
+import { ysqlFlavor } from './yugabyte/flavor';
 
-export type SpannerBackendKind = 'cloud' | 'omni' | 'yugabyte';
+export type SpannerBackendKind = 'cloud' | 'omni' | 'yugabyte' | 'postgres';
 
 export function isBackendKind(v: unknown): v is SpannerBackendKind {
-  return v === 'cloud' || v === 'omni' || v === 'yugabyte';
+  return v === 'cloud' || v === 'omni' || v === 'yugabyte' || v === 'postgres';
 }
 
-const EXPECTED_BACKENDS = 'expected "cloud", "omni" or "yugabyte"';
+const EXPECTED_BACKENDS = 'expected "cloud", "omni", "yugabyte" or "postgres"';
 
 export type SpannerConnectionProfile =
   | {
@@ -38,7 +39,7 @@ export type SpannerConnectionProfile =
       readonly instance: 'default';
     }
   | {
-      readonly backend: 'yugabyte';
+      readonly backend: 'yugabyte' | 'postgres';
       /** Canonical `postgresql://` URL. Never contains a password. */
       readonly endpoint: string;
       readonly project: 'default';
@@ -238,7 +239,7 @@ export function resolveConnectionProfile(
     if (val) {
       throw new SpannerConfigError(
         `${key} has been removed. Configure Spanner using the single SPANNERCG_SPANNER_* namespace ` +
-        '(SPANNERCG_SPANNER_BACKEND=cloud|omni|yugabyte, SPANNERCG_SPANNER_INSTANCE, SPANNERCG_SPANNER_PROJECT, or SPANNERCG_SPANNER_ENDPOINT).'
+        '(SPANNERCG_SPANNER_BACKEND=cloud|omni|yugabyte|postgres, SPANNERCG_SPANNER_INSTANCE, SPANNERCG_SPANNER_PROJECT, or SPANNERCG_SPANNER_ENDPOINT).'
       );
     }
   }
@@ -259,7 +260,7 @@ export function resolveConnectionProfile(
     }
     const backend: SpannerBackendKind = envBackend ?? 'cloud';
 
-    if (backend === 'yugabyte') {
+    if (ysqlFlavor(backend)) {
       return {
         profile: toConnectionProfile({ backend, endpoint: envEndpoint, project: envProject, instance: envInstance }),
         source: 'env',
@@ -293,7 +294,7 @@ export function resolveConnectionProfile(
 
     if (envEndpoint) {
       throw new SpannerConfigError(
-        'SPANNERCG_SPANNER_ENDPOINT requires SPANNERCG_SPANNER_BACKEND=omni or yugabyte (Cloud Spanner connects via SPANNERCG_SPANNER_INSTANCE).'
+        'SPANNERCG_SPANNER_ENDPOINT requires SPANNERCG_SPANNER_BACKEND=omni, yugabyte or postgres (Cloud Spanner connects via SPANNERCG_SPANNER_INSTANCE).'
       );
     }
     if (!envInstance) {
@@ -356,7 +357,7 @@ export function resolveConnectionProfile(
   }
 
   const backend: SpannerBackendKind = rawBackend ?? 'cloud';
-  if (backend === 'yugabyte') {
+  if (ysqlFlavor(backend)) {
     const registryDatabase = envRegistryDb || fileRegistryDb || undefined;
     return {
       profile: toConnectionProfile({ backend, endpoint: rawEndpoint, project: rawProject, instance: rawInstance }),
@@ -430,18 +431,19 @@ export function toConnectionProfile(cfg: SpannerCoordsLike): SpannerConnectionPr
     throw new SpannerConfigError(`Invalid Spanner backend "${String(backend)}": ${EXPECTED_BACKENDS}.`);
   }
   if (backend === 'cloud' && cfg.endpoint) {
-    throw new SpannerConfigError('Spanner "endpoint" requires backend: "omni" or "yugabyte".');
+    throw new SpannerConfigError('Spanner "endpoint" requires backend: "omni", "yugabyte" or "postgres".');
   }
-  if (backend === 'yugabyte') {
+  const ysql = ysqlFlavor(backend);
+  if (ysql) {
     const stray = [cfg.gcpProjectId ?? cfg.project, cfg.instance].find((v) => v && v !== 'default');
     if (stray) {
       throw new SpannerConfigError(
-        `YugabyteDB connects by endpoint only; remove the Google Cloud project/instance setting "${stray}".`
+        `${ysql.name} connects by endpoint only; remove the Google Cloud project/instance setting "${stray}".`
       );
     }
     return {
-      backend: 'yugabyte',
-      endpoint: parseYugabyteEndpoint(cfg.endpoint ?? DEFAULT_YUGABYTE_ENDPOINT).normalized,
+      backend: ysql.backend,
+      endpoint: parseYugabyteEndpoint(cfg.endpoint ?? defaultEndpoint(ysql), ysql).normalized,
       project: 'default',
       instance: 'default',
     };
@@ -516,20 +518,20 @@ export function isOmniConfig(cfg: SpannerCoordsLike | null | undefined): boolean
   return Boolean(cfg && cfg.backend === 'omni');
 }
 
-/** Narrow whether a coordinate/config object targets YugabyteDB. */
-export function isYugabyteConfig(cfg: SpannerCoordsLike | null | undefined): boolean {
-  return Boolean(cfg && cfg.backend === 'yugabyte');
+/** Narrow whether a coordinate/config object targets YugabyteDB or PostgreSQL. */
+export function isYsqlConfig(cfg: SpannerCoordsLike | null | undefined): boolean {
+  return Boolean(cfg && ysqlFlavor(cfg.backend));
 }
 
 /** True for backends addressed by endpoint rather than by a Google Cloud
- *  project and instance (Spanner Omni and YugabyteDB). */
+ *  project and instance (Spanner Omni, YugabyteDB and PostgreSQL). */
 export function isEndpointConfig(cfg: SpannerCoordsLike | null | undefined): boolean {
-  return isOmniConfig(cfg) || isYugabyteConfig(cfg);
+  return isOmniConfig(cfg) || isYsqlConfig(cfg);
 }
 
 /**
  * Format a human-readable backend label:
- * - YugabyteDB: `yugabyte @ db.example.com:5433`
+ * - YugabyteDB: `yugabyte @ db.example.com:5433`; PostgreSQL: `postgres @ db.example.com:5432`
  * - Omni: `omni @ localhost:15000`
  * - Cloud: `instance <id>` (or just `<id>` when `bareInstance` is set)
  * Never throws when called from error-reporting paths.
@@ -544,14 +546,15 @@ export function formatSpannerBackendLabel(
     if (profile.backend === 'omni') {
       return `omni @ ${profile.endpoint}`;
     }
-    if (profile.backend === 'yugabyte') {
-      return `yugabyte @ ${parseYugabyteEndpoint(profile.endpoint).address}`;
+    const ysql = ysqlFlavor(profile.backend);
+    if (ysql && profile.backend !== 'cloud') {
+      return `${ysql.backend} @ ${parseYugabyteEndpoint(profile.endpoint, ysql).address}`;
     }
     return opts?.bareInstance ? profile.instance : `instance ${profile.instance}`;
   } catch {
     const raw = cfgOrProfile as SpannerCoordsLike;
     // Unparseable, so possibly carrying a password: never echo it.
-    if (raw.backend === 'yugabyte') return 'yugabyte @ (invalid endpoint)';
+    if (ysqlFlavor(raw.backend)) return `${raw.backend} @ (invalid endpoint)`;
     if (raw.backend === 'omni' || raw.endpoint) {
       return `omni @ ${raw.endpoint || DEFAULT_OMNI_ENDPOINT}`;
     }
