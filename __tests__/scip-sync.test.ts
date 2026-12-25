@@ -142,6 +142,7 @@ describe('sync --scip', () => {
     const empty = { rows: 0, firstRowMs: 0, procMs: 0 };
     const store = {
       getAllFiles: async () => files,
+      getMetadata: async () => null,
       getIncomingEdgesForFiles: async () => [],
       getFailedRefsByTails: async () => [],
       streamNodesByFilePaths: async () => empty,
