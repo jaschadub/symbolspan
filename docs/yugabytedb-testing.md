@@ -52,7 +52,7 @@ The run also showed that a `sync` without local state, which is what CI does, sa
 
 ### Publishing while things fail
 
-[`verify/publish-protocol`](../verify/publish-protocol/VERIFY.md) holds a TLA+ model of publishing with crashes, errors and competing writers, and tests that replay its steps against the real code. It led to four fixes, which `yugabyte/publish-retry.test.ts` covers in part. Two problems remain open. Both need a run that goes silent for more than 5 minutes, such as on a laptop that sleeps, while someone else publishes the same repo: when it wakes, it can overwrite part of the newer graph, or its commit stamp. The model check is not part of CI.
+[`verify/publish-protocol`](../verify/publish-protocol/VERIFY.md) holds a TLA+ model of publishing with crashes, errors and competing writers, and tests that replay its steps against the real code. It led to six fixes. `yugabyte/publish-retry.test.ts` covers the first four in part. The last two are about a run that goes silent for more than 5 minutes, such as on a laptop that sleeps, while someone else publishes the same repo: when it woke, it could overwrite part of the newer graph, or its commit stamp. Now every write checks, in its own transaction, that no newer run has taken over. `frozen-run-omni.test.ts` freezes the real CLI to test this, and `write-fence-omni.test.ts` takes a repo over in the middle of an upload. The model check is not part of CI.
 
 ### Losing a node
 

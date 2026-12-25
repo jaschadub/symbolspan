@@ -67,6 +67,7 @@ import { isLowValueFile } from './queries';
 import { SearchShim, ShimNodeRow } from './search-shim';
 import { getYugabyteGraphDDL } from './yugabyte/client';
 import { ysqlFlavor } from './yugabyte/flavor';
+import { WriterFencedError, batchWriteInTransactions, type WriteFence } from './write-fence';
 import { YugabyteQueries } from './yugabyte/queries';
 
 /**
@@ -106,6 +107,7 @@ import {
   loadSpannerModule,
   recordProfileRpcError,
   withOmniHealthWatch,
+  type MutationSink,
   type SpannerClient,
   type SpannerDatabase,
   type SpannerDatabaseAdminClient,
@@ -710,8 +712,8 @@ export class SpannerStore implements GraphStore {
 
   /** Wrap a client/gRPC failure in the typed error the MCP layer classifies
    *  as success-shaped guidance. Non-Error throwables pass through stringified. */
-  private static asBackendError(err: unknown): SpannerBackendError {
-    if (err instanceof SpannerBackendError) return err;
+  private static asBackendError(err: unknown): SpannerBackendError | WriterFencedError {
+    if (err instanceof SpannerBackendError || err instanceof WriterFencedError) return err;
     const code = (err as { code?: number }).code;
     const msg = err instanceof Error ? err.message : String(err);
     const wrapped = new SpannerBackendError(msg, typeof code === 'number' ? code : undefined);
@@ -1738,6 +1740,7 @@ export class SpannerStore implements GraphStore {
     try {
       await this.batchWrite(groups);
     } catch (err) {
+      if (err instanceof WriterFencedError) throw err;
       // A graph database created by a build that predates file_contents has no
       // such table. The READ path already degrades (getFileContents → empty),
       // so the WRITE path must too — skip storing bodies rather than failing the
@@ -2281,7 +2284,25 @@ export class SpannerStore implements GraphStore {
     return rows[0]?.value ?? null;
   }
 
+  /** Set while a claimed push runs: every write checks it in its own transaction. */
+  private fence: WriteFence | null = null;
+
+  /** From now on, write only while metadata `key` holds `holder`. A write that
+   *  comes too late throws WriterFencedError. Returns the way to lift it. */
+  fenceWrites(key: string, holder: string): () => void {
+    const fence: WriteFence = {
+      sql: 'SELECT value AS holder FROM project_metadata WHERE key = @k',
+      params: { k: key },
+      holder,
+    };
+    this.fence = fence;
+    return () => { if (this.fence === fence) this.fence = null; };
+  }
+
   async setMetadata(key: string, value: string): Promise<void> {
+    if (this.fence) {
+      return this.batchWrite([this.group((g) => g.upsert('project_metadata', { key, value, updated_at: Date.now() }))]);
+    }
     await this.ensureReady();
     try {
       await this.db.table('project_metadata').upsert({ key, value, updated_at: Date.now() });
@@ -2437,6 +2458,14 @@ export class SpannerStore implements GraphStore {
     // Transient failures (codes 4/8/10/13/14, excluding message-size 8, plus
     // dropped connections) retry only the uncommitted subset of each chunk.
     const MAX_ATTEMPTS = 4;
+    const { fence } = this;
+    const openStream = (reqGroups: SpannerMutationGroup[]): NodeJS.ReadableStream => {
+      if (!fence) return this.db.batchWriteAtLeastOnce(reqGroups);
+      if (this.db.batchWriteFenced) return this.db.batchWriteFenced(reqGroups, fence);
+      return batchWriteInTransactions(this.db, reqGroups, {
+        fence, sizeOf, apply: (g, txn) => this.groupBuilds.get(g)!(txn),
+      });
+    };
     const sendChunk = (chunk: SpannerMutationGroup[]): Promise<void> =>
       runBatchWriteChunkWithRetry({
         label: 'Spanner',
@@ -2444,7 +2473,7 @@ export class SpannerStore implements GraphStore {
         maxAttempts: MAX_ATTEMPTS,
         backoffMs: (attempt) => jitteredBackoffMs(attempt),
         beforeAttempt: () => this.ensureReady(),
-        openStream: (reqGroups) => this.db.batchWriteAtLeastOnce(reqGroups),
+        openStream,
         onRpcError: (e) => this.onRpcError(e),
         wrapStreamError: (e) => SpannerStore.asBackendError(e),
         getGroupTargets: (g) => this.groupTargets.get(g),
@@ -2496,14 +2525,16 @@ export class SpannerStore implements GraphStore {
    *  recorded as groups are built. WeakMap so group lifetime is unchanged. */
   private groupBytes = new WeakMap<SpannerMutationGroup, number>();
   private groupTargets = new WeakMap<SpannerMutationGroup, GroupTargetMeta[]>();
+  private groupBuilds = new WeakMap<SpannerMutationGroup, (sink: MutationSink) => void>();
 
-  private group(build: (g: SpannerMutationGroup) => void): SpannerMutationGroup {
+  private group(build: (sink: MutationSink) => void): SpannerMutationGroup {
     const g = new this.mod.MutationGroup();
     let bytes = 0;
     const targets: GroupTargetMeta[] = [];
     build(withByteMeter(g, (n) => { bytes += n; }, { onMutation: (m) => targets.push(m) }));
     this.groupBytes.set(g, bytes);
     this.groupTargets.set(g, targets);
+    this.groupBuilds.set(g, build);
     return g;
   }
 

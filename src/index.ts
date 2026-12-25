@@ -42,6 +42,7 @@ import { type SpannerBackendConfig } from './db/spanner-config';
 import { formatSpannerBackendLabel } from './db/connection-profile';
 import { SpannerBackendError } from './errors';
 import { resolveAttachBackend, resolveWriterTarget, resolveWriterTargetSync, resolveRegistryTarget, AttachResolutionError } from './db/attach-resolver';
+import { WriterFencedError } from './db/write-fence';
 import { pushGraphToSpanner, PushResult, openOrCreateSpannerStore } from './db/spanner-push';
 import { assertScipRunPolicy, ScipGuardError, isScipGuardError } from './db/scip-guard';
 import { tlog } from './ui/timing-log';
@@ -2388,6 +2389,7 @@ export class CodeGraph {
     let hb: InstanceType<typeof HeartbeatRunner> | null = null;
     let handle: import('./registry/job-ledger').JobHandle | null = null;
     let stage = 'CLAIM';
+    let liftFence: (() => void) | null = null;
     try {
       const tEnsure = Date.now();
       await regStore.ensureRepo(regCfg.repoId, { graphDatabase: cfg.database });
@@ -2472,6 +2474,7 @@ export class CodeGraph {
         }
       }
       if (!fenced) throw new Error('Stopped safely: a newer indexing run has taken over this repo — nothing from this run was applied.');
+      liftFence = this.spannerStore.fenceWrites(fenceKey, String(myEpoch));
       tlog(`[push-timing] graph fence: ${Date.now() - tFence}ms`);
 
       await testSeam('after-claim', this.projectRoot);
@@ -2480,7 +2483,7 @@ export class CodeGraph {
       const fenceCheck = async (): Promise<void> => {
         hb!.assertLive();
         const cur = await this.spannerStore!.getMetadata(fenceKey);
-        if (cur !== String(myEpoch)) throw new Error('Stopped: a newer indexing run has taken over this repo — its results win, and this run backed off safely.');
+        if (cur !== String(myEpoch)) throw new WriterFencedError();
       };
       const guard = async (): Promise<void> => {
         await testSeam('graph-slab', this.projectRoot);
@@ -2567,7 +2570,7 @@ export class CodeGraph {
       result.registry = await pushRegistry({
         raw, queries: this.queries, store: regStore,
         repoId: regCfg.repoId, graphDatabase: cfg.database,
-        beforeRequest: registryGuard,
+        beforeRequest: registryGuard, writerEpoch: myEpoch,
         receiptsPromise,
       });
 
@@ -2591,6 +2594,7 @@ export class CodeGraph {
       }
       throw err;
     } finally {
+      liftFence?.();
       await regStore.close().catch(() => undefined);
     }
   }

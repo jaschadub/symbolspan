@@ -11,7 +11,7 @@ What we measured about Symbolspan, including the results that do not favor it. T
 | Can one YugabyteDB cluster hold many repos? | **Yes, 353 repos** on 3 small nodes, after three problems were fixed. | [Many repos](../docs/yugabytedb-testing.md#many-repos) |
 | Does it survive losing a node? | **Yes**, with no lost writes. A frozen node stops work for about 25 seconds. | [Losing a node](../docs/yugabytedb-testing.md#losing-a-node) |
 | Does it handle very large repos? | **Yes**, up to the Linux kernel: 28 minutes for the first upload. | [Large repos](../docs/yugabytedb-testing.md#large-repos) |
-| Is the shared graph right when uploads crash or overlap? | **Mostly.** A model check found six bugs. Four are fixed and **two are open**. | [Publish protocol](../verify/publish-protocol/VERIFY.md#findings) |
+| Is the shared graph right when uploads crash or overlap? | **Yes**, as far as the model check goes. It found six bugs, all fixed. | [Publish protocol](../verify/publish-protocol/VERIFY.md#findings) |
 
 All tests are from December 2026.
 
@@ -19,7 +19,6 @@ All tests are from December 2026.
 
 - **`callers` still misses uses from other repos.** It often leaves out code that uses a class or function of another repo. `symbolspan uses` finds them by text. See [Many repos](#does-it-help-with-questions-that-span-many-repos).
 - **An agent is cheaper or faster with Symbolspan only for finding every use of something across many repos.** In every other setup tested so far it is not.
-- **An upload that goes silent for over 5 minutes can damage a newer one.** When it wakes, for example after a laptop sleeps, it can overwrite part of the newer graph or its commit stamp. See [Findings 1 and 2](../verify/publish-protocol/VERIFY.md#findings).
 
 What has not been tested is listed under [Limits](#limits) and, for the database, in [What is not tested](../docs/yugabytedb-testing.md#what-is-not-tested).
 
