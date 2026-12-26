@@ -65,6 +65,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Fixed the SCIP downgrade guard on `spannercg sync`: publishing now tracks whether *this* run actually applied `--scip` (instead of checking stale local `scip_doc_hash` rows, and without vouching on lock-skipped runs or after another local writer re-extracts files), rejects missing, empty, unreadable, or 0-byte `--scip` inputs up front, fails fast before hydrating on `sync --ephemeral`, exits with code `1` on refusal across persistent and `--ephemeral` syncs, honors `--no-scip-guard` as a one-run override (including on `--ephemeral` and `artifact_policy='required'` repos), invalidates the cached `scip_corpus_hash` marker-first on any sync or re-index that re-extracts files so retrying with the same artifact re-applies the overlay, and purges stale resolver edges when re-verifying degraded files.
 
+- Updated the packages Symbolspan depends on, which clears the critical and high `npm audit` findings and most of the moderate ones. The Google Cloud Spanner client moves from 8.x to 9.x. What `npm audit` still lists comes through that client and needs a release from Google.
+
 ### Breaking Changes
 
 - Removed duplicate `SPANNERCG_REGISTRY_PROJECT`, `SPANNERCG_REGISTRY_INSTANCE`, and `SPANNERCG_REGISTRY_ENDPOINT` environment variables in favor of the single-namespace Layer 1 connection profile (`SPANNERCG_SPANNER_BACKEND`, `SPANNERCG_SPANNER_ENDPOINT`, `SPANNERCG_SPANNER_PROJECT`, `SPANNERCG_SPANNER_INSTANCE`) plus Layer 2 target selectors (`SPANNERCG_SPANNER_DATABASE`, `SPANNERCG_REGISTRY_DATABASE`, `SPANNERCG_REGISTRY_REPO_ID`). Setting any removed `SPANNERCG_REGISTRY_{PROJECT,INSTANCE,ENDPOINT}` variable fails closed with a migration error.
