@@ -1693,10 +1693,39 @@ program
         const cfg = target.cfg;
         const { SpannerStore } = await import('../db/spanner-store');
         const { hydrateScratchFromRemote } = await import('../db/spanner-hydrate');
-        const eCg = await CodeGraph.init(projectPath, { index: false });
+        const { assertScipRunPolicy, isScipGuardError } = await import('../db/scip-guard');
+        const { GraphMovedError, readRestingEpoch } = await import('../db/resting-graph');
+        let eCg = await CodeGraph.init(projectPath, { index: false });
+        /** false: nothing was uploaded, because the graph is not as it was hydrated. */
+        const push = async (hydratedAt?: number): Promise<boolean> => {
+          try {
+            await eCg.pushToSpanner({ noScip: options.scipGuard === false, storeSource: options.storeSource, hydratedAt });
+            return true;
+          } catch (err) {
+            if (err instanceof GraphMovedError) return false;
+            if (isScipGuardError(err)) {
+              eCg.destroy();
+              error(err.message);
+              process.exit(1);
+            }
+            const { authErrorHint } = await import('../db/spanner-preflight');
+            error(`Spanner push failed: ${authErrorHint(err) ?? (err instanceof Error ? err.message : String(err))}`);
+            process.exit(1);
+          }
+        };
+        const indexAndPush = async (): Promise<void> => {
+          if (!options.quiet) info('Indexing the whole repo instead of only the changes: the last run did not finish, or another one is publishing.');
+          eCg.destroy();
+          eCg = await CodeGraph.recreate(projectPath);
+          const result = await eCg.indexAll({ scipIndexPath });
+          if (!result.success) {
+            error(`Indexing failed: ${result.errors[0]?.message ?? 'unknown error'}`);
+            process.exit(1);
+          }
+          await push();
+        };
         try {
           const store = SpannerStore.open(cfg);
-          const { assertScipRunPolicy, isScipGuardError } = await import('../db/scip-guard');
           try {
             await assertScipRunPolicy(store, {
               scipSupplied: Boolean(scipIndexPath?.length),
@@ -1712,9 +1741,11 @@ program
             throw err;
           }
           const queries = (eCg as unknown as { queries: import('../db/queries').QueryBuilder }).queries;
-          let h;
+          const hydratedAt = await readRestingEpoch(projectPath); // before the reads it vouches for
+          let h: import('../db/spanner-hydrate').HydrateResult | null = null;
           try {
-            h = await hydrateScratchFromRemote({ queries, store, projectRoot: projectPath, scipIndexPath });
+            if (hydratedAt === null) await store.getMetadata('schema_version'); // does the database exist?
+            else h = await hydrateScratchFromRemote({ queries, store, projectRoot: projectPath, scipIndexPath });
           } catch (err) {
             const code = (err as { grpcCode?: number }).grpcCode ?? (err as { code?: number }).code;
             if (code === 5) {
@@ -1724,6 +1755,11 @@ program
               process.exit(1);
             }
             throw err;
+          }
+          if (!h) {
+            await store.close().catch(() => undefined);
+            await indexAndPush();
+            return;
           }
           if (h.inventory === 0) {
             // Task #36 (2): an empty remote degrades to a full index by
@@ -1741,18 +1777,7 @@ program
           const { hydrateDirtyFilesForPush } = await import('../db/spanner-hydrate');
           await hydrateDirtyFilesForPush({ queries, store, changedFiles: synced.changedFilePaths, wholeFiles: h.rescipped });
           await store.close().catch(() => undefined);
-          try {
-            await eCg.pushToSpanner({ noScip: options.scipGuard === false, storeSource: options.storeSource });
-          } catch (err) {
-            if (isScipGuardError(err)) {
-              eCg.destroy();
-              error(err.message);
-              process.exit(1);
-            }
-            const { authErrorHint } = await import('../db/spanner-preflight');
-            error(`Spanner push failed: ${authErrorHint(err) ?? (err instanceof Error ? err.message : String(err))}`);
-            process.exit(1);
-          }
+          if (!(await push(hydratedAt ?? undefined))) await indexAndPush();
         } finally {
           eCg.destroy();
         }

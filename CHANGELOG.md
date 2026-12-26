@@ -29,6 +29,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixes
 
+- A `sync` without local state, as in CI, no longer loses symbols and links after a run that stopped halfway, or when another run publishes at the same time. The retry reported success, but the files that the stopped run had planned lost their symbols, up to and including 0.1.23. The sync now indexes the whole repo in these cases, which takes as long as `index`. The first sync with a newer version repairs a graph that was damaged this way.
+
 - A `sync` without local state, as in CI, no longer loses symbols of files that did not change. The first such sync after a Symbolspan upgrade deleted most of a repo's symbols, up to and including 0.1.22, and so did one with a SCIP index regenerated after a dependency update. That first sync now re-reads every file, so it takes about as long as `index`, and it also repairs a graph that an earlier upgrade damaged. It also keeps calls inside Rust macros when the called file did not change.
 
 - Two repos whose long names start the same no longer share one database, where one overwrote the other. Repos already on the instance keep their database.
