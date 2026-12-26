@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "symbolspan@0.1.24",
+        "symbolspan@0.1.25",
         "serve",
         "--mcp"
       ],
