@@ -150,6 +150,8 @@ describeYugabyte(`${FLAVOR.name} journey through the CLI`, () => {
     const sync = await cli('sync', repo, '--store-source');
     expect(sync.code, sync.out).toBe(0);
     expect(await explore('refundCard')).toContain('refundCard(id: string)');
+    // The same symbol, asked for in plain words.
+    expect(await explore('how are cards refunded')).toContain('refundCard(id: string)');
   });
 
   it('fails fast while the server is away and recovers when it returns', async () => {

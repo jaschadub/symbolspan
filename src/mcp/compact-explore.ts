@@ -202,7 +202,9 @@ export async function renderCompactExplore(input: CompactExploreInput): Promise<
   }
   for (const [filePath, nodes] of pointers) {
     const names = [...new Set(nodes.map((n) => `${n.name}:${n.startLine}`))];
-    more.push(`- ${filePath}: ${names.slice(0, 6).join(', ')}${names.length > 6 ? `, +${names.length - 6}` : ''}`);
+    // The best file for a question: name more of it, so a "which functions" answer is not cut short.
+    const cap = filePath === subgraph.fileRanking?.[0] ? 20 : 6;
+    more.push(`- ${filePath}: ${names.slice(0, cap).join(', ')}${names.length > cap ? `, +${names.length - cap}` : ''}`);
   }
   // A good match without definitions (a file that only re-exports) still deserves its name.
   const mentioned = new Set([...picked.keys(), ...noSource.keys(), ...stale, ...pointers.keys()]);

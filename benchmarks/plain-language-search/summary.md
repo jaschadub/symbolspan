@@ -1,6 +1,6 @@
 # Plain-language search: before, after, and against Semble
 
-Measured 2026-12-26 on a prototype branch, not a release.
+Measured 2026-12-26, before the new ranking was in a release.
 
 The questions are the search benchmark of [Semble](https://github.com/MinishLab/semble) (MIT, commit b470e83): 1,251 questions on 63 open-source repos, each with the files that answer it. An AI model wrote the questions and labels, so they may contain mistakes. The score is NDCG@10 over files: 1.0 means all right files come first, 0 means none is in the first ten.
 
@@ -50,19 +50,25 @@ Reading function bodies adds about 0.03. The prototype leaves them out: Symbolsp
 
 ## Longer questions on large repos
 
-The 15 questions of [`savings-2`](../savings-2/), which nobody tuned a search on, sent word for word to `explore` once. Counted: key facts that one lookup's text contains.
+The 15 questions of [`savings-2`](../savings-2/), written for another test, sent word for word to `explore` once. Counted: key facts that one lookup's text contains.
 
 | Repo | Before | New ranking | With model |
 |---|---|---|---|
 | Django | 3 of 17 | 3 | 6 |
 | Kafka | 2 of 13 | 5 | 5 |
-| Kubernetes | 11 of 23 | 10 | 7 |
-| Rails | 1 of 13 | 8 | 8 |
+| Kubernetes | 11 of 23 | 13 | 11 |
+| Rails | 1 of 13 | 9 | 9 |
 | Tokio | 3 of 12 | 3 | 4 |
 | VS Code | 4 of 31 | 7 | 10 |
-| **Total** | **24 of 109** | **36** | **40** |
+| **Total** | **24 of 109** | **40** | **45** |
 
-It is not better everywhere. "Which functions can put a Deployment onto the controller's work queue" went from 7 to 4 of 9 facts. A first version got 3, because it read "excluding tests" as a question about tests and ignored the folder named in the question. Both are fixed.
+It is not better everywhere. "Which functions can put a Deployment onto the controller's work queue" went from 7 to 6 of 9 facts. It first dropped to 3, and three changes brought it back:
+
+- "Excluding tests" no longer counts as a question about tests.
+- A folder named in the question now ranks first.
+- `explore` names up to 20 symbols of the best file, not 6. This makes the average answer 2% longer.
+
+These changes were made after looking at this question, so its score is no longer an independent result. The three missing functions are a gap in the call graph, not in the ranking: they call `dc.enqueueDeployment`, a field that holds the function `enqueue`, and the graph has no link for that. The old ranking listed their names by chance and did not show that they enqueue anything.
 
 This says how good one lookup is. Whether agents then finish faster or with fewer tokens was not measured.
 
@@ -82,7 +88,7 @@ Milliseconds for one `query` in an open session, on 4 CPU cores:
 
 ## Private mode
 
-Checked on PostgreSQL with a small repo: in private mode, words from default values, constant values and function bodies find nothing, and with `"no-comments"` neither do words from comments. The index is built from the symbols in the shared graph, which no longer hold them.
+Checked on PostgreSQL 16 with a small repo: in private mode, words from default values, constant values and function bodies find nothing, and with `"no-comments"` neither do words from comments. The index is built from the symbols in the shared graph, which no longer hold them.
 
 ## Run it again
 
