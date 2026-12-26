@@ -11,6 +11,7 @@ Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/span
 - Answer how a feature works, with the source, the call paths and what depends on it.
 - Find every use of a class, function, package, event name or URL path across all indexed repositories, in one call.
 - Do both for repositories you never cloned.
+- Keep source code away from the model, for repositories published in [private mode](https://github.com/jaschadub/symbolspan/blob/main/docs/private-mode.md).
 
 ## What's included
 
