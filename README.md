@@ -6,9 +6,9 @@
 
 Symbolspan is a shared code graph for AI coding agents, based on Google's [SpannerCG](https://github.com/cloudspannerecosystem/spannercg). It runs on a PostgreSQL or YugabyteDB server you control, so you don't need Spanner or a Google Cloud account. Index each repo once, and every engineer's agent can ask about all of them over MCP.
 
-<img src="assets/dashboard-code-search.png" alt="Symbolspan dashboard showing the call graph of a function in Prometheus" width="900" />
+<img src="assets/demo-find-every-use.gif" alt="Terminal: from an empty folder, symbolspan uses http-errors finds every use across 10 repos" width="900" />
 
-*The dashboard's Graph tab: who calls a function, and what calls those callers.*
+*From an empty folder: every use of one library across ten repos, in one command.*
 
 | Measured on 42 related repos | Without | With Symbolspan |
 |---|---|---|
@@ -49,7 +49,11 @@ Restart your agent and ask "How does a payment request reach the database?", or 
 - **Browse code without an agent.** The [dashboard](using-symbolspan.md#search-code-in-the-dashboard) has code search and call graphs.
 - **Publish from several machines.** Uploads survive restarts and lost connections, and one that stalls, such as on a laptop that sleeps, cannot damage a newer graph.
 
-The dashboard's first page lists every repo on the shared instance:
+The dashboard's **Graph** tab shows who calls a function, and what calls those callers:
+
+<img src="assets/dashboard-code-search.png" alt="Symbolspan dashboard showing the call graph of a function in Prometheus" width="900" />
+
+Its first page lists every repo on the shared instance:
 
 <img src="assets/dashboard-repo-details.png" alt="Symbolspan dashboard showing every repo on the shared instance, with one repo's details expanded" width="900" />
 
