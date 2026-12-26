@@ -70,6 +70,7 @@ import { GraphTraverser, GraphQueryManager } from './graph';
 import { ContextBuilder, createContextBuilder } from './context';
 import { Mutex, FileLock } from './utils';
 import { PRIVATE_MODE_KEY, configuredPrivateLevel, recordedPrivateLevel, stricterLevel, type PrivateLevel } from './private-mode';
+import { GraphMovedError } from './db/resting-graph';
 import { FileWatcher, WatchOptions, PendingFile, LockUnavailableError } from './sync';
 import { EXTRACTION_VERSION } from './extraction/extraction-version';
 import { getCodeGraphDir } from './directory';
@@ -2317,7 +2318,7 @@ export class CodeGraph {
    * the database (schema included). Writer-mode only — an attached clone has
    * no local graph to push.
    */
-  async pushToSpanner(opts?: { noScip?: boolean; storeSource?: boolean }): Promise<PushResult> {
+  async pushToSpanner(opts?: { noScip?: boolean; storeSource?: boolean; hydratedAt?: number }): Promise<PushResult> {
     if (this.attachMode) {
       throw new Error('This clone is attached (read-only) — push runs from a writer clone.');
     }
@@ -2419,6 +2420,7 @@ export class CodeGraph {
         kind: 'index',
         targetSha, artifactCarried: carriedScip || Boolean(opts?.noScip),
         checkedHead: priorSha,
+        hydratedAt: opts?.hydratedAt,
       });
       tlog(`[push-timing] registry claim: ${Date.now() - tClaim}ms`);
       if (!claim.claimed) {
@@ -2428,6 +2430,7 @@ export class CodeGraph {
             `wait for it, or if it is known-dead its heartbeat will expire and the next run takes over.`
           );
         }
+        if (claim.reason === 'graph-moved') throw new GraphMovedError();
         if (claim.reason === 'head-moved') {
           throw new Error(`Another indexing run for '${regCfg.repoId}' just finished. Run the command again.`);
         }
