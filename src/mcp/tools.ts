@@ -112,6 +112,9 @@ import { resolve as resolvePath } from 'path';
 /** Maximum output length to prevent context bloat (characters) */
 const MAX_OUTPUT_LENGTH = 15000;
 
+/** Most callers or callees one lookup lists per definition. */
+const MAX_LIST_LIMIT = 100;
+
 /**
  * Maximum length for free-form string inputs (query, task, symbol).
  * Bounds memory and CPU when a buggy or hostile MCP client sends a
@@ -2021,7 +2024,7 @@ export class ToolHandler {
     if (typeof symbol !== 'string') return symbol;
 
     const cg = await this.getCodeGraph(args.projectPath as string | undefined, args.repo as string | undefined);
-    const limit = clamp((args.limit as number) || 20, 1, 100);
+    const limit = clamp((args.limit as number) || 20, 1, MAX_LIST_LIMIT);
     const fileFilter = typeof args.file === 'string' ? args.file : undefined;
 
     const allMatches = await this.findAllSymbols(cg, symbol);
@@ -2060,7 +2063,7 @@ export class ToolHandler {
       // A successful `file` narrowing makes the multi-symbol aggregation note
       // stale — suppress it.
       const note = fileFilter && !filteredOut ? '' : allMatches.note;
-      const formatted = this.formatNodeList(callers.slice(0, limit), `Callers of ${symbol}`, labels) + note + filterNote;
+      const formatted = this.formatNodeList(callers, `Callers of ${symbol}`, limit, labels) + note + filterNote;
       return this.textResult(this.truncateOutput(formatted));
     }
 
@@ -2077,6 +2080,7 @@ export class ToolHandler {
         lines.push('- (no callers)');
         continue;
       }
+      if (callers.length > limit) lines.push(this.cutListNotice(limit, callers.length));
       for (const node of callers.slice(0, limit)) {
         const location = node.startLine ? `:${node.startLine}` : '';
         const label = labels.get(node.id);
@@ -2094,7 +2098,7 @@ export class ToolHandler {
     if (typeof symbol !== 'string') return symbol;
 
     const cg = await this.getCodeGraph(args.projectPath as string | undefined, args.repo as string | undefined);
-    const limit = clamp((args.limit as number) || 20, 1, 100);
+    const limit = clamp((args.limit as number) || 20, 1, MAX_LIST_LIMIT);
     const fileFilter = typeof args.file === 'string' ? args.file : undefined;
 
     const allMatches = await this.findAllSymbols(cg, symbol);
@@ -2132,7 +2136,7 @@ export class ToolHandler {
       // A successful `file` narrowing makes the multi-symbol aggregation note
       // stale — suppress it.
       const note = fileFilter && !filteredOut ? '' : allMatches.note;
-      const formatted = this.formatNodeList(callees.slice(0, limit), `Callees of ${symbol}`, labels) + note + filterNote;
+      const formatted = this.formatNodeList(callees, `Callees of ${symbol}`, limit, labels) + note + filterNote;
       return this.textResult(this.truncateOutput(formatted));
     }
 
@@ -2147,6 +2151,7 @@ export class ToolHandler {
         lines.push('- (no callees)');
         continue;
       }
+      if (callees.length > limit) lines.push(this.cutListNotice(limit, callees.length));
       for (const node of callees.slice(0, limit)) {
         const location = node.startLine ? `:${node.startLine}` : '';
         const label = labels.get(node.id);
@@ -5613,10 +5618,20 @@ export class ToolHandler {
     return lines.join('\n');
   }
 
-  private formatNodeList(nodes: Node[], title: string, labels?: Map<string, string>): string {
-    const lines: string[] = [`**${title} (${nodes.length} found)**`, ''];
+  /** Goes above a cut list, where output truncation can't remove it. */
+  private cutListNotice(shown: number, total: number): string {
+    const more = shown < MAX_LIST_LIMIT
+      ? `pass a higher \`limit\` (at most ${MAX_LIST_LIMIT}) for more`
+      : `${MAX_LIST_LIMIT} is the most this tool lists`;
+    return `> **Incomplete list:** showing ${shown} of ${total}; ${more}.`;
+  }
 
-    for (const node of nodes) {
+    private formatNodeList(nodes: Node[], title: string, limit: number, labels?: Map<string, string>): string {
+    const lines: string[] = [`**${title} (${nodes.length} found)**`];
+    if (nodes.length > limit) lines.push(this.cutListNotice(limit, nodes.length));
+    lines.push('');
+
+    for (const node of nodes.slice(0, limit)) {
       const location = node.startLine ? `:${node.startLine}` : '';
       // Compact: just name, kind, location — plus the relationship when it
       // isn't a plain call (callback registration, instantiation, …).
