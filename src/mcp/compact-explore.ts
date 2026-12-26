@@ -86,9 +86,12 @@ export async function renderCompactExplore(input: CompactExploreInput): Promise<
   const maxFiles = input.maxFiles ?? MAX_FILES;
   const fileRank = new Map(input.sortedFiles.map(([p], i) => [p, i]));
   // Config values can be secrets, so they never become a body (#383).
+  // A constant gets a body only when it is itself an answer to a question.
+  const answers = new Set(subgraph.fileRanking ? subgraph.roots : []);
   const usable = (n: Node | undefined): n is Node =>
     !!n && n.startLine > 0 && !isConfigLeafNode(n)
-    && (CALLABLE.has(n.kind) || TYPES.has(n.kind) || namedIds.has(n.id))
+    && (CALLABLE.has(n.kind) || TYPES.has(n.kind) || namedIds.has(n.id)
+      || (answers.has(n.id) && (n.kind === 'constant' || n.kind === 'variable')))
     && n.kind !== 'import' && n.kind !== 'export' && n.kind !== 'file'
     && (wantsTests || pathNodeIds.has(n.id) || !isTestFile(n.filePath));
 
@@ -201,6 +204,10 @@ export async function renderCompactExplore(input: CompactExploreInput): Promise<
     const names = [...new Set(nodes.map((n) => `${n.name}:${n.startLine}`))];
     more.push(`- ${filePath}: ${names.slice(0, 6).join(', ')}${names.length > 6 ? `, +${names.length - 6}` : ''}`);
   }
+  // A good match without definitions (a file that only re-exports) still deserves its name.
+  const mentioned = new Set([...picked.keys(), ...noSource.keys(), ...stale, ...pointers.keys()]);
+  const bare = (subgraph.fileRanking ?? []).slice(0, 5).filter((f) => !mentioned.has(f));
+  if (bare.length > 0) more.unshift(`- ${bare.join(', ')}`);
   if (more.length > 0) out.push('**Related, not shown**', '', ...more, '');
 
   if (picked.size > 0) {

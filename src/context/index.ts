@@ -35,6 +35,7 @@ import { GraphTraverser } from '../graph';
 import { formatContextAsMarkdown, formatContextAsJson } from './formatter';
 import { logDebug } from '../errors';
 import { validatePathWithinRoot, isConfigLeafNode } from '../utils';
+import { isPlainLanguage } from '../search/plain-language';
 import { isTestFile, extractSearchTerms, scorePathRelevance, getStemVariants, isDistinctiveIdentifier } from '../search/query-utils';
 import { LOW_CONFIDENCE_MARKER } from './markers';
 import { PRIVATE_MODE_KEY, configuredPrivateLevel, recordedPrivateLevel, stricterLevel } from '../private-mode';
@@ -1034,6 +1035,31 @@ export class ContextBuilder {
     // they want the TerminalPanel class, not the import statement
     filteredResults = await this.resolveImportsToDefinitions(filteredResults);
 
+    // A question in plain words: start from the symbols that the question's own
+    // index ranks best, one or two per file, and keep that file order for the
+    // caller. What the channels above found follows, up to the cap below.
+    let fileRanking: string[] | undefined;
+    if (isPlainLanguage(query)) {
+      const ranked = (await this.queries.searchNodes(query, { limit: 50, kinds: opts.nodeKinds?.length ? opts.nodeKinds : undefined }))
+        .filter((r) => r.node.kind !== 'import' && r.node.kind !== 'export');
+      fileRanking = [...new Set(ranked.map((r) => r.node.filePath))].slice(0, 10);
+      const perFile = new Map<string, number>();
+      const entries: SearchResult[] = [];
+      for (const r of ranked) {
+        if (entries.length >= opts.searchLimit) break;
+        const count = perFile.get(r.node.filePath) ?? 0;
+        if (count >= 2) continue;
+        // A file or namespace matched: its largest definition stands for it,
+        // because the container has no neighbours to follow and no body to show.
+        const node = ['file', 'namespace', 'module'].includes(r.node.kind) ? await this.largestDefinition(r.node.filePath) : r.node;
+        if (!node || entries.some((e) => e.node.id === node.id)) continue;
+        perFile.set(r.node.filePath, count + 1);
+        entries.push({ ...r, node });
+      }
+      const ids = new Set(entries.map((r) => r.node.id));
+      filteredResults = [...entries, ...filteredResults.filter((r) => !ids.has(r.node.id))];
+    }
+
     // Cap entry points so traversal budget isn't spread too thin.
     // With 36 entry points and maxNodes=120, each gets only 3 nodes — useless.
     // Cap to searchLimit so each entry point gets a meaningful traversal budget.
@@ -1327,7 +1353,7 @@ export class ContextBuilder {
       }
     }
 
-    return { nodes: finalNodes, edges: finalEdges, roots, confidence };
+    return { nodes: finalNodes, edges: finalEdges, roots, confidence, fileRanking };
   }
 
   /**
@@ -1487,6 +1513,15 @@ export class ContextBuilder {
     return `Found ${nodeCount} relevant code symbols across ${files.length} files. ` +
       `Key entry points: ${entryPointNames}${remaining}. ` +
       `${edgeCount} relationships identified.`;
+  }
+
+  private async largestDefinition(filePath: string): Promise<Node | undefined> {
+    const kinds = new Set<string>(['class', 'interface', 'struct', 'trait', 'protocol', 'enum', 'type_alias',
+      'function', 'method', 'component']);
+    const size = (n: Node) => n.endLine - n.startLine;
+    return (await this.queries.getNodesByFile(filePath))
+      .filter((n) => kinds.has(n.kind))
+      .reduce<Node | undefined>((best, n) => (!best || size(n) > size(best) ? n : best), undefined);
   }
 
   /**

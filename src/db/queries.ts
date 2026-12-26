@@ -30,6 +30,9 @@ import { kindBonus, nameMatchBonus, scorePathRelevance } from '../search/query-u
 import { parseQuery, boundedEditDistance } from '../search/query-parser';
 import { isGeneratedFile } from '../extraction/generated-detection';
 import { splitIdentifierSegments } from '../search/identifier-segments';
+import { PlainLanguageIndex, isPlainLanguage } from '../search/plain-language';
+import { loadSearchModel } from '../search/static-embeddings';
+import { logDebug } from '../errors';
 
 /**
  * Path-only heuristic for files that should not be candidates for
@@ -302,6 +305,9 @@ export class QueryBuilder {
       }
     }
   }
+
+  /** Built on the first question, for the connection it was built on. */
+  private plainLanguage: { db: SqliteDatabase; index: PlainLanguageIndex } | null = null;
 
   constructor(db: SqliteDatabase) {
     this.db = db;
@@ -1351,6 +1357,11 @@ export class QueryBuilder {
     const kinds = mergedKinds;
     const languages = mergedLanguages;
 
+    // A question in plain words has its own index; what the word search below
+    // finds only fills the rest of the list.
+    const plain = offset === 0 && isPlainLanguage(text) ? this.searchPlainLanguage(text, { kinds, languages }) : [];
+    if (plain.length >= limit && pathFilters.length === 0 && nameFilters.length === 0) return plain.slice(0, limit);
+
     // First try FTS5 with prefix matching
     let results = text
       ? this.searchNodesFTS(text, { kinds, languages, limit, offset })
@@ -1422,6 +1433,15 @@ export class QueryBuilder {
       }
     }
 
+    if (plain.length > 0) {
+      const ids = new Set(plain.map((r) => r.node.id));
+      const lowest = plain[plain.length - 1]!.score;
+      results = [
+        ...plain,
+        ...results.filter((r) => !ids.has(r.node.id)).map((r, i) => ({ ...r, score: lowest / (i + 2) })),
+      ];
+    }
+
     // Apply path: + name: filters AFTER scoring. Scoring already uses
     // path/name as a soft signal; the explicit filters here are a hard
     // gate. Done last so the FTS limit fetched plenty of candidates to
@@ -1441,7 +1461,22 @@ export class QueryBuilder {
       });
     }
 
-    return results;
+    return plain.length > 0 ? results.slice(0, limit) : results;
+  }
+
+  /** Ranked matches for a question, or none when that index is off or cannot be built. */
+  searchPlainLanguage(text: string, filter: { kinds?: NodeKind[]; languages?: Language[] } = {}): SearchResult[] {
+    try {
+      if (this.plainLanguage?.db !== this.db) {
+        this.plainLanguage = { db: this.db, index: new PlainLanguageIndex(this.db, loadSearchModel()) };
+      }
+      const read = this.db.prepare('SELECT * FROM nodes WHERE rowid = ?');
+      return this.plainLanguage.index.search(text, filter)
+        .map(({ rowid, score }) => ({ node: rowToNode(read.get(rowid) as NodeRow), score }));
+    } catch (error) {
+      logDebug('Plain-language search failed', { error: String(error) });
+      return [];
+    }
   }
 
   /**

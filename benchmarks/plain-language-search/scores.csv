@@ -1,0 +1,1250 @@
+repo,language,split,kind,question,search_before,search_after,search_after_model,explore_before,explore_after,explore_after_model,semble
+aiohttp,python,dev,architecture,how the async HTTP client session works,0.333,0.631,1.000,0.631,0.631,1.000,1.000
+aiohttp,python,dev,semantic,connection pooling and TCP connector,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+aiohttp,python,dev,semantic,WebSocket client implementation,0.613,0.613,0.798,0.613,0.613,0.818,0.580
+aiohttp,python,dev,semantic,request and response object internals,0.000,0.000,0.000,0.000,0.000,0.000,0.333
+aiohttp,python,dev,semantic,URL routing and resource dispatching,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+aiohttp,python,dev,semantic,server-side middleware execution,0.850,0.624,0.850,0.624,0.624,0.850,0.544
+aiohttp,python,dev,semantic,multipart and form data handling,0.920,1.000,1.000,0.307,1.000,1.000,1.000
+aiohttp,python,dev,semantic,response streaming and payload,0.613,0.920,0.920,0.613,0.920,0.920,0.798
+aiohttp,python,dev,semantic,HTTP exception types and error responses,0.613,0.693,0.693,0.000,0.693,0.693,1.000
+aiohttp,python,dev,semantic,request tracing and observability hooks,0.356,1.000,1.000,1.000,1.000,1.000,1.000
+aiohttp,python,dev,architecture,how chunked transfer encoding is parsed,0.431,0.387,0.500,0.431,0.387,0.500,1.000
+aiohttp,python,dev,architecture,how DNS resolution is handled asynchronously,0.920,0.571,0.920,0.000,0.571,0.920,1.000
+aiohttp,python,dev,architecture,how backpressure and flow control work in streaming,0.315,0.631,1.000,1.000,0.631,1.000,1.000
+aiohttp,python,dev,architecture,how connection draining and cleanup happen on close,0.818,0.613,0.613,0.920,0.613,0.613,0.850
+aiohttp,python,dev,architecture,how the web application sets up and tears down on startup,0.613,0.850,1.000,0.877,0.920,1.000,1.000
+aiohttp,python,dev,symbol,ClientSession,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+aiohttp,python,dev,symbol,TCPConnector,1.000,1.000,1.000,0.500,0.500,0.500,1.000
+aiohttp,python,dev,symbol,UrlDispatcher,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+aiohttp,python,dev,symbol,ClientResponse,1.000,1.000,1.000,0.500,0.500,0.500,1.000
+aiohttp,python,dev,symbol,TraceConfig,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+aiohttp,python,dev,architecture,how ClientSession acquires and releases connections from the connector,0.877,1.000,1.000,1.000,1.000,1.000,1.000
+fastapi,python,dev,architecture,how does dependency injection work,0.704,0.967,1.000,0.651,0.967,1.000,0.611
+fastapi,python,dev,semantic,request validation and error handling,1.000,1.000,1.000,0.693,1.000,1.000,0.456
+fastapi,python,dev,architecture,how are routes registered,0.501,0.877,0.877,0.613,0.877,0.877,0.920
+fastapi,python,dev,semantic,websocket endpoint implementation,0.651,1.000,1.000,0.613,0.613,0.613,1.000
+fastapi,python,dev,semantic,OpenAPI schema generation,0.850,0.877,0.920,1.000,0.877,0.920,0.850
+fastapi,python,dev,semantic,middleware stack and CORS,1.000,0.818,0.818,0.613,0.387,0.387,0.850
+fastapi,python,dev,semantic,file upload handling,0.500,1.000,1.000,1.000,1.000,1.000,0.631
+fastapi,python,dev,semantic,response model serialization,0.264,0.307,0.307,0.218,0.307,0.307,0.613
+fastapi,python,dev,semantic,running work after returning an HTTP response without blocking,0.387,0.356,0.387,0.000,0.356,0.387,0.431
+fastapi,python,dev,semantic,security and OAuth2 authentication,0.850,0.920,0.920,0.613,0.920,0.920,1.000
+fastapi,python,dev,architecture,how is response validation and serialization applied before sending,0.264,0.613,0.613,0.218,0.613,0.613,0.387
+fastapi,python,dev,architecture,how are nested and sub-dependencies resolved,0.000,1.000,1.000,1.000,1.000,1.000,1.000
+fastapi,python,dev,architecture,how does FastAPI run sync route functions without blocking,0.613,0.387,0.387,0.613,0.387,0.387,0.307
+fastapi,python,dev,architecture,how are path parameters extracted and type-converted,0.442,0.605,0.511,0.000,0.580,0.511,0.544
+fastapi,python,dev,architecture,how does exception propagation work through dependency injection,0.511,0.525,0.624,0.449,0.544,0.624,0.877
+fastapi,python,dev,symbol,Depends,1.000,1.000,1.000,0.877,0.877,0.877,1.000
+fastapi,python,dev,symbol,HTTPException,1.000,1.000,1.000,0.431,0.431,0.431,1.000
+fastapi,python,dev,symbol,APIRouter,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+fastapi,python,dev,symbol,BackgroundTasks,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+fastapi,python,dev,symbol,OAuth2PasswordBearer,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+flask,python,test,architecture,how are routes registered,0.000,0.920,0.877,0.624,0.920,0.877,0.920
+flask,python,test,semantic,request context handling,1.000,0.631,0.631,0.000,0.631,0.631,0.631
+flask,python,test,semantic,session management,0.500,1.000,1.000,1.000,1.000,1.000,1.000
+flask,python,test,semantic,blueprint registration,0.613,1.000,1.000,0.920,1.000,1.000,1.000
+flask,python,test,semantic,configuration loading,0.000,1.000,1.000,0.333,1.000,1.000,1.000
+flask,python,test,semantic,template rendering,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+flask,python,test,semantic,error handlers,0.456,0.850,0.624,0.832,0.850,0.624,0.920
+flask,python,test,semantic,CLI commands,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+flask,python,test,semantic,testing client,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+flask,python,test,semantic,JSON response helpers,0.850,1.000,0.920,0.798,1.000,0.920,1.000
+flask,python,test,architecture,how does the application context push and pop around requests,1.000,0.920,1.000,1.000,0.920,1.000,1.000
+flask,python,test,architecture,how does Flask select which error handler to invoke for an exception,0.387,0.571,0.571,0.613,0.571,0.571,0.613
+flask,python,test,architecture,how is g used to store data scoped to the current request,0.920,1.000,1.000,1.000,1.000,1.000,0.613
+flask,python,test,architecture,how are request lifecycle signals emitted,0.482,0.850,0.850,0.307,0.850,0.877,1.000
+flask,python,test,architecture,how does Flask convert a view return value into a response object,0.501,0.387,0.387,0.525,0.387,0.387,0.850
+flask,python,test,symbol,Blueprint,0.613,0.613,0.613,0.920,0.920,0.920,0.613
+flask,python,test,symbol,render_template,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+flask,python,test,symbol,Flask,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+flask,python,test,semantic,session,0.693,0.693,0.693,0.850,0.850,0.850,0.807
+flask,python,test,semantic,g,1.000,1.000,1.000,0.000,0.000,0.000,0.525
+flask,python,test,architecture,how Blueprint inherits routing behaviour from its sansio base class,1.000,0.920,0.877,0.920,0.920,0.877,0.920
+httpx,python,dev,architecture,how are HTTP requests sent,0.500,0.500,1.000,0.631,0.500,1.000,1.000
+httpx,python,dev,semantic,authentication and credentials,0.000,0.000,1.000,0.000,0.000,1.000,0.631
+httpx,python,dev,semantic,connection pooling and transport,0.423,0.877,1.000,1.000,0.877,1.000,0.564
+httpx,python,dev,semantic,URL parsing and construction,0.920,1.000,1.000,0.693,1.000,1.000,1.000
+httpx,python,dev,semantic,response decoding and content,0.850,0.920,0.920,1.000,0.920,0.920,1.000
+httpx,python,dev,semantic,timeout configuration,0.631,1.000,1.000,0.500,1.000,1.000,0.631
+httpx,python,dev,semantic,cookie handling,1.000,1.000,1.000,0.456,1.000,1.000,1.000
+httpx,python,dev,semantic,multipart file upload,1.000,1.000,1.000,0.920,1.000,1.000,1.000
+httpx,python,dev,semantic,redirect following,0.500,1.000,1.000,1.000,1.000,1.000,1.000
+httpx,python,dev,semantic,error and exception types,0.431,1.000,1.000,1.000,1.000,1.000,0.500
+httpx,python,dev,architecture,how does digest authentication handle the challenge-response flow,1.000,1.000,1.000,1.000,1.000,1.000,0.631
+httpx,python,dev,architecture,how are keep-alive connections managed and reused,0.387,0.387,0.877,0.613,0.651,0.877,1.000
+httpx,python,dev,architecture,how does streaming response body iteration work,0.613,0.204,0.204,0.307,0.000,0.000,0.387
+httpx,python,dev,architecture,how are query parameters encoded into the URL,0.920,1.000,1.000,0.920,1.000,1.000,0.693
+httpx,python,dev,architecture,how are retries and transport errors surfaced to the caller,0.525,1.000,1.000,0.387,1.000,1.000,0.693
+httpx,python,dev,symbol,DigestAuth,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+httpx,python,dev,symbol,AsyncClient,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+httpx,python,dev,symbol,Timeout,0.631,0.631,0.631,0.500,0.500,0.500,1.000
+httpx,python,dev,symbol,HTTPStatusError,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+httpx,python,dev,symbol,URL,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+httpx,python,dev,architecture,how the HTTP transport backend sends requests over the wire,0.571,0.877,1.000,0.264,0.850,1.000,0.693
+model2vec,python,test,architecture,how the StaticModel encodes text to embeddings,0.613,0.613,0.613,0.613,0.613,0.613,0.613
+model2vec,python,test,architecture,how a model is distilled from a sentence transformer,0.289,0.500,0.500,0.631,0.500,0.500,0.631
+model2vec,python,test,semantic,tokenizer construction and vocabulary building,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+model2vec,python,test,semantic,saving and loading models from disk,0.571,0.264,0.571,0.264,0.218,0.501,0.307
+model2vec,python,test,semantic,reducing embedding precision to smaller integer representations,0.850,0.850,0.850,0.525,0.832,0.850,0.605
+model2vec,python,test,semantic,pushing and loading models from HuggingFace Hub,0.500,0.500,0.500,0.356,0.431,0.431,0.500
+model2vec,python,test,semantic,distillation inference and embedding extraction,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+model2vec,python,test,semantic,training a classifier on top of embeddings,0.613,0.850,1.000,0.877,0.850,1.000,1.000
+model2vec,python,test,semantic,generating model cards for publication,1.000,1.000,1.000,0.431,1.000,1.000,0.631
+model2vec,python,test,semantic,utility functions used across the package,0.613,0.613,0.613,0.613,0.613,0.613,0.387
+model2vec,python,test,architecture,how mean pooling is applied over token embeddings during distillation,0.631,1.000,1.000,1.000,1.000,1.000,0.631
+model2vec,python,test,architecture,how PCA reduces embedding dimensionality,0.877,0.651,0.877,0.877,0.651,0.877,0.651
+model2vec,python,test,architecture,how out-of-vocabulary tokens are handled at inference time,0.387,0.591,0.501,0.877,0.807,0.544,0.877
+model2vec,python,test,architecture,how vocabulary is pruned during distillation,0.605,0.525,0.605,0.693,0.580,0.832,0.850
+model2vec,python,test,architecture,how subword token weights are aggregated for whole-word embeddings,0.564,0.204,0.218,0.525,0.398,0.423,0.605
+model2vec,python,test,symbol,StaticModel,1.000,1.000,1.000,0.500,0.500,0.500,1.000
+model2vec,python,test,semantic,distill,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+model2vec,python,test,symbol,PoolingMode,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+model2vec,python,test,semantic,quantize,0.631,0.631,0.631,0.431,0.431,0.431,0.631
+model2vec,python,test,symbol,Tokenizer,1.000,1.000,1.000,0.431,0.431,0.431,0.500
+pydantic,python,dev,architecture,how is BaseModel defined and instantiated,1.000,1.000,1.000,0.631,1.000,1.000,0.631
+pydantic,python,dev,architecture,how are model fields declared and constrained,0.204,0.237,0.237,0.580,0.264,0.237,0.591
+pydantic,python,dev,semantic,JSON schema generation from models,0.000,1.000,1.000,0.500,1.000,1.000,1.000
+pydantic,python,dev,semantic,custom field and model validators,0.177,0.613,0.832,0.613,0.613,0.832,0.818
+pydantic,python,dev,architecture,how to serialize models to JSON,0.237,0.613,0.613,0.423,0.613,0.613,0.693
+pydantic,python,dev,semantic,network types like URLs and email addresses,0.000,1.000,1.000,1.000,1.000,1.000,1.000
+pydantic,python,dev,semantic,model configuration and settings,0.000,0.000,0.301,0.000,0.000,0.000,1.000
+pydantic,python,dev,semantic,validating data without a model using TypeAdapter,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+pydantic,python,dev,semantic,alias handling for field names,0.264,0.544,0.605,0.000,0.525,0.605,0.387
+pydantic,python,dev,semantic,root model for wrapping a single value,0.431,1.000,1.000,0.631,1.000,1.000,1.000
+pydantic,python,dev,architecture,how discriminated unions select the right model variant,0.000,0.193,0.000,0.000,0.000,0.204,0.571
+pydantic,python,dev,architecture,how computed fields are defined on a model,0.218,0.613,0.613,0.613,0.613,0.613,0.613
+pydantic,python,dev,semantic,what runs after model initialisation in model_post_init,1.000,1.000,1.000,1.000,1.000,1.000,0.500
+pydantic,python,dev,architecture,how model inheritance and field overriding works,0.807,0.613,0.580,0.423,0.613,0.387,0.605
+pydantic,python,dev,architecture,how to validate a function's arguments with pydantic,0.387,0.000,0.218,0.571,0.000,0.218,0.237
+pydantic,python,dev,symbol,BaseModel,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+pydantic,python,dev,symbol,field_validator,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+pydantic,python,dev,symbol,model_validator,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+pydantic,python,dev,symbol,ConfigDict,1.000,1.000,1.000,0.387,0.387,0.387,1.000
+pydantic,python,dev,symbol,Field,0.631,0.631,0.631,1.000,1.000,1.000,1.000
+requests,python,test,architecture,how HTTP sessions manage state and connections,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+requests,python,test,semantic,authentication mechanisms and credential handling,0.000,1.000,1.000,1.000,1.000,1.000,1.000
+requests,python,test,semantic,transport adapters and connection pooling,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+requests,python,test,semantic,cookie storage and persistence,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+requests,python,test,architecture,how redirects are followed,0.613,1.000,1.000,1.000,1.000,1.000,1.000
+requests,python,test,semantic,error and exception types,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+requests,python,test,semantic,request and response model internals,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+requests,python,test,semantic,SSL certificate verification,0.264,0.264,0.544,0.307,0.237,0.307,0.832
+requests,python,test,semantic,event hooks system,1.000,1.000,1.000,0.500,0.631,1.000,1.000
+requests,python,test,semantic,utility functions for encoding and headers,1.000,1.000,1.000,0.631,1.000,1.000,0.631
+requests,python,test,architecture,how a PreparedRequest is built from user-supplied arguments,0.818,0.920,1.000,1.000,0.920,1.000,0.920
+requests,python,test,architecture,how digest authentication implements the challenge-response handshake,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+requests,python,test,architecture,how response encoding is detected from headers and content,1.000,0.920,0.877,1.000,0.920,0.877,1.000
+requests,python,test,architecture,how proxy settings are read from environment variables,1.000,1.000,1.000,0.920,1.000,1.000,1.000
+requests,python,test,architecture,how connection keep-alive and pooling limits are configured,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+requests,python,test,symbol,Session,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+requests,python,test,symbol,HTTPDigestAuth,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+requests,python,test,symbol,PreparedRequest,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+requests,python,test,symbol,HTTPAdapter,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+requests,python,test,symbol,Response,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+starlette,python,dev,architecture,how are URL routes registered and matched,0.605,0.693,0.591,1.000,0.693,0.387,0.613
+starlette,python,dev,architecture,how does authentication middleware work,0.693,1.000,1.000,0.818,1.000,1.000,0.832
+starlette,python,dev,semantic,websocket connection and message handling,1.000,1.000,1.000,0.431,1.000,1.000,1.000
+starlette,python,dev,architecture,how are static files served,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+starlette,python,dev,semantic,parsing form data and file uploads,0.693,1.000,1.000,1.000,1.000,1.000,1.000
+starlette,python,dev,architecture,how does the test client simulate requests,0.631,0.631,1.000,1.000,0.631,1.000,1.000
+starlette,python,dev,semantic,background task scheduling and execution,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+starlette,python,dev,semantic,application lifespan startup and shutdown events,0.651,0.850,0.877,0.387,0.850,0.877,1.000
+starlette,python,dev,semantic,streaming response implementation,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+starlette,python,dev,architecture,how base middleware wraps request handling,0.431,1.000,1.000,1.000,1.000,1.000,1.000
+starlette,python,dev,architecture,how request state persists arbitrary data across middleware,1.000,1.000,1.000,1.000,1.000,1.000,0.333
+starlette,python,dev,architecture,how path convertor types work for route parameters,0.920,1.000,1.000,1.000,1.000,1.000,1.000
+starlette,python,dev,architecture,how session data is signed and stored in cookies,1.000,1.000,1.000,0.500,1.000,1.000,1.000
+starlette,python,dev,architecture,how CORS preflight requests are handled,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+starlette,python,dev,architecture,how errors in ASGI apps are caught and turned into responses,0.807,0.613,0.613,0.580,0.790,0.790,0.613
+starlette,python,dev,symbol,BaseHTTPMiddleware,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+starlette,python,dev,symbol,Request,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+starlette,python,dev,symbol,WebSocket,1.000,1.000,1.000,0.500,0.500,0.500,1.000
+starlette,python,dev,symbol,BackgroundTask,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+starlette,python,dev,symbol,Router,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+starlette,python,dev,architecture,how the Starlette application delegates routing and lifespan to Router,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+axios,javascript,dev,architecture,how HTTP requests are dispatched through the configured adapter,0.544,0.651,0.651,0.571,0.651,0.651,0.693
+axios,javascript,dev,semantic,request and response interceptors,0.807,0.693,0.920,1.000,0.693,0.920,0.920
+axios,javascript,dev,semantic,node HTTP adapter implementation,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+axios,javascript,dev,architecture,how config defaults are merged before a request is sent,0.920,1.000,1.000,1.000,1.000,1.000,0.877
+axios,javascript,dev,symbol,Axios,1.000,1.000,1.000,0.431,0.431,0.431,1.000
+axios,javascript,dev,symbol,InterceptorManager,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+axios,javascript,dev,symbol,mergeConfig,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+axios,javascript,dev,semantic,XHR browser adapter implementation,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+axios,javascript,dev,semantic,request cancellation and abort controller support,0.431,1.000,1.000,0.631,1.000,1.000,1.000
+axios,javascript,dev,semantic,URL building and query parameter serialization,0.431,1.000,1.000,0.387,1.000,1.000,1.000
+axios,javascript,dev,semantic,HTTP response settling and status code validation,0.431,0.500,0.431,0.500,0.500,0.431,0.500
+axios,javascript,dev,architecture,axios default configuration and request/response transformers,0.000,0.631,0.631,0.000,1.000,0.631,0.000
+axios,javascript,dev,architecture,how axios instances are created with custom base config,1.000,1.000,1.000,0.920,1.000,1.000,1.000
+axios,javascript,dev,semantic,header management and case-insensitive normalization,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+axios,javascript,dev,semantic,error types and axios-specific error enrichment,1.000,1.000,1.000,0.431,1.000,1.000,1.000
+axios,javascript,dev,architecture,how request and response data is transformed in the pipeline,0.307,0.387,0.307,0.218,0.387,0.307,0.525
+axios,javascript,dev,semantic,general utility functions for type checking and extending,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+axios,javascript,dev,symbol,CancelToken,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+axios,javascript,dev,symbol,AxiosError,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+axios,javascript,dev,symbol,AxiosHeaders,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+express,javascript,test,architecture,application initialization and default configuration,1.000,0.920,0.920,1.000,0.920,0.920,0.877
+express,javascript,test,semantic,request API helpers and header access,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+express,javascript,test,semantic,response sending and content negotiation,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+express,javascript,test,architecture,template view lookup and rendering,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+express,javascript,test,symbol,response,1.000,1.000,1.000,0.000,0.000,0.000,1.000
+express,javascript,test,semantic,utility functions for content type detection and MIME handling,0.631,1.000,0.631,0.500,1.000,0.631,0.500
+express,javascript,test,architecture,how sub-applications are mounted with use() and path prefix stripping,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+express,javascript,test,architecture,how express creates the app function and attaches prototype methods,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+express,javascript,test,symbol,application,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+express,javascript,test,semantic,res.send body encoding and ETag generation,0.631,0.631,0.631,1.000,0.631,0.631,1.000
+express,javascript,test,semantic,JSON response serialization and JSONP callback support,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+express,javascript,test,architecture,how res.redirect builds the Location header and status code,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+express,javascript,test,semantic,cookie setting and signing on the response,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+express,javascript,test,architecture,how app.render resolves views and calls the template engine,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+express,javascript,test,semantic,app.set and settings storage,0.000,1.000,1.000,1.000,1.000,1.000,1.000
+express,javascript,test,architecture,how app.handle dispatches requests through the middleware stack,0.000,1.000,1.000,1.000,1.000,1.000,1.000
+express,javascript,test,semantic,content negotiation with req.accepts,0.000,1.000,1.000,0.000,1.000,1.000,1.000
+express,javascript,test,semantic,request hostname and IP address resolution behind proxies,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+express,javascript,test,semantic,static file serving with res.sendFile,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+express,javascript,test,symbol,view,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+redux,javascript,dev,architecture,store creation and dispatch lifecycle,1.000,0.631,0.631,0.631,0.631,0.631,1.000
+redux,javascript,dev,architecture,middleware pipeline composition,0.387,0.387,0.651,0.307,0.387,0.624,0.832
+redux,javascript,dev,semantic,combining reducers and validating reducer shape,0.631,1.000,0.631,0.631,1.000,0.631,1.000
+redux,javascript,dev,semantic,function composition utility,0.500,0.000,0.356,0.000,0.000,0.387,0.631
+redux,javascript,dev,symbol,createStore,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+redux,javascript,dev,semantic,action creator binding to a dispatch function,0.431,1.000,1.000,1.000,1.000,1.000,1.000
+redux,javascript,dev,architecture,how listeners are subscribed and notified after state changes,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+redux,javascript,dev,architecture,how combineReducers validates reducer return values in development,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+redux,javascript,dev,semantic,store type definition and dispatch overloads,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+redux,javascript,dev,semantic,action and action creator type definitions,1.000,0.631,1.000,1.000,0.631,1.000,1.000
+redux,javascript,dev,semantic,middleware type signature and API shape,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+redux,javascript,dev,semantic,reducer type definition,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+redux,javascript,dev,semantic,runtime type identification utility,0.000,0.631,0.631,0.000,0.631,1.000,0.301
+redux,javascript,dev,semantic,development-only warning helper,1.000,1.000,1.000,0.500,1.000,1.000,1.000
+redux,javascript,dev,architecture,how replaceReducer swaps the root reducer at runtime,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+redux,javascript,dev,architecture,how applyMiddleware wraps getState and dispatch for the middleware chain,0.613,0.613,0.790,0.387,0.613,0.613,0.790
+redux,javascript,dev,symbol,combineReducers,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+redux,javascript,dev,symbol,applyMiddleware,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+redux,javascript,dev,symbol,bindActionCreators,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+redux,javascript,dev,symbol,Middleware,1.000,1.000,1.000,0.431,0.431,0.431,1.000
+gin,go,dev,architecture,how routes are grouped and registered,0.693,0.693,0.920,1.000,0.693,0.920,1.000
+gin,go,dev,semantic,radix tree path matching,0.431,1.000,1.000,1.000,1.000,1.000,1.000
+gin,go,dev,semantic,request context lifecycle and helpers,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+gin,go,dev,semantic,catching runtime panics in request handlers and returning 500,0.631,1.000,1.000,0.000,1.000,1.000,1.000
+gin,go,dev,architecture,JSON request binding and validation,0.193,0.501,0.482,0.525,0.501,0.482,0.798
+gin,go,dev,architecture,how the Gin Engine embeds RouterGroup and uses Context per request,0.733,0.906,0.906,0.573,0.860,0.852,0.967
+gin,go,dev,semantic,logging middleware and access log format,0.387,1.000,1.000,1.000,1.000,1.000,1.000
+gin,go,dev,semantic,JSON response rendering,1.000,1.000,1.000,0.500,1.000,1.000,1.000
+gin,go,dev,semantic,HTML template rendering,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+gin,go,dev,semantic,query parameter and URL path variable extraction,1.000,1.000,1.000,1.000,1.000,1.000,0.631
+gin,go,dev,semantic,multipart form and file upload handling,1.000,0.631,0.631,0.333,0.631,0.631,0.631
+gin,go,dev,semantic,error types and per-request error collection,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+gin,go,dev,semantic,form data binding for URL-encoded requests,0.218,0.613,0.613,0.613,0.613,0.613,0.613
+gin,go,dev,architecture,how validators are plugged in for struct binding,0.356,1.000,1.000,0.431,1.000,1.000,1.000
+gin,go,dev,architecture,how middleware is applied globally and to route groups,0.624,0.920,0.920,1.000,0.920,0.920,0.920
+gin,go,dev,semantic,utility helpers for path detection and content-type formatting,0.500,1.000,0.431,0.000,1.000,0.431,0.333
+gin,go,dev,symbol,Engine,0.431,0.431,0.431,0.500,0.500,0.500,1.000
+gin,go,dev,symbol,Context,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+gin,go,dev,symbol,RouterGroup,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+gin,go,dev,architecture,how Abort and response writing prevent further handler execution,1.000,0.631,1.000,1.000,0.631,1.000,1.000
+cobra,go,test,architecture,core command execution and command tree,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cobra,go,test,semantic,shell completion request handling,0.500,1.000,1.000,0.631,1.000,1.000,1.000
+cobra,go,test,semantic,bash completion generation,0.877,0.818,0.850,0.693,0.832,0.920,0.920
+cobra,go,test,semantic,positional argument validators,1.000,0.631,1.000,0.500,0.631,1.000,0.631
+cobra,go,test,symbol,Command,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cobra,go,test,semantic,help text generation and usage template formatting,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cobra,go,test,semantic,zsh shell completion generation,0.877,0.877,0.920,0.920,0.877,0.920,1.000
+cobra,go,test,semantic,fish shell completion generation,0.877,0.877,0.920,0.571,0.877,0.920,1.000
+cobra,go,test,semantic,PowerShell completion generation,0.920,0.920,0.920,0.920,0.920,0.920,1.000
+cobra,go,test,architecture,how persistent flags are inherited by child commands,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cobra,go,test,architecture,how command suggestions work for mistyped input,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cobra,go,test,architecture,how the root command traverses the tree to find the active subcommand,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cobra,go,test,architecture,how command aliases are resolved during lookup,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cobra,go,test,semantic,"command hooks: PersistentPreRun, PreRun, PostRun lifecycle",1.000,0.631,1.000,1.000,0.631,1.000,1.000
+cobra,go,test,semantic,error printing and exit code management,0.500,0.631,0.631,1.000,0.631,0.631,0.631
+cobra,go,test,symbol,Args,1.000,1.000,1.000,1.000,1.000,1.000,0.631
+cobra,go,test,symbol,CompletionOptions,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cobra,go,test,architecture,how cobra integrates pflags for typed flag values,1.000,0.631,0.500,1.000,0.631,0.500,0.631
+cobra,go,test,semantic,required flags validation before command execution,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cobra,go,test,semantic,documentation generation for man pages and markdown,0.877,1.000,1.000,0.613,1.000,1.000,1.000
+chi,go,dev,architecture,HTTP router and middleware composition,0.000,0.264,0.264,0.307,0.264,0.307,0.431
+chi,go,dev,semantic,radix tree path matching,0.500,1.000,1.000,0.000,1.000,1.000,1.000
+chi,go,dev,architecture,request routing context storage,0.613,0.850,0.920,0.491,0.850,0.920,1.000
+chi,go,dev,semantic,request logging middleware,0.431,1.000,0.631,1.000,1.000,1.000,0.500
+chi,go,dev,symbol,Mux,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+chi,go,dev,semantic,panic recovery middleware,0.500,0.631,0.631,0.431,0.631,0.631,1.000
+chi,go,dev,semantic,request timeout enforcement middleware,1.000,1.000,1.000,0.500,1.000,1.000,1.000
+chi,go,dev,semantic,request throttling and concurrency limiting,0.000,0.631,1.000,1.000,1.000,1.000,1.000
+chi,go,dev,semantic,gzip response compression middleware,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+chi,go,dev,semantic,real IP extraction from forwarded headers,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+chi,go,dev,semantic,URL path stripping and rewriting middleware,0.301,0.631,0.631,0.356,0.631,0.631,1.000
+chi,go,dev,semantic,basic HTTP authentication middleware,1.000,1.000,1.000,0.500,1.000,1.000,1.000
+chi,go,dev,architecture,how middleware chains are composed and ordered,0.307,0.877,0.798,0.877,0.877,0.818,0.920
+chi,go,dev,architecture,route grouping with sub-routers,0.500,0.631,0.431,1.000,1.000,0.500,0.631
+chi,go,dev,architecture,how URL parameters are extracted from path segments at request time,0.000,0.798,0.850,0.387,0.807,0.850,0.511
+chi,go,dev,symbol,Router,0.356,0.356,0.356,0.431,0.431,0.431,0.631
+chi,go,dev,symbol,RouteContext,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+chi,go,dev,architecture,how chi resolves named URL parameters and wildcards during routing,0.605,0.832,0.605,0.193,0.832,0.605,0.920
+gson,java,test,semantic,main Gson API for toJson and fromJson,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+gson,java,test,semantic,configuring custom serialization options before building Gson instance,0.000,0.631,1.000,0.631,0.631,1.000,1.000
+gson,java,test,architecture,reflection-based field serialization and deserialization,0.631,1.000,1.000,0.431,1.000,0.631,1.000
+gson,java,test,symbol,TypeAdapter,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+gson,java,test,symbol,JsonParser,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+gson,java,test,semantic,streaming JSON reader and token parsing,0.387,1.000,1.000,0.000,1.000,1.000,1.000
+gson,java,test,semantic,streaming JSON writer and token generation,0.500,1.000,1.000,1.000,1.000,1.000,1.000
+gson,java,test,semantic,generic type token for parameterized types,1.000,1.000,1.000,0.431,1.000,1.000,1.000
+gson,java,test,semantic,serialization exclusion strategies for fields and classes,0.605,1.000,1.000,0.920,1.000,1.000,1.000
+gson,java,test,semantic,field naming policy and key transformation,0.356,1.000,1.000,0.500,1.000,1.000,1.000
+gson,java,test,architecture,how custom serializers and deserializers are registered and resolved,0.387,0.613,0.387,0.387,0.613,0.387,0.307
+gson,java,test,architecture,how null values are handled during serialization,0.193,0.832,0.544,0.218,0.832,0.544,0.482
+gson,java,test,semantic,JSON element hierarchy and tree model,0.431,0.387,0.315,1.000,0.387,0.431,1.000
+gson,java,test,semantic,JSON array operations and element access,0.387,1.000,1.000,1.000,0.631,1.000,1.000
+gson,java,test,semantic,JSON object with named fields,0.431,1.000,1.000,1.000,1.000,1.000,0.500
+gson,java,test,architecture,how type adapter factories are registered and selected for a given type,0.362,0.000,0.000,0.000,0.398,0.398,0.442
+gson,java,test,symbol,GsonBuilder,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+gson,java,test,symbol,TypeToken,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+gson,java,test,symbol,JsonReader,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+gson,java,test,symbol,JsonObject,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+commons-lang,java,dev,semantic,null-safe string operations and text helpers,0.301,0.431,1.000,0.000,0.500,1.000,1.000
+commons-lang,java,dev,semantic,argument validation helpers and exception rules,0.000,1.000,1.000,0.000,1.000,1.000,1.000
+commons-lang,java,dev,architecture,reflection-based equals implementation,0.000,0.613,0.613,0.204,0.818,0.818,0.613
+commons-lang,java,dev,semantic,range object with inclusive bounds and comparator support,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+commons-lang,java,dev,symbol,StringUtils,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+commons-lang,java,dev,architecture,reflection equals builder internals,0.000,1.000,1.000,0.500,1.000,1.000,1.000
+commons-lang,java,dev,semantic,array utility operations and safe type conversion,0.000,0.631,1.000,1.000,0.631,1.000,1.000
+commons-lang,java,dev,semantic,null-safe object utility methods and identity helpers,0.000,1.000,1.000,1.000,1.000,1.000,1.000
+commons-lang,java,dev,semantic,boolean conversion and parsing helpers,0.631,0.500,0.631,0.000,0.500,0.631,1.000
+commons-lang,java,dev,semantic,number parsing with defaults and range checks,0.000,0.631,0.631,0.000,1.000,0.631,1.000
+commons-lang,java,dev,semantic,exception cause chain traversal and stack trace utilities,0.315,1.000,1.000,1.000,1.000,1.000,1.000
+commons-lang,java,dev,semantic,toString builder for human-readable object descriptions,0.631,0.500,0.500,0.387,0.500,0.500,1.000
+commons-lang,java,dev,semantic,hash code builder for consistent hashCode implementation,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+commons-lang,java,dev,semantic,immutable pair container for two related values,1.000,0.631,0.631,0.315,0.631,0.631,0.631
+commons-lang,java,dev,semantic,triple container for three related values,1.000,0.500,0.631,0.431,0.631,0.631,1.000
+commons-lang,java,dev,semantic,Java runtime and OS system property helpers,0.315,1.000,0.631,0.631,1.000,1.000,1.000
+commons-lang,java,dev,architecture,how EqualsBuilder and HashCodeBuilder enforce value equality contracts,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+commons-lang,java,dev,symbol,ArrayUtils,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+commons-lang,java,dev,symbol,ExceptionUtils,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+commons-lang,java,dev,symbol,ObjectUtils,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+commons-lang,java,dev,semantic,class utility methods for reflection and package navigation,0.000,0.631,1.000,0.000,0.631,1.000,0.631
+jackson-databind,java,dev,semantic,ObjectMapper entry point for reading and writing JSON,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+jackson-databind,java,dev,architecture,JSON-specific mapper builder,0.613,0.651,0.877,0.832,0.651,0.877,0.651
+jackson-databind,java,dev,semantic,mutable JSON object node with named field operations,0.000,0.387,0.877,0.850,0.387,0.877,0.651
+jackson-databind,java,dev,architecture,polymorphic type resolution,0.177,0.237,0.237,0.000,0.264,0.264,0.307
+jackson-databind,java,dev,symbol,ObjectMapper,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+jackson-databind,java,dev,symbol,JsonMapper,0.613,0.613,0.613,0.613,0.613,0.613,1.000
+jackson-databind,java,dev,symbol,ObjectNode,0.631,0.631,0.631,1.000,1.000,1.000,1.000
+jackson-databind,java,dev,semantic,reading and deserializing JSON into Java objects with type control,0.631,0.631,0.000,0.000,0.631,0.000,0.000
+jackson-databind,java,dev,semantic,writing and serializing Java objects to JSON with configuration,0.500,1.000,1.000,0.000,1.000,1.000,1.000
+jackson-databind,java,dev,semantic,bean deserialization from JSON properties,0.000,0.431,0.631,0.301,0.431,0.631,0.631
+jackson-databind,java,dev,semantic,bean serialization of Java object fields to JSON,0.000,0.301,0.000,0.000,0.431,0.315,0.631
+jackson-databind,java,dev,semantic,type factory for parameterized and collection types,0.356,1.000,1.000,0.356,1.000,1.000,1.000
+jackson-databind,java,dev,architecture,deserialization context and error accumulation during parsing,1.000,0.631,0.387,0.631,1.000,0.631,0.631
+jackson-databind,java,dev,architecture,mapper builder fluent configuration API,0.204,0.850,0.877,0.591,0.832,0.877,0.920
+jackson-databind,java,dev,semantic,deserialization feature flags and configuration options,1.000,1.000,1.000,0.631,1.000,0.631,0.631
+jackson-databind,java,dev,architecture,how the mapper resolves a deserializer for a given Java type,0.000,0.218,0.000,0.000,0.218,0.000,0.218
+jackson-databind,java,dev,symbol,ObjectReader,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+jackson-databind,java,dev,symbol,ObjectWriter,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+jackson-databind,java,dev,symbol,TypeFactory,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+jackson-databind,java,dev,semantic,JSON array node with indexed element access,0.000,1.000,1.000,1.000,1.000,1.000,0.631
+guzzle,php,dev,semantic,HTTP client request sending and defaults,0.693,1.000,1.000,0.920,1.000,1.000,1.000
+guzzle,php,dev,architecture,middleware handler stack composition,1.000,1.000,1.000,0.920,1.000,1.000,1.000
+guzzle,php,dev,semantic,retry middleware and exponential backoff,0.631,1.000,1.000,0.631,1.000,1.000,1.000
+guzzle,php,dev,semantic,cookie jar implementation,0.387,0.850,0.850,0.613,0.832,0.818,0.850
+guzzle,php,dev,semantic,redirect following and location header handling,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+guzzle,php,dev,semantic,curl-based HTTP handler and connection management,0.571,0.651,0.920,1.000,0.651,0.920,0.920
+guzzle,php,dev,semantic,mock handler for simulating HTTP responses in tests,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+guzzle,php,dev,semantic,concurrent request pool with limited parallelism,1.000,1.000,1.000,0.431,1.000,1.000,1.000
+guzzle,php,dev,semantic,available request options and their configuration,0.301,1.000,1.000,0.500,1.000,1.000,1.000
+guzzle,php,dev,semantic,HTTP message formatting and request logging,0.315,1.000,1.000,0.631,1.000,1.000,1.000
+guzzle,php,dev,semantic,how request body and content-type are prepared before sending,0.289,1.000,1.000,0.356,1.000,1.000,1.000
+guzzle,php,dev,semantic,exception hierarchy for HTTP and transfer errors,0.442,0.412,0.422,0.387,0.218,0.264,0.484
+guzzle,php,dev,symbol,Client,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+guzzle,php,dev,symbol,HandlerStack,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+guzzle,php,dev,symbol,RedirectMiddleware,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+guzzle,php,dev,architecture,how the handler stack wraps middleware around the HTTP send,1.000,1.000,1.000,0.431,1.000,1.000,1.000
+guzzle,php,dev,semantic,retry middleware and backoff logic,0.631,1.000,1.000,0.631,1.000,1.000,1.000
+guzzle,php,dev,architecture,how redirect responses are followed and redirect history tracked,0.631,1.000,1.000,0.631,1.000,1.000,1.000
+guzzle,php,dev,semantic,transfer statistics and timing information,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+monolog,php,dev,architecture,logger handler stack and processors,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+monolog,php,dev,semantic,stream log handler writes to files and streams,0.301,1.000,1.000,1.000,1.000,1.000,1.000
+monolog,php,dev,semantic,line formatter output formatting,0.431,1.000,1.000,0.631,1.000,1.000,1.000
+monolog,php,dev,semantic,json log formatting,0.500,1.000,1.000,1.000,1.000,1.000,1.000
+monolog,php,dev,symbol,Logger,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+monolog,php,dev,symbol,StreamHandler,1.000,1.000,1.000,0.356,0.356,0.356,1.000
+monolog,php,dev,symbol,JsonFormatter,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+monolog,php,dev,architecture,how log handlers are registered and invoked by Logger,0.613,0.613,0.613,0.613,0.613,0.613,0.613
+monolog,php,dev,semantic,rotating file handler for log rotation by date,0.185,0.807,0.613,0.613,0.613,0.613,0.613
+monolog,php,dev,semantic,syslog handler for system-level logging,0.301,0.631,0.631,0.500,0.500,0.631,0.631
+monolog,php,dev,semantic,filter handler for level-based record filtering,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+monolog,php,dev,semantic,group handler to broadcast log records to multiple handlers,0.500,1.000,1.000,0.631,1.000,1.000,1.000
+monolog,php,dev,semantic,PSR-3 log message placeholder processor,0.631,1.000,1.000,0.387,1.000,1.000,1.000
+monolog,php,dev,semantic,introspection processor adding caller class and method to records,0.387,1.000,1.000,0.500,1.000,1.000,1.000
+monolog,php,dev,semantic,normalizer formatter for converting complex values to arrays,0.333,1.000,1.000,1.000,1.000,1.000,1.000
+monolog,php,dev,architecture,abstract processing handler with formatting lifecycle,0.362,1.000,0.920,0.920,1.000,0.920,0.613
+monolog,php,dev,architecture,how log records propagate through the handler bubble chain,0.371,0.580,0.807,0.000,0.624,0.580,0.807
+monolog,php,dev,architecture,how formatters transform log records into output strings,0.000,0.218,0.307,0.613,0.000,0.307,0.237
+monolog,php,dev,symbol,RotatingFileHandler,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+monolog,php,dev,symbol,PsrLogMessageProcessor,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+laravel-framework,php,test,architecture,queue connection resolution and connectors,0.301,0.000,0.000,1.000,0.500,0.500,1.000
+laravel-framework,php,test,semantic,database queue implementation,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+laravel-framework,php,test,architecture,queue worker command execution,0.832,1.000,1.000,0.693,1.000,1.000,1.000
+laravel-framework,php,test,semantic,session store behavior,0.613,0.850,0.850,0.877,0.877,0.877,1.000
+laravel-framework,php,test,symbol,QueueManager,1.000,1.000,1.000,0.356,0.356,0.356,1.000
+laravel-framework,php,test,architecture,routing HTTP requests to controllers,0.000,0.000,0.301,0.000,0.000,0.000,0.500
+laravel-framework,php,test,semantic,route parameter binding and model resolution,0.511,0.484,0.500,0.798,0.307,0.307,0.571
+laravel-framework,php,test,semantic,HTTP request input and header access,0.333,0.631,1.000,0.000,1.000,1.000,1.000
+laravel-framework,php,test,semantic,HTTP response construction and headers,0.387,0.631,0.631,0.000,0.631,0.500,0.631
+laravel-framework,php,test,architecture,service container dependency injection and binding resolution,0.631,0.631,0.631,1.000,0.631,0.631,1.000
+laravel-framework,php,test,semantic,database query builder and fluent SQL interface,0.500,1.000,1.000,0.000,1.000,1.000,1.000
+laravel-framework,php,test,semantic,event dispatching and listener registration,0.000,1.000,1.000,0.387,1.000,1.000,1.000
+laravel-framework,php,test,semantic,cache store repository and driver abstraction,0.631,1.000,1.000,0.000,1.000,1.000,1.000
+laravel-framework,php,test,semantic,validation rules and error message collection,0.000,0.289,0.000,0.315,0.289,0.301,1.000
+laravel-framework,php,test,architecture,how middleware is applied through the pipeline,0.818,0.613,0.613,0.387,0.613,0.807,0.389
+laravel-framework,php,test,architecture,how the application bootstraps and registers service providers,0.315,0.000,0.000,0.000,0.000,0.000,0.631
+laravel-framework,php,test,symbol,Router,1.000,1.000,1.000,0.000,0.000,0.000,1.000
+laravel-framework,php,test,symbol,Container,0.631,0.631,0.631,0.356,0.356,0.356,1.000
+laravel-framework,php,test,symbol,Request,0.500,0.500,0.500,0.000,0.000,0.000,0.500
+laravel-framework,php,test,architecture,how Blade templates are compiled and rendered by the view factory,0.000,0.500,0.000,0.000,0.500,0.500,1.000
+sinatra,ruby,dev,semantic,core Sinatra DSL and routing behavior,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+sinatra,ruby,dev,architecture,application startup and command line entrypoint,1.000,0.631,0.631,0.631,0.631,0.631,0.631
+sinatra,ruby,dev,semantic,exception rendering and stack traces,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+sinatra,ruby,dev,semantic,request logging middleware,0.631,0.631,1.000,0.631,0.631,1.000,1.000
+sinatra,ruby,dev,semantic,how route handlers are compiled and URL patterns matched,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+sinatra,ruby,dev,semantic,before and after filter hooks for the request lifecycle,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+sinatra,ruby,dev,semantic,"response helper methods: halt, pass and redirect",1.000,1.000,1.000,1.000,1.000,1.000,1.000
+sinatra,ruby,dev,semantic,how templates are rendered with erb haml and other engines,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+sinatra,ruby,dev,architecture,how the Rack middleware stack is assembled before requests are handled,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+sinatra,ruby,dev,semantic,case-insensitive hash for request params,0.631,1.000,1.000,0.631,1.000,1.000,1.000
+sinatra,ruby,dev,symbol,Sinatra::Base,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+sinatra,ruby,dev,symbol,Sinatra::Application,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+sinatra,ruby,dev,symbol,Sinatra::ShowExceptions,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+sinatra,ruby,dev,symbol,Sinatra::Helpers,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+sinatra,ruby,dev,symbol,IndifferentHash,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+sinatra,ruby,dev,architecture,how Sinatra::Application inherits and configures Base for standalone use,0.613,1.000,1.000,1.000,1.000,1.000,1.000
+sinatra,ruby,dev,architecture,how route conditions are evaluated before dispatching,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+sinatra,ruby,dev,semantic,show_exceptions middleware for development error pages,0.500,1.000,1.000,0.000,1.000,1.000,0.631
+sinatra,ruby,dev,architecture,how Sinatra::Base registers class-level route helpers like get post put delete,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+rack,ruby,dev,semantic,HTTP request wrapper and forwarded headers,0.431,1.000,1.000,1.000,1.000,1.000,1.000
+rack,ruby,dev,semantic,building and sending an HTTP reply with headers and body,0.431,0.301,0.631,0.333,0.000,0.631,0.631
+rack,ruby,dev,architecture,middleware builder DSL,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+rack,ruby,dev,architecture,URL path mapping across mounted apps,0.500,1.000,1.000,0.431,1.000,1.000,1.000
+rack,ruby,dev,symbol,Request,0.500,0.500,0.500,1.000,1.000,1.000,1.000
+rack,ruby,dev,symbol,Rack::Response,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+rack,ruby,dev,symbol,Rack::Builder,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+rack,ruby,dev,semantic,ETag caching and conditional response headers,0.631,1.000,1.000,0.631,1.000,1.000,0.631
+rack,ruby,dev,semantic,static file serving middleware,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+rack,ruby,dev,semantic,serving a file index page for a folder on disk,0.500,0.631,0.631,0.000,0.631,0.631,0.631
+rack,ruby,dev,semantic,MIME type detection from file extensions,1.000,0.631,0.631,1.000,0.631,0.631,1.000
+rack,ruby,dev,semantic,utility methods for parameter parsing and URL encoding,0.387,1.000,1.000,0.000,1.000,1.000,0.631
+rack,ruby,dev,semantic,splitting multipart/form-data bodies into individual fields,1.000,0.500,0.500,0.333,0.500,0.500,0.387
+rack,ruby,dev,semantic,Rack spec conformance validator,0.000,1.000,1.000,0.000,1.000,1.000,1.000
+rack,ruby,dev,semantic,deferred body proxy for lazy response bodies,0.356,1.000,1.000,0.631,1.000,1.000,1.000
+rack,ruby,dev,architecture,how the Builder DSL assembles the middleware stack with use and run,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+rack,ruby,dev,symbol,Utils,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+rack,ruby,dev,symbol,Lint,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+rails,ruby,test,architecture,application boot process and initialization,0.387,0.387,0.387,0.000,0.798,0.807,0.613
+rails,ruby,test,architecture,engine configuration and load paths,0.613,0.613,0.613,0.807,0.798,0.613,0.850
+rails,ruby,test,semantic,rack integration for rails applications,1.000,0.431,0.631,0.000,0.000,0.000,0.500
+rails,ruby,test,semantic,path management for rails apps,1.000,0.431,0.631,0.000,0.431,0.631,1.000
+rails,ruby,test,symbol,Application,1.000,1.000,1.000,0.301,0.301,0.301,1.000
+rails,ruby,test,symbol,Rails::Engine,0.624,0.624,0.624,0.387,0.387,0.387,1.000
+rails,ruby,test,symbol,Rails::Paths,1.000,1.000,1.000,0.000,0.000,0.000,1.000
+rails,ruby,test,semantic,railtie extension point for Rails plugins,1.000,0.631,0.631,0.000,0.631,0.631,1.000
+rails,ruby,test,architecture,generator framework and base generator class,0.613,0.387,0.387,0.193,0.387,0.387,0.613
+rails,ruby,test,semantic,application generator and default app scaffolding,1.000,0.431,1.000,0.500,0.431,1.000,1.000
+rails,ruby,test,semantic,Rails command dispatch and subcommand routing,1.000,0.315,0.356,0.387,0.333,0.387,0.000
+rails,ruby,test,architecture,initializable module for ordered initialization steps,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+rails,ruby,test,architecture,how railties are sorted by initialization dependency,0.000,0.613,0.613,0.218,0.613,0.613,0.613
+rails,ruby,test,architecture,default middleware stack configuration,0.333,1.000,1.000,0.431,1.000,1.000,1.000
+rails,ruby,test,semantic,application routes reloader for development mode,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+rails,ruby,test,semantic,server command and rack handler configuration,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+rails,ruby,test,symbol,Railtie,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+rails,ruby,test,architecture,how rake tasks are loaded and registered from railties,0.000,1.000,1.000,0.500,1.000,1.000,1.000
+rails,ruby,test,architecture,engine middleware insertion and plugin loading,0.613,0.693,0.693,0.307,0.693,0.693,0.807
+rails,ruby,test,architecture,how generators are discovered and registered,0.790,0.000,0.832,0.193,0.000,0.387,1.000
+tokio,rust,dev,architecture,how spawned tasks are scheduled onto threads,0.000,0.571,0.651,0.000,0.307,0.387,0.807
+tokio,rust,dev,semantic,how the async mutex prevents concurrent access,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+tokio,rust,dev,architecture,how a broadcast channel delivers messages to multiple receivers,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+tokio,rust,dev,architecture,how the timer wheel tracks sleep deadlines,0.613,0.850,0.877,0.613,0.850,0.850,0.798
+tokio,rust,dev,semantic,running non-async blocking code inside the async runtime,0.000,0.000,0.000,0.000,0.289,0.289,1.000
+tokio,rust,dev,architecture,how tasks that are not Send can run on a single thread,0.000,0.333,0.356,0.301,0.000,0.356,1.000
+tokio,rust,dev,semantic,waiting for any of several futures to complete,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+tokio,rust,dev,architecture,how the runtime builder configures thread pool size and flavour,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+tokio,rust,dev,semantic,rate-limiting concurrent operations with a semaphore,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+tokio,rust,dev,semantic,watching a value and being notified when it changes,0.500,1.000,1.000,0.631,1.000,1.000,1.000
+tokio,rust,dev,semantic,collecting results from a dynamic set of spawned tasks,0.000,1.000,1.000,0.500,1.000,1.000,1.000
+tokio,rust,dev,semantic,integrating a non-async file descriptor with the tokio reactor,0.333,1.000,1.000,1.000,1.000,1.000,1.000
+tokio,rust,dev,symbol,JoinSet,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+tokio,rust,dev,symbol,Semaphore,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+tokio,rust,dev,symbol,MissedTickBehavior,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+tokio,rust,dev,symbol,LocalSet,1.000,1.000,1.000,0.000,0.000,0.000,1.000
+tokio,rust,dev,symbol,Notify,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+tokio,rust,dev,semantic,async file I/O operations,0.613,0.613,0.613,0.850,0.613,0.613,0.818
+tokio,rust,dev,architecture,how the tokio runtime builder configures and starts the multi-thread scheduler,1.000,0.631,0.500,1.000,0.631,0.500,1.000
+tokio,rust,dev,symbol,Runtime,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+trpc,typescript,dev,architecture,how a tRPC router is created and procedures are registered,0.613,1.000,1.000,0.307,1.000,1.000,0.624
+trpc,typescript,dev,architecture,how middleware chains context transformations between procedures,0.431,1.000,0.631,1.000,1.000,1.000,0.631
+trpc,typescript,dev,semantic,how input validation and parsing works for procedures,0.204,1.000,0.920,0.877,0.651,0.693,0.877
+trpc,typescript,dev,architecture,how HTTP requests are resolved to tRPC procedures,0.000,0.613,0.613,0.204,0.613,0.613,0.613
+trpc,typescript,dev,semantic,how error formatting and serialization works,0.832,0.850,0.693,0.613,0.204,0.204,0.307
+trpc,typescript,dev,architecture,how server-sent events and subscriptions are streamed to the client,0.382,0.832,0.920,0.264,0.877,0.920,0.877
+trpc,typescript,dev,semantic,how the observable pattern is used for subscriptions,0.920,0.920,0.920,0.920,0.920,0.920,1.000
+trpc,typescript,dev,semantic,how type inference extracts input and output types from procedures,0.500,0.500,0.631,0.500,0.500,0.631,0.431
+trpc,typescript,dev,architecture,adapting tRPC to run as a Node.js HTTP server handler,0.491,0.877,0.818,0.264,0.877,0.613,0.850
+trpc,typescript,dev,semantic,WebSocket adapter for real-time subscriptions,1.000,1.000,1.000,0.301,1.000,1.000,1.000
+trpc,typescript,dev,architecture,how tRPC is initialized with root config and context factory,0.920,0.920,1.000,0.544,0.920,1.000,1.000
+trpc,typescript,dev,semantic,how data transformer is applied to serialize and deserialize procedure payloads,0.333,1.000,1.000,1.000,1.000,1.000,1.000
+trpc,typescript,dev,symbol,TRPCError,1.000,1.000,1.000,0.500,0.500,0.500,1.000
+trpc,typescript,dev,symbol,AnyRouter,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+trpc,typescript,dev,symbol,MiddlewareBuilder,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+trpc,typescript,dev,symbol,inferProcedureInput,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+trpc,typescript,dev,symbol,fetchRequestHandler,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+trpc,typescript,dev,semantic,WebSocket adapter for real-time tRPC subscriptions,0.356,0.631,1.000,0.333,0.631,1.000,1.000
+trpc,typescript,dev,architecture,how tRPC procedures are defined and chained with input and output validation,0.000,0.500,0.631,0.000,0.500,1.000,0.631
+trpc,typescript,dev,architecture,how tRPC routers are created and merged,0.289,1.000,1.000,0.500,1.000,1.000,0.631
+messagepack-csharp,csharp,test,architecture,how objects are serialized to MessagePack binary format,0.000,0.613,0.387,0.193,0.387,0.387,0.218
+messagepack-csharp,csharp,test,architecture,how binary data is deserialized back into typed C# objects,0.000,0.000,0.185,0.237,0.000,0.000,0.204
+messagepack-csharp,csharp,test,architecture,how custom formatters are registered and resolved for types,0.000,0.387,0.000,0.204,0.387,0.000,0.511
+messagepack-csharp,csharp,test,semantic,how the dynamic object resolver generates serialization code at runtime,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+messagepack-csharp,csharp,test,semantic,how collections and arrays are serialized,0.500,1.000,1.000,1.000,1.000,1.000,1.000
+messagepack-csharp,csharp,test,semantic,how union types with subtypes are handled in serialization,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+messagepack-csharp,csharp,test,semantic,how serializer options control compression and resolver configuration,1.000,1.000,1.000,1.000,1.000,0.631,1.000
+messagepack-csharp,csharp,test,semantic,how enums are serialized as integers or strings,0.141,0.839,0.839,0.182,0.583,0.551,1.000
+messagepack-csharp,csharp,test,semantic,reading MessagePack data from a stream incrementally,1.000,1.000,0.500,0.500,1.000,0.631,1.000
+messagepack-csharp,csharp,test,architecture,how the sequence pool manages buffer reuse during serialization,0.920,1.000,1.000,1.000,1.000,1.000,0.920
+messagepack-csharp,csharp,test,semantic,how LZ4 compression is applied to MessagePack payloads,0.000,0.000,0.301,0.356,0.301,0.301,0.631
+messagepack-csharp,csharp,test,symbol,MessagePackSerializer,0.431,0.431,0.431,0.500,0.500,0.500,1.000
+messagepack-csharp,csharp,test,symbol,MessagePackReader,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+messagepack-csharp,csharp,test,symbol,IMessagePackFormatter,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+messagepack-csharp,csharp,test,symbol,CompositeResolver,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+messagepack-csharp,csharp,test,symbol,MessagePackSerializerOptions,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+messagepack-csharp,csharp,test,symbol,StandardResolver,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+messagepack-csharp,csharp,test,semantic,how the MessagePack binary format codes map to types,0.315,0.500,0.631,1.000,0.500,0.631,0.631
+messagepack-csharp,csharp,test,semantic,security options and depth limits for deserialization,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+messagepack-csharp,csharp,test,symbol,MessagePackSecurity,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+ktor,kotlin,dev,architecture,how the HttpClient is configured with plugins and an engine,1.000,0.877,0.818,1.000,0.877,0.877,1.000
+ktor,kotlin,dev,architecture,how request and response pipelines process interceptors,0.185,1.000,1.000,0.000,1.000,1.000,1.000
+ktor,kotlin,dev,architecture,how HTTP caching stores and validates cached responses,0.571,0.920,0.920,0.605,0.920,0.920,0.920
+ktor,kotlin,dev,semantic,how HTTP status codes are checked and exceptions raised on failure,0.301,0.000,0.301,0.000,0.000,0.356,0.431
+ktor,kotlin,dev,semantic,how request and response timeouts are enforced,0.000,1.000,1.000,0.500,1.000,1.000,1.000
+ktor,kotlin,dev,semantic,how HTTP redirects are followed automatically,0.301,1.000,1.000,0.000,1.000,1.000,1.000
+ktor,kotlin,dev,semantic,how cookies are stored and sent with requests,0.920,1.000,1.000,0.000,0.920,0.920,0.832
+ktor,kotlin,dev,semantic,how multipart form data uploads are constructed,0.920,1.000,1.000,0.693,1.000,1.000,1.000
+ktor,kotlin,dev,architecture,how WebSocket connections are established and messages exchanged,0.264,0.832,0.877,0.307,0.832,0.877,1.000
+ktor,kotlin,dev,semantic,how server-sent events are received and parsed from a streaming response,0.000,0.218,0.218,0.000,0.218,0.000,0.307
+ktor,kotlin,dev,architecture,how the engine abstraction separates the client API from the transport,0.571,1.000,1.000,0.000,0.877,1.000,0.877
+ktor,kotlin,dev,symbol,HttpClient,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+ktor,kotlin,dev,symbol,HttpTimeout,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+ktor,kotlin,dev,symbol,HttpRedirect,1.000,1.000,1.000,0.431,0.431,0.431,1.000
+ktor,kotlin,dev,symbol,HttpCookies,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+ktor,kotlin,dev,symbol,HttpClientEngine,1.000,1.000,1.000,0.387,0.387,0.387,1.000
+ktor,kotlin,dev,architecture,how the HttpClient plugin installation and configuration pipeline works,0.387,0.613,0.613,0.613,0.613,0.613,0.807
+ktor,kotlin,dev,architecture,how client plugins intercept and transform requests and responses,0.422,0.264,0.564,0.000,0.307,0.387,0.613
+ktor,kotlin,dev,semantic,HTTP client engine abstraction and engine factory,0.501,1.000,1.000,0.000,1.000,1.000,1.000
+ktor,kotlin,dev,symbol,HttpClientCall,1.000,1.000,1.000,0.431,0.431,0.431,1.000
+cats,scala,dev,architecture,how the Functor type class defines mapping over a context,1.000,1.000,1.000,0.333,1.000,1.000,1.000
+cats,scala,dev,architecture,how Monad composes dependent effectful computations with flatMap,1.000,0.613,0.613,0.177,0.613,0.613,0.613
+cats,scala,dev,architecture,how Applicative combines independent effects,0.613,0.387,0.387,0.613,0.387,0.387,0.613
+cats,scala,dev,semantic,how errors are handled and recovered in ApplicativeError and MonadError,1.000,1.000,1.000,0.571,1.000,1.000,1.000
+cats,scala,dev,semantic,how Validated accumulates errors across independent computations,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cats,scala,dev,semantic,how EitherT combines the Either monad with another effect,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+cats,scala,dev,semantic,how Kleisli composes functions that return monadic values,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cats,scala,dev,semantic,how Eval provides lazy and memoized evaluation,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cats,scala,dev,semantic,how Foldable traverses and reduces elements in a container,1.000,0.387,1.000,0.631,0.356,1.000,1.000
+cats,scala,dev,semantic,how Chain provides O(1) concatenation as an alternative to List,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+cats,scala,dev,semantic,how natural transformations map between type constructors,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+cats,scala,dev,semantic,how the Contravariant functor reverses the mapping direction,1.000,0.631,1.000,0.000,0.631,1.000,1.000
+cats,scala,dev,symbol,Monad,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cats,scala,dev,symbol,Functor,0.631,0.631,0.631,1.000,1.000,1.000,1.000
+cats,scala,dev,symbol,EitherT,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+cats,scala,dev,symbol,Validated,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cats,scala,dev,symbol,Kleisli,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+cats,scala,dev,architecture,how Traverse sequences effects over a structure,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+cats,scala,dev,semantic,MonoidK and SemigroupK type classes for combining higher-kinded values,1.000,1.000,1.000,0.185,1.000,1.000,1.000
+cats,scala,dev,symbol,Foldable,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+alamofire,swift,dev,architecture,how the Session manages the underlying URLSession and dispatches requests,1.000,1.000,1.000,0.613,0.877,1.000,0.877
+alamofire,swift,dev,architecture,how request retrying is implemented with backoff and retry conditions,0.693,1.000,1.000,0.000,1.000,1.000,0.920
+alamofire,swift,dev,semantic,how response validation checks status codes and content types,1.000,1.000,1.000,0.500,1.000,1.000,1.000
+alamofire,swift,dev,semantic,"how response serialization decodes JSON, Decodable, and strings",0.315,1.000,1.000,1.000,1.000,1.000,1.000
+alamofire,swift,dev,semantic,how multipart form data encodes fields and file attachments,0.218,0.920,0.920,0.818,0.920,0.920,1.000
+alamofire,swift,dev,semantic,how authentication interceptors handle credential challenges,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+alamofire,swift,dev,semantic,how server trust evaluation handles SSL certificate pinning,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+alamofire,swift,dev,semantic,how URL query parameters are encoded from Encodable values,0.204,0.651,0.651,0.693,0.387,0.651,1.000
+alamofire,swift,dev,semantic,how network reachability is monitored to detect connectivity changes,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+alamofire,swift,dev,semantic,how download requests save responses to disk,0.431,1.000,1.000,1.000,1.000,1.000,1.000
+alamofire,swift,dev,semantic,how request and response events are logged via EventMonitor,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+alamofire,swift,dev,architecture,how the Request class tracks lifecycle state transitions,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+alamofire,swift,dev,symbol,Session,1.000,1.000,1.000,0.000,0.000,0.000,1.000
+alamofire,swift,dev,symbol,AFError,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+alamofire,swift,dev,symbol,RetryPolicy,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+alamofire,swift,dev,symbol,ServerTrustEvaluating,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+alamofire,swift,dev,symbol,HTTPHeaders,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+alamofire,swift,dev,semantic,how upload requests stream data to the server,0.431,0.631,0.631,0.356,0.631,0.631,1.000
+alamofire,swift,dev,semantic,parameter encoding for URL and JSON request bodies,0.387,0.693,0.693,0.264,0.693,0.693,1.000
+alamofire,swift,dev,symbol,URLConvertible,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+click,python,test,architecture,how commands are structured and invoked,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+click,python,test,semantic,command group and subcommand dispatch,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+click,python,test,architecture,context management and nesting across commands,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+click,python,test,architecture,"decorator API for defining commands, options, and arguments",1.000,1.000,1.000,1.000,1.000,1.000,1.000
+click,python,test,semantic,parameter type coercion and value validation,0.356,1.000,1.000,0.631,1.000,1.000,1.000
+click,python,test,semantic,exception types for user errors and abort,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+click,python,test,semantic,help text formatting and usage rendering,1.000,1.000,1.000,0.631,1.000,1.000,0.631
+click,python,test,semantic,test runner for CLI commands in isolation,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+click,python,test,semantic,"terminal output, prompts, and progress bars",0.631,0.631,0.631,1.000,0.631,0.631,1.000
+click,python,test,semantic,global context stack and current context access,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+click,python,test,semantic,option parser and long/short option resolution,0.500,1.000,1.000,0.631,1.000,1.000,1.000
+click,python,test,semantic,shell tab completion support,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+click,python,test,architecture,how pass_context passes the Context as the first argument,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+click,python,test,architecture,how multi-value options and nargs are handled,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+click,python,test,architecture,how default values are resolved from environment variables,0.431,1.000,1.000,1.000,1.000,1.000,1.000
+click,python,test,semantic,file and path parameter types,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+click,python,test,symbol,Command,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+click,python,test,symbol,Group,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+click,python,test,symbol,Context,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+click,python,test,symbol,CliRunner,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+serde,rust,test,architecture,Serialize and Serializer trait definitions,1.000,1.000,1.000,0.500,1.000,1.000,1.000
+serde,rust,test,architecture,Deserialize and Deserializer trait definitions,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+serde,rust,test,architecture,Visitor pattern for deserializer implementations,1.000,0.500,0.631,0.000,0.500,0.631,0.631
+serde,rust,test,semantic,standard library type Serialize implementations,1.000,0.000,0.356,1.000,0.333,0.387,0.387
+serde,rust,test,semantic,standard library type Deserialize implementations,1.000,0.000,0.387,1.000,0.333,0.356,0.387
+serde,rust,test,semantic,value-based deserialization for self-describing formats,1.000,0.500,1.000,0.631,0.500,1.000,0.500
+serde,rust,test,semantic,IgnoredAny type for silently discarding unknown fields during deserialization,0.431,1.000,1.000,0.000,1.000,1.000,1.000
+serde,rust,test,architecture,how serde_derive generates Serialize impl with serialize_field and serialize_struct,0.301,1.000,1.000,0.631,1.000,1.000,0.631
+serde,rust,test,architecture,how derive macros generate Deserialize code for structs and enums,0.000,0.193,0.237,0.000,0.218,0.264,0.264
+serde,rust,test,architecture,how derive macros parse and apply field-level serde attributes,0.000,0.631,1.000,1.000,0.631,1.000,0.631
+serde,rust,test,architecture,how serde handles sequences and maps during serialization,0.000,1.000,0.631,0.431,1.000,0.631,0.631
+serde,rust,test,architecture,MapAccess and SeqAccess for deserializing collections,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+serde,rust,test,architecture,how serde handles lifetime-bound deserialization and borrowed data,0.000,0.431,0.387,0.000,0.431,0.356,1.000
+serde,rust,test,architecture,how EnumAccess and VariantAccess work for enum deserialization,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+serde,rust,test,semantic,derive proc macro entry point and registered derives,0.631,1.000,0.500,0.387,1.000,1.000,1.000
+serde,rust,test,semantic,serde_derive Container Variant and Field AST types for Rust struct and enum introspection,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+serde,rust,test,symbol,Serialize,0.500,0.500,0.500,0.500,0.500,0.500,1.000
+serde,rust,test,symbol,Deserialize,0.631,0.631,0.631,0.000,0.000,0.000,1.000
+serde,rust,test,symbol,Serializer,1.000,1.000,1.000,0.387,0.387,0.387,1.000
+serde,rust,test,symbol,Visitor,1.000,1.000,1.000,0.500,0.500,0.500,1.000
+zod,typescript,dev,architecture,how ZodType base class parses and validates input values,0.000,0.387,0.000,0.000,0.333,0.000,0.500
+zod,typescript,dev,architecture,core public API functions for building schemas,0.631,1.000,1.000,0.301,1.000,1.000,1.000
+zod,typescript,dev,semantic,ZodError structure and issue formatting,0.333,0.500,0.500,0.289,0.500,0.500,0.500
+zod,typescript,dev,semantic,ZodCheck and check execution pipeline for string min max and number range validations,0.315,0.631,1.000,0.356,1.000,0.301,1.000
+zod,typescript,dev,semantic,JSON Schema to Zod schema conversion,0.333,1.000,1.000,1.000,1.000,1.000,1.000
+zod,typescript,dev,semantic,ZodObject shape definition and object schema,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+zod,typescript,dev,semantic,union and discriminated union schema types,0.387,0.693,0.651,0.693,0.693,0.651,0.511
+zod,typescript,dev,semantic,optional and nullable type wrappers,0.571,0.693,0.651,0.624,0.624,0.605,0.693
+zod,typescript,dev,semantic,z.transform and z.pipe for chaining Zod output transformations,0.204,0.693,0.920,0.624,0.693,0.920,1.000
+zod,typescript,dev,architecture,how safeParse returns a success/error result without throwing,0.571,0.500,0.571,0.193,0.591,0.580,0.693
+zod,typescript,dev,architecture,how .refine and .superRefine add custom validation to a schema via the public API,0.000,0.264,0.264,0.544,0.264,0.264,0.307
+zod,typescript,dev,semantic,classic Zod v4 array and tuple schema types,0.631,1.000,1.000,0.500,1.000,1.000,1.000
+zod,typescript,dev,semantic,classic Zod v4 string schema with built-in validations,0.613,0.613,0.613,0.613,0.613,0.613,0.613
+zod,typescript,dev,semantic,v3 compatibility error types and ZodError,0.000,0.387,0.356,0.356,0.356,0.333,0.301
+zod,typescript,dev,semantic,z.record and z.map schema builders for key-value types,0.177,1.000,1.000,0.651,0.920,1.000,0.482
+zod,typescript,dev,semantic,ZodDefault and ZodCatch schema wrappers that supply fallback values on parse failure,0.613,0.920,0.920,0.387,0.920,0.920,0.920
+zod,typescript,dev,semantic,enum schema types for literal value sets,0.613,0.850,0.624,0.307,0.850,0.651,0.456
+zod,typescript,dev,symbol,ZodType,0.387,0.387,0.387,0.000,0.000,0.000,0.500
+zod,typescript,dev,symbol,ZodError,0.500,0.500,0.500,0.000,0.000,0.000,0.500
+zod,typescript,dev,symbol,ZodObject,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+nlohmann-json,cpp,dev,architecture,how JSON values are stored as a discriminated union of types,0.307,0.624,0.877,0.387,0.651,0.877,0.832
+nlohmann-json,cpp,dev,architecture,JSON parser and tokenizer,0.387,0.850,0.564,0.525,0.850,0.387,0.850
+nlohmann-json,cpp,dev,semantic,JSON lexer and token scanning,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+nlohmann-json,cpp,dev,semantic,JSON serialization to string output,0.000,1.000,1.000,0.500,1.000,1.000,0.631
+nlohmann-json,cpp,dev,architecture,ADL-based to_json and from_json conversion hooks for custom types,0.000,0.500,0.500,0.000,0.500,0.500,0.500
+nlohmann-json,cpp,dev,semantic,exception types for parse and type errors,1.000,1.000,1.000,0.631,1.000,1.000,0.387
+nlohmann-json,cpp,dev,architecture,how from_json populates a custom C++ type from JSON,0.832,1.000,0.920,0.613,1.000,0.920,0.624
+nlohmann-json,cpp,dev,architecture,how to_json serializes a custom C++ type to JSON,0.387,0.807,0.613,0.613,0.613,0.613,0.544
+nlohmann-json,cpp,dev,semantic,JSON Pointer (RFC 6901) for navigating nested values,0.387,1.000,1.000,1.000,1.000,1.000,1.000
+nlohmann-json,cpp,dev,semantic,ordered map for insertion-order-preserving JSON objects,0.387,1.000,1.000,1.000,1.000,1.000,1.000
+nlohmann-json,cpp,dev,semantic,type traits and SFINAE utilities for serialization detection,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+nlohmann-json,cpp,dev,architecture,SAX-style event-driven JSON parsing interface,0.307,0.920,0.850,0.920,0.920,0.850,0.877
+nlohmann-json,cpp,dev,semantic,"value type enum for JSON null, boolean, number, string, array, object",0.387,1.000,0.631,0.000,0.631,0.631,0.631
+nlohmann-json,cpp,dev,semantic,"binary format support for BSON, CBOR, and MessagePack",0.501,1.000,1.000,0.920,1.000,1.000,1.000
+nlohmann-json,cpp,dev,architecture,how operator[] and at() access and create nested JSON values,0.500,1.000,1.000,0.387,1.000,1.000,1.000
+nlohmann-json,cpp,dev,semantic,JSON merge patch and diff operations,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+nlohmann-json,cpp,dev,semantic,iterator implementation for JSON arrays and objects,0.289,1.000,1.000,0.000,1.000,1.000,0.631
+nlohmann-json,cpp,dev,symbol,basic_json,1.000,1.000,1.000,1.000,1.000,1.000,0.500
+nlohmann-json,cpp,dev,symbol,json_pointer,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+nlohmann-json,cpp,dev,symbol,adl_serializer,1.000,1.000,1.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,architecture,how Phoenix routes are defined and dispatched to controller actions,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+phoenix,elixir,test,semantic,controller actions and request handling helpers,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,architecture,"real-time channel messaging, topics, and join/leave",0.000,0.000,0.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,semantic,channel server process and message routing,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,architecture,endpoint and plug pipeline configuration,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,semantic,WebSocket and long-poll socket transport,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+phoenix,elixir,test,semantic,"presence tracking, diffs, and broadcast",0.000,0.000,0.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,semantic,verified routes for compile-time URL validation,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,architecture,how Phoenix logs request and response lifecycle events,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,architecture,how channels handle incoming messages and replies,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,architecture,how the router matches path segments to controller/action,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,architecture,named URL generation from route helpers,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+phoenix,elixir,test,architecture,how controllers render views and JSON responses,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,semantic,Param protocol for extracting URL-safe IDs,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,semantic,naming conventions for controllers and view modules,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+phoenix,elixir,test,architecture,how Phoenix Endpoint supervises and starts the HTTP server,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,symbol,Router,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,symbol,Controller,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+phoenix,elixir,test,symbol,Channel,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+axum,rust,dev,architecture,how axum Handler trait dispatches requests to async handler functions,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+axum,rust,dev,semantic,Router path_router implementation for storing and matching routes,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+axum,rust,dev,architecture,how extractors implement FromRequest and FromRequestParts,0.000,0.000,0.000,0.000,0.000,0.000,0.356
+axum,rust,dev,semantic,Path extractor for capturing URL path parameters,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+axum,rust,dev,semantic,State extractor for sharing application state across handlers,1.000,0.431,0.500,0.000,0.431,0.500,1.000
+axum,rust,dev,semantic,Json extractor and response for deserializing and serializing JSON bodies,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+axum,rust,dev,architecture,how IntoResponse converts handler return values to HTTP responses,0.000,1.000,1.000,0.000,1.000,1.000,0.631
+axum,rust,dev,semantic,from_fn middleware for wrapping handlers with async functions,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+axum,rust,dev,semantic,error handling and how errors are converted to responses,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+axum,rust,dev,architecture,how axum nests routers and merges router trees,1.000,0.431,0.500,0.631,0.431,0.500,0.631
+axum,rust,dev,semantic,Form extractor for parsing URL-encoded request bodies,1.000,0.500,0.500,0.500,0.500,0.500,0.631
+axum,rust,dev,semantic,WebSocket upgrade and handler,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+axum,rust,dev,architecture,how MethodRouter dispatches GET POST PUT DELETE by HTTP method,1.000,1.000,1.000,0.500,0.500,0.500,1.000
+axum,rust,dev,semantic,BoxedIntoRoute and type-erased route storage,0.631,0.500,0.631,0.000,0.500,0.631,0.431
+axum,rust,dev,semantic,parsing uploaded binary file parts from HTTP requests,0.000,0.000,1.000,0.000,0.000,1.000,1.000
+axum,rust,dev,semantic,how axum maps Tower middleware layers onto the router,0.000,0.289,0.301,0.000,0.000,0.000,0.301
+axum,rust,dev,semantic,rejection types and rejection responses for failed extractions,0.000,0.500,1.000,0.000,0.000,0.000,1.000
+axum,rust,dev,symbol,Router,1.000,1.000,1.000,0.500,0.500,0.500,1.000
+axum,rust,dev,symbol,IntoResponse,0.631,0.631,0.631,0.000,0.000,0.000,1.000
+axum,rust,dev,symbol,FromRequest,0.000,0.000,0.000,0.000,0.000,0.000,0.431
+vitest,typescript,test,architecture,how vitest discovers and runs test files,1.000,0.387,0.431,0.500,0.387,0.431,0.315
+vitest,typescript,test,architecture,test runner worker pool scheduling and execution,0.631,0.431,0.500,0.631,0.500,0.500,0.631
+vitest,typescript,test,architecture,how vitest statically collects describe it and test block locations for test discovery,0.000,1.000,1.000,0.000,1.000,1.000,0.333
+vitest,typescript,test,semantic,expect assertion API and matchers,0.631,0.356,0.431,1.000,0.387,0.500,0.631
+vitest,typescript,test,semantic,vi mock and spy utilities for mocking modules and functions,0.631,0.387,0.356,0.387,0.387,0.356,0.500
+vitest,typescript,test,semantic,snapshot testing serialization and comparison,0.431,1.000,1.000,1.000,1.000,1.000,1.000
+vitest,typescript,test,semantic,coverage provider and instrumentation integration,0.387,0.631,0.631,0.500,1.000,1.000,0.631
+vitest,typescript,test,semantic,vitest configuration options and defineConfig,0.000,0.631,0.500,0.631,0.631,0.500,0.431
+vitest,typescript,test,architecture,how beforeAll afterAll and lifecycle hooks affect the test execution order,0.631,0.000,0.000,0.500,0.000,0.000,1.000
+vitest,typescript,test,semantic,test reporter interface for listening to test events and results,0.613,0.000,0.177,0.000,0.000,0.000,0.237
+vitest,typescript,test,architecture,how vitest initializes worker threads for parallel test execution,0.000,0.289,0.356,0.000,0.000,0.431,1.000
+vitest,typescript,test,semantic,module mocker for intercepting and replacing module imports at runtime,0.333,0.500,0.500,0.333,0.500,0.500,1.000
+vitest,typescript,test,semantic,task state and task result tracking,0.500,0.500,0.500,0.000,0.500,0.500,0.500
+vitest,typescript,test,semantic,fake timers and timer mocking utilities,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+vitest,typescript,test,architecture,how the StateManager tracks running cancelled and completed test state,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+vitest,typescript,test,semantic,project-level configuration and workspace projects,0.431,1.000,1.000,0.631,1.000,1.000,0.631
+vitest,typescript,test,semantic,test watcher for file changes in watch mode,0.387,1.000,1.000,1.000,1.000,1.000,1.000
+vitest,typescript,test,symbol,Vitest,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+vitest,typescript,test,symbol,VitestProject,0.000,0.000,0.000,0.315,0.315,0.315,0.631
+vitest,typescript,test,symbol,StateManager,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+newtonsoft-json,csharp,dev,architecture,how JsonConvert serializes and deserializes objects,1.000,1.000,1.000,0.431,1.000,1.000,1.000
+newtonsoft-json,csharp,dev,architecture,JsonSerializer core serialization and deserialization engine,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+newtonsoft-json,csharp,dev,semantic,JsonReader base class and token reading API,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+newtonsoft-json,csharp,dev,semantic,JsonWriter base class and token writing API,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+newtonsoft-json,csharp,dev,semantic,JsonTextReader for reading JSON from text input,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+newtonsoft-json,csharp,dev,semantic,JsonTextWriter for writing JSON to text output,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+newtonsoft-json,csharp,dev,architecture,JToken JObject JArray LINQ to JSON object model,0.850,0.850,0.850,0.693,0.693,0.693,0.920
+newtonsoft-json,csharp,dev,semantic,JObject for dynamic JSON object manipulation,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+newtonsoft-json,csharp,dev,semantic,JsonConverter abstract class for custom type conversion,1.000,1.000,1.000,0.500,1.000,1.000,1.000
+newtonsoft-json,csharp,dev,semantic,how JsonSerializerSettings configures serializer behavior,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+newtonsoft-json,csharp,dev,architecture,contract resolver and how JSON property names are determined,0.000,0.631,0.631,1.000,0.631,0.631,0.631
+newtonsoft-json,csharp,dev,architecture,how the internal serializer writer maps .NET objects to JSON tokens,0.431,1.000,1.000,0.500,1.000,1.000,1.000
+newtonsoft-json,csharp,dev,architecture,how the internal serializer reader maps JSON tokens to .NET objects,0.000,1.000,1.000,0.631,1.000,1.000,1.000
+newtonsoft-json,csharp,dev,semantic,NullValueHandling and reference loop handling settings,0.631,0.500,0.500,0.000,0.500,0.500,0.631
+newtonsoft-json,csharp,dev,semantic,JsonProperty and JsonObject attribute for controlling serialization,0.387,0.631,0.631,1.000,0.500,0.631,0.289
+newtonsoft-json,csharp,dev,semantic,JsonException and JSON error types,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+newtonsoft-json,csharp,dev,semantic,date handling and ISO 8601 parsing in Newtonsoft.Json,0.000,0.500,0.356,0.356,0.500,0.387,0.000
+newtonsoft-json,csharp,dev,symbol,JsonConvert,1.000,1.000,1.000,0.431,0.431,0.431,1.000
+newtonsoft-json,csharp,dev,symbol,JToken,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+newtonsoft-json,csharp,dev,symbol,JsonConverter,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+dapper,csharp,dev,architecture,how Dapper Query maps SQL results to typed objects,1.000,0.387,0.315,1.000,0.500,0.500,0.631
+dapper,csharp,dev,semantic,Execute and ExecuteScalar for running SQL commands,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+dapper,csharp,dev,semantic,async Query and Execute methods for database operations,0.631,1.000,1.000,0.431,1.000,1.000,1.000
+dapper,csharp,dev,semantic,DynamicParameters for passing dynamic SQL parameters,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+dapper,csharp,dev,architecture,how Dapper maps columns to object properties by name,0.000,0.289,0.000,0.631,0.333,0.333,0.333
+dapper,csharp,dev,semantic,multi-mapping QueryMultiple for reading multiple result sets,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+dapper,csharp,dev,semantic,CommandDefinition for parameterized command configuration,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+dapper,csharp,dev,semantic,DbString for specifying varchar vs nvarchar parameters,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+dapper,csharp,dev,architecture,how Dapper caches parameter and deserializer IL,0.000,0.000,0.000,0.631,0.333,0.333,0.500
+dapper,csharp,dev,semantic,TypeHandler and custom type mapping,0.315,0.315,0.315,1.000,0.431,0.431,0.315
+dapper,csharp,dev,semantic,split-on multi-mapping for joining related objects,0.431,1.000,1.000,1.000,1.000,1.000,1.000
+dapper,csharp,dev,semantic,table-valued parameter support,0.500,1.000,1.000,1.000,1.000,1.000,1.000
+dapper,csharp,dev,architecture,how IDataReader is consumed and results materialized,0.000,0.301,0.356,0.431,0.315,0.356,1.000
+dapper,csharp,dev,semantic,QueryFirst and QuerySingle for single-row queries,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+dapper,csharp,dev,semantic,transaction support in Dapper queries,0.000,0.356,0.333,1.000,0.356,0.356,1.000
+dapper,csharp,dev,semantic,FeatureSupport and database dialect detection,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+dapper,csharp,dev,semantic,wrapping IDbConnection extension methods,0.000,0.315,0.387,0.500,0.000,0.387,1.000
+dapper,csharp,dev,symbol,SqlMapper,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+dapper,csharp,dev,symbol,DynamicParameters,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+dapper,csharp,dev,symbol,CommandDefinition,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+kotlinx-coroutines,kotlin,test,architecture,how launch and async coroutine builders start coroutines,1.000,0.631,0.333,1.000,0.631,0.431,0.500
+kotlinx-coroutines,kotlin,test,semantic,Deferred and await for async result computation,1.000,0.631,0.631,0.500,0.631,0.631,1.000
+kotlinx-coroutines,kotlin,test,semantic,Job interface and coroutine lifecycle management,1.000,1.000,1.000,1.000,1.000,1.000,0.631
+kotlinx-coroutines,kotlin,test,architecture,how coroutine lifetime is tied to a parent scope,0.431,1.000,1.000,1.000,1.000,1.000,1.000
+kotlinx-coroutines,kotlin,test,semantic,CoroutineContext and coroutine context elements,0.333,1.000,1.000,1.000,1.000,1.000,1.000
+kotlinx-coroutines,kotlin,test,semantic,Flow interface and cold stream definition,1.000,0.500,0.500,0.431,0.500,0.431,0.631
+kotlinx-coroutines,kotlin,test,semantic,flow builder and how cold flows are created,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+kotlinx-coroutines,kotlin,test,semantic,flow operators map filter transform and collect,1.000,1.000,1.000,0.500,1.000,1.000,1.000
+kotlinx-coroutines,kotlin,test,semantic,Channel for sending and receiving values between coroutines,1.000,0.431,0.500,1.000,0.431,0.500,0.631
+kotlinx-coroutines,kotlin,test,architecture,how select expression waits on multiple suspending operations,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+kotlinx-coroutines,kotlin,test,semantic,Mutex and Semaphore for coroutine synchronization,1.000,0.631,0.631,0.631,0.631,0.631,0.631
+kotlinx-coroutines,kotlin,test,semantic,withContext for switching coroutine dispatcher context,0.631,1.000,1.000,1.000,1.000,1.000,0.387
+kotlinx-coroutines,kotlin,test,semantic,CoroutineDispatcher and dispatching coroutines to threads,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+kotlinx-coroutines,kotlin,test,semantic,StateFlow and SharedFlow for hot reactive state,1.000,1.000,1.000,1.000,0.631,0.631,1.000
+kotlinx-coroutines,kotlin,test,semantic,coroutine exception handling and CoroutineExceptionHandler,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+kotlinx-coroutines,kotlin,test,semantic,SupervisorJob and supervisor scope for isolated failure handling,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+kotlinx-coroutines,kotlin,test,semantic,delay and withTimeout suspending time functions,0.631,0.631,0.631,0.631,0.631,0.631,1.000
+kotlinx-coroutines,kotlin,test,symbol,Job,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+kotlinx-coroutines,kotlin,test,symbol,Flow,1.000,1.000,1.000,0.431,0.431,0.431,1.000
+kotlinx-coroutines,kotlin,test,symbol,Channel,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+exposed,kotlin,dev,architecture,how Table defines columns and constraints in Exposed DSL,1.000,1.000,0.631,1.000,1.000,1.000,1.000
+exposed,kotlin,dev,semantic,Column definition and column types in Exposed,1.000,0.631,0.301,0.631,0.000,0.000,0.431
+exposed,kotlin,dev,architecture,how SQL queries are built with the Exposed query DSL,0.431,1.000,1.000,0.315,1.000,0.631,0.431
+exposed,kotlin,dev,semantic,Transaction block and database session management,0.613,0.204,0.378,0.000,0.237,0.423,0.412
+exposed,kotlin,dev,semantic,Database connection configuration and dialect selection,1.000,0.500,0.387,0.000,0.356,0.356,0.500
+exposed,kotlin,dev,semantic,insert insertAndGetId and batch insert operations,0.000,0.387,0.500,0.289,0.387,0.431,0.631
+exposed,kotlin,dev,semantic,update and delete statement builders,0.000,0.571,0.571,0.423,0.500,0.389,0.651
+exposed,kotlin,dev,semantic,Op and SqlExpressionBuilder for composing WHERE conditions,0.500,0.000,0.000,0.500,0.301,0.333,0.631
+exposed,kotlin,dev,semantic,aggregate functions sum count avg and groupBy,0.431,0.631,0.631,0.500,0.631,0.631,0.631
+exposed,kotlin,dev,semantic,SchemaUtils for creating and dropping database tables,0.307,0.613,0.613,0.613,0.613,0.613,0.613
+exposed,kotlin,dev,architecture,how expressions and SQL operators are composed in Exposed,0.000,0.500,0.631,0.500,0.500,0.631,0.387
+exposed,kotlin,dev,semantic,vendor-specific SQL generation and database dialect interface,0.356,1.000,0.631,0.387,1.000,0.631,0.631
+exposed,kotlin,dev,semantic,ResultRow and how query results are read by column,1.000,1.000,1.000,0.431,1.000,1.000,1.000
+exposed,kotlin,dev,semantic,index and unique constraint definition on tables,1.000,0.631,0.631,0.631,0.631,0.631,0.631
+exposed,kotlin,dev,semantic,ColumnType mapping between Kotlin types and SQL types,0.500,1.000,1.000,0.431,1.000,1.000,1.000
+exposed,kotlin,dev,semantic,upsert and batch upsert statement for insert-or-update,0.000,0.387,0.500,0.631,0.387,0.500,0.631
+exposed,kotlin,dev,semantic,database exceptions and error handling in Exposed,0.431,1.000,1.000,0.500,1.000,1.000,1.000
+exposed,kotlin,dev,symbol,Table,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+exposed,kotlin,dev,symbol,Transaction,1.000,1.000,1.000,0.000,0.000,0.000,1.000
+exposed,kotlin,dev,symbol,ResultRow,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+circe,scala,test,architecture,how Encoder typeclass converts Scala values to JSON,0.631,1.000,1.000,0.500,1.000,1.000,1.000
+circe,scala,test,architecture,how Decoder typeclass parses JSON into Scala values,0.500,1.000,1.000,0.356,1.000,1.000,1.000
+circe,scala,test,semantic,Json ADT representing JSON values null boolean number string array object,0.631,1.000,1.000,0.500,1.000,1.000,1.000
+circe,scala,test,semantic,Codec combining Encoder and Decoder for bidirectional conversion,1.000,1.000,1.000,0.000,1.000,1.000,0.631
+circe,scala,test,architecture,HCursor and cursor navigation for traversing JSON trees,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+circe,scala,test,semantic,ACursor abstract cursor for JSON traversal with error accumulation,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+circe,scala,test,semantic,JsonObject for key-value JSON object representation,1.000,1.000,1.000,0.500,1.000,1.000,1.000
+circe,scala,test,semantic,JsonNumber representation for precise numeric values,0.631,1.000,1.000,0.631,1.000,1.000,1.000
+circe,scala,test,architecture,how circe derives Encoder and Decoder instances for case classes,1.000,1.000,1.000,1.000,1.000,1.000,0.631
+circe,scala,test,semantic,Printer for controlling JSON serialization formatting,1.000,1.000,1.000,0.333,1.000,1.000,0.631
+circe,scala,test,semantic,accumulating decoder errors with andAccumulating,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+circe,scala,test,semantic,emap and flatMap on Decoder for validation and transformation,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+circe,scala,test,architecture,how circe parses a JSON string into a Json value,0.000,0.631,0.431,0.356,0.631,0.431,0.356
+circe,scala,test,semantic,KeyEncoder and KeyDecoder for Map key serialization,0.631,1.000,1.000,0.631,1.000,1.000,1.000
+circe,scala,test,semantic,DecodingFailure and ParsingFailure error types for handling circe errors,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+circe,scala,test,semantic,down field and array index cursor operations,0.315,0.387,0.387,0.333,0.356,0.356,0.500
+circe,scala,test,symbol,Encoder,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+circe,scala,test,symbol,Decoder,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+circe,scala,test,symbol,Json,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+http4s,scala,dev,architecture,how HttpRoutes define pattern-matched HTTP request handlers,1.000,1.000,1.000,0.500,1.000,1.000,1.000
+http4s,scala,dev,semantic,Message Request and Response HTTP message representation,1.000,1.000,1.000,0.500,1.000,1.000,1.000
+http4s,scala,dev,semantic,EntityDecoder for parsing request bodies,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+http4s,scala,dev,semantic,EntityEncoder for serializing response bodies,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+http4s,scala,dev,semantic,Headers and individual Header types,1.000,0.500,0.631,0.631,0.431,0.631,1.000
+http4s,scala,dev,semantic,Uri parsing and construction,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+http4s,scala,dev,architecture,how Kleisli and OptionT power the Http and HttpRoutes algebra,1.000,0.832,0.832,0.307,0.850,0.850,0.832
+http4s,scala,dev,semantic,Status codes and HTTP response status,1.000,1.000,1.000,0.333,1.000,1.000,1.000
+http4s,scala,dev,semantic,Method HTTP verb enumeration,0.500,0.431,1.000,0.000,0.431,1.000,1.000
+http4s,scala,dev,semantic,how query parameters are extracted and decoded from URIs,1.000,1.000,1.000,0.500,1.000,1.000,1.000
+http4s,scala,dev,semantic,StaticFile for serving static assets,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+http4s,scala,dev,semantic,Media type and content type handling,0.000,0.000,0.431,0.631,0.000,0.431,0.631
+http4s,scala,dev,architecture,how http4s HttpApp lifts routes to a cats-effect IO application,1.000,1.000,1.000,0.431,1.000,1.000,1.000
+http4s,scala,dev,semantic,cookie parsing and Set-Cookie header handling,0.387,1.000,1.000,0.000,1.000,1.000,1.000
+http4s,scala,dev,semantic,MessageFailure and http4s error types,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+http4s,scala,dev,semantic,Entity body representation and streaming,1.000,0.301,0.356,0.000,0.000,0.387,0.431
+http4s,scala,dev,semantic,FormDataDecoder for parsing URL-encoded form bodies,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+http4s,scala,dev,symbol,HttpRoutes,1.000,1.000,1.000,0.500,0.500,0.500,1.000
+http4s,scala,dev,symbol,EntityDecoder,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+http4s,scala,dev,symbol,Uri,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+vapor,swift,dev,architecture,how Application configures and boots a Vapor server,0.431,0.431,0.500,0.000,0.500,0.500,0.431
+vapor,swift,dev,architecture,how routes are registered on the RoutesBuilder,0.693,0.920,1.000,0.651,1.000,1.000,0.920
+vapor,swift,dev,semantic,Request type and HTTP request representation in Vapor,1.000,0.301,0.333,0.500,0.000,0.387,0.631
+vapor,swift,dev,semantic,Response type and HTTP response construction in Vapor,1.000,0.000,0.315,0.000,0.000,0.387,0.301
+vapor,swift,dev,semantic,Content protocol for encoding and decoding request and response bodies,0.631,0.289,0.315,0.500,0.333,0.333,0.289
+vapor,swift,dev,semantic,Middleware protocol and how middleware wraps request handling,1.000,0.631,0.500,0.500,0.631,0.631,0.631
+vapor,swift,dev,architecture,how Vapor Application stores and retrieves services via Storage,0.000,0.431,0.431,0.356,0.500,0.431,0.500
+vapor,swift,dev,semantic,WebSocket upgrade and handler registration in Vapor,0.500,0.500,0.500,0.387,0.500,0.500,0.500
+vapor,swift,dev,semantic,Abort error and HTTP error response throwing,0.387,0.387,0.387,0.500,0.387,0.387,1.000
+vapor,swift,dev,semantic,Sessions and session driver for server-side session storage,0.571,0.403,0.422,0.264,0.442,0.442,0.571
+vapor,swift,dev,semantic,Validations and Validatable for request body validation,0.631,0.333,0.500,0.000,0.387,0.500,0.631
+vapor,swift,dev,semantic,how route groups and route collections compose routes,0.177,1.000,1.000,0.850,1.000,1.000,1.000
+vapor,swift,dev,semantic,FileMiddleware for serving static files,1.000,1.000,1.000,0.431,1.000,1.000,1.000
+vapor,swift,dev,semantic,how serve and boot commands start the Vapor HTTP server,0.580,0.501,0.501,0.307,0.457,0.457,1.000
+vapor,swift,dev,semantic,Environment configuration for development production and testing,1.000,1.000,1.000,0.500,1.000,1.000,1.000
+vapor,swift,dev,semantic,CORS middleware for cross-origin resource sharing,0.387,0.631,1.000,0.631,0.631,0.631,1.000
+vapor,swift,dev,semantic,HTTP status codes and media types in Vapor,0.000,0.482,0.482,1.000,0.482,0.449,0.920
+vapor,swift,dev,symbol,Application,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+vapor,swift,dev,symbol,Request,0.500,0.500,0.500,0.631,0.631,0.631,1.000
+vapor,swift,dev,symbol,Middleware,1.000,1.000,1.000,0.631,0.631,0.631,1.000
+snapkit,swift,test,semantic,how makeConstraints activates AutoLayout constraints on a view using the snp closure,0.693,0.920,0.920,0.920,0.920,0.920,1.000
+snapkit,swift,test,semantic,how remakeConstraints removes all existing constraints before applying new ones,0.387,0.818,0.807,0.850,0.818,0.818,0.877
+snapkit,swift,test,semantic,how equalTo lessThanOrEqualTo greaterThanOrEqualTo establish the constraint relation,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+snapkit,swift,test,semantic,how offset and inset modifiers adjust the constant value of a constraint,1.000,0.301,0.315,1.000,0.356,0.356,0.387
+snapkit,swift,test,semantic,how a constraint's constant or priority is updated after the constraint is already active,0.631,1.000,1.000,0.631,1.000,1.000,1.000
+snapkit,swift,test,semantic,how content hugging and compression resistance priorities are exposed through snp,0.431,1.000,1.000,0.000,0.000,0.333,0.500
+snapkit,swift,test,semantic,how debug descriptions identify the source file and line number where a constraint was created,0.431,0.387,0.387,0.818,0.613,0.613,0.387
+snapkit,swift,test,architecture,how the snp property bridges UIView and NSView into the SnapKit DSL,0.877,0.693,0.920,0.482,1.000,1.000,0.544
+snapkit,swift,test,architecture,"how DSL protocols define layout anchor properties like left, top, edges, and center for views and guides",0.850,0.500,0.412,0.511,0.237,0.264,0.442
+snapkit,swift,test,architecture,how ConstraintMaker accumulates descriptions and batch-activates them when the closure returns,0.613,1.000,1.000,0.832,0.920,0.920,0.613
+snapkit,swift,test,symbol,ConstraintMaker,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+snapkit,swift,test,symbol,ConstraintPriority,1.000,1.000,1.000,0.387,0.387,0.387,1.000
+snapkit,swift,test,symbol,ConstraintConfig,1.000,1.000,1.000,0.387,0.387,0.387,1.000
+plug,elixir,dev,architecture,Plug.Conn struct and HTTP connection representation,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,architecture,how the Plug behaviour defines call/2 for composable middleware,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,semantic,Plug.Router for pattern-matched route dispatch,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,semantic,Plug.Parsers for parsing request body content types,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,semantic,JSON body parser plug,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,semantic,URL-encoded form body parser,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+plug,elixir,dev,semantic,multipart body parser and file upload handling,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,semantic,Plug.Session for cookie and server-side session management,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+plug,elixir,dev,semantic,cookie store for Plug.Session,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+plug,elixir,dev,semantic,CSRF protection plug,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,semantic,Plug.Static for serving static files,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,architecture,how Plug.Builder pipelines multiple plugs together,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,semantic,request path and query string helpers on Plug.Conn,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,semantic,how halt stops a plug pipeline from continuing,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,semantic,sending responses and setting response status in Plug,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,semantic,Plug.SSL for HTTPS enforcement and HSTS headers,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,semantic,request path parameter extraction in Plug.Router,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+plug,elixir,dev,symbol,Conn,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,symbol,Router,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+plug,elixir,dev,symbol,Builder,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,architecture,how Ecto.Schema defines database-backed structs and associations,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,architecture,Ecto.Changeset for validating and transforming data,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,semantic,Ecto.Query DSL for composing SQL queries,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,architecture,Ecto.Repo behaviour for database interactions,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,semantic,cast and validate_required in changesets,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,semantic,has_many belongs_to and many-to-many association definitions,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+ecto,elixir,dev,semantic,from where select and order_by query expressions,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+ecto,elixir,dev,semantic,preload for loading associations eagerly,0.000,0.000,0.000,0.000,0.000,0.000,0.387
+ecto,elixir,dev,semantic,Ecto.Type for custom field type definitions,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,semantic,insert update delete and transaction repo callbacks,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,semantic,how Ecto handles embedded schemas,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,semantic,validate_format validate_length and constraint validators,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,semantic,Ecto.Queryable protocol for query composition,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+ecto,elixir,dev,semantic,Multi for composing multiple database operations in a transaction,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,semantic,optimistic locking with lock_version in changesets,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,semantic,association and embeds_many embeds_one for nested data,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,symbol,Schema,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,symbol,Changeset,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+ecto,elixir,dev,symbol,Query,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+abseil-cpp,cpp,dev,semantic,absl::flat_hash_map and flat_hash_set hash table containers,0.613,1.000,1.000,1.000,1.000,1.000,1.000
+abseil-cpp,cpp,dev,architecture,raw_hash_set open addressing SIMD group-based slot probing implementation,1.000,1.000,1.000,1.000,1.000,1.000,0.631
+abseil-cpp,cpp,dev,semantic,absl::string_view for non-owning string references,0.000,0.631,0.631,0.000,0.631,0.631,0.500
+abseil-cpp,cpp,dev,semantic,absl::StrCat and StrAppend for efficient string concatenation,0.631,0.631,1.000,0.631,0.631,1.000,0.631
+abseil-cpp,cpp,dev,semantic,absl::StrSplit and StrJoin for string splitting and joining,0.000,0.631,0.631,0.631,0.631,1.000,0.500
+abseil-cpp,cpp,dev,semantic,absl::Status and StatusOr for error propagation,0.613,1.000,1.000,0.605,1.000,1.000,0.850
+abseil-cpp,cpp,dev,semantic,absl::Time and absl::Duration for time representation,1.000,0.500,0.500,1.000,0.500,0.500,0.500
+abseil-cpp,cpp,dev,semantic,absl::optional and absl::variant for vocabulary types,0.920,0.693,0.441,0.387,0.387,0.264,1.000
+abseil-cpp,cpp,dev,semantic,absl::Mutex and MutexLock for synchronization,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+abseil-cpp,cpp,dev,semantic,absl logging macros ABSL_LOG and ABSL_CHECK,0.387,0.431,0.631,0.000,0.000,0.000,0.431
+abseil-cpp,cpp,dev,semantic,absl::Span for non-owning sequence view,1.000,0.631,1.000,1.000,1.000,1.000,0.631
+abseil-cpp,cpp,dev,semantic,absl::node_hash_map for pointer-stable hash map,0.000,1.000,1.000,1.000,1.000,1.000,1.000
+abseil-cpp,cpp,dev,architecture,absl::Hash and the Abseil hashing framework,0.431,0.000,0.000,1.000,0.356,0.356,1.000
+abseil-cpp,cpp,dev,semantic,absl::Notification for one-time event signaling between threads,0.631,0.500,0.431,1.000,0.500,0.431,0.631
+abseil-cpp,cpp,dev,semantic,absl::AnyInvocable for move-only callable wrapper,0.431,1.000,1.000,1.000,1.000,1.000,1.000
+abseil-cpp,cpp,dev,semantic,absl::btree_map and btree_set sorted containers,0.500,1.000,1.000,0.631,1.000,1.000,0.631
+abseil-cpp,cpp,dev,semantic,absl::StrFormat and string formatting API,0.000,1.000,1.000,1.000,1.000,1.000,1.000
+abseil-cpp,cpp,dev,symbol,flat_hash_map,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+abseil-cpp,cpp,dev,symbol,Status,1.000,1.000,1.000,1.000,1.000,1.000,0.387
+abseil-cpp,cpp,dev,symbol,Mutex,1.000,1.000,1.000,1.000,1.000,1.000,0.387
+fmtlib,cpp,test,architecture,how fmt::format and fmt::print format strings at runtime,1.000,0.631,1.000,0.431,0.631,1.000,1.000
+fmtlib,cpp,test,architecture,basic_format_args and format_arg argument storage and type erasure,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+fmtlib,cpp,test,semantic,formatter specialization for custom type formatting,0.333,1.000,1.000,0.500,1.000,1.000,1.000
+fmtlib,cpp,test,semantic,compile-time format string checking and FMT_COMPILE macro,1.000,1.000,1.000,0.631,1.000,1.000,0.631
+fmtlib,cpp,test,semantic,color and text style formatting for terminal output,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+fmtlib,cpp,test,semantic,formatting ranges containers and tuples,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+fmtlib,cpp,test,semantic,chrono duration and time point formatting,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+fmtlib,cpp,test,semantic,ostream integration for writing to std::ostream,0.500,1.000,1.000,1.000,1.000,1.000,1.000
+fmtlib,cpp,test,semantic,printf-compatible formatting with fmt::printf and fmt::sprintf,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+fmtlib,cpp,test,semantic,format_to and back_insert_iterator output adapters,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+fmtlib,cpp,test,semantic,memory buffer and basic_memory_buffer for efficient allocation,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+fmtlib,cpp,test,architecture,dynamic_format_arg_store for building argument lists at runtime,0.431,1.000,1.000,0.387,1.000,1.000,0.631
+fmtlib,cpp,test,semantic,std::filesystem path formatting support,1.000,1.000,1.000,0.431,1.000,1.000,1.000
+fmtlib,cpp,test,semantic,format_error and error handling for invalid format strings,0.000,0.500,0.431,0.631,0.500,0.500,0.387
+fmtlib,cpp,test,semantic,width precision fill and alignment format specifiers,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+fmtlib,cpp,test,semantic,fmt::arg named arguments for use in format strings,0.000,0.631,0.500,0.000,1.000,0.500,0.500
+fmtlib,cpp,test,semantic,how fmt handles integer floating point and string formatting,0.500,1.000,1.000,1.000,1.000,1.000,1.000
+fmtlib,cpp,test,symbol,formatter,0.500,0.500,0.500,1.000,1.000,1.000,1.000
+fmtlib,cpp,test,symbol,basic_format_args,1.000,1.000,1.000,1.000,1.000,1.000,0.631
+fmtlib,cpp,test,symbol,basic_memory_buffer,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+curl,c,dev,architecture,how curl resolves and connects to a remote host,0.613,0.501,0.624,0.000,0.501,0.624,0.264
+curl,c,dev,semantic,how a new easy handle is initialized with default settings,0.000,0.333,0.631,0.000,0.356,0.631,0.356
+curl,c,dev,architecture,parsing the URL and filling the connection struct,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+curl,c,dev,architecture,how curl checks whether an existing connection can be reused,0.500,1.000,0.500,1.000,1.000,1.000,1.000
+curl,c,dev,semantic,how HTTP authentication headers are selected and output,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+curl,c,dev,semantic,how curl decides whether to retry a failed request,1.000,0.500,0.631,0.631,0.631,0.631,0.500
+curl,c,dev,architecture,"pre-transfer setup: resolving credentials, ranges, and timers",1.000,1.000,1.000,0.500,1.000,1.000,0.500
+curl,c,dev,architecture,how the multi interface drives socket event loop transfers,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+curl,c,dev,semantic,cookie parsing and storage,0.631,1.000,1.000,0.000,1.000,1.000,1.000
+curl,c,dev,semantic,how progress reporting works during a transfer,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+curl,c,dev,semantic,MIME multipart body construction for form uploads,0.500,1.000,1.000,1.000,1.000,1.000,1.000
+curl,c,dev,architecture,how the easy interface wraps the multi interface for synchronous use,1.000,1.000,1.000,0.818,1.000,1.000,1.000
+curl,c,dev,semantic,how curl checks if HTTP If-Modified-Since condition is met,0.000,0.500,0.631,0.000,0.500,0.631,0.301
+curl,c,dev,architecture,connection filter chain setup for proxies and TLS,0.000,1.000,1.000,0.000,1.000,1.000,0.356
+curl,c,dev,architecture,how SSL is configured on a connection,0.193,0.613,0.307,0.000,0.387,0.500,0.218
+curl,c,dev,semantic,how data is sent and received during a transfer,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+curl,c,dev,semantic,how curl keepalive and connection upkeep works,0.431,0.387,0.631,0.000,0.387,0.631,1.000
+curl,c,dev,semantic,how an existing connection is detected as dead before reuse,0.500,1.000,1.000,0.000,1.000,1.000,1.000
+curl,c,dev,semantic,freeing all resources when closing an easy handle,0.315,0.431,0.500,0.631,0.431,0.500,0.631
+curl,c,dev,architecture,how HTTP proxy tunnel CONNECT method is initiated,0.431,0.333,0.333,1.000,0.356,0.356,0.431
+redis,c,dev,semantic,"how Redis implements the SET command with options like NX, EX, PX",0.356,1.000,1.000,0.000,1.000,1.000,0.631
+redis,c,dev,architecture,how active key expiration cycle works,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+redis,c,dev,architecture,how RDB persistence serializes the database to disk,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+redis,c,dev,architecture,how append-only file logging records write commands,0.500,1.000,1.000,1.000,1.000,1.000,1.000
+redis,c,dev,architecture,how pub/sub message delivery works to subscribers,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+redis,c,dev,architecture,how master-replica replication syncs data to replicas,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+redis,c,dev,architecture,reading and parsing client commands from the network,0.431,1.000,1.000,0.000,1.000,1.000,1.000
+redis,c,dev,semantic,how sorted sets score-based range queries work,0.387,1.000,1.000,1.000,1.000,1.000,1.000
+redis,c,dev,semantic,how Redis hash objects store and retrieve fields,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+redis,c,dev,semantic,how SETRANGE modifies a substring within a string value,0.631,1.000,1.000,0.000,1.000,1.000,0.431
+redis,c,dev,architecture,how the event loop handles file events and time events,1.000,0.631,0.631,0.356,0.631,0.631,1.000
+redis,c,dev,semantic,expiring keys set with EXPIRE or TTL commands,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+redis,c,dev,semantic,how slave keys with expiry are tracked in replication,0.000,0.631,0.631,0.000,0.631,0.631,0.631
+redis,c,dev,architecture,server startup initialization and configuration loading,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+redis,c,dev,semantic,how RDB saves LZF-compressed string objects,0.631,1.000,1.000,0.500,1.000,1.000,1.000
+redis,c,dev,architecture,how Redis cluster handles slot assignment and routing,0.356,0.500,0.387,0.387,0.500,0.431,0.315
+redis,c,dev,semantic,how list push and pop operations are implemented,0.431,1.000,1.000,0.500,1.000,1.000,1.000
+redis,c,dev,semantic,how set intersection and union operations work,0.500,1.000,1.000,1.000,1.000,1.000,1.000
+redis,c,dev,architecture,how the database keyspace stores and looks up keys,0.301,0.387,1.000,0.631,0.387,1.000,1.000
+redis,c,dev,semantic,how server logging formats and writes log messages,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+libuv,c,test,semantic,how libuv implements the event loop run and tick,0.362,0.371,0.491,0.000,0.378,0.511,1.000
+libuv,c,test,semantic,timer implementation and heap-based scheduling,0.613,1.000,1.000,1.000,1.000,1.000,1.000
+libuv,c,test,semantic,thread pool and work queue for async operations,1.000,1.000,1.000,0.387,1.000,1.000,1.000
+libuv,c,test,semantic,async handle for waking up the event loop from another thread,0.613,0.613,0.613,0.000,0.613,0.613,0.613
+libuv,c,test,semantic,file system operations like read write open stat,0.315,0.356,0.431,0.000,0.356,0.500,0.431
+libuv,c,test,semantic,TCP stream connect and accept implementation,0.693,0.693,0.693,0.920,0.693,0.693,0.693
+libuv,c,test,semantic,UDP socket send and receive,1.000,1.000,1.000,1.000,1.000,1.000,0.631
+libuv,c,test,semantic,resolving hostnames asynchronously using the thread pool,0.613,0.237,0.387,0.613,0.237,0.387,0.798
+libuv,c,test,semantic,pipe IPC between processes,0.387,0.387,0.387,0.000,0.387,0.387,0.525
+libuv,c,test,semantic,child process spawning and management,0.631,1.000,1.000,1.000,1.000,1.000,1.000
+libuv,c,test,semantic,signal handling integration with event loop,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+libuv,c,test,semantic,file system event watching with inotify or kqueue,0.264,0.218,0.264,0.000,0.218,0.264,0.000
+libuv,c,test,semantic,idle and prepare handle callbacks before blocking,0.500,0.333,0.631,0.301,0.387,0.631,0.315
+libuv,c,test,semantic,random number generation using OS entropy,0.693,0.920,0.571,0.693,0.920,0.571,0.877
+libuv,c,test,architecture,shared library dlopen and dlsym wrapper,0.631,1.000,0.631,0.631,1.000,0.631,0.500
+libuv,c,test,semantic,network interface address enumeration,0.398,0.398,0.403,0.000,0.000,0.237,0.431
+libuv,c,test,semantic,libuv handle reference counting and close,0.264,0.544,0.571,0.307,0.693,0.693,0.264
+libuv,c,test,semantic,thread creation and mutex synchronization primitives,0.613,0.920,0.920,0.613,0.920,0.877,0.850
+libuv,c,test,symbol,IDNA internationalized domain name encoding,1.000,1.000,1.000,0.631,1.000,1.000,1.000
+libuv,c,test,semantic,tty terminal raw mode and window size,1.000,0.631,0.631,1.000,0.631,0.631,0.631
+bats-core,bash,test,semantic,how the run command captures output and exit status of a command under test,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bats-core,bash,test,semantic,how bats loads external helper libraries with load,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bats-core,bash,test,semantic,how bats_pipe chains commands and captures their exit codes,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bats-core,bash,test,semantic,how skip aborts a test without marking it as a failure,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bats-core,bash,test,semantic,how bats_separate_lines splits command output into an array,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bats-core,bash,test,architecture,how parallel test execution is gated with a semaphore,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+bats-core,bash,test,architecture,how a test file is preprocessed before execution,0.000,0.000,0.000,0.000,0.000,0.000,0.431
+bats-core,bash,test,semantic,how stack traces are captured on test failure,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+bats-core,bash,test,architecture,how test function metadata is registered,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bats-core,bash,test,semantic,how bats formats test result output,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+bats-core,bash,test,architecture,how bats validates the test count across parallel workers,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+bats-core,bash,test,semantic,how bats finds a library in the BATS_LIB_PATH,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bats-core,bash,test,semantic,how bats_errexit_subshell runs a command in a subshell with errexit,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bats-core,bash,test,architecture,how setup and teardown hooks are called around each test,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bats-core,bash,test,semantic,how warnings are emitted for deprecated bats features,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bats-core,bash,test,architecture,how the preprocessed test source is evaluated,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+bats-core,bash,test,architecture,how flock and shlock provide mutual exclusion on file locks,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+bats-core,bash,test,semantic,how the failed command line is printed in a stack trace,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bats-core,bash,test,semantic,how bats_load_library loads a library by slug name,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bats-core,bash,test,semantic,how bats should retry a flaky test,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+aeson,haskell,dev,semantic,parsing a JSON object field with the (.:) operator,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+aeson,haskell,dev,semantic,how withObject expects a JSON object and runs a parser on it,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+aeson,haskell,dev,semantic,how typeMismatch produces an error message for wrong JSON types,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+aeson,haskell,dev,semantic,how parseEither runs a parser and returns Either String,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+aeson,haskell,dev,semantic,how parseMaybe runs a parser and returns Nothing on failure,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+aeson,haskell,dev,semantic,how withText parses a JSON string value,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+aeson,haskell,dev,semantic,how withArray parses a JSON array value,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+aeson,haskell,dev,architecture,how Template Haskell derives FromJSON and ToJSON instances,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+aeson,haskell,dev,architecture,how genericToJSON uses GHC generics to encode a value,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+aeson,haskell,dev,semantic,how camelCase field names are converted to snake_case for JSON keys,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+aeson,haskell,dev,semantic,how modifyFailure customizes error messages in a parser,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+aeson,haskell,dev,semantic,how optional fields use (.:?) with a default value via (.!=),0.000,0.000,0.000,0.000,0.000,0.000,1.000
+aeson,haskell,dev,architecture,how JSON encoding produces Encoding without materializing a Value,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+aeson,haskell,dev,semantic,how Key type is used as object field identifier,0.000,0.000,0.000,0.000,0.000,0.000,0.431
+aeson,haskell,dev,semantic,how withScientific parses a JSON number as Scientific,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+aeson,haskell,dev,architecture,how the Parser monad accumulates and reports JSON path errors,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+aeson,haskell,dev,semantic,how toJSONKeyText creates a ToJSONKey instance from a text function,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+aeson,haskell,dev,semantic,how emptyObject and emptyArray constants are defined,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+aeson,haskell,dev,architecture,how sum types are encoded with tag and contents fields,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+aeson,haskell,dev,semantic,how formatError formats a JSONPath and message into a string,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+telescope.nvim,lua,dev,architecture,how Picker:find opens a floating window and starts fuzzy finding,0.500,1.000,1.000,1.000,1.000,1.000,1.000
+telescope.nvim,lua,dev,semantic,how Sorter:score ranks a prompt against a candidate entry,0.301,1.000,1.000,1.000,1.000,1.000,1.000
+telescope.nvim,lua,dev,architecture,how finders feed entries into a picker results buffer,0.631,0.387,0.387,0.000,0.387,0.431,0.315
+telescope.nvim,lua,dev,architecture,how telescope actions map keys to picker operations,0.651,0.920,0.920,0.000,0.920,0.920,1.000
+telescope.nvim,lua,dev,architecture,how previewers render a selected entry in the preview window,1.000,0.920,0.920,0.591,0.920,0.920,0.850
+telescope.nvim,lua,dev,semantic,how make_entry creates display strings and ordinals for results,0.631,1.000,1.000,0.000,1.000,1.000,1.000
+telescope.nvim,lua,dev,architecture,how picker layout strategies position the floating windows,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+telescope.nvim,lua,dev,semantic,how telescope config sets defaults for all pickers,0.631,1.000,0.631,0.000,1.000,0.631,1.000
+telescope.nvim,lua,dev,semantic,how builtin file_files picker searches and presents files,0.500,1.000,1.000,0.000,1.000,1.000,0.500
+telescope.nvim,lua,dev,semantic,TelescopeGlobalState storing picker status keyed by prompt bufnr,0.000,1.000,1.000,1.000,1.000,1.000,0.500
+telescope.nvim,lua,dev,semantic,how git status changes are listed in a picker,1.000,1.000,1.000,0.000,1.000,1.000,0.500
+telescope.nvim,lua,dev,semantic,how LSP references and definitions are shown in telescope,1.000,1.000,1.000,1.000,1.000,1.000,0.631
+telescope.nvim,lua,dev,semantic,how Picker:get_selection returns the currently highlighted entry,0.387,1.000,1.000,1.000,1.000,1.000,1.000
+telescope.nvim,lua,dev,semantic,how themes modify the layout for dropdown or cursor pickers,1.000,1.000,0.631,0.000,1.000,0.631,0.431
+telescope.nvim,lua,dev,architecture,how entry_manager stores and retrieves picker results,0.000,1.000,1.000,0.000,1.000,1.000,0.631
+telescope.nvim,lua,dev,semantic,how utils provides path and string helper functions,0.631,1.000,1.000,0.333,1.000,1.000,1.000
+telescope.nvim,lua,dev,semantic,how diagnostic entries are displayed with severity in telescope,0.431,1.000,1.000,0.000,1.000,1.000,0.431
+telescope.nvim,lua,dev,semantic,how operators apply actions to multiple selected entries,1.000,0.631,0.631,0.000,0.631,0.631,0.315
+telescope.nvim,lua,dev,semantic,how Picker:move_selection changes the highlighted row,0.356,1.000,1.000,1.000,1.000,1.000,1.000
+telescope.nvim,lua,dev,architecture,how async_job runs an external command and streams results,0.431,1.000,1.000,0.000,1.000,1.000,0.631
+lazy.nvim,lua,dev,architecture,how lazy.nvim loads a plugin on demand when its trigger fires,0.356,0.500,0.431,1.000,0.500,0.431,1.000
+lazy.nvim,lua,dev,architecture,how plugin specs are parsed and normalized from user config,1.000,1.000,1.000,0.431,1.000,1.000,1.000
+lazy.nvim,lua,dev,architecture,how lazy caches the module loader to speed up startup,0.631,0.631,0.631,0.631,0.631,0.631,1.000
+lazy.nvim,lua,dev,architecture,how plugin installations and updates are managed with tasks,0.525,0.605,0.544,0.693,0.591,0.544,0.832
+lazy.nvim,lua,dev,semantic,how lazy.nvim checks for plugin updates from git,0.237,0.307,0.571,0.237,0.307,0.387,0.000
+lazy.nvim,lua,dev,semantic,parsing and comparing semver version strings for plugin version constraints,1.000,1.000,1.000,1.000,1.000,1.000,1.000
+lazy.nvim,lua,dev,architecture,how lazy.nvim renders the plugin UI view,0.613,1.000,1.000,0.850,1.000,1.000,1.000
+lazy.nvim,lua,dev,semantic,how the lockfile pins plugin commits for reproducible installs,0.000,0.500,0.431,0.000,0.431,0.431,1.000
+lazy.nvim,lua,dev,architecture,spawning and aborting async subprocess commands with uv,0.387,0.500,0.431,0.631,0.500,0.431,0.500
+lazy.nvim,lua,dev,architecture,how event handlers trigger lazy loading on Neovim events,0.613,0.877,0.877,0.613,0.877,0.877,0.877
+lazy.nvim,lua,dev,semantic,how lazy.nvim config is validated and merged with defaults,0.000,0.631,0.631,0.000,0.631,0.631,1.000
+lazy.nvim,lua,dev,semantic,how M.load activates a plugin and sources its files,1.000,0.631,0.500,0.631,0.631,0.500,1.000
+lazy.nvim,lua,dev,architecture,how plugin fragments handle multiple specs for the same plugin,0.301,1.000,1.000,0.000,1.000,1.000,1.000
+lazy.nvim,lua,dev,semantic,reloading changed plugin files by detecting lua module changes,0.356,1.000,1.000,0.356,1.000,1.000,0.431
+lazy.nvim,lua,dev,semantic,reading and writing lazy plugin state to disk between sessions,0.289,1.000,1.000,0.387,1.000,1.000,0.431
+lazy.nvim,lua,dev,semantic,how the floating window for the lazy UI is created,0.000,1.000,1.000,0.315,1.000,1.000,1.000
+lazy.nvim,lua,dev,semantic,how text sections are rendered in the lazy view,0.431,0.500,0.500,0.000,0.500,0.500,0.500
+lazy.nvim,lua,dev,semantic,how git diff output is shown for plugin updates,0.000,0.631,1.000,0.000,0.631,1.000,0.631
+lazy.nvim,lua,dev,architecture,how the startup sequence initializes lazy and loads start plugins,0.877,0.613,0.832,0.580,0.818,0.832,1.000
+lazy.nvim,lua,dev,semantic,how lazy util functions provide error handling and module loading,1.000,1.000,1.000,0.315,1.000,1.000,1.000
+zig,zig,dev,semantic,how AutoHashMap provides a hash map with auto-derived hash and equality,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,semantic,how ArrayList manages a growable array with an allocator,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+zig,zig,dev,semantic,how std.mem.eql compares two slices for equality,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,semantic,how std.fmt.bufPrint formats a string into a fixed buffer,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,semantic,how std.json parses JSON from a slice into a typed struct,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,architecture,how the JSON scanner tokenizes a JSON byte stream,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+zig,zig,dev,semantic,how Thread.spawn creates and starts a new OS thread,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,semantic,how std.testing.expect and expectEqual assert conditions in tests,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,semantic,how std.mem.sort and sortUnstable sort a slice in place,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,semantic,how std.fs.cwd opens the current working directory,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+zig,zig,dev,semantic,how std.process.args returns command-line argument iterator,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,architecture,how comptime hash functions are auto-derived for arbitrary types,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,semantic,how std.fmt.parseInt parses a string to an integer,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,semantic,how std.mem.copyForwards and copyBackwards copy overlapping slices,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,semantic,how debug.print outputs to stderr for debugging,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,semantic,how the JSON Stringify module serializes a value to JSON,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,semantic,how std.mem.span converts a null-terminated pointer to a slice,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,semantic,how std.testing.checkAllAllocationFailures tests allocator failure paths,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,semantic,how std.mem.zeroes initializes a type to all zero bytes,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig,zig,dev,architecture,how the JSON scanner feeds input incrementally and emits tokens,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,architecture,how nvm installs a specific Node.js version,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm downloads a Node.js tarball from the remote,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm resolves an alias or version string to a concrete version,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm switches the active Node.js version in the current shell,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm finds the nearest .nvmrc file by walking up the directory tree,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm_find_project_dir locates the project root directory,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm lists installed and available Node.js versions,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm detects whether a version is already installed,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,architecture,how nvm manages the PATH to point to the active Node.js bin,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm_download wraps curl or wget for fetching remote resources,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm handles the default alias to set the default Node.js version,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm detects and uses system Node.js as a fallback,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm installs the latest npm for a given Node.js version,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm processes and validates the contents of an .nvmrc file,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm_has checks whether a command exists on the system,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm uninstalls a Node.js version and cleans up its directory,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm checks curl supports libz compression,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm_get_latest fetches the latest available Node.js version,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm sanitizes the auth header in download requests,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+nvm,bash,dev,semantic,how nvm detects color support and conditionally uses ANSI codes,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bash-it,bash,dev,semantic,how bash-it loads and enables plugins,0.000,0.000,0.000,0.000,0.000,0.000,0.877
+bash-it,bash,dev,architecture,function to enable a bash-it component like plugin or alias,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bash-it,bash,dev,semantic,how command duration is measured and displayed in prompt,0.000,0.000,0.000,0.000,0.000,0.000,0.613
+bash-it,bash,dev,semantic,battery level detection for shell prompt,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bash-it,bash,dev,semantic,bash-it search functionality for finding plugins and aliases,0.000,0.000,0.000,0.000,0.000,0.000,0.651
+bash-it,bash,dev,architecture,logging utilities for bash-it debug output,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bash-it,bash,dev,semantic,color definitions and terminal color support,0.000,0.000,0.000,0.000,0.000,0.000,0.315
+bash-it,bash,dev,semantic,bash history configuration and deduplication,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bash-it,bash,dev,semantic,how tab completion scripts are sourced and activated,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+bash-it,bash,dev,semantic,preexec and precmd hook implementation,0.000,0.000,0.000,0.000,0.000,0.000,0.564
+bash-it,bash,dev,symbol,pyenv integration plugin for bash,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bash-it,bash,dev,symbol,ssh agent plugin for managing ssh keys,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+bash-it,bash,dev,semantic,jump plugin for bookmarking directories,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bash-it,bash,dev,symbol,node version manager nvm integration,0.000,0.000,0.000,0.000,0.000,0.000,0.356
+bash-it,bash,dev,symbol,rvm ruby version manager plugin,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bash-it,bash,dev,semantic,bash-it utility functions for string manipulation,0.000,0.000,0.000,0.000,0.000,0.000,0.387
+bash-it,bash,dev,symbol,hub github cli aliases and helpers,0.000,0.000,0.000,0.000,0.000,0.000,0.387
+bash-it,bash,dev,semantic,xterm terminal title setting functions,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+bash-it,bash,dev,semantic,bash-it main entry point and initialization,0.000,0.000,0.000,0.000,0.000,0.000,0.850
+bash-it,bash,dev,semantic,projects plugin for switching between project directories,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+pandoc,haskell,test,architecture,how pandoc reads and parses Markdown into an AST,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+pandoc,haskell,test,architecture,how pandoc writes an AST to HTML output,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+pandoc,haskell,test,semantic,how pandoc converts a document to LaTeX,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+pandoc,haskell,test,architecture,how the PandocMonad typeclass abstracts IO for readers and writers,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+pandoc,haskell,test,semantic,how pandoc handles YAML metadata blocks in documents,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+pandoc,haskell,test,semantic,how pandoc applies document transforms like header shifting,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+pandoc,haskell,test,semantic,how pandoc reads a DocBook XML document,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+pandoc,haskell,test,architecture,how pandoc handles citations and bibliography processing,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+pandoc,haskell,test,semantic,how pandoc options control output format and extensions,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+pandoc,haskell,test,semantic,how pandoc parses table structures in documents,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+pandoc,haskell,test,semantic,how pandoc fetches and embeds media into self-contained output,0.000,0.000,0.000,0.000,0.000,0.000,0.333
+pandoc,haskell,test,semantic,how pandoc writes CommonMark Markdown output,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+pandoc,haskell,test,semantic,how pandoc reads RST reStructuredText documents,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+pandoc,haskell,test,architecture,how pandoc handles Lua filter scripting,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+pandoc,haskell,test,architecture,"how pandoc's app module orchestrates reading, filtering, and writing",0.000,0.000,0.000,0.000,0.000,0.000,1.000
+pandoc,haskell,test,semantic,how pandoc handles TeX math in documents,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+pandoc,haskell,test,architecture,how pandoc parses generic parsing utilities for readers,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+pandoc,haskell,test,architecture,how pandoc generates PDF output via LaTeX or other backends,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+pandoc,haskell,test,semantic,how pandoc templates are processed and rendered,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+pandoc,haskell,test,semantic,how pandoc error types represent conversion failures,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+xmonad,haskell,dev,architecture,how xmonad's X monad wraps IO with display and window state,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+xmonad,haskell,dev,architecture,how xmonad manages and tiles windows using StackSet,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+xmonad,haskell,dev,semantic,how xmonad handles window focus and workspace switching,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+xmonad,haskell,dev,architecture,how xmonad applies layout algorithms to arrange windows on screen,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+xmonad,haskell,dev,semantic,how xmonad's ManageHook routes new windows to workspaces,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+xmonad,haskell,dev,semantic,how xmonad reads and applies user configuration at startup,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+xmonad,haskell,dev,architecture,how xmonad handles X11 events in its event loop,0.000,0.000,0.000,0.000,0.000,0.000,0.693
+xmonad,haskell,dev,semantic,how xmonad kills a window and cleans up its state,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+xmonad,haskell,dev,semantic,how xmonad uses withDisplay to get the X11 Display handle,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+xmonad,haskell,dev,semantic,how xmonad's StackSet tracks the focused window in a workspace,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+xmonad,haskell,dev,semantic,how xmonad redraws and refreshes windows after a layout change,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+xmonad,haskell,dev,architecture,how xmonad manages multiple screens with multiple workspaces,0.000,0.000,0.000,0.000,0.000,0.000,0.431
+xmonad,haskell,dev,semantic,how xmonad moves a window to a different workspace,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+xmonad,haskell,dev,semantic,how userCode wraps user actions to catch exceptions,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+xmonad,haskell,dev,semantic,how xmonad sets window border and title properties,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+xmonad,haskell,dev,architecture,how xmonad handles floating windows separately from tiled ones,0.000,0.000,0.000,0.000,0.000,0.000,0.591
+xmonad,haskell,dev,semantic,how xmonad's runX executes an X action with its config and state,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+xmonad,haskell,dev,architecture,how xmonad initializes the display and root window at startup,0.000,0.000,0.000,0.000,0.000,0.000,0.431
+xmonad,haskell,dev,architecture,how Layout typeclass allows pluggable tiling algorithms,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+xmonad,haskell,dev,semantic,how xmonad's windows function atomically applies StackSet transformations,0.000,0.000,0.000,0.000,0.000,0.000,0.431
+mini.nvim,lua,test,architecture,how mini.completion provides LSP-based autocompletion,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,architecture,how mini.files implements a file explorer in a floating buffer,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,architecture,how mini.pick implements a fuzzy finder picker,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.diff shows inline git diff signs in buffers,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.comment toggles line and block comments,0.000,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.ai extends text objects for selecting around and inside,0.301,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.statusline builds a configurable Neovim status line,0.000,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.animate smoothly animates cursor movement and scrolling,0.387,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,architecture,how mini.deps manages Neovim plugin installation and updates,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.git provides git integration for files and hunks,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.indentscope highlights the indent scope of the cursor block,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.fuzzy scores and ranks fuzzy matches,0.500,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.hipatterns highlights configurable text patterns in buffers,0.301,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.jump implements single-character jump navigation,0.631,1.000,1.000,0.000,1.000,1.000,0.631
+mini.nvim,lua,test,semantic,how mini.align aligns text using configurable separators,0.333,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.bufremove safely removes buffers without closing windows,0.387,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.colors manages and creates Neovim color schemes,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.clue shows pending keybinding hints as a popup,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.base16 builds a full color scheme from a 16-color palette,0.631,1.000,1.000,0.000,1.000,1.000,1.000
+mini.nvim,lua,test,semantic,how mini.misc provides utility functions shared across mini modules,1.000,1.000,1.000,0.000,1.000,1.000,1.000
+zls,zig,dev,architecture,how zls analyzes Zig source code to resolve types and declarations,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,architecture,how zls DocumentStore loads and caches Zig source files,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,semantic,how zls provides goto definition for symbols,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,architecture,how zls generates completion items from declarations and types,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,semantic,how zls provides hover information for symbols under the cursor,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,semantic,how zls finds all references to a symbol across the project,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,architecture,how zls handles LSP initialize and shutdown requests,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,semantic,how zls generates diagnostic errors and warnings,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+zls,zig,dev,semantic,how zls provides inlay hints for parameter names and types,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,architecture,how zls traverses the Zig AST to resolve symbol scopes,0.000,0.000,0.000,0.000,0.000,0.000,0.315
+zls,zig,dev,semantic,how zls provides code actions for quick fixes,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,semantic,how zls computes semantic tokens for syntax highlighting,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,semantic,how zls provides document symbols for the outline view,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,semantic,how zls provides signature help when calling functions,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,architecture,how zls computes document scope for variable visibility,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,semantic,how zls configuration is loaded and validated,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+zls,zig,dev,semantic,how zls provides workspace symbol search,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,semantic,how zls gets doc comments for a token or node,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,semantic,how zls translates C headers for Zig interop,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zls,zig,dev,architecture,how zls uses trigram indexing for fast symbol lookup,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,architecture,how zig-clap parses command-line arguments into a typed result,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,semantic,how Param defines a named CLI parameter with short and long flags,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,semantic,how parseParams parses a string of parameter definitions at comptime,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,semantic,how zig-clap Result type holds parsed argument values,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,architecture,how zig-clap streaming parser processes arguments one token at a time,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+zig-clap,zig,test,semantic,how zig-clap iterates over OS process arguments,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+zig-clap,zig,test,semantic,how zig-clap built-in parsers convert strings to typed values,0.000,0.000,0.000,0.000,0.000,0.000,0.500
+zig-clap,zig,test,semantic,how zig-clap prints help text for all defined parameters,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,semantic,how zig-clap prints usage summary for a command,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,semantic,how Diagnostic captures and reports argument parsing errors,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,semantic,how Values enum controls whether a flag expects zero or one argument,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,semantic,how parseParamsComptime creates a parameter array at compile time,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,semantic,how ParseOptions customize the parsing behavior for edge cases,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,semantic,how Names resolves the longest name for display and matching,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,semantic,how zig-clap handles positional arguments without a flag prefix,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,semantic,how parseEx provides a lower-level parsing API with custom iterators,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,semantic,how ResultEx extends Result with extra context for advanced use,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,semantic,how zig-clap detects and handles unrecognized flags as errors,0.000,0.000,0.000,0.000,0.000,0.000,0.631
+zig-clap,zig,test,semantic,how helpToFile writes formatted help output to a file handle,0.000,0.000,0.000,0.000,0.000,0.000,1.000
+zig-clap,zig,test,semantic,how Help struct stores help text associated with a parameter,0.000,0.000,0.000,0.000,0.000,0.000,1.000
