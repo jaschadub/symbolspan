@@ -1,0 +1,51 @@
+# Use of this source code is governed by an MIT-style
+# license that can be found in the LICENSE file or at
+# https://opensource.org/licenses/MIT.
+
+# Fails when code that verify/publish-protocol/VERIFY.md covers changed without a
+# recheck, when the model breaks a rule, or when the model no longer notices a
+# deliberate break. The record says what to do then.
+name: Formal proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formal-proofs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Publish protocol
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # so that a failure can list the commits since the last sync
+
+      - name: Check the record, the model and its faults
+        uses: jaschadub/skill-formal-proofs@v0.5.14
+        with:
+          specs: >-
+            verify/publish-protocol/PublishProtocol.tla
+            verify/publish-protocol/PublishUpgrades.tla
+          faults: >-
+            verify/publish-protocol/PublishProtocol.tla:noExclusion=OnlyStaleIsTakenOver
+            verify/publish-protocol/PublishProtocol.tla:noRestore=PublishedIsComplete
+            verify/publish-protocol/PublishProtocol.tla:noHeal=PublishedIsComplete
+            verify/publish-protocol/PublishProtocol.tla:healActiveOnly=PublishedIsComplete
+            verify/publish-protocol/PublishProtocol.tla:staleHeadCheck=HeadNeverMovesBack
+            verify/publish-protocol/PublishProtocol.tla:unfencedWrites=PublishedIsComplete
+            verify/publish-protocol/PublishProtocol.tla:unfencedWrites=StampIsHead
+            verify/publish-protocol/PublishProtocol.tla:noPredicate=OneWriter
+            verify/publish-protocol/PublishProtocol.tla:sameEpoch=OneFenceHolder
+            verify/publish-protocol/PublishUpgrades.tla:partialUpgrade=PublishedIsComplete
+            verify/publish-protocol/PublishUpgrades.tla:graphMayMove=PublishedIsComplete

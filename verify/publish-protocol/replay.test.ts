@@ -22,7 +22,11 @@ import * as os from 'os';
 import * as path from 'path';
 import { Client } from 'pg';
 import { CodeGraph } from '../../src/index';
+import { GraphMovedError, readRestingEpoch } from '../../src/db/resting-graph';
 import { SpannerStore } from '../../src/db/spanner-store';
+import { hydrateDirtyFilesForPush, hydrateScratchFromRemote } from '../../src/db/spanner-hydrate';
+import { pushVersion } from '../../src/db/spanner-push';
+import { PRIVATE_MODE_KEY } from '../../src/private-mode';
 import { parseYugabyteEndpoint } from '../../src/db/yugabyte/endpoint';
 import { RegistryStore } from '../../src/registry/registry-store';
 import { JobLedger, type JobHandle } from '../../src/registry/job-ledger';
@@ -44,6 +48,15 @@ const RANDOM_RUNS = Number(process.env.RANDOM_RUNS ?? 12);
 // ---------------------------------------------------------------------------
 // Runs and gates
 // ---------------------------------------------------------------------------
+/** Who runs: the Symbolspan version (1 is the one that wrote the first graph)
+ *  and whether it is a CI-style sync, `sync --no-local-state`. */
+interface Kind { version?: 1 | 2; ci?: boolean }
+/** The version in `files.extractor_version`. All runs here execute this build,
+ *  so a run of version 1 reads and writes the two names swapped. */
+const NEW = pushVersion('off');
+const OLD = '0.0.1-old';
+const swap = (v: string | undefined): string | undefined => (v === NEW ? OLD : v === OLD ? NEW : v);
+
 interface Step { action: string; files?: string[]; commit?: number }
 
 class Run {
@@ -57,9 +70,10 @@ class Run {
   uploading = '';
   deleting: string[] = [];
   restoring = false;
+  hydrating = false;
   private wake: () => void = () => undefined;
 
-  constructor(readonly id: string, readonly commit: number) {}
+  constructor(readonly id: string, readonly commit: number, readonly version: 1 | 2, readonly ci: boolean) {}
 
   arrive(step: Step): Promise<'go' | 'error'> {
     return new Promise((go) => { this.waiting = { step, go }; this.wake(); });
@@ -110,7 +124,8 @@ function installGates(): void {
       const r = await real();
       if (r.claimed) run.handle = r.handle;
       return r;
-    }, (r) => (r.claimed ? 'Claim' : 'ClaimRefused')));
+    }, (r) => (r.claimed ? 'Claim' : r.reason === 'graph-moved' ? 'IndexAll' : 'ClaimRefused')));
+  wrap(JobLedger, 'restingEpoch', (run, real) => gate({ action: 'Begin', commit: run.commit }, real));
   wrap(SpannerStore, 'casMetadata', (run, real) => {
     const first = run.fencing++ === 0;
     return gate({ action: first ? 'TakeFence' : 'Refence' }, async () => {
@@ -120,13 +135,19 @@ function installGates(): void {
     }, (ok) => (first ? 'TakeFence' : ok ? 'Refence' : null));
   });
   wrap(SpannerStore, 'getMetadata', (run, real, [key]) => {
+    // The hydrate asks for the level between its inventory and its row reads.
+    if (run.hydrating && key === PRIVATE_MODE_KEY) return gate({ action: 'Pull' }, real);
     if (key !== FENCE) return real();
     if (run.fencing === 1) return gate({ action: 'ReadFence' }, real);
     return gate({ action: 'Guard' }, real, (v) => (v === String(run.handle!.epoch) ? 'Guard' : null));
   });
   wrap(JobLedger, 'fastForwardEpoch', (_run, real) =>
     gate({ action: 'FastForward' }, real, (ok) => (ok ? 'FastForward' : null)));
-  wrap(SpannerStore, 'getAllFiles', (_run, real) => gate({ action: 'Diff' }, real));
+  wrap(SpannerStore, 'getAllFiles', (run, real) =>
+    gate({ action: run.hydrating ? 'Inventory' : 'Diff' }, async () => {
+      const files = await real();
+      return run.version === 2 ? files : files.map((f: any) => ({ ...f, extractorVersion: swap(f.extractorVersion) }));
+    }));
   wrap(JobLedger, 'persistPlannedFiles', (_run, real) =>
     gate({ action: 'Plan' }, real, (ok) => (ok ? 'Plan' : null)));
   wrap(JobLedger, 'transition', (_run, real, args) => {
@@ -144,6 +165,7 @@ function installGates(): void {
   wrap(SpannerStore, 'storeFileBundles', (run, real, [bundles]) => {
     if (bundles.length !== 1) throw new Error('the model has one file to a slab');
     run.uploading = bundles[0].file.path;
+    if (run.version === 1) bundles[0].file.extractorVersion = swap(bundles[0].file.extractorVersion);
     return real();
   });
   wrap(SpannerStore, 'insertEdges', async (run, real) => {
@@ -240,14 +262,14 @@ let graph: Client;
 let registry: Client;
 
 interface Remote {
-  nodes: Record<FileName, number>; receipt: Record<FileName, number>;
+  nodes: Record<FileName, number>; receipt: Record<FileName, number>; writer: Record<FileName, number>;
   edge: boolean; stamp: number; fence: number; head: number; writerEpoch: number; free: boolean; published: boolean;
 }
 
 async function remote(): Promise<Remote> {
   const [n, f, e, m, r, j] = await Promise.all([
     graph.query('SELECT id, file_path, start_line, end_line FROM nodes'),
-    graph.query('SELECT path, content_hash FROM files'),
+    graph.query('SELECT path, content_hash, extractor_version FROM files'),
     graph.query("SELECT count(*)::int AS n FROM edges WHERE source_file_path = 'b.ts' AND kind = 'calls'"),
     graph.query('SELECT key, value FROM project_metadata WHERE key = ANY($1)', [[FENCE, 'indexed_commit_sha']]),
     registry.query('SELECT head_sha, writer_epoch::int AS e, active_job_id FROM repos'),
@@ -256,15 +278,19 @@ async function remote(): Promise<Remote> {
   const meta = new Map(m.rows.map((x) => [x.key, x.value]));
   const nodes = {} as Remote['nodes'];
   const receipt = {} as Remote['receipt'];
+  const writer = {} as Remote['writer'];
   for (const x of FILES) {
     const rows = n.rows.filter((y) => y.file_path === `${x}.ts`);
-    const at = (nodeRows[shape][x] ?? []).indexOf(describeRows(rows));
-    nodes[x] = rows.length === 0 ? 0 : at > 0 ? at : 9;
+    const known = nodeRows[shape][x] ?? [];
+    const at = known.indexOf(describeRows(rows));
+    const partOf = known.some((k) => k && rows.every((y) => k.includes(describeRows([y]).slice(1, -1))));
+    nodes[x] = rows.length === 0 ? 0 : at > 0 ? at : partOf ? 8 : 9;
     const row = f.rows.find((y) => y.path === `${x}.ts`);
     receipt[x] = row ? SOURCE[x].findIndex((s) => sha256(s) === row.content_hash) + 1 : 0;
+    writer[x] = row ? (row.extractor_version === OLD ? 1 : 2) : 0;
   }
   return {
-    nodes, receipt, edge: e.rows[0].n > 0,
+    nodes, receipt, writer, edge: e.rows[0].n > 0,
     stamp: commitOf(meta.get('indexed_commit_sha') ?? null), fence: Number(meta.get(FENCE) ?? 0),
     head: commitOf(r.rows[0].head_sha), writerEpoch: r.rows[0].e, free: r.rows[0].active_job_id === null,
     published: j.rows.length > 0,
@@ -282,15 +308,15 @@ async function record(run: Run, step: Step): Promise<void> {
   const bool = (b: boolean): string => String(b).toUpperCase();
   files.forEach((file, i) => {
     log.push(
-      `[action |-> "${step.action}", run |-> "${run.id}", shape |-> "${shape}", file |-> "${file ?? ''}", ` +
+      `[action |-> "${step.action}", run |-> "${run.id}", version |-> ${run.version}, ci |-> ${bool(run.ci)}, shape |-> "${shape}", file |-> "${file ?? ''}", ` +
       `commit |-> ${step.commit ?? 0}, read |-> ${bool(i === files.length - 1)}, nodes |-> ${each(s.nodes)}, ` +
-      `receipt |-> ${each(s.receipt)}, edge |-> ${bool(s.edge)}, stamp |-> ${s.stamp}, fence |-> ${s.fence}, ` +
+      `receipt |-> ${each(s.receipt)}, writer |-> ${each(s.writer)}, edge |-> ${bool(s.edge)}, stamp |-> ${s.stamp}, fence |-> ${s.fence}, ` +
       `head |-> ${s.head}, writerEpoch |-> ${s.writerEpoch}, free |-> ${bool(s.free)}, job |-> "${job}"]`
     );
   });
 }
 
-/** Commit 1 published, no jobs, epochs from 0: the first state of the model. */
+/** Commit 1 published by one run of the old version: the first state of the model. */
 async function reset(s: Shape, staleFence = 0): Promise<void> {
   shape = s;
   log = [];
@@ -298,21 +324,56 @@ async function reset(s: Shape, staleFence = 0): Promise<void> {
   await registry.query('DELETE FROM repos');
   await (await clone('base', 1)).pushToSpanner();
   await clone('base', 2); // its node rows
-  await registry.query('DELETE FROM index_jobs');
-  await registry.query('UPDATE repos SET writer_epoch = 0');
-  await graph.query('DELETE FROM project_metadata WHERE key = $1', [FENCE]);
-  if (staleFence) await graph.query('INSERT INTO project_metadata VALUES ($1, $2, 0)', [FENCE, String(staleFence)]);
+  await graph.query('UPDATE files SET extractor_version = $1', [OLD]);
+  if (staleFence) { // as if the registry had been purged since
+    await registry.query('DELETE FROM index_jobs');
+    await registry.query('UPDATE repos SET writer_epoch = 0');
+    await graph.query('UPDATE project_metadata SET value = $2 WHERE key = $1', [FENCE, String(staleFence)]);
+  }
 }
 
 // ---------------------------------------------------------------------------
 // Driving runs
 // ---------------------------------------------------------------------------
-async function start(id: string, commit: number): Promise<Run> {
-  const cg = await clone(id, commit);
-  const run = new Run(id, commit);
-  void current.run(run, () => cg.pushToSpanner()).then(() => run.finish(null), (e) => run.finish(e));
+async function start(id: string, commit: number, { version = 1, ci = false }: Kind = {}): Promise<Run> {
+  const run = new Run(id, commit, version, ci);
+  const publish = async (): Promise<unknown> => (ci ? syncWithoutLocalState(run) : (await clone(id, commit)).pushToSpanner());
+  void current.run(run, publish).then(() => run.finish(null), (e) => run.finish(e));
   await run.settle();
   return run;
+}
+let scratches = 0;
+/** The steps of `sync --no-local-state` in src/bin/codegraph.ts, in a new clone. */
+async function syncWithoutLocalState(run: Run): Promise<void> {
+  const dir = path.join(root, `ci-${++scratches}`);
+  git(root, 'clone', '-q', path.join(root, shape), dir);
+  git(dir, 'checkout', '-q', shas[shape][run.commit - 1]!);
+  let cg = await CodeGraph.init(dir, { index: false });
+  const store = SpannerStore.open(omniGraphConfig(GRAPH_DB));
+  try {
+    const hydratedAt = await readRestingEpoch(dir);
+    if (hydratedAt) {
+      const { queries } = cg as any;
+      run.hydrating = true;
+      const h = await hydrateScratchFromRemote({ queries, store, projectRoot: dir });
+      run.hydrating = false;
+      const synced = await cg.sync({});
+      await hydrateDirtyFilesForPush({ queries, store, changedFiles: synced.changedFilePaths, wholeFiles: h.rescipped });
+      try {
+        await cg.pushToSpanner({ hydratedAt });
+        return;
+      } catch (e) {
+        if (!(e instanceof GraphMovedError)) throw e;
+      }
+    }
+    cg.destroy();
+    cg = await CodeGraph.recreate(dir);
+    await cg.indexAll();
+    await cg.pushToSpanner();
+  } finally {
+    await store.close();
+    cg.destroy();
+  }
 }
 async function release(run: Run, how: 'go' | 'error' = 'go'): Promise<void> {
   const { go } = run.waiting!;
@@ -332,8 +393,8 @@ async function toEnd(run: Run): Promise<Run> {
   while (!run.ended) await release(run);
   return run;
 }
-async function runAll(id: string, commit: number): Promise<Run> {
-  return toEnd(await start(id, commit));
+async function runAll(id: string, commit: number, kind?: Kind): Promise<Run> {
+  return toEnd(await start(id, commit, kind));
 }
 async function crash(run: Run): Promise<void> { // its gate never opens again
   run.crashed = true;
@@ -498,6 +559,56 @@ describe('publish protocol on a live YugabyteDB', () => {
     saveLog('frozen-stamp');
   });
 
+  // --- two versions of Symbolspan, and `sync --no-local-state` ---
+
+  it.each([false, true])('an upgrade writes every file again (ci %s)', async (ci) => {
+    for (const s of ['removed', 'added'] as const) {
+      await reset(s);
+      expect((await runAll('r1', 2, { version: 2, ci })).error).toBeNull();
+      expect(await remote()).toMatchObject({ ...complete(2), head: 2, stamp: 2, published: true });
+      expect((await remote()).writer).toEqual({ a: 2, b: 2, c: verAt('c', 2) * 2 });
+      saveLog(`upgrade-${s}-${ci}`);
+    }
+  });
+
+  it('an older version in between, and the newer one again', async () => {
+    await reset('added');
+    for (const [id, version] of [['r1', 2], ['r2', 1], ['r3', 2]] as const) {
+      expect((await runAll(id, 2, { version, ci: true })).error).toBeNull();
+      expect(await remote()).toMatchObject({ ...complete(2), writer: { a: version, b: version, c: version }, published: true });
+    }
+    saveLog('versions-in-turn');
+  });
+
+  it('a CI sync after a failed or crashed run loses nothing', async () => {
+    for (const step of ['ToPushGraph', 'DeleteReceipt', 'UploadNodes', 'Restore', 'Stamp', 'Commit']) {
+      for (const ci of [false, true]) {
+        await reset('added');
+        const r1 = await start('r1', 2, { ci });
+        await until(r1, step);
+        if (ci) await release(r1, 'error');
+        else { await crash(r1); await expire(r1); }
+        expect((await runAll('r2', 2, { ci: true })).error, step).toBeNull();
+        expect(await remote(), step).toMatchObject({ ...complete(2), head: 2, stamp: 2, published: true });
+        saveLog(`ci-retry-${step}-${ci}`);
+      }
+    }
+  });
+
+  it('a CI sync notices that another run published after its reads', async () => {
+    for (const step of ['Inventory', 'Pull', 'ReadHead', 'Claim']) {
+      await reset('added');
+      const r1 = await start('r1', 2, { ci: true });
+      await until(r1, step);
+      expect((await runAll('r2', 2, { version: 2 })).error, step).toBeNull();
+      await toEnd(r1);
+      if (step === 'Claim') expect(r1.error?.message).toMatch(/just finished/);
+      else expect(r1.error, step).toBeNull();
+      expect(await remote(), step).toMatchObject({ ...complete(2), head: 2, stamp: 2, published: true });
+      saveLog(`ci-overlap-${step}`);
+    }
+  });
+
   // --- random schedules, for the trace check ---
 
   it(`keeps the rules of the model in ${RANDOM_RUNS} random schedules`, async () => {
@@ -511,7 +622,7 @@ describe('publish protocol on a live YugabyteDB', () => {
       for (;;) {
         const open = runs.filter((r) => !r.ended && !r.crashed);
         if (runs.length < 3 && (open.length === 0 || pick(12) === 0)) {
-          runs.push(await start(`r${runs.length + 1}`, 1 + pick(2)));
+          runs.push(await start(`r${runs.length + 1}`, 1 + pick(2), { version: pick(2) ? 1 : 2, ci: pick(2) === 0 }));
           continue;
         }
         if (open.length === 0) break;

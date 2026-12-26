@@ -4,7 +4,12 @@ EXTENDS PublishProtocol, Sequences, TraceLog
 VARIABLE traceAt
 
 Do(e, w) ==
-  \/ e.action = "ReadHead" /\ ReadHead(w, e.commit)
+  \/ e.action = "Begin" /\ Begin(w, e.commit, [version |-> e.version, ci |-> e.ci])
+  \/ e.action = "Inventory" /\ Inventory(w)
+  \/ e.action = "Pull" /\ Pull(w)
+  \/ e.action = "ReadHead" /\ \/ ReadHead(w, e.commit, [version |-> e.version, ci |-> e.ci])
+                              \/ ReadHeadAgain(w)
+  \/ e.action = "IndexAll" /\ IndexAll(w)
   \/ e.action = "Claim" /\ Claim(w)
   \/ e.action = "ClaimRefused" /\ ClaimRefused(w)
   \/ e.action = "TakeFence" /\ TakeFence(w)
@@ -40,7 +45,7 @@ Do(e, w) ==
 (* What the test read from the database after the step. The first of two steps
    that one request of the code makes has no reading of its own. *)
 Seen(e) ==
-  e.read => /\ nodes' = e.nodes /\ receipt' = e.receipt /\ stamp' = e.stamp
+  e.read => /\ nodes' = e.nodes /\ receipt' = e.receipt /\ writer' = e.writer /\ stamp' = e.stamp
             /\ (edges' = Calls) = e.edge /\ fence' = e.fence
             /\ head' = e.head /\ writerEpoch' = e.writerEpoch
             /\ (active' = None) = e.free
@@ -50,6 +55,7 @@ Seen(e) ==
 Silent(w) ==
   /\ \/ DeleteIncoming(w)
      \/ \E x \in Files : DeleteNodes(w, x)
+     \/ UploadNodes(w)
      \/ UploadEdges(w)
      \/ Restore(w)
      \/ DeleteRead(w) /\ doomed'[w] = {}
