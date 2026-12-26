@@ -183,15 +183,13 @@ describe('createSpannerClient (SDK options wiring & guards)', () => {
     expect(opts.clientConfig).toBeDefined();
   });
 
-  it('real @google-cloud/spanner SDK instantiation check: constructing an Omni client keeps MetricsTracerFactory.enabled === false', async () => {
+  it('real @google-cloud/spanner SDK instantiation check: an Omni client never collects or exports built-in metrics', async () => {
     __setSpannerModuleForTests(null);
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { MetricsTracerFactory } = require('@google-cloud/spanner/build/src/metrics/metrics-tracer-factory') as {
-      MetricsTracerFactory: { enabled: boolean };
-    };
     const handle = createSpannerClient({ backend: 'omni', endpoint: '127.0.0.1:15000' });
     try {
-      expect(MetricsTracerFactory.enabled).toBe(false);
+      // Since 9.x the SDK decides this per client; the process-wide
+      // MetricsTracerFactory.enabled flag stays true unless a client needs it.
+      expect((handle as unknown as { _metricsEnabled: boolean })._metricsEnabled).toBe(false);
     } finally {
       handle.close();
     }
