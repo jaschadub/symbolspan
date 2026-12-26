@@ -15,13 +15,13 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { CodeGraph } from '../../src/index';
-import { RegistryStore } from '../../src/registry/registry-store';
-import { SpannerStore } from '../../src/db/spanner-store';
-import { GraphMovedError, readRestingEpoch } from '../../src/db/resting-graph';
-import { BACKEND, OMNI_ENDPOINT, describeOmni, omniGraphConfig, omniRegistryCoords } from '../helpers/yugabyte-test-env';
+import { CodeGraph } from '../src/index';
+import { RegistryStore } from '../src/registry/registry-store';
+import { SpannerStore } from '../src/db/spanner-store';
+import { GraphMovedError, readRestingEpoch } from '../src/db/resting-graph';
+import { OMNI_ENDPOINT, describeOmni, omniGraphConfig, omniRegistryCoords } from './helpers/omni-test-env';
 
-const CLI = path.resolve(__dirname, '../../dist/bin/codegraph.js');
+const CLI = path.resolve(__dirname, '../dist/bin/codegraph.js');
 const target = (n: number): string => `export function target(): number {\n  return ${n};\n}\n`;
 
 describeOmni('sync without local state after an unfinished run', () => {
@@ -54,7 +54,7 @@ describeOmni('sync without local state after an unfinished run', () => {
   beforeEach(async () => {
     const id = `${process.pid}-${Date.now() % 100000}`;
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-ci-retry-'));
-    vi.stubEnv('SPANNERCG_SPANNER_BACKEND', BACKEND);
+    vi.stubEnv('SPANNERCG_SPANNER_BACKEND', 'omni');
     vi.stubEnv('SPANNERCG_SPANNER_ENDPOINT', OMNI_ENDPOINT);
     vi.stubEnv('SPANNERCG_SPANNER_DATABASE', `cg-it-ci-g-${id}`);
     vi.stubEnv('SPANNERCG_REGISTRY_DATABASE', `cg-it-ci-r-${id}`);
