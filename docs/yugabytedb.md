@@ -9,10 +9,10 @@ This sets up a one-node [YugabyteDB](https://github.com/yugabyte/yugabyte-db) on
 1. Start YugabyteDB, and wait until it accepts connections (about half a minute after the image has downloaded):
 
    ```bash
-   docker run -d --name spannercg-yugabyte --hostname yugabyte -p 127.0.0.1:5433:5433 -v spannercg-yugabyte:/root/var \
+   docker run -d --name symbolspan-yugabyte --hostname yugabyte -p 127.0.0.1:5433:5433 -v symbolspan-yugabyte:/root/var \
      yugabytedb/yugabyte:2025.2.9.1-b3 bin/yugabyted start --background=false --callhome=false \
      --tserver_flags=yb_enable_read_committed_isolation=true
-   until docker exec spannercg-yugabyte bin/ysqlsh -h yugabyte -c 'SELECT 1' >/dev/null 2>&1; do sleep 2; done
+   until docker exec symbolspan-yugabyte bin/ysqlsh -h yugabyte -c 'SELECT 1' >/dev/null 2>&1; do sleep 2; done
    ```
 
    This cluster doesn't check passwords, so the command makes it reachable from this machine only. For a shared one, see [Run YugabyteDB for your team](#run-yugabytedb-for-your-team).
@@ -152,7 +152,7 @@ This sets up a one-node [YugabyteDB](https://github.com/yugabyte/yugabyte-db) on
 
 Repeat steps 3, 4 and 7 for each repo. To remove one, run `symbolspan drop-repo <repo>`. For everything else, see [Manage repos on the shared instance](../repo-management.md).
 
-To remove the trial cluster **and every graph in it**, run `docker rm -f spannercg-yugabyte && docker volume rm spannercg-yugabyte`.
+To remove the trial cluster **and every graph in it**, run `docker rm -f symbolspan-yugabyte && docker volume rm symbolspan-yugabyte`.
 
 ## Run YugabyteDB for your team
 

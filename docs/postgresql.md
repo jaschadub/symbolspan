@@ -9,9 +9,9 @@ You need Docker, or a server you already have, and the [CLI](install.md).
 1. Start a server and wait until it accepts connections, or skip this step if you have one. This one is for trying it out, and is reachable from this machine only:
 
    ```bash
-   docker run -d --name spannercg-postgres -e POSTGRES_PASSWORD=change-me \
-     -p 127.0.0.1:5432:5432 -v spannercg-postgres:/var/lib/postgresql postgres:18
-   until docker exec spannercg-postgres pg_isready -h 127.0.0.1 >/dev/null 2>&1; do sleep 1; done
+   docker run -d --name symbolspan-postgres -e POSTGRES_PASSWORD=change-me \
+     -p 127.0.0.1:5432:5432 -v symbolspan-postgres:/var/lib/postgresql postgres:18
+   until docker exec symbolspan-postgres pg_isready -h 127.0.0.1 >/dev/null 2>&1; do sleep 1; done
    ```
 
 2. Connect this machine to it. `setup` also creates the catalog database, `codegraph-registry`, if it is missing:
@@ -43,7 +43,7 @@ You need Docker, or a server you already have, and the [CLI](install.md).
 
 4. Index a repo and connect your agent: follow the YugabyteDB quick start [from step 3](yugabytedb.md#quick-start-with-yugabytedb). Everything after the connection is the same.
 
-To remove the trial server **and every graph in it**, run `docker rm -f spannercg-postgres && docker volume rm spannercg-postgres`.
+To remove the trial server **and every graph in it**, run `docker rm -f symbolspan-postgres && docker volume rm symbolspan-postgres`.
 
 ## Run PostgreSQL for your team
 

@@ -4,7 +4,7 @@
 
 **Let your agents understand all your repos, even the ones they can't open.**
 
-Symbolspan is a shared code graph for AI coding agents, based on Google's [SpannerCG](https://github.com/cloudspannerecosystem/spannercg). It runs on a PostgreSQL or YugabyteDB server you control, so you don't need Spanner or a Google Cloud account. Index each repo once, and every engineer's agent can ask about all of them over MCP.
+Symbolspan is a shared code graph for AI coding agents. It runs on a YugabyteDB or PostgreSQL server you control, with no cloud account needed. Index each repo once, and every engineer's agent can ask about all of them over MCP.
 
 <img src="assets/demo-find-every-use.gif" alt="Terminal: from an empty folder, symbolspan uses http-errors finds every use across 10 repos" width="900" />
 
@@ -19,26 +19,26 @@ These are small tests on YugabyteDB. For code the agent already has, Symbolspan 
 
 ## Try it on one machine
 
-You need Docker and Node.js 22.16 or later. If you have upstream's `@google-cloud/spannercg`, uninstall it first ([details](docs/install.md)).
+You need Docker and Node.js 22.16 or later. This starts a one-node YugabyteDB on your machine and publishes a repo to it:
 
 ```bash
 npm i -g symbolspan
 
-docker run -d --name spannercg-postgres -e POSTGRES_PASSWORD=change-me \
-  -p 127.0.0.1:5432:5432 -v spannercg-postgres:/var/lib/postgresql postgres:18
-until docker exec spannercg-postgres pg_isready -h 127.0.0.1 >/dev/null 2>&1; do sleep 1; done
+docker run -d --name symbolspan-yugabyte --hostname yugabyte -p 127.0.0.1:5433:5433 -v symbolspan-yugabyte:/root/var \
+  yugabytedb/yugabyte:2025.2.9.1-b3 bin/yugabyted start --background=false --callhome=false \
+  --tserver_flags=yb_enable_read_committed_isolation=true
+until docker exec symbolspan-yugabyte bin/ysqlsh -h yugabyte -c 'SELECT 1' >/dev/null 2>&1; do sleep 2; done
 
-# your agent reads the password from here
-echo 'localhost:5432:*:postgres:change-me' >> ~/.pgpass && chmod 600 ~/.pgpass
-export SPANNERCG_POSTGRES_PASSWORD=change-me
-symbolspan setup --backend postgres
+symbolspan setup --backend yugabyte
 
 cd your-project
 symbolspan index --store-source
 symbolspan install
 ```
 
-Restart your agent and ask "How does a payment request reach the database?", or anything else about the repo. To remove the trial server and every graph in it, see [PostgreSQL](docs/postgresql.md#quick-start-with-postgresql).
+Restart your agent and ask "How does a payment request reach the database?", or anything else about the repo. The [YugabyteDB guide](docs/yugabytedb.md) explains each step, how to remove the trial, and how to run a cluster for your team.
+
+Already have a PostgreSQL server? Use [that instead](docs/postgresql.md).
 
 ## What you can do with it
 
@@ -98,8 +98,8 @@ For sandboxed agents, tool permissions, automatic setup for a whole team and oth
    | Database | Choose it when | Set up |
    |---|---|---|
    | **YugabyteDB** | You want to run it yourself, on any cloud or your own machines, with no Google Cloud account. | [Quick start](docs/yugabytedb.md) |
-   | **Google Cloud Spanner** | Your team is on Google Cloud and wants a managed service. | [Quick start](docs/google-cloud-spanner.md) |
    | **PostgreSQL** | You already run a PostgreSQL server, or want the simplest one to run. | [Quick start](docs/postgresql.md) |
+   | **Google Cloud Spanner** | Your team is on Google Cloud and wants a managed service. | [Quick start](docs/google-cloud-spanner.md) |
    | **Spanner Omni** | You want Spanner on one machine, for trying it out or working locally. | [Run locally](docs/spanner-omni.md) |
 
    The commands and agent tools are the same on all four.
@@ -157,8 +157,8 @@ Symbolspan serves one shared code graph to a whole team. Which commands you run 
 
 - [Install the CLI](docs/install.md)
 - [YugabyteDB](docs/yugabytedb.md): quick start, team setup, CI, sizing and large repos.
-- [Google Cloud Spanner](docs/google-cloud-spanner.md): connecting as an engineer, and onboarding repos as the platform team.
 - [PostgreSQL](docs/postgresql.md): quick start, team setup, CI, connection limits and large repos.
+- [Google Cloud Spanner](docs/google-cloud-spanner.md): connecting as an engineer, and onboarding repos as the platform team.
 - [Spanner Omni](docs/spanner-omni.md): everything on one machine.
 - [Terraform](terraform/README.md): the shared Spanner instance, access, keyless CI and a scheduled sync job on Google Cloud.
 
@@ -176,7 +176,7 @@ Symbolspan serves one shared code graph to a whole team. Which commands you run 
 
 ## Relation to SpannerCG
 
-Symbolspan is [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) with a choice of database. Spanner support is unchanged and follows upstream. The command is `symbolspan`, and `spannercg` still works as an alias. Settings, config paths and agent tool names keep the `spannercg` name, so existing setups keep working and upstream changes merge cleanly.
+Symbolspan is Google's [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) with a choice of database. Spanner support is unchanged and follows upstream. The command is `symbolspan`, and `spannercg` still works as an alias. Settings, config paths and agent tool names keep the `spannercg` name, so existing setups keep working and upstream changes merge cleanly.
 
 Symbolspan is an independent project and isn't affiliated with Google.
 
@@ -195,7 +195,3 @@ Multi-language repos index into one graph across all their languages. Pass a sep
 Licensed under the [MIT License](LICENSE).
 
 Symbolspan is based on and derived from [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) by Google LLC, which is based on and derived from [CodeGraph](https://github.com/colbymchenry/codegraph) by Colby Mchenry, originally released under the MIT License. All copyright notices are preserved in [LICENSE](LICENSE).
-
-## Terms
-
-Use of Google Cloud Spanner is subject to the [Google Cloud Terms of Service](https://cloud.google.com/terms/).
