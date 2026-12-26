@@ -2,7 +2,9 @@
 
 # Symbolspan
 
-**One shared code graph for your whole team, on the database you choose: YugabyteDB, Google Cloud Spanner or PostgreSQL.** The platform team indexes each repo once and publishes its graph to one shared database. Every engineer's AI agent then reads that same graph: no local indexing, no per-repo setup. Ask how something works and get the exact source, the call paths, and the blast radius, for repos you cloned and repos you never did.
+**Let your agents understand all your repos, even the ones they can't open.**
+
+One shared code graph for your whole team, on the database you choose: YugabyteDB, Google Cloud Spanner or PostgreSQL. The platform team indexes each repo once and publishes its graph to one shared database. Every engineer's AI agent then reads that same graph: no local indexing, no per-repo setup. Ask how something works and get the exact source, the call paths, and the blast radius, for repos you cloned and repos you never did.
 
 | Database | Choose it when | Set up |
 |---|---|---|
