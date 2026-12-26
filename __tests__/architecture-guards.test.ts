@@ -145,12 +145,12 @@ describe('architecture guards (§5.2.4)', () => {
     expect(violations).toEqual([]);
   });
 
-  it('DEFAULT_OMNI_IMAGE_TAG and formatOmniDockerRunCommand() stay synchronized across src/setup/omni.ts, README.md, .github/workflows/{ci,nightly-omni}.yml, and scripts/ci/*', async () => {
+  it('DEFAULT_OMNI_IMAGE_TAG and formatOmniDockerRunCommand() stay synchronized across src/setup/omni.ts, docs/spanner-omni.md, .github/workflows/{ci,nightly-omni}.yml, and scripts/ci/*', async () => {
     const { DEFAULT_OMNI_IMAGE_TAG, formatOmniDockerRunCommand } = await import('../src/setup/omni');
     const expectedCmd = formatOmniDockerRunCommand();
     expect(DEFAULT_OMNI_IMAGE_TAG).toBe('2026.r4-lts.1');
 
-    const readme = fs.readFileSync(path.join(ROOT_DIR, 'README.md'), 'utf-8');
+    const readme = fs.readFileSync(path.join(ROOT_DIR, 'docs', 'spanner-omni.md'), 'utf-8');
     const dedentedReadme = readme.replace(/^ {3}/gm, '');
     expect(dedentedReadme).toContain(expectedCmd);
     expect(readme).toContain(`us-docker.pkg.dev/spanner-omni/images/spanner-omni:${DEFAULT_OMNI_IMAGE_TAG}`);
@@ -199,7 +199,10 @@ describe('architecture guards (§5.2.4)', () => {
   });
 
   it('src/ and documentation files contain zero removed SPANNERCG_REGISTRY_{PROJECT,INSTANCE,ENDPOINT}, :9010, or host.docker.internal references', () => {
-    const docFiles = ['README.md', 'using-symbolspan.md', 'repo-management.md', 'CHANGELOG.md'];
+    const docFiles = [
+      'README.md', 'using-symbolspan.md', 'repo-management.md', 'CHANGELOG.md',
+      ...fs.readdirSync(path.join(ROOT_DIR, 'docs')).filter((f) => f.endsWith('.md')).map((f) => `docs/${f}`),
+    ];
     const violations: string[] = [];
     for (const doc of docFiles) {
       const content = fs.readFileSync(path.join(ROOT_DIR, doc), 'utf-8');

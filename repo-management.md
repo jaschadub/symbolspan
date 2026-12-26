@@ -22,7 +22,7 @@ If you haven't created an instance or indexed your first repo yet, complete the 
 ## Prerequisites
 
 - You completed the [quick start](README.md#get-started): the shared instance exists, and this machine is configured through `symbolspan setup`.
-- On YugabyteDB: this machine is set up as in the [YugabyteDB quick start](README.md#quick-start-with-yugabytedb), with a user that has `CREATEDB`. On PostgreSQL, the same with the [PostgreSQL quick start](README.md#quick-start-with-postgresql) or [team setup](README.md#run-postgresql-for-your-team). The two Google Cloud items below don't apply.
+- On YugabyteDB: this machine is set up as in the [YugabyteDB quick start](docs/yugabytedb.md#quick-start-with-yugabytedb), with a user that has `CREATEDB`. On PostgreSQL, the same with the [PostgreSQL quick start](docs/postgresql.md#quick-start-with-postgresql) or [team setup](docs/postgresql.md#run-postgresql-for-your-team). The two Google Cloud items below don't apply.
 - You are signed in to Google Cloud: `gcloud auth application-default login`.
 - Your account has the `roles/spanner.databaseUser` role on the instance. Creating new databases also requires `roles/spanner.databaseAdmin`.
 
@@ -36,7 +36,7 @@ These terms appear throughout the command output:
 | Machine config | The connection settings that `symbolspan setup` or `symbolspan connect` saves on each machine. This is the only place the database's address (project and instance, or endpoint) and catalog name live. Every command reads them from here, or from `SPANNERCG_*` environment variables in CI. |
 | Graph database | Each indexed repo gets one database on the instance. The name is `cg-` plus the repo ID: repo `acme/payments-service` gets database `cg-acme-payments-service`. |
 | Catalog | One small database on the instance that lists every indexed repo and where its graph database lives. `symbolspan status` and `symbolspan repos` read it. Some command output calls its records the registry. |
-| `spannercg.json` | A small file committed in each repo. It carries only the repo's identity (`repoId`), your exclude patterns and whether to store source (`storeSource`) — never a project, instance, endpoint, or database name. |
+| `spannercg.json` | A small file committed in each repo. It carries only the repo's identity (`repoId`), your exclude patterns, whether to store source (`storeSource`) and [private mode](docs/private-mode.md) (`privateMode`) — never a project, instance, endpoint, or database name. |
 
 ## Onboard repos
 
@@ -66,7 +66,7 @@ Repeat these steps for each repo. All repos share the one instance, and engineer
 
 **Note:** The repo ID defaults to the repo's git origin name, such as `acme/payments-service`, or to the folder name when there is no origin. `index` confirms it once and writes it to `spannercg.json`. Cloud coordinates are never written to the repo; every command reads them from the machine config.
 
-**Note:** To let agents read code from repos they haven't cloned, store the source text with the graph: answer **Yes** when `index` asks, or pass `--store-source`. The answer is saved as `"storeSource": true` in `spannercg.json` and then applies to every later `index` and `sync`; the flag applies to one run only. Without stored source, agents get names, signatures, locations and links. That is not a privacy guarantee: see [what still reaches the model](benchmarks/README.md#what-still-reaches-the-model).
+**Note:** To let agents read code from repos they haven't cloned, store the source text with the graph: answer **Yes** when `index` asks, or pass `--store-source`. The answer is saved as `"storeSource": true` in `spannercg.json` and then applies to every later `index` and `sync`; the flag applies to one run only. Without stored source, agents get names, signatures, locations and links. To keep code and values away from the model on purpose, use [private mode](docs/private-mode.md) instead.
 
 **Note:** `symbolspan index` works without `--scip`, but symbol references then resolve by best-effort name matching instead of compiler-verified data. Answer quality may vary. For the full output of each onboarding command, see the [quick start](README.md#get-started).
 
@@ -408,7 +408,7 @@ This machine never ran `symbolspan setup`. Run it once. If the machine is alread
 
 A network or VPN problem sits between you and Spanner (or for local Spanner Omni, the local `spannercg-omni` Docker container is stopped). Check connectivity (`docker ps` for local Omni), then rerun the command. The error names the specific fix when the cause is an expired sign-in or stopped local container.
 
-On YugabyteDB, check that the nodes are up and the YSQL port (default 5433) is reachable from this machine. If the message says there are no free connections, see [the YugabyteDB setup](README.md#run-yugabytedb-for-your-team) for `--callhome=false`, or lower `SPANNERCG_YUGABYTE_POOL_SIZE` for your CI jobs. On PostgreSQL, the default port is 5432; for connection limits, see [the PostgreSQL setup](README.md#run-postgresql-for-your-team).
+On YugabyteDB, check that the nodes are up and the YSQL port (default 5433) is reachable from this machine. If the message says there are no free connections, see [the YugabyteDB setup](docs/yugabytedb.md#run-yugabytedb-for-your-team) for `--callhome=false`, or lower `SPANNERCG_YUGABYTE_POOL_SIZE` for your CI jobs. On PostgreSQL, the default port is 5432; for connection limits, see [the PostgreSQL setup](docs/postgresql.md#run-postgresql-for-your-team).
 
 ### A repo is missing from the `status` table
 
@@ -418,7 +418,7 @@ It was never indexed, or it was dropped. Change to its checkout and follow [Onbo
 
 | Option | Commands | Purpose |
 |---|---|---|
-| `--backend <cloud\|omni\|yugabyte\|postgres>`, `--endpoint <host:port>`, `--project <id>`, `--instance <id>`, `--registry-db <name>`, `--provision` | `setup`, `connect` | Non-interactive setup and connection flags for Cloud Spanner, local Spanner Omni, [YugabyteDB](README.md#run-yugabytedb-for-your-team) or [PostgreSQL](README.md#run-postgresql-for-your-team). |
+| `--backend <cloud\|omni\|yugabyte\|postgres>`, `--endpoint <host:port>`, `--project <id>`, `--instance <id>`, `--registry-db <name>`, `--provision` | `setup`, `connect` | Non-interactive setup and connection flags for Cloud Spanner, local Spanner Omni, [YugabyteDB](docs/yugabytedb.md#run-yugabytedb-for-your-team) or [PostgreSQL](docs/postgresql.md#run-postgresql-for-your-team). |
 | `--yes` | `census`, `drop-repo` | Accept the recommended answer without prompts, for CI. |
 | `--scip PATH` | `index`, `sync` | Apply a CI-built SCIP artifact. Repeat once per compiler toolchain, or pass a directory that holds all the artifacts. |
 | `--store-source`, `--no-store-source` | `index`, `sync` | Store the source text with the graph, or don't, for this run. Overrides `storeSource` in `spannercg.json`. |
@@ -429,6 +429,7 @@ It was never indexed, or it was dropped. Change to its checkout and follow [Onbo
 | `--repo NAME` | `status` | One repo's details, no checkout needed. |
 | `--port N`, `--html [FILE]` | `status` | Dashboard port; one-time HTML snapshot. |
 | `SPANNERCG_SPANNER_BACKEND`, `SPANNERCG_SPANNER_ENDPOINT`, `SPANNERCG_SPANNER_PROJECT`, `SPANNERCG_SPANNER_INSTANCE` | environment | Layer 1 connection profile for CI or scripts (`cloud`, `omni`, `yugabyte` or `postgres`; setting any Layer 1 variable overrides `~/.config/spannercg/config.json` completely). |
+| `SPANNERCG_PRIVATE_MODE` | environment | [Private mode](docs/private-mode.md): `1`, `0` or `no-comments`. Overrides `privateMode` in `spannercg.json`. |
 | `SPANNERCG_SPANNER_DATABASE`, `SPANNERCG_REGISTRY_DATABASE`, `SPANNERCG_REGISTRY_REPO_ID` | environment | Layer 2 per-run target selectors (graph database, catalog database, and repo ID), applied atop either the env profile or `~/.config/spannercg/config.json`. |
 
 ## What's next

@@ -20,7 +20,7 @@ You never index anything. You read graphs that the platform team already publish
 ## Prerequisites
 
 - Your platform team has onboarded repos to a shared YugabyteDB cluster, Google Cloud Spanner instance or PostgreSQL server (or you have indexed repos into a local database on this machine). To check, run `symbolspan repos`.
-- You configured this machine once with `symbolspan setup --backend yugabyte` (for a [YugabyteDB cluster](README.md#quick-start-with-yugabytedb)), `symbolspan connect` (for a team Cloud Spanner instance), `symbolspan setup --backend postgres` (for a [PostgreSQL server](README.md#quick-start-with-postgresql)), or `symbolspan setup --backend omni` (for a local Spanner Omni container on `localhost:15000`). The [quick start](README.md#get-started) covers all four.
+- You configured this machine once with `symbolspan setup --backend yugabyte` (for a [YugabyteDB cluster](docs/yugabytedb.md#quick-start-with-yugabytedb)), `symbolspan connect` (for a team Cloud Spanner instance), `symbolspan setup --backend postgres` (for a [PostgreSQL server](docs/postgresql.md#quick-start-with-postgresql)), or `symbolspan setup --backend omni` (for a local Spanner Omni container on `localhost:15000`). The [quick start](README.md#get-started) covers all four.
 - You use an agent that supports MCP, such as Claude Code, Cursor, Codex CLI, opencode, Hermes Agent, Gemini CLI, Antigravity, or Kiro.
 
 ## How your agent uses Symbolspan
@@ -275,37 +275,7 @@ Every repo on the instance is queryable from anywhere, including repos you never
 
 ## Keep source code away from the model
 
-Set `privateMode` in the repo's `spannercg.json`, commit it, and publish:
-
-```json
-{ "repoId": "acme/payments-service", "privateMode": true }
-```
-
-```bash
-symbolspan index   # the first time
-symbolspan sync    # for a repo that is already published
-```
-
-Lookups then answer from the structure of the code. The first `sync` after a change of the setting uploads every file again and removes what the graph held before.
-
-| | Reaches the model |
-|---|---|
-| Function bodies | No, also not from a checkout on your machine |
-| Values of variables and constants, default values, text and numbers in signatures | No |
-| Comments that describe a symbol | Yes, unless you set `"privateMode": "no-comments"` |
-| Names of files, symbols, parameters, types, imported modules and routes | Yes |
-| Which symbol uses which, with line numbers | Yes |
-
-The graph remembers the setting, so a clone or CI job without it can't publish code by accident, and `--store-source` has no effect. To turn it off, set `"privateMode": false` and run `sync`. `SPANNERCG_PRIVATE_MODE` (`1`, `0` or `no-comments`) overrides the file. On a reader's machine it applies to every repo.
-
-**It covers Symbolspan's answers only.** An agent that can open the files can still read them, so close that way too:
-
-- The dependable way is to run the agent where the code isn't: in an empty folder, a container or a machine without the checkout. Name the repo in your question, and the agent looks it up in the shared graph.
-- If the agent must run in the checkout, deny its file reading, search and shell tools for that folder in the agent's own permission settings. Blocking only the file reading tool isn't enough, because a shell can print a file.
-
-**It isn't a guarantee of secrecy.** Names and comments can give things away, and database backups made before you turned it on still hold what was there. Everyone who publishes the repo needs a version that has this setting, because older versions ignore it.
-
-**Answers get less exact.** In [our test](benchmarks/README.md), agents without source still found nearly all the key facts, but could confirm fewer of them, took about twice as long, and got one rule wrong because it was a condition inside a function.
+If a repo's source must not reach the model, turn on private mode: add `"privateMode": true` to its `spannercg.json` and run `symbolspan sync`. Agents then get names, types, locations and links, but no function bodies or values. See [Private mode](docs/private-mode.md) for what still reaches the model, and how to stop the agent from opening the files itself.
 
 ## Search code in the dashboard
 
@@ -367,7 +337,7 @@ gcloud auth application-default login
 
 ### `Your account can't read … on instance …`
 
-You're missing the reader role. Ask your platform team for `roles/spanner.databaseReader` on the instance. On YugabyteDB or PostgreSQL, the user needs [`pg_read_all_data`](README.md#run-postgresql-for-your-team).
+You're missing the reader role. Ask your platform team for `roles/spanner.databaseReader` on the instance. On YugabyteDB or PostgreSQL, the user needs [`pg_read_all_data`](docs/postgresql.md#run-postgresql-for-your-team).
 
 ### The agent reads files one by one in a repo that should be indexed
 
@@ -383,7 +353,7 @@ Same causes as the first two checks in [Verify your setup](#verify-your-setup): 
 
 ### `Could not connect to local Spanner Omni (omni @ localhost:15000) (ECONNREFUSED)`
 
-If this machine is configured for local Spanner Omni (`backend: 'omni'`), verify that the local container is running (`docker ps`) or start it with `docker start spannercg-omni` (see [Run locally with Spanner Omni instead of Cloud Spanner](README.md#run-locally-with-spanner-omni-instead-of-cloud-spanner)). If `Database "…" is missing on local Spanner Omni` appears after a container recreation, the previous container was started without `-v spannercg-omni:/spanner`; re-run `symbolspan setup --backend omni` and `symbolspan index`.
+If this machine is configured for local Spanner Omni (`backend: 'omni'`), verify that the local container is running (`docker ps`) or start it with `docker start spannercg-omni` (see [Run locally with Spanner Omni instead of Cloud Spanner](docs/spanner-omni.md)). If `Database "…" is missing on local Spanner Omni` appears after a container recreation, the previous container was started without `-v spannercg-omni:/spanner`; re-run `symbolspan setup --backend omni` and `symbolspan index`.
 
 ### `Could not reach YugabyteDB` or `YugabyteDB rejected the login`
 
@@ -391,12 +361,12 @@ The same messages exist for PostgreSQL. Check that the server is running and tha
 
 | Database | Default port | Password variable | Setup |
 |---|---|---|---|
-| YugabyteDB | 5433 (YSQL) | `SPANNERCG_YUGABYTE_PASSWORD` | [Run YugabyteDB for your team](README.md#run-yugabytedb-for-your-team) |
-| PostgreSQL | 5432 | `SPANNERCG_POSTGRES_PASSWORD` | [Run PostgreSQL for your team](README.md#run-postgresql-for-your-team) |
+| YugabyteDB | 5433 (YSQL) | `SPANNERCG_YUGABYTE_PASSWORD` | [Run YugabyteDB for your team](docs/yugabytedb.md#run-yugabytedb-for-your-team) |
+| PostgreSQL | 5432 | `SPANNERCG_POSTGRES_PASSWORD` | [Run PostgreSQL for your team](docs/postgresql.md#run-postgresql-for-your-team) |
 
 ### `YugabyteDB … has no free connections`
 
-Every node has reached its connection limit (300 by default), and none came free within 30 seconds. If it happens while little is running, the nodes were probably started without `--callhome=false`; see [Run YugabyteDB for your team](README.md#run-yugabytedb-for-your-team). On PostgreSQL the limit is 100 by default, for the whole server; see [Run PostgreSQL for your team](README.md#run-postgresql-for-your-team).
+Every node has reached its connection limit (300 by default), and none came free within 30 seconds. If it happens while little is running, the nodes were probably started without `--callhome=false`; see [Run YugabyteDB for your team](docs/yugabytedb.md#run-yugabytedb-for-your-team). On PostgreSQL the limit is 100 by default, for the whole server; see [Run PostgreSQL for your team](docs/postgresql.md#run-postgresql-for-your-team).
 
 ### Background helper processes accumulate
 

@@ -16,6 +16,7 @@
   "files": [
     "dist",
     "assets/*.png",
+    "docs/*.md",
     "repo-management.md",
     "using-symbolspan.md",
     "terraform/*.tf",
