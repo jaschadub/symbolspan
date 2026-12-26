@@ -6,7 +6,7 @@
 
 Symbolspan is a shared code graph for AI coding agents. It runs on a YugabyteDB or PostgreSQL server you control, with no cloud account needed. Index each repo once, and every engineer's agent can ask about all of them over MCP.
 
-<img src="assets/demo-find-every-use.gif" alt="Terminal: from an empty folder, symbolspan uses http-errors finds every use across 10 repos" width="900" />
+<img src="https://raw.githubusercontent.com/jaschadub/symbolspan/main/assets/demo-find-every-use.gif" alt="Terminal: from an empty folder, symbolspan uses http-errors finds every use across 10 repos" width="900" />
 
 *From an empty folder: every use of one library across ten repos, in one command.*
 
@@ -51,11 +51,11 @@ Already have a PostgreSQL server? Use [that instead](docs/postgresql.md).
 
 The dashboard's **Graph** tab shows who calls a function, and what calls those callers:
 
-<img src="assets/dashboard-code-search.png" alt="Symbolspan dashboard showing the call graph of a function in Prometheus" width="900" />
+<img src="https://raw.githubusercontent.com/jaschadub/symbolspan/main/assets/dashboard-code-search.png" alt="Symbolspan dashboard showing the call graph of a function in Prometheus" width="900" />
 
 Its first page lists every repo on the shared instance:
 
-<img src="assets/dashboard-repo-details.png" alt="Symbolspan dashboard showing every repo on the shared instance, with one repo's details expanded" width="900" />
+<img src="https://raw.githubusercontent.com/jaschadub/symbolspan/main/assets/dashboard-repo-details.png" alt="Symbolspan dashboard showing every repo on the shared instance, with one repo's details expanded" width="900" />
 
 Before you choose it to save tokens or time, read [what we measured](benchmarks/README.md): it helps with code your agent cannot fetch and with finding every use across many repos, and in the other tests agents were slower with it.
 
