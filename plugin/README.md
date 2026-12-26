@@ -25,8 +25,8 @@ Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/span
 
 - **Node.js** `22.16+` (or `24+`).
 - Access to your team's database, one of:
-  - **Google Spanner:** `gcloud auth application-default login`, and `roles/spanner.databaseReader` on the instance.
   - **YugabyteDB or PostgreSQL:** the server's endpoint and a user that can read the graph databases. PostgreSQL 14 or YugabyteDB 2025.2, or later. Passwords go in `~/.pgpass`, never in the endpoint.
+  - **Google Spanner:** `gcloud auth application-default login`, and `roles/spanner.databaseReader` on the instance.
 
 ## Installation
 
@@ -78,9 +78,9 @@ Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/span
 After installing, ask your agent to **"Set up Symbolspan"** (or invoke `/symbolspan-setup` in Antigravity, `/symbolspan:symbolspan-setup` in Claude Code, or `/skill:symbolspan-setup` in Pi). It asks which database your team uses and connects this machine. In sandboxed environments like Codex, run one of these once in your own terminal instead:
 
 ```bash
-npx -y symbolspan@0.1.24 connect                                             # Google Spanner
 npx -y symbolspan@0.1.24 setup --backend yugabyte --endpoint '<ENDPOINT>'    # YugabyteDB
 npx -y symbolspan@0.1.24 setup --backend postgres --endpoint '<ENDPOINT>'    # PostgreSQL
+npx -y symbolspan@0.1.24 connect                                             # Google Spanner
 ```
 
 The MCP server picks up the saved connection by itself; no restart is needed.
