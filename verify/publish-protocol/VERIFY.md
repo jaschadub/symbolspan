@@ -256,7 +256,8 @@ npx tsc -p verify/publish-protocol
 
 A pass prints `Tests  16 passed (16)`, in about 2 minutes.
 `RANDOM_RUNS` sets the number of random schedules (12). It is not part of `npm test` or CI.
-Vitest writes its cache into `node_modules/.vite`, also through a link from a scratch copy.
+Vitest writes its cache into `node_modules/.vite`, also through a link from a scratch copy. That is harmless; run `npm ci` in
+the copy to avoid it.
 
 Then check the logs with the trace check of `tla-check`:
 
@@ -313,9 +314,10 @@ This is for a change that has not landed. For one that landed without this, use 
 6. Only then run `drift.sh --sync verify/publish-protocol/VERIFY.md`.
 
 - A change that alters nothing here, such as a rename, needs step 2 as a read, the new text of each cited line that it
-  reworded, the replay, and then the sync.
+  reworded, the replay with its trace check, and then the sync.
 - When the change has a bug, the updated model stays with that change, and nobody syncs. Say so under Status there, with
-  the rule that breaks. Leave the expected results of this record as they are.
+  the rule that breaks. Its replay test asserts the broken state that the database ends in, and the cited lines follow the
+  changed code. TLC stops at the first broken rule: check the others with a copy of the config that leaves it out. Leave the expected results of this record as they are.
 - `drift.sh` names only the first cited line that is missing in a stretch. After you replace it, run the script again.
 - When the change fixes a finding, move its rule into `PublishProtocol.cfg`, make the fixed behavior the only one in the model,
   turn its test around, and take it off the list above.
