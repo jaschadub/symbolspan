@@ -3185,6 +3185,11 @@ program
     }
   });
 
+/** "20 of 60" for a list that `--limit` cut, "20" for a whole one. */
+function countOf(shown: number, total: number): string {
+  return shown < total ? `${shown} of ${total}` : String(total);
+}
+
 /**
  * spannercg callers <symbol>
  *
@@ -3250,11 +3255,11 @@ program
       const limited = allCallers.slice(0, limit);
 
       if (options.json) {
-        console.log(JSON.stringify({ symbol, callers: limited }, null, 2));
-      } else if (limited.length === 0) {
+        console.log(JSON.stringify({ symbol, total: allCallers.length, callers: limited }, null, 2));
+      } else if (allCallers.length === 0) {
         info(`No callers found for "${symbol}"`);
       } else {
-        console.log(chalk.bold(`\nCallers of "${symbol}" (${limited.length}):\n`));
+        console.log(chalk.bold(`\nCallers of "${symbol}" (${countOf(limited.length, allCallers.length)}):\n`));
         for (const node of limited) {
           const loc = node.startLine ? `:${node.startLine}` : '';
           console.log(
@@ -3263,6 +3268,9 @@ program
           );
           console.log(chalk.dim(`  ${node.filePath}${loc}`));
           console.log();
+        }
+        if (limited.length < allCallers.length) {
+          warn(`Incomplete list: showing ${limited.length} of ${allCallers.length}. Use --limit ${allCallers.length} to see all.`);
         }
       }
 
@@ -3333,11 +3341,11 @@ program
       const limited = allCallees.slice(0, limit);
 
       if (options.json) {
-        console.log(JSON.stringify({ symbol, callees: limited }, null, 2));
-      } else if (limited.length === 0) {
+        console.log(JSON.stringify({ symbol, total: allCallees.length, callees: limited }, null, 2));
+      } else if (allCallees.length === 0) {
         info(`No callees found for "${symbol}"`);
       } else {
-        console.log(chalk.bold(`\nCallees of "${symbol}" (${limited.length}):\n`));
+        console.log(chalk.bold(`\nCallees of "${symbol}" (${countOf(limited.length, allCallees.length)}):\n`));
         for (const node of limited) {
           const loc = node.startLine ? `:${node.startLine}` : '';
           console.log(
@@ -3346,6 +3354,9 @@ program
           );
           console.log(chalk.dim(`  ${node.filePath}${loc}`));
           console.log();
+        }
+        if (limited.length < allCallees.length) {
+          warn(`Incomplete list: showing ${limited.length} of ${allCallees.length}. Use --limit ${allCallees.length} to see all.`);
         }
       }
 
