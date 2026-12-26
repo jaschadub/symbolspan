@@ -387,6 +387,8 @@ symbolspan daemon
 | `--tests` | `uses` | List uses in test and example files too, instead of only counting them. |
 | `--json` | `repos`, `status`, `query` | Machine-readable output. |
 | `SPANNERCG_EXPLORE_DETAIL` | environment | Set to `full` for longer lookups with more of the surrounding code. In [our tests](benchmarks/README.md#do-shorter-lookups-fix-that), agents used 24% to 30% more tokens with it. |
+| `SPANNERCG_PLAIN_LANGUAGE` | environment | Set to `0` to rank questions in plain words as before. |
+| `SPANNERCG_SEARCH_MODEL` | environment | Experimental: a folder with a [small search model](https://huggingface.co/minishlab/blink-code-16M-int8) (`model.safetensors` and `tokenizer.json`), which also finds code that uses other words. It runs on the CPU and sends nothing anywhere. The gain is [small](benchmarks/plain-language-search/summary.md), and the first question takes longer. |
 | `SPANNERCG_MCP_TOOLS` | environment | Expose more MCP tools to agents, such as `explore,node,search,callers`. The default is `explore`, plus `uses` and `list_repos` on a machine connected to a shared database. Setting this replaces the default, so name every tool you want. |
 | `SPANNERCG_NO_SEARCH_SHIM` | environment | Set to `1` to search in the database instead of downloading all symbols first. Faster to start on very large repos; results may be ranked slightly differently. |
 

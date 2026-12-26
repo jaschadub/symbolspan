@@ -409,6 +409,9 @@ export interface Subgraph {
    * for graph traversals that don't run the search-ranking path.
    */
   confidence?: 'high' | 'low';
+
+  /** For a plain-language question: the best matching files, best first. */
+  fileRanking?: string[];
 }
 
 /**

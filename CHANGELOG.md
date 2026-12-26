@@ -25,6 +25,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **Private mode** (`"privateMode": true` in `spannercg.json`): lookups never return function bodies, constant values or default values, also in a repo that is checked out, and the shared graph doesn't hold them. `"no-comments"` leaves out comments too. Names, types, file paths and links still reach the model. See [Private mode](docs/private-mode.md).
 
+- **Better answers to questions in plain words:** `query`, `explore` and the agent tools now match other forms of a word and words inside names, so "how are routes registered" finds `registerRoute`. In [our test](benchmarks/plain-language-search/summary.md) with 1,013 questions, the first file `explore` shows was right for 67% instead of 47%. Existing indexes work as they are. `SPANNERCG_PLAIN_LANGUAGE=0` restores the old ranking. An optional small search model (`SPANNERCG_SEARCH_MODEL`) is experimental.
+
 - This fork is now called **Symbolspan** (npm package `symbolspan`). The command is now `symbolspan`; `spannercg` still works as an alias, and settings, config files and agent tool names are unchanged. `symbolspan upgrade` and the installer no longer replace it with upstream's package.
 
 ### Fixes

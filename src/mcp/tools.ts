@@ -3728,9 +3728,17 @@ export class ToolHandler {
       !MULTITERM_OFF &&
       (fileTermHits.get(fp) ?? 0) >= 2 &&
       (entryFiles.has(fp) || centralFiles.has(fp));
+    const questionRank = new Map((subgraph.fileRanking ?? []).map((f, i) => [f, i]));
     const sortedFiles = relevantFiles.sort((a, b) => {
       const aPath = a[0].toLowerCase();
       const bPath = b[0].toLowerCase();
+
+      // A plain-language question has its own file order, which already counts
+      // the symbols it names. Words like "check" or "handle" that happen to be
+      // method names must not overrule it.
+      const aRank = questionRank.get(a[0]) ?? Infinity;
+      const bRank = questionRank.get(b[0]) ?? Infinity;
+      if (aRank !== bRank) return aRank - bRank;
 
       // Agent-named files first (it asked for a symbol defined here by name).
       const aNamed = namedSeedFiles.has(a[0]) ? 1 : 0;
