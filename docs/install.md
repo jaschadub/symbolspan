@@ -32,4 +32,4 @@ Platform teams onboarding repositories (`setup`, `census`, `index`, `sync`) — 
    symbolspan --version
    ```
 
-Next, set up your database: [YugabyteDB](yugabytedb.md), [Google Cloud Spanner](google-cloud-spanner.md), [PostgreSQL](postgresql.md) or [Spanner Omni](spanner-omni.md).
+Next, set up your database: [YugabyteDB](yugabytedb.md), [PostgreSQL](postgresql.md), [Google Cloud Spanner](google-cloud-spanner.md) or [Spanner Omni](spanner-omni.md).

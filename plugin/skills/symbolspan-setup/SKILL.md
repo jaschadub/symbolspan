@@ -26,8 +26,8 @@ Symbolspan requires Node.js `>= 22.16.0` (or `>= 24.0.0`). If the version is old
 ## Step 2 — Choose the database
 
 Ask the user which database holds their team's code graph (unless they already told you):
-- **Shared Google Cloud Spanner instance** — go to Step 3A.
 - **YugabyteDB cluster or PostgreSQL server** (no Google Cloud project needed) — go to Step 3B.
+- **Shared Google Cloud Spanner instance** — go to Step 3A.
 - **Local Spanner Omni container** on this machine (no Google Cloud project needed) — go to Step 3C.
 
 ## Step 3A — Connect to a shared Google Cloud Spanner instance
