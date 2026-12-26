@@ -249,7 +249,7 @@ Run `symbolspan upgrade`, or `npm i -g symbolspan`. The agent plugins update thr
 
 The first `sync` of each repo after an upgrade re-reads and uploads the whole repo once, so it takes about as long as `index`. Later syncs transfer only changes again.
 
-**Caution:** Skip 0.1.22 and earlier in CI. In those versions, the first `sync --no-local-state` after an upgrade deleted most symbols of files that had not changed. Version 0.1.23 fixes this, and its first sync also repairs a graph that was damaged this way.
+**Caution:** Skip 0.1.23 and earlier in CI. Up to 0.1.22, the first `sync --no-local-state` after an upgrade deleted most symbols of files that had not changed. Up to 0.1.23, such a sync could delete the symbols of the changed files when it ran again after a run that had stopped halfway, or while another job published. Version 0.1.24 fixes both, and its first sync also repairs a graph that was damaged this way. After a run that did not finish, or when two jobs overlap, the sync now indexes the whole repo.
 
 ## Drop a repo
 
