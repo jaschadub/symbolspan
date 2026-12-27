@@ -56,4 +56,6 @@ Private mode covers Symbolspan's answers only. An agent that can open the files 
 
 **It isn't a guarantee of secrecy.** Names and comments can give things away, and database backups made before you turned it on still hold what was there.
 
+**Questions in plain words find less.** Search reads function bodies to answer them, but not in private mode, and on harder questions it finds the right file [less often](../benchmarks/right-file-first/summary.md#result).
+
 **Answers get less exact.** In [our test](../benchmarks/README.md#can-an-agent-answer-without-seeing-source-code), agents without source still found nearly all the key facts, but could confirm fewer of them, took about twice as long, and got one rule wrong because it was a condition inside a function.

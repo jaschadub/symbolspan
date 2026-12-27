@@ -1,0 +1,84 @@
+@scrapy python scrapy
+downloadermiddlewares/redirect.py | what decides whether to follow a 302 and with which method
+downloadermiddlewares/httpcache.py | reuse a page fetched earlier instead of downloading it again | extensions/httpcache.py
+extensions/throttle.py | slow down or speed up crawling depending on how fast the site answers
+spidermiddlewares/httperror.py | ignore pages that came back with an error status unless the spider wants them
+responsetypes.py | pick which kind of page object to create from the content type or file name
+spiders/feed.py | base spider for going through an XML or CSV file row by row
+extensions/postprocessing.py | compress exported data while it is being written
+extensions/spiderstate.py | keep a spider's data between runs so a paused job can go on
+@hugo go .
+resources/jsconfig/jsconfig.go | write a file that helps editors resolve JavaScript imports
+navigation/pagemenus.go | menu entries that a page declares in its front matter | navigation/menu.go
+config/allconfig/allconfig.go | the struct that holds every site setting for all languages
+config/allconfig/load.go | override site settings from environment variables | config/env.go
+hugolib/page__new.go | create a page object from its metadata and cascaded values
+tpl/collections/merge.go | template function that combines two maps
+hugolib/content_map_page.go | how are pages of a section looked up in the tree
+@vue typescript packages
+runtime-core/src/compat/instance.ts | keep old Vue 2 properties like $children and $set working on components
+compiler-ssr/src/transforms/ssrTransformElement.ts | how is a plain HTML tag compiled for server rendering
+compiler-core/src/compat/compatConfig.ts | warnings about outdated template syntax when migrating from version 2
+compiler-core/src/runtimeHelpers.ts | list of functions that compiled templates may import from vue
+reactivity/src/dep.ts | how does it know which effects to rerun when a property changes | reactivity/src/effect.ts
+runtime-core/src/h.ts | shorthand for writing render functions by hand with optional props
+server-renderer/src/helpers/ssrRenderAttrs.ts | turn props into an HTML attribute string on the server
+@webpack javascript lib
+dependencies/esm/ESMImportDependencyParserPlugin.js | how are import statements recognized while parsing a file
+container/ContainerPlugin.js | expose modules of one build so another app can load them at runtime | container/ModuleFederationPlugin.js,container/ContainerEntryModule.js
+dependencies/esm/ESMImportDependency.js | code emitted for an import statement and the error when an export is missing | dependencies/esm/ESMImportSpecifierDependency.js
+hmr/HotModuleReplacementChunkGroupRuntimeModule.js | load the other chunks of a lazy group during hot update
+ids/ChunkModuleIdRangePlugin.js | give modules of one chunk numeric ids between a start and an end
+devtool/ModuleFilenameHelpers.js | how are the file names shown in source maps built
+module/NormalModule.js | run loaders on a source file and then parse the result
+config/normalization.js | bring the user's configuration into one uniform shape | config/defaults.js
+@clap rust .
+clap_derive/src/dummies.rs | placeholder trait implementations so a macro error does not cause more errors
+clap_builder/src/error/context.rs | extra details attached to a parse failure, such as the invalid value or suggestions
+clap_builder/src/builder/debug_asserts.rs | check that a command definition has no duplicate flags or bad positions
+clap_builder/src/builder/app_settings.rs | on and off switches for how a command behaves
+clap_builder/src/builder/styling.rs | colors used in help and error output
+clap_builder/src/builder/value_parser.rs | convert a raw argument string to a number, path or enum
+@mockito java .
+mockito-core/src/main/java/org/mockito/internal/configuration/IndependentAnnotationEngine.java | fill test class fields that are annotated as mocks or captors
+mockito-core/src/main/java/org/mockito/internal/creation/bytebuddy/access/MockMethodInterceptor.java | what runs when a method on a generated mock subclass is called
+mockito-core/src/main/java/org/mockito/internal/creation/bytebuddy/ClinitSuppressionTransformer.java | stop static initializer blocks of a class from running
+mockito-core/src/main/java/org/mockito/internal/invocation/InterceptedInvocation.java | a recorded call with its arguments, order and whether it was verified
+mockito-core/src/main/java/org/mockito/MockingDetails.java | find out if an object is a mock or a spy | mockito-core/src/main/java/org/mockito/internal/util/DefaultMockingDetails.java
+mockito-core/src/main/java/org/mockito/internal/util/reflection/GenericTypeExtractor.java | find the type parameter that a class passes to its base class or interface
+@jekyll ruby lib
+jekyll/readers/post_reader.rb | load drafts and dated articles from their folders
+jekyll/plugin_manager.rb | load the gems and extra ruby files a site asks for
+jekyll/filters.rb | helpers for templates to sort, group and convert values
+jekyll/cache.rb | keep computed results on disk between builds
+jekyll/plugin.rb | base class that sets in which order extensions run
+jekyll/commands/doctor.rb | check a site for problems such as two pages with the same address
+jekyll/tags/include.rb | insert another file into a page and pass it parameters
+jekyll/commands/new.rb | set up a fresh site with sample content
+@twig php src
+ExpressionParser/Infix/FunctionExpressionParser.php | parse a call with parentheses and arguments in a template
+ExpressionParser/Prefix/GroupingExpressionParser.php | parse something in parentheses, which may be the arguments of an arrow function
+Error/Error.php | exception that knows the template name and line
+Loader/ChainLoader.php | try several template sources one after another
+Node/ModuleNode.php | generate the PHP class for a whole template
+ExpressionParser/Infix/DotExpressionParser.php | parse access to an attribute or method of a variable | Node/Expression/GetAttrExpression.php
+Extension/ExtensionInterface.php | what must a package provide to add its own filters and functions | Extension/AbstractExtension.php
+Node/Expression/TestExpression.php | compile checks such as "is defined" or "is even"
+@tmux c .
+cmd-show-options.c | print the current settings and hooks
+json.c | parse JSON text into a tree
+cmd-select-layout.c | rearrange the panes of a window into a preset arrangement | layout-set.c
+server-acl.c | which other users may attach and whether they are read only
+cmd-select-pane.c | make another pane the active one or mark it
+window-customize.c | interactive screen to browse and edit settings and key bindings
+cmd-lock-server.c | lock all clients on request
+cmd-break-pane.c | move a pane out into its own window
+@serilog csharp src
+Serilog.Expressions/ParserConstruction/Tokenizer`1.cs | base class that splits text into tokens | Serilog.Expressions/Expressions/Parsing/ExpressionTokenizer.cs
+Serilog.Expressions/Expressions/Compilation/Linq/LinqExpressionCompiler.cs | turn a parsed filter into a delegate that can be executed
+Serilog.Sinks.Console/Sinks/SystemConsole/Output/TimestampTokenRenderer.cs | write the time of an event to the terminal
+Serilog.Formatting.Compact.Reader/LogEventReader.cs | read log events back from newline separated JSON
+Serilog/Policies/ByteMemoryScalarConversionPolicy.cs | how are large byte buffers logged as short text | Serilog/Policies/ByteArrayScalarConversionPolicy.cs
+Serilog.Settings.Configuration/Settings/Configuration/SurrogateConfigurationMethods.cs | make built-in instance methods available to settings from appsettings.json
+Serilog.Sinks.Map/MapLoggerConfigurationExtensions.cs | write to a different sink depending on a property value
+Serilog.Sinks.OpenTelemetry/Sinks/OpenTelemetry/IncludedData.cs | choose which extra fields are sent with each record to the collector

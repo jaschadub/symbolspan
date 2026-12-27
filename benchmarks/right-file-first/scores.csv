@@ -1,0 +1,1213 @@
+questions,repo,question,query_before,query_after,query_model,query_private,explore_before,explore_after,explore_model,explore_private,semble
+semble,aiohttp,how the async HTTP client session works,2,1,1,1,2,1,1,1,1
+semble,aiohttp,connection pooling and TCP connector,1,1,1,1,1,1,1,1,1
+semble,aiohttp,WebSocket client implementation,1,1,2,1,1,1,2,1,2
+semble,aiohttp,request and response object internals,11,4,3,5,,4,3,5,8
+semble,aiohttp,URL routing and resource dispatching,1,1,1,1,1,1,1,1,1
+semble,aiohttp,server-side middleware execution,2,2,2,1,2,2,2,1,3
+semble,aiohttp,multipart and form data handling,1,1,1,1,1,1,1,1,1
+semble,aiohttp,response streaming and payload,1,1,2,1,1,1,2,1,1
+semble,aiohttp,HTTP exception types and error responses,2,1,1,1,2,1,1,1,1
+semble,aiohttp,request tracing and observability hooks,1,1,1,1,1,1,1,1,1
+semble,aiohttp,how chunked transfer encoding is parsed,5,3,1,4,5,3,1,4,1
+semble,aiohttp,how DNS resolution is handled asynchronously,3,1,1,3,3,1,1,3,1
+semble,aiohttp,how backpressure and flow control work in streaming,2,2,2,2,2,2,2,2,1
+semble,aiohttp,how connection draining and cleanup happen on close,1,1,1,1,1,1,1,1,1
+semble,aiohttp,how the web application sets up and tears down on startup,1,1,1,1,1,1,1,1,1
+semble,aiohttp,ClientSession,1,1,1,1,2,1,1,1,1
+semble,aiohttp,TCPConnector,1,1,1,1,3,1,1,1,1
+semble,aiohttp,UrlDispatcher,1,1,1,1,1,1,1,1,1
+semble,aiohttp,ClientResponse,1,1,1,1,3,1,1,1,4
+semble,aiohttp,TraceConfig,1,1,1,1,1,1,1,1,1
+semble,aiohttp,how ClientSession acquires and releases connections from the connector,1,1,1,1,1,1,1,1,1
+semble,fastapi,how does dependency injection work,1,1,1,1,1,1,1,1,1
+semble,fastapi,request validation and error handling,1,1,1,1,1,1,1,1,3
+semble,fastapi,how are routes registered,1,1,1,1,1,1,1,1,1
+semble,fastapi,websocket endpoint implementation,1,1,1,1,1,1,1,1,1
+semble,fastapi,OpenAPI schema generation,1,1,1,1,1,1,1,1,5
+semble,fastapi,middleware stack and CORS,1,1,1,1,2,2,2,1,1
+semble,fastapi,file upload handling,1,1,1,1,1,1,1,1,1
+semble,fastapi,response model serialization,3,2,2,1,3,2,2,1,2
+semble,fastapi,running work after returning an HTTP response without blocking,6,4,1,6,6,4,1,8,4
+semble,fastapi,security and OAuth2 authentication,1,1,1,1,1,1,1,1,1
+semble,fastapi,how is response validation and serialization applied before sending,1,1,1,1,1,1,1,1,2
+semble,fastapi,how are nested and sub-dependencies resolved,1,1,1,1,1,1,1,1,1
+semble,fastapi,how does FastAPI run sync route functions without blocking,2,2,2,2,2,2,2,2,3
+semble,fastapi,how are path parameters extracted and type-converted,2,2,2,1,2,2,2,1,3
+semble,fastapi,how does exception propagation work through dependency injection,3,2,2,3,3,2,2,3,1
+semble,fastapi,Depends,1,1,1,1,1,1,1,1,1
+semble,fastapi,HTTPException,1,1,1,1,4,1,1,1,1
+semble,fastapi,APIRouter,1,1,1,1,1,1,1,1,1
+semble,fastapi,BackgroundTasks,1,1,1,1,1,1,1,1,1
+semble,fastapi,OAuth2PasswordBearer,1,1,1,1,1,1,1,1,1
+semble,flask,how are routes registered,1,1,1,1,1,1,1,1,2
+semble,flask,request context handling,2,2,2,2,2,2,2,2,1
+semble,flask,session management,1,1,1,1,1,1,1,1,1
+semble,flask,blueprint registration,1,1,1,1,1,1,1,1,1
+semble,flask,configuration loading,1,1,1,2,1,1,1,2,1
+semble,flask,template rendering,1,1,1,1,1,1,1,1,1
+semble,flask,error handlers,1,2,2,1,1,2,2,1,1
+semble,flask,CLI commands,1,1,1,1,1,1,1,1,1
+semble,flask,testing client,1,1,1,1,1,1,1,1,1
+semble,flask,JSON response helpers,1,1,1,1,1,1,1,1,1
+semble,flask,how does the application context push and pop around requests,1,1,1,1,1,1,1,1,1
+semble,flask,how does Flask select which error handler to invoke for an exception,3,2,1,2,3,2,1,3,1
+semble,flask,how is g used to store data scoped to the current request,1,1,1,1,1,1,1,1,1
+semble,flask,how are request lifecycle signals emitted,1,1,1,1,1,1,1,1,1
+semble,flask,how does Flask convert a view return value into a response object,2,2,2,2,2,2,2,3,1
+semble,flask,Blueprint,1,1,1,1,1,1,1,1,1
+semble,flask,render_template,1,1,1,1,1,1,1,1,1
+semble,flask,Flask,1,1,1,1,2,1,1,1,1
+semble,flask,session,2,2,2,2,1,2,2,2,1
+semble,flask,g,1,1,1,1,,1,1,1,2
+semble,flask,how Blueprint inherits routing behaviour from its sansio base class,1,1,1,1,1,1,1,1,1
+semble,httpx,how are HTTP requests sent,3,1,3,2,3,1,3,3,1
+semble,httpx,authentication and credentials,,,,,,,,,1
+semble,httpx,connection pooling and transport,1,1,2,2,1,1,2,2,2
+semble,httpx,URL parsing and construction,1,1,1,1,1,1,1,1,1
+semble,httpx,response decoding and content,1,1,1,1,1,1,1,1,1
+semble,httpx,timeout configuration,1,1,1,1,1,1,1,1,2
+semble,httpx,cookie handling,1,1,1,1,1,1,1,1,1
+semble,httpx,multipart file upload,1,1,1,1,1,1,1,1,1
+semble,httpx,redirect following,1,1,1,1,1,1,1,1,1
+semble,httpx,error and exception types,1,1,1,1,1,1,1,1,1
+semble,httpx,how does digest authentication handle the challenge-response flow,1,1,1,1,1,1,1,1,1
+semble,httpx,how are keep-alive connections managed and reused,2,1,1,2,2,1,1,2,1
+semble,httpx,how does streaming response body iteration work,7,6,2,6,,6,2,6,1
+semble,httpx,how are query parameters encoded into the URL,1,1,1,1,1,1,1,1,1
+semble,httpx,how are retries and transport errors surfaced to the caller,1,1,1,1,1,1,1,1,2
+semble,httpx,DigestAuth,1,1,1,1,1,1,1,1,1
+semble,httpx,AsyncClient,1,1,1,1,1,1,1,1,1
+semble,httpx,Timeout,2,2,2,2,3,2,2,2,3
+semble,httpx,HTTPStatusError,1,1,1,1,2,1,1,1,1
+semble,httpx,URL,1,1,1,1,1,1,1,1,1
+semble,httpx,how the HTTP transport backend sends requests over the wire,1,2,1,1,1,2,1,1,2
+semble,model2vec,how the StaticModel encodes text to embeddings,1,1,1,1,1,1,1,1,1
+semble,model2vec,how a model is distilled from a sentence transformer,3,1,1,2,3,1,1,2,2
+semble,model2vec,tokenizer construction and vocabulary building,1,1,1,1,1,1,1,1,1
+semble,model2vec,saving and loading models from disk,4,3,2,4,6,4,4,6,3
+semble,model2vec,reducing embedding precision to smaller integer representations,1,1,1,1,1,1,1,1,2
+semble,model2vec,pushing and loading models from HuggingFace Hub,3,2,2,3,4,2,2,4,3
+semble,model2vec,distillation inference and embedding extraction,1,2,2,1,1,2,2,1,1
+semble,model2vec,training a classifier on top of embeddings,1,1,1,1,1,1,1,1,1
+semble,model2vec,generating model cards for publication,1,1,1,1,1,1,1,1,2
+semble,model2vec,utility functions used across the package,1,1,1,1,1,1,1,1,1
+semble,model2vec,how mean pooling is applied over token embeddings during distillation,1,1,1,1,1,1,1,1,2
+semble,model2vec,how PCA reduces embedding dimensionality,2,2,2,2,2,2,2,2,2
+semble,model2vec,how out-of-vocabulary tokens are handled at inference time,2,2,2,1,1,2,2,1,3
+semble,model2vec,how vocabulary is pruned during distillation,3,1,1,1,2,1,1,1,1
+semble,model2vec,how subword token weights are aggregated for whole-word embeddings,7,3,2,7,7,3,3,7,2
+semble,model2vec,StaticModel,1,1,1,1,3,1,1,1,1
+semble,model2vec,distill,1,1,1,1,1,1,1,1,1
+semble,model2vec,PoolingMode,1,1,1,1,1,1,1,1,1
+semble,model2vec,quantize,2,2,2,2,4,4,4,2,2
+semble,model2vec,Tokenizer,1,1,1,1,4,4,4,5,2
+semble,pydantic,how is BaseModel defined and instantiated,1,1,1,2,1,1,1,2,1
+semble,pydantic,how are model fields declared and constrained,5,2,2,2,4,2,2,2,3
+semble,pydantic,JSON schema generation from models,1,1,1,1,1,1,1,1,1
+semble,pydantic,custom field and model validators,1,3,3,5,1,1,3,5,1
+semble,pydantic,how to serialize models to JSON,1,1,1,1,1,1,1,1,2
+semble,pydantic,network types like URLs and email addresses,1,1,1,1,1,1,1,1,1
+semble,pydantic,model configuration and settings,,,,,,9,8,,1
+semble,pydantic,validating data without a model using TypeAdapter,1,1,1,1,1,1,1,1,1
+semble,pydantic,alias handling for field names,3,5,6,5,3,8,9,8,1
+semble,pydantic,root model for wrapping a single value,1,1,1,1,1,1,1,1,1
+semble,pydantic,how discriminated unions select the right model variant,8,9,6,8,,,,,2
+semble,pydantic,how computed fields are defined on a model,1,1,1,1,1,1,1,1,1
+semble,pydantic,what runs after model initialisation in model_post_init,1,2,1,1,1,2,1,1,3
+semble,pydantic,how model inheritance and field overriding works,1,2,1,1,1,2,1,1,2
+semble,pydantic,how to validate a function's arguments with pydantic,16,15,15,18,15,14,14,16,6
+semble,pydantic,BaseModel,1,1,1,1,1,1,1,1,1
+semble,pydantic,field_validator,1,1,1,1,1,1,1,1,1
+semble,pydantic,model_validator,1,1,1,1,1,1,1,1,1
+semble,pydantic,ConfigDict,1,1,1,1,5,1,1,1,1
+semble,pydantic,Field,2,2,2,2,1,2,2,2,1
+semble,requests,how HTTP sessions manage state and connections,1,1,1,1,1,1,1,1,1
+semble,requests,authentication mechanisms and credential handling,1,1,1,1,1,1,1,1,1
+semble,requests,transport adapters and connection pooling,1,1,1,1,1,1,1,1,1
+semble,requests,cookie storage and persistence,1,1,1,1,1,1,1,1,1
+semble,requests,how redirects are followed,1,1,1,1,1,1,1,1,1
+semble,requests,error and exception types,1,1,1,1,1,1,1,1,1
+semble,requests,request and response model internals,1,1,1,1,1,1,1,1,1
+semble,requests,SSL certificate verification,4,4,4,4,5,5,5,5,1
+semble,requests,event hooks system,1,1,1,1,2,1,1,2,1
+semble,requests,utility functions for encoding and headers,1,1,1,1,1,1,1,1,2
+semble,requests,how a PreparedRequest is built from user-supplied arguments,1,1,1,1,1,1,1,1,1
+semble,requests,how digest authentication implements the challenge-response handshake,1,1,1,1,1,1,1,1,1
+semble,requests,how response encoding is detected from headers and content,1,1,1,1,1,1,1,1,1
+semble,requests,how proxy settings are read from environment variables,1,1,1,1,1,1,1,1,1
+semble,requests,how connection keep-alive and pooling limits are configured,1,1,1,1,1,1,1,1,1
+semble,requests,Session,1,1,1,1,1,1,1,1,1
+semble,requests,HTTPDigestAuth,1,1,1,1,1,1,1,1,1
+semble,requests,PreparedRequest,1,1,1,1,1,1,1,1,1
+semble,requests,HTTPAdapter,1,1,1,1,2,1,1,1,1
+semble,requests,Response,1,1,1,1,1,1,1,1,1
+semble,starlette,how are URL routes registered and matched,2,1,1,1,2,1,1,1,1
+semble,starlette,how does authentication middleware work,1,1,1,1,1,1,1,1,1
+semble,starlette,websocket connection and message handling,1,1,1,1,1,1,1,1,1
+semble,starlette,how are static files served,1,1,1,1,1,1,1,1,1
+semble,starlette,parsing form data and file uploads,1,1,1,1,1,1,1,1,1
+semble,starlette,how does the test client simulate requests,2,1,1,1,2,1,1,1,1
+semble,starlette,background task scheduling and execution,1,1,1,1,1,1,1,1,1
+semble,starlette,application lifespan startup and shutdown events,1,1,1,1,1,1,1,1,1
+semble,starlette,streaming response implementation,1,1,1,1,1,1,1,1,1
+semble,starlette,how base middleware wraps request handling,1,1,1,1,1,1,1,1,1
+semble,starlette,how request state persists arbitrary data across middleware,1,1,1,1,1,1,1,1,7
+semble,starlette,how path convertor types work for route parameters,1,1,1,1,1,1,1,1,1
+semble,starlette,how session data is signed and stored in cookies,1,1,1,1,1,1,1,1,1
+semble,starlette,how CORS preflight requests are handled,1,1,1,1,1,1,1,1,1
+semble,starlette,how errors in ASGI apps are caught and turned into responses,1,1,1,1,1,1,1,1,1
+semble,starlette,BaseHTTPMiddleware,1,1,1,1,1,1,1,1,1
+semble,starlette,Request,1,1,1,1,1,1,1,1,1
+semble,starlette,WebSocket,1,1,1,1,3,1,1,1,1
+semble,starlette,BackgroundTask,1,1,1,1,1,1,1,1,1
+semble,starlette,Router,1,1,1,1,1,1,1,1,1
+semble,starlette,how the Starlette application delegates routing and lifespan to Router,1,1,1,1,1,1,1,1,1
+semble,axios,how HTTP requests are dispatched through the configured adapter,2,2,1,2,2,2,1,2,2
+semble,axios,request and response interceptors,2,1,1,1,2,1,1,1,1
+semble,axios,node HTTP adapter implementation,1,2,2,1,1,2,2,1,1
+semble,axios,how config defaults are merged before a request is sent,1,1,1,1,1,1,1,1,1
+semble,axios,Axios,1,1,1,1,4,1,1,1,1
+semble,axios,InterceptorManager,1,1,1,1,1,1,1,1,1
+semble,axios,mergeConfig,1,1,1,1,1,1,1,1,1
+semble,axios,XHR browser adapter implementation,1,2,2,1,1,2,2,1,1
+semble,axios,request cancellation and abort controller support,1,1,1,1,1,1,1,1,1
+semble,axios,URL building and query parameter serialization,1,1,1,1,1,1,1,1,1
+semble,axios,HTTP response settling and status code validation,3,1,1,3,3,1,1,3,3
+semble,axios,axios default configuration and request/response transformers,2,4,6,1,1,4,,1,
+semble,axios,how axios instances are created with custom base config,1,1,1,1,1,1,1,1,1
+semble,axios,header management and case-insensitive normalization,1,1,1,1,1,1,1,1,1
+semble,axios,error types and axios-specific error enrichment,1,2,1,1,1,2,1,1,1
+semble,axios,how request and response data is transformed in the pipeline,2,2,2,2,2,2,2,2,2
+semble,axios,general utility functions for type checking and extending,1,1,1,1,1,1,1,1,1
+semble,axios,CancelToken,1,1,1,1,1,1,1,1,1
+semble,axios,AxiosError,1,1,1,1,2,1,1,1,1
+semble,axios,AxiosHeaders,1,1,1,1,1,1,1,1,1
+semble,express,application initialization and default configuration,1,1,1,1,1,1,1,1,1
+semble,express,request API helpers and header access,1,1,1,1,1,1,1,1,1
+semble,express,response sending and content negotiation,1,1,1,1,1,1,1,1,1
+semble,express,template view lookup and rendering,1,1,1,1,1,1,1,1,1
+semble,express,response,1,1,1,1,,,,,1
+semble,express,utility functions for content type detection and MIME handling,1,1,1,1,1,1,1,1,3
+semble,express,how sub-applications are mounted with use() and path prefix stripping,1,1,1,1,1,1,1,1,1
+semble,express,how express creates the app function and attaches prototype methods,1,1,1,1,1,1,1,1,1
+semble,express,application,1,1,1,1,2,2,2,2,1
+semble,express,res.send body encoding and ETag generation,2,2,2,2,2,2,2,2,1
+semble,express,JSON response serialization and JSONP callback support,1,1,1,1,1,1,1,1,1
+semble,express,how res.redirect builds the Location header and status code,1,1,1,1,1,1,1,1,1
+semble,express,cookie setting and signing on the response,1,1,1,1,1,1,1,1,1
+semble,express,how app.render resolves views and calls the template engine,1,1,1,1,1,1,1,1,1
+semble,express,app.set and settings storage,1,1,1,1,1,1,1,1,1
+semble,express,how app.handle dispatches requests through the middleware stack,1,1,1,1,1,1,1,1,1
+semble,express,content negotiation with req.accepts,1,1,1,1,1,1,1,1,1
+semble,express,request hostname and IP address resolution behind proxies,1,1,1,1,1,1,1,1,1
+semble,express,static file serving with res.sendFile,1,1,1,1,1,1,1,1,1
+semble,express,view,1,1,1,1,1,1,1,1,1
+semble,redux,store creation and dispatch lifecycle,2,2,2,2,2,2,2,2,1
+semble,redux,middleware pipeline composition,2,2,2,2,2,2,2,2,1
+semble,redux,combining reducers and validating reducer shape,1,1,1,1,1,1,1,1,1
+semble,redux,function composition utility,11,4,1,11,,4,1,,2
+semble,redux,createStore,1,1,1,1,1,1,1,1,1
+semble,redux,action creator binding to a dispatch function,1,1,1,1,1,1,1,1,1
+semble,redux,how listeners are subscribed and notified after state changes,1,1,1,1,1,1,1,1,1
+semble,redux,how combineReducers validates reducer return values in development,1,1,1,1,1,1,1,1,1
+semble,redux,store type definition and dispatch overloads,1,1,1,1,1,1,1,1,1
+semble,redux,action and action creator type definitions,2,2,2,2,2,2,2,2,1
+semble,redux,middleware type signature and API shape,1,1,1,1,1,1,1,1,1
+semble,redux,reducer type definition,1,1,1,1,1,1,1,1,1
+semble,redux,runtime type identification utility,2,3,4,2,2,3,3,2,8
+semble,redux,development-only warning helper,1,1,1,1,1,1,1,1,1
+semble,redux,how replaceReducer swaps the root reducer at runtime,1,1,1,1,1,1,1,1,1
+semble,redux,how applyMiddleware wraps getState and dispatch for the middleware chain,1,1,1,1,1,1,1,1,1
+semble,redux,combineReducers,1,1,1,1,1,1,1,1,1
+semble,redux,applyMiddleware,1,1,1,1,1,1,1,1,1
+semble,redux,bindActionCreators,1,1,1,1,1,1,1,1,1
+semble,redux,Middleware,1,1,1,1,4,1,1,1,1
+semble,gin,how routes are grouped and registered,2,1,1,2,2,1,1,2,1
+semble,gin,radix tree path matching,1,1,1,1,1,1,1,1,1
+semble,gin,request context lifecycle and helpers,1,1,1,1,1,1,1,1,1
+semble,gin,catching runtime panics in request handlers and returning 500,1,1,1,1,1,1,1,1,1
+semble,gin,JSON request binding and validation,4,4,3,3,4,5,5,4,1
+semble,gin,how the Gin Engine embeds RouterGroup and uses Context per request,1,1,1,1,1,1,1,1,1
+semble,gin,logging middleware and access log format,1,1,1,1,1,1,1,1,1
+semble,gin,JSON response rendering,1,1,1,1,1,1,1,1,1
+semble,gin,HTML template rendering,1,1,1,1,1,1,1,1,1
+semble,gin,query parameter and URL path variable extraction,1,1,3,1,1,1,3,1,1
+semble,gin,multipart form and file upload handling,2,2,2,1,2,2,2,1,2
+semble,gin,error types and per-request error collection,1,1,1,1,1,1,1,1,1
+semble,gin,form data binding for URL-encoded requests,1,5,2,1,1,4,3,2,1
+semble,gin,how validators are plugged in for struct binding,1,2,1,1,1,2,1,1,1
+semble,gin,how middleware is applied globally and to route groups,1,1,1,1,1,1,1,1,1
+semble,gin,utility helpers for path detection and content-type formatting,1,1,3,1,1,1,3,1,4
+semble,gin,Engine,4,4,4,4,3,4,4,4,1
+semble,gin,Context,1,1,1,1,1,1,1,1,1
+semble,gin,RouterGroup,1,1,1,1,1,1,1,1,1
+semble,gin,how Abort and response writing prevent further handler execution,2,1,1,1,2,1,1,1,1
+semble,cobra,core command execution and command tree,1,1,1,1,1,1,1,1,1
+semble,cobra,shell completion request handling,1,1,1,1,1,1,1,1,1
+semble,cobra,bash completion generation,1,1,1,1,1,1,1,1,1
+semble,cobra,positional argument validators,2,2,1,2,2,2,1,2,2
+semble,cobra,Command,1,1,1,1,1,1,1,1,1
+semble,cobra,help text generation and usage template formatting,1,1,1,1,1,1,1,1,1
+semble,cobra,zsh shell completion generation,1,1,1,1,1,1,1,1,1
+semble,cobra,fish shell completion generation,1,1,1,1,1,1,1,1,1
+semble,cobra,PowerShell completion generation,1,1,1,1,1,1,1,1,1
+semble,cobra,how persistent flags are inherited by child commands,1,1,1,1,1,1,1,1,1
+semble,cobra,how command suggestions work for mistyped input,1,1,1,1,1,1,1,1,1
+semble,cobra,how the root command traverses the tree to find the active subcommand,1,1,1,1,1,1,1,1,1
+semble,cobra,how command aliases are resolved during lookup,1,1,1,1,1,1,1,1,1
+semble,cobra,"command hooks: PersistentPreRun, PreRun, PostRun lifecycle",2,1,1,1,2,1,1,1,1
+semble,cobra,error printing and exit code management,2,1,1,2,2,1,1,2,1
+semble,cobra,Args,1,1,1,1,1,1,1,1,2
+semble,cobra,CompletionOptions,1,1,1,1,1,1,1,1,1
+semble,cobra,how cobra integrates pflags for typed flag values,2,1,2,2,2,1,2,2,2
+semble,cobra,required flags validation before command execution,1,1,1,1,1,1,1,1,1
+semble,cobra,documentation generation for man pages and markdown,1,1,1,1,1,1,1,1,1
+semble,chi,HTTP router and middleware composition,4,3,4,3,4,3,4,3,5
+semble,chi,radix tree path matching,1,1,1,1,1,1,1,1,1
+semble,chi,request routing context storage,1,1,1,1,1,1,1,1,1
+semble,chi,request logging middleware,1,1,1,1,1,1,1,1,1
+semble,chi,Mux,1,1,1,1,1,1,1,1,1
+semble,chi,panic recovery middleware,2,1,1,4,2,1,1,2,1
+semble,chi,request timeout enforcement middleware,1,1,1,1,1,1,1,1,1
+semble,chi,request throttling and concurrency limiting,2,1,1,1,1,1,1,1,1
+semble,chi,gzip response compression middleware,1,1,1,1,1,1,1,1,1
+semble,chi,real IP extraction from forwarded headers,1,1,1,1,1,1,1,1,1
+semble,chi,URL path stripping and rewriting middleware,2,2,2,2,2,2,2,2,1
+semble,chi,basic HTTP authentication middleware,1,1,1,1,1,1,1,1,1
+semble,chi,how middleware chains are composed and ordered,1,1,1,1,1,1,1,1,1
+semble,chi,route grouping with sub-routers,2,1,1,1,1,1,1,1,2
+semble,chi,how URL parameters are extracted from path segments at request time,1,2,2,1,1,2,2,1,1
+semble,chi,Router,6,6,6,6,4,4,4,4,2
+semble,chi,RouteContext,1,1,1,1,1,1,1,1,1
+semble,chi,how chi resolves named URL parameters and wildcards during routing,1,1,1,2,1,1,1,1,1
+semble,gson,main Gson API for toJson and fromJson,1,1,1,1,1,1,1,1,1
+semble,gson,configuring custom serialization options before building Gson instance,2,2,2,1,2,2,2,1,1
+semble,gson,reflection-based field serialization and deserialization,1,1,1,1,1,1,1,1,1
+semble,gson,TypeAdapter,1,1,1,1,1,1,1,1,1
+semble,gson,JsonParser,1,1,1,1,1,1,1,1,1
+semble,gson,streaming JSON reader and token parsing,1,1,1,1,1,1,1,1,1
+semble,gson,streaming JSON writer and token generation,1,1,1,1,1,1,1,1,1
+semble,gson,generic type token for parameterized types,1,1,1,1,1,1,1,1,1
+semble,gson,serialization exclusion strategies for fields and classes,1,1,1,1,1,1,1,1,1
+semble,gson,field naming policy and key transformation,1,1,1,1,1,1,1,1,1
+semble,gson,how custom serializers and deserializers are registered and resolved,1,1,6,1,1,1,3,1,3
+semble,gson,how null values are handled during serialization,1,1,2,1,1,1,2,1,4
+semble,gson,JSON element hierarchy and tree model,5,2,1,4,5,2,1,4,2
+semble,gson,JSON array operations and element access,1,2,2,1,2,2,2,2,1
+semble,gson,JSON object with named fields,1,1,3,1,1,1,2,1,3
+semble,gson,how type adapter factories are registered and selected for a given type,14,4,2,1,7,4,2,2,4
+semble,gson,GsonBuilder,1,1,1,1,1,1,1,1,1
+semble,gson,TypeToken,1,1,1,1,1,1,1,1,1
+semble,gson,JsonReader,1,1,1,1,1,1,1,1,1
+semble,gson,JsonObject,1,1,1,1,1,1,1,1,1
+semble,commons-lang,null-safe string operations and text helpers,4,1,1,3,3,1,1,3,1
+semble,commons-lang,argument validation helpers and exception rules,1,1,1,1,1,1,1,1,1
+semble,commons-lang,reflection-based equals implementation,1,1,1,1,1,1,1,1,1
+semble,commons-lang,range object with inclusive bounds and comparator support,1,1,1,1,1,1,1,1,1
+semble,commons-lang,StringUtils,1,1,1,1,1,1,1,1,1
+semble,commons-lang,reflection equals builder internals,1,1,1,1,1,1,1,1,1
+semble,commons-lang,array utility operations and safe type conversion,2,1,1,1,2,1,1,1,1
+semble,commons-lang,null-safe object utility methods and identity helpers,1,1,1,1,1,1,1,1,1
+semble,commons-lang,boolean conversion and parsing helpers,3,4,4,3,3,4,4,3,1
+semble,commons-lang,number parsing with defaults and range checks,2,1,1,2,1,1,1,1,1
+semble,commons-lang,exception cause chain traversal and stack trace utilities,1,1,1,1,1,1,1,1,1
+semble,commons-lang,toString builder for human-readable object descriptions,3,3,1,2,3,3,3,4,1
+semble,commons-lang,hash code builder for consistent hashCode implementation,1,1,1,1,1,1,1,1,1
+semble,commons-lang,immutable pair container for two related values,2,2,2,2,2,2,2,2,2
+semble,commons-lang,triple container for three related values,3,1,2,1,2,1,1,1,1
+semble,commons-lang,Java runtime and OS system property helpers,1,1,1,2,1,1,1,2,1
+semble,commons-lang,how EqualsBuilder and HashCodeBuilder enforce value equality contracts,1,1,1,1,1,1,1,1,1
+semble,commons-lang,ArrayUtils,1,1,1,1,1,1,1,1,1
+semble,commons-lang,ExceptionUtils,1,1,1,1,1,1,1,1,1
+semble,commons-lang,ObjectUtils,1,1,1,1,1,1,1,1,1
+semble,commons-lang,class utility methods for reflection and package navigation,2,4,1,2,2,3,1,1,2
+semble,jackson-databind,ObjectMapper entry point for reading and writing JSON,1,1,1,1,1,1,1,1,1
+semble,jackson-databind,JSON-specific mapper builder,2,1,1,2,2,1,1,2,1
+semble,jackson-databind,mutable JSON object node with named field operations,2,1,3,2,2,1,4,2,2
+semble,jackson-databind,polymorphic type resolution,5,7,3,17,4,5,3,,3
+semble,jackson-databind,ObjectMapper,1,1,1,1,1,1,1,1,1
+semble,jackson-databind,JsonMapper,1,1,1,1,1,1,1,1,1
+semble,jackson-databind,ObjectNode,2,2,2,2,1,2,2,2,1
+semble,jackson-databind,reading and deserializing JSON into Java objects with type control,2,2,3,2,2,2,3,2,
+semble,jackson-databind,writing and serializing Java objects to JSON with configuration,1,2,2,1,1,2,2,1,2
+semble,jackson-databind,bean deserialization from JSON properties,4,1,1,1,4,1,1,1,1
+semble,jackson-databind,bean serialization of Java object fields to JSON,9,2,1,9,4,2,1,2,2
+semble,jackson-databind,type factory for parameterized and collection types,1,1,1,1,1,1,1,1,1
+semble,jackson-databind,deserialization context and error accumulation during parsing,2,3,1,1,1,3,1,1,2
+semble,jackson-databind,mapper builder fluent configuration API,1,1,1,1,1,1,1,1,1
+semble,jackson-databind,deserialization feature flags and configuration options,1,1,1,1,1,1,1,1,4
+semble,jackson-databind,how the mapper resolves a deserializer for a given Java type,6,6,1,2,6,4,1,2,
+semble,jackson-databind,ObjectReader,1,1,1,1,1,1,1,1,1
+semble,jackson-databind,ObjectWriter,1,1,1,1,1,1,1,1,1
+semble,jackson-databind,TypeFactory,1,1,1,1,1,1,1,1,1
+semble,jackson-databind,JSON array node with indexed element access,1,1,1,1,1,1,1,1,1
+semble,guzzle,HTTP client request sending and defaults,1,1,1,1,1,1,1,1,1
+semble,guzzle,middleware handler stack composition,1,1,1,1,1,1,1,1,1
+semble,guzzle,retry middleware and exponential backoff,1,1,1,1,1,1,1,1,1
+semble,guzzle,cookie jar implementation,1,1,1,1,1,1,1,1,1
+semble,guzzle,redirect following and location header handling,1,1,1,1,1,1,1,1,1
+semble,guzzle,curl-based HTTP handler and connection management,2,1,1,3,2,1,1,3,1
+semble,guzzle,mock handler for simulating HTTP responses in tests,1,1,1,1,1,1,1,1,1
+semble,guzzle,concurrent request pool with limited parallelism,1,1,1,1,1,1,1,1,1
+semble,guzzle,available request options and their configuration,1,2,2,2,1,2,2,2,1
+semble,guzzle,HTTP message formatting and request logging,1,1,1,1,1,1,1,1,1
+semble,guzzle,how request body and content-type are prepared before sending,1,1,1,1,1,1,1,1,1
+semble,guzzle,exception hierarchy for HTTP and transfer errors,6,2,3,4,6,2,3,4,2
+semble,guzzle,Client,1,1,1,1,1,1,1,1,1
+semble,guzzle,HandlerStack,1,1,1,1,1,1,1,1,1
+semble,guzzle,RedirectMiddleware,1,1,1,1,1,1,1,1,1
+semble,guzzle,how the handler stack wraps middleware around the HTTP send,1,1,1,1,1,1,1,1,1
+semble,guzzle,retry middleware and backoff logic,1,1,1,1,1,1,1,1,1
+semble,guzzle,how redirect responses are followed and redirect history tracked,1,1,1,1,1,1,1,1,1
+semble,guzzle,transfer statistics and timing information,1,1,1,1,1,1,1,1,1
+semble,monolog,logger handler stack and processors,1,1,2,1,1,1,2,1,1
+semble,monolog,stream log handler writes to files and streams,1,1,1,1,1,1,1,1,1
+semble,monolog,line formatter output formatting,1,1,1,1,1,1,1,1,1
+semble,monolog,json log formatting,1,1,1,1,1,1,1,1,1
+semble,monolog,Logger,1,1,1,1,2,1,1,1,1
+semble,monolog,StreamHandler,1,1,1,1,6,1,1,1,1
+semble,monolog,JsonFormatter,1,1,1,1,1,1,1,1,1
+semble,monolog,how log handlers are registered and invoked by Logger,1,2,2,1,1,2,2,1,1
+semble,monolog,rotating file handler for log rotation by date,1,1,1,1,1,1,1,1,1
+semble,monolog,syslog handler for system-level logging,2,1,1,3,3,1,1,3,2
+semble,monolog,filter handler for level-based record filtering,1,1,1,1,1,1,1,1,1
+semble,monolog,group handler to broadcast log records to multiple handlers,1,1,1,1,1,1,1,1,1
+semble,monolog,PSR-3 log message placeholder processor,1,1,1,1,1,1,1,1,1
+semble,monolog,introspection processor adding caller class and method to records,1,1,1,1,1,1,1,1,1
+semble,monolog,normalizer formatter for converting complex values to arrays,1,1,1,1,1,1,1,1,1
+semble,monolog,abstract processing handler with formatting lifecycle,1,1,1,1,1,1,1,1,1
+semble,monolog,how log records propagate through the handler bubble chain,2,1,1,2,2,1,1,2,6
+semble,monolog,how formatters transform log records into output strings,6,3,1,2,,3,1,3,9
+semble,monolog,RotatingFileHandler,1,1,1,1,1,1,1,1,1
+semble,monolog,PsrLogMessageProcessor,1,1,1,1,1,1,1,1,1
+semble,laravel-framework,queue connection resolution and connectors,20,4,4,5,3,4,3,4,1
+semble,laravel-framework,database queue implementation,1,1,1,1,1,1,1,1,1
+semble,laravel-framework,queue worker command execution,1,1,1,1,1,1,1,1,1
+semble,laravel-framework,session store behavior,1,1,1,1,1,1,1,1,1
+semble,laravel-framework,QueueManager,1,1,1,1,6,1,1,1,1
+semble,laravel-framework,routing HTTP requests to controllers,19,9,7,11,,6,,7,5
+semble,laravel-framework,route parameter binding and model resolution,3,1,1,1,3,1,1,1,4
+semble,laravel-framework,HTTP request input and header access,2,1,2,1,1,1,11,1,1
+semble,laravel-framework,HTTP response construction and headers,2,1,1,2,2,1,1,2,2
+semble,laravel-framework,service container dependency injection and binding resolution,2,1,1,1,2,1,1,1,1
+semble,laravel-framework,database query builder and fluent SQL interface,1,1,3,1,1,1,15,1,1
+semble,laravel-framework,event dispatching and listener registration,1,1,2,1,1,3,2,1,1
+semble,laravel-framework,cache store repository and driver abstraction,1,2,3,1,1,2,11,1,2
+semble,laravel-framework,validation rules and error message collection,10,4,2,4,10,8,2,6,1
+semble,laravel-framework,how middleware is applied through the pipeline,1,1,1,1,1,1,2,1,6
+semble,laravel-framework,how the application bootstraps and registers service providers,,2,2,3,,2,2,2,2
+semble,laravel-framework,Router,1,1,1,1,,1,1,1,1
+semble,laravel-framework,Container,2,2,2,2,6,2,2,2,1
+semble,laravel-framework,Request,3,3,3,3,17,3,3,3,3
+semble,laravel-framework,how Blade templates are compiled and rendered by the view factory,3,4,4,3,3,3,4,4,1
+semble,sinatra,core Sinatra DSL and routing behavior,1,1,1,1,1,1,1,1,1
+semble,sinatra,application startup and command line entrypoint,2,2,2,1,2,2,2,1,2
+semble,sinatra,exception rendering and stack traces,1,1,1,2,1,1,1,2,1
+semble,sinatra,request logging middleware,2,2,2,2,2,2,2,2,1
+semble,sinatra,how route handlers are compiled and URL patterns matched,1,1,1,1,1,1,1,1,1
+semble,sinatra,before and after filter hooks for the request lifecycle,1,1,1,1,1,1,1,1,1
+semble,sinatra,"response helper methods: halt, pass and redirect",1,1,1,1,1,1,1,1,1
+semble,sinatra,how templates are rendered with erb haml and other engines,1,1,1,1,1,1,1,1,1
+semble,sinatra,how the Rack middleware stack is assembled before requests are handled,1,1,1,1,1,1,1,1,1
+semble,sinatra,case-insensitive hash for request params,1,1,1,2,1,1,1,2,1
+semble,sinatra,Sinatra::Base,1,1,1,1,1,1,1,1,1
+semble,sinatra,Sinatra::Application,1,1,1,1,1,1,1,1,1
+semble,sinatra,Sinatra::ShowExceptions,1,1,1,1,1,1,1,1,1
+semble,sinatra,Sinatra::Helpers,1,1,1,1,1,1,1,1,1
+semble,sinatra,IndifferentHash,1,1,1,1,1,1,1,1,1
+semble,sinatra,how Sinatra::Application inherits and configures Base for standalone use,1,1,1,1,1,1,1,1,1
+semble,sinatra,how route conditions are evaluated before dispatching,1,1,1,1,1,1,1,1,1
+semble,sinatra,show_exceptions middleware for development error pages,1,1,1,1,1,1,1,1,2
+semble,sinatra,how Sinatra::Base registers class-level route helpers like get post put delete,1,1,1,1,1,1,1,1,1
+semble,rack,HTTP request wrapper and forwarded headers,1,1,1,1,1,1,1,1,1
+semble,rack,building and sending an HTTP reply with headers and body,9,4,1,9,13,4,1,7,1
+semble,rack,middleware builder DSL,1,1,1,1,1,1,1,1,1
+semble,rack,URL path mapping across mounted apps,1,1,1,1,1,1,1,1,1
+semble,rack,Request,3,3,3,3,1,3,3,2,1
+semble,rack,Rack::Response,1,1,1,1,1,1,1,1,1
+semble,rack,Rack::Builder,1,1,1,1,1,1,1,1,1
+semble,rack,ETag caching and conditional response headers,1,1,1,1,1,1,1,1,2
+semble,rack,static file serving middleware,1,1,1,1,1,1,1,1,1
+semble,rack,serving a file index page for a folder on disk,2,3,1,2,2,3,1,2,1
+semble,rack,MIME type detection from file extensions,2,1,1,2,2,1,1,3,1
+semble,rack,utility methods for parameter parsing and URL encoding,1,1,1,1,1,1,1,1,3
+semble,rack,splitting multipart/form-data bodies into individual fields,3,2,2,3,3,2,2,3,2
+semble,rack,Rack spec conformance validator,1,1,1,1,1,1,1,1,1
+semble,rack,deferred body proxy for lazy response bodies,1,1,1,1,1,1,1,1,1
+semble,rack,how the Builder DSL assembles the middleware stack with use and run,1,1,1,1,1,1,1,1,1
+semble,rack,Utils,1,1,1,1,1,1,1,1,1
+semble,rack,Lint,1,1,1,1,1,1,1,1,1
+semble,rails,application boot process and initialization,2,1,1,1,1,1,1,1,2
+semble,rails,engine configuration and load paths,1,1,1,1,1,1,1,1,1
+semble,rails,rack integration for rails applications,4,8,2,3,11,,9,10,3
+semble,rails,path management for rails apps,4,1,1,3,4,1,1,3,1
+semble,rails,Application,1,1,1,1,9,1,1,1,1
+semble,rails,Rails::Engine,2,2,2,2,2,2,2,2,1
+semble,rails,Rails::Paths,1,1,1,1,,,,,1
+semble,rails,railtie extension point for Rails plugins,2,1,1,2,2,1,1,2,1
+semble,rails,generator framework and base generator class,2,1,1,1,2,1,1,1,1
+semble,rails,application generator and default app scaffolding,4,1,1,1,4,1,1,1,1
+semble,rails,Rails command dispatch and subcommand routing,8,4,5,5,7,4,4,4,
+semble,rails,initializable module for ordered initialization steps,1,1,1,1,1,1,1,1,1
+semble,rails,how railties are sorted by initialization dependency,1,1,1,1,1,1,1,1,1
+semble,rails,default middleware stack configuration,1,2,2,1,1,2,2,1,1
+semble,rails,application routes reloader for development mode,1,2,1,1,1,2,2,1,1
+semble,rails,server command and rack handler configuration,1,1,1,1,1,1,1,1,1
+semble,rails,Railtie,1,1,1,1,1,1,1,1,1
+semble,rails,how rake tasks are loaded and registered from railties,1,1,1,1,1,1,1,1,1
+semble,rails,engine middleware insertion and plugin loading,2,1,1,1,2,1,1,1,1
+semble,rails,how generators are discovered and registered,,6,6,8,,,6,,1
+semble,tokio,how spawned tasks are scheduled onto threads,3,3,4,3,3,3,4,3,3
+semble,tokio,how the async mutex prevents concurrent access,1,1,1,1,1,1,1,1,1
+semble,tokio,how a broadcast channel delivers messages to multiple receivers,1,1,1,1,1,1,1,1,1
+semble,tokio,how the timer wheel tracks sleep deadlines,1,2,1,1,1,2,1,1,1
+semble,tokio,running non-async blocking code inside the async runtime,,2,1,12,10,,,10,1
+semble,tokio,how tasks that are not Send can run on a single thread,7,2,1,4,11,2,1,4,1
+semble,tokio,waiting for any of several futures to complete,,,,,,,,,1
+semble,tokio,how the runtime builder configures thread pool size and flavour,1,1,1,1,1,1,1,1,1
+semble,tokio,rate-limiting concurrent operations with a semaphore,1,1,1,1,1,1,1,1,1
+semble,tokio,watching a value and being notified when it changes,1,1,1,1,1,1,1,1,1
+semble,tokio,collecting results from a dynamic set of spawned tasks,1,1,1,1,1,1,1,1,1
+semble,tokio,integrating a non-async file descriptor with the tokio reactor,1,1,1,1,1,1,1,1,1
+semble,tokio,JoinSet,1,1,1,1,1,1,1,1,1
+semble,tokio,Semaphore,1,1,1,1,2,1,1,1,1
+semble,tokio,MissedTickBehavior,1,1,1,1,1,1,1,1,1
+semble,tokio,LocalSet,1,1,1,1,,,,,1
+semble,tokio,Notify,1,1,1,1,1,1,1,1,1
+semble,tokio,async file I/O operations,1,1,1,1,1,1,1,1,1
+semble,tokio,how the tokio runtime builder configures and starts the multi-thread scheduler,2,1,1,1,2,1,1,1,1
+semble,tokio,Runtime,1,1,1,1,1,1,1,1,1
+semble,trpc,how a tRPC router is created and procedures are registered,1,1,1,1,1,1,1,1,2
+semble,trpc,how middleware chains context transformations between procedures,1,2,2,1,1,2,2,1,2
+semble,trpc,how input validation and parsing works for procedures,1,1,1,1,2,1,1,2,1
+semble,trpc,how HTTP requests are resolved to tRPC procedures,1,1,2,1,1,1,1,1,1
+semble,trpc,how error formatting and serialization works,1,1,1,1,7,1,1,8,1
+semble,trpc,how server-sent events and subscriptions are streamed to the client,1,1,1,1,1,1,1,1,1
+semble,trpc,how the observable pattern is used for subscriptions,1,3,1,1,1,3,1,1,1
+semble,trpc,how type inference extracts input and output types from procedures,3,3,3,3,3,3,3,3,3
+semble,trpc,adapting tRPC to run as a Node.js HTTP server handler,1,1,1,1,1,1,1,1,1
+semble,trpc,WebSocket adapter for real-time subscriptions,1,1,1,1,1,1,1,1,1
+semble,trpc,how tRPC is initialized with root config and context factory,1,1,1,1,1,1,1,1,1
+semble,trpc,how data transformer is applied to serialize and deserialize procedure payloads,1,1,1,1,1,1,1,1,1
+semble,trpc,TRPCError,1,1,1,1,3,1,1,1,1
+semble,trpc,AnyRouter,1,1,1,1,1,1,1,1,1
+semble,trpc,MiddlewareBuilder,1,1,1,1,1,1,1,1,1
+semble,trpc,inferProcedureInput,1,1,1,1,1,1,1,1,1
+semble,trpc,fetchRequestHandler,1,1,1,1,1,1,1,1,1
+semble,trpc,WebSocket adapter for real-time tRPC subscriptions,2,1,1,2,2,1,1,4,1
+semble,trpc,how tRPC procedures are defined and chained with input and output validation,3,2,2,3,3,2,2,4,2
+semble,trpc,how tRPC routers are created and merged,1,1,1,1,1,1,1,1,2
+semble,messagepack-csharp,how objects are serialized to MessagePack binary format,1,3,3,1,2,6,6,1,5
+semble,messagepack-csharp,how binary data is deserialized back into typed C# objects,20,15,15,11,,,,,6
+semble,messagepack-csharp,how custom formatters are registered and resolved for types,2,3,2,2,2,3,2,2,3
+semble,messagepack-csharp,how the dynamic object resolver generates serialization code at runtime,1,1,1,1,1,1,1,1,1
+semble,messagepack-csharp,how collections and arrays are serialized,1,1,1,1,1,1,1,1,2
+semble,messagepack-csharp,how union types with subtypes are handled in serialization,1,1,1,1,1,1,1,1,1
+semble,messagepack-csharp,how serializer options control compression and resolver configuration,1,1,1,1,1,2,1,3,1
+semble,messagepack-csharp,how enums are serialized as integers or strings,1,1,1,1,3,2,2,3,1
+semble,messagepack-csharp,reading MessagePack data from a stream incrementally,1,1,1,1,1,1,1,1,1
+semble,messagepack-csharp,how the sequence pool manages buffer reuse during serialization,1,2,1,1,1,1,1,1,1
+semble,messagepack-csharp,how LZ4 compression is applied to MessagePack payloads,18,2,2,3,9,2,2,4,2
+semble,messagepack-csharp,MessagePackSerializer,4,4,4,4,3,4,4,4,1
+semble,messagepack-csharp,MessagePackReader,1,1,1,1,1,1,1,1,1
+semble,messagepack-csharp,IMessagePackFormatter,1,1,1,1,1,6,6,7,1
+semble,messagepack-csharp,CompositeResolver,1,1,1,1,2,1,1,1,1
+semble,messagepack-csharp,MessagePackSerializerOptions,1,1,1,1,1,1,1,1,1
+semble,messagepack-csharp,StandardResolver,1,1,1,1,1,1,1,1,1
+semble,messagepack-csharp,how the MessagePack binary format codes map to types,3,1,1,1,3,1,1,1,4
+semble,messagepack-csharp,security options and depth limits for deserialization,1,1,1,1,1,1,1,1,1
+semble,messagepack-csharp,MessagePackSecurity,1,1,1,1,1,1,1,1,1
+semble,ktor,how the HttpClient is configured with plugins and an engine,1,1,1,1,1,1,1,2,1
+semble,ktor,how request and response pipelines process interceptors,1,1,1,1,1,1,1,1,1
+semble,ktor,how HTTP caching stores and validates cached responses,1,1,1,1,1,1,1,1,1
+semble,ktor,how HTTP status codes are checked and exceptions raised on failure,11,4,4,16,,2,3,,9
+semble,ktor,how request and response timeouts are enforced,1,1,1,1,1,1,1,1,1
+semble,ktor,how HTTP redirects are followed automatically,1,2,1,1,1,1,1,1,1
+semble,ktor,how cookies are stored and sent with requests,1,1,1,1,1,1,1,1,1
+semble,ktor,how multipart form data uploads are constructed,1,1,1,1,1,1,1,1,1
+semble,ktor,how WebSocket connections are established and messages exchanged,1,1,1,1,1,1,1,1,1
+semble,ktor,how server-sent events are received and parsed from a streaming response,6,2,2,4,6,2,2,4,3
+semble,ktor,how the engine abstraction separates the client API from the transport,1,1,1,1,1,1,1,1,1
+semble,ktor,HttpClient,1,1,1,1,1,1,1,1,1
+semble,ktor,HttpTimeout,1,1,1,1,2,1,1,1,1
+semble,ktor,HttpRedirect,1,1,1,1,4,1,1,1,1
+semble,ktor,HttpCookies,1,1,1,1,1,1,1,1,1
+semble,ktor,HttpClientEngine,1,1,1,1,5,1,1,1,1
+semble,ktor,how the HttpClient plugin installation and configuration pipeline works,1,1,1,1,1,1,2,1,1
+semble,ktor,how client plugins intercept and transform requests and responses,4,3,3,3,3,3,2,4,1
+semble,ktor,HTTP client engine abstraction and engine factory,1,1,1,1,1,1,1,1,1
+semble,ktor,HttpClientCall,1,1,1,1,4,1,1,1,1
+semble,cats,how the Functor type class defines mapping over a context,1,1,1,1,1,1,1,1,1
+semble,cats,how Monad composes dependent effectful computations with flatMap,1,1,1,1,1,1,1,1,1
+semble,cats,how Applicative combines independent effects,2,2,2,2,2,2,2,2,1
+semble,cats,how errors are handled and recovered in ApplicativeError and MonadError,1,1,1,1,1,1,1,1,1
+semble,cats,how Validated accumulates errors across independent computations,1,1,1,1,1,1,1,1,1
+semble,cats,how EitherT combines the Either monad with another effect,1,1,1,1,1,1,1,1,1
+semble,cats,how Kleisli composes functions that return monadic values,1,1,1,1,1,1,1,1,1
+semble,cats,how Eval provides lazy and memoized evaluation,1,1,1,1,1,1,1,1,1
+semble,cats,how Foldable traverses and reduces elements in a container,5,1,1,1,6,1,1,1,1
+semble,cats,how Chain provides O(1) concatenation as an alternative to List,1,1,1,1,1,1,1,1,1
+semble,cats,how natural transformations map between type constructors,,,,,,,,,
+semble,cats,how the Contravariant functor reverses the mapping direction,2,2,1,2,2,2,1,2,1
+semble,cats,Monad,1,1,1,1,1,1,1,1,1
+semble,cats,Functor,2,2,2,2,1,2,2,2,1
+semble,cats,EitherT,1,1,1,1,2,1,1,1,1
+semble,cats,Validated,1,1,1,1,1,1,1,1,1
+semble,cats,Kleisli,1,1,1,1,1,1,1,1,1
+semble,cats,how Traverse sequences effects over a structure,1,1,1,1,1,1,1,1,1
+semble,cats,MonoidK and SemigroupK type classes for combining higher-kinded values,1,1,1,1,1,1,1,1,1
+semble,cats,Foldable,1,1,1,1,2,1,1,1,1
+semble,alamofire,how the Session manages the underlying URLSession and dispatches requests,1,1,1,1,1,1,1,1,1
+semble,alamofire,how request retrying is implemented with backoff and retry conditions,1,1,1,1,1,1,1,1,1
+semble,alamofire,how response validation checks status codes and content types,1,1,1,1,1,1,1,1,1
+semble,alamofire,"how response serialization decodes JSON, Decodable, and strings",1,1,1,1,1,1,1,1,1
+semble,alamofire,how multipart form data encodes fields and file attachments,1,1,1,1,1,1,1,1,1
+semble,alamofire,how authentication interceptors handle credential challenges,1,1,1,1,1,1,1,1,1
+semble,alamofire,how server trust evaluation handles SSL certificate pinning,1,1,1,1,1,1,1,1,1
+semble,alamofire,how URL query parameters are encoded from Encodable values,2,2,2,2,2,2,2,3,1
+semble,alamofire,how network reachability is monitored to detect connectivity changes,1,1,1,1,1,1,1,1,1
+semble,alamofire,how download requests save responses to disk,1,1,1,1,1,1,1,1,1
+semble,alamofire,how request and response events are logged via EventMonitor,1,1,1,1,1,1,1,1,1
+semble,alamofire,how the Request class tracks lifecycle state transitions,1,1,1,1,1,1,1,1,1
+semble,alamofire,Session,1,1,1,1,,1,1,1,1
+semble,alamofire,AFError,1,1,1,1,1,1,1,1,1
+semble,alamofire,RetryPolicy,1,1,1,1,1,1,1,1,1
+semble,alamofire,ServerTrustEvaluating,1,1,1,1,1,1,1,1,1
+semble,alamofire,HTTPHeaders,1,1,1,1,1,1,1,1,1
+semble,alamofire,how upload requests stream data to the server,2,1,1,1,2,1,1,1,1
+semble,alamofire,parameter encoding for URL and JSON request bodies,2,1,1,1,2,1,1,1,1
+semble,alamofire,URLConvertible,1,1,1,1,1,1,1,1,1
+semble,click,how commands are structured and invoked,1,1,1,1,1,1,1,1,1
+semble,click,command group and subcommand dispatch,1,1,1,1,1,1,1,1,1
+semble,click,context management and nesting across commands,1,1,1,1,1,1,1,1,1
+semble,click,"decorator API for defining commands, options, and arguments",1,1,1,1,1,1,1,1,1
+semble,click,parameter type coercion and value validation,1,1,1,1,1,1,1,1,1
+semble,click,exception types for user errors and abort,1,1,1,1,1,1,1,1,1
+semble,click,help text formatting and usage rendering,1,1,1,2,1,1,1,2,1
+semble,click,test runner for CLI commands in isolation,1,1,1,1,1,1,1,1,1
+semble,click,"terminal output, prompts, and progress bars",2,2,2,2,2,2,2,3,1
+semble,click,global context stack and current context access,1,1,1,1,1,1,1,1,1
+semble,click,option parser and long/short option resolution,1,1,1,1,1,1,1,1,1
+semble,click,shell tab completion support,1,1,1,1,1,1,1,1,1
+semble,click,how pass_context passes the Context as the first argument,1,1,1,1,1,1,1,1,1
+semble,click,how multi-value options and nargs are handled,1,1,1,1,1,1,1,1,1
+semble,click,how default values are resolved from environment variables,1,1,1,1,1,1,1,1,1
+semble,click,file and path parameter types,1,1,1,1,1,1,1,1,1
+semble,click,Command,1,1,1,1,2,1,1,1,1
+semble,click,Group,1,1,1,1,2,1,1,1,1
+semble,click,Context,1,1,1,1,2,1,1,1,1
+semble,click,CliRunner,1,1,1,1,1,1,1,1,1
+semble,serde,Serialize and Serializer trait definitions,1,1,1,1,1,1,1,1,1
+semble,serde,Deserialize and Deserializer trait definitions,1,1,1,1,1,1,1,1,1
+semble,serde,Visitor pattern for deserializer implementations,3,1,1,1,3,1,1,1,2
+semble,serde,standard library type Serialize implementations,,8,7,7,7,,,,5
+semble,serde,standard library type Deserialize implementations,,11,11,7,7,6,6,7,8
+semble,serde,value-based deserialization for self-describing formats,3,2,2,1,3,2,2,1,3
+semble,serde,IgnoredAny type for silently discarding unknown fields during deserialization,1,1,1,1,1,1,1,1,1
+semble,serde,how serde_derive generates Serialize impl with serialize_field and serialize_struct,1,1,1,1,1,1,1,1,1
+semble,serde,how derive macros generate Deserialize code for structs and enums,8,1,2,3,6,1,2,3,6
+semble,serde,how derive macros parse and apply field-level serde attributes,2,1,1,1,2,1,1,1,3
+semble,serde,how serde handles sequences and maps during serialization,1,1,1,3,1,1,1,2,2
+semble,serde,MapAccess and SeqAccess for deserializing collections,1,1,1,1,1,1,1,1,1
+semble,serde,how serde handles lifetime-bound deserialization and borrowed data,4,3,2,5,4,3,2,5,1
+semble,serde,how EnumAccess and VariantAccess work for enum deserialization,1,1,1,1,1,1,1,1,1
+semble,serde,derive proc macro entry point and registered derives,1,1,1,1,1,1,1,1,1
+semble,serde,serde_derive Container Variant and Field AST types for Rust struct and enum introspection,1,1,1,1,1,1,1,1,1
+semble,serde,Serialize,3,3,3,3,3,3,3,2,1
+semble,serde,Deserialize,2,2,2,2,,2,2,2,1
+semble,serde,Serializer,1,1,1,1,5,1,1,1,1
+semble,serde,Visitor,1,1,1,1,3,1,1,1,3
+semble,zod,how ZodType base class parses and validates input values,5,3,3,5,7,4,4,6,2
+semble,zod,core public API functions for building schemas,1,1,1,1,1,1,1,1,1
+semble,zod,ZodError structure and issue formatting,3,3,3,2,3,3,3,3,3
+semble,zod,ZodCheck and check execution pipeline for string min max and number range validations,2,1,1,1,1,1,1,1,1
+semble,zod,JSON Schema to Zod schema conversion,1,1,1,1,1,1,1,1,1
+semble,zod,ZodObject shape definition and object schema,1,1,1,1,1,1,1,1,1
+semble,zod,union and discriminated union schema types,2,2,2,2,2,2,2,2,2
+semble,zod,optional and nullable type wrappers,2,2,2,2,2,2,2,2,2
+semble,zod,z.transform and z.pipe for chaining Zod output transformations,2,1,1,2,2,1,1,2,1
+semble,zod,how safeParse returns a success/error result without throwing,3,2,2,3,2,2,2,2,1
+semble,zod,how .refine and .superRefine add custom validation to a schema via the public API,4,1,1,3,4,1,1,4,3
+semble,zod,classic Zod v4 array and tuple schema types,1,1,1,1,1,1,1,1,2
+semble,zod,classic Zod v4 string schema with built-in validations,1,1,1,1,1,1,1,1,1
+semble,zod,v3 compatibility error types and ZodError,5,7,5,6,6,,6,,8
+semble,zod,z.record and z.map schema builders for key-value types,1,1,1,1,1,1,1,1,6
+semble,zod,ZodDefault and ZodCatch schema wrappers that supply fallback values on parse failure,1,1,1,1,1,1,1,1,1
+semble,zod,enum schema types for literal value sets,1,1,1,2,1,1,1,1,5
+semble,zod,ZodType,5,5,5,5,,,,,1
+semble,zod,ZodError,3,3,3,3,11,7,7,7,3
+semble,zod,ZodObject,1,1,1,1,2,1,1,1,1
+semble,nlohmann-json,how JSON values are stored as a discriminated union of types,2,1,1,1,2,1,1,1,1
+semble,nlohmann-json,JSON parser and tokenizer,1,1,1,1,1,1,1,1,1
+semble,nlohmann-json,JSON lexer and token scanning,1,1,1,1,1,1,1,1,1
+semble,nlohmann-json,JSON serialization to string output,1,1,1,1,1,1,1,1,2
+semble,nlohmann-json,ADL-based to_json and from_json conversion hooks for custom types,3,1,1,4,3,1,1,4,2
+semble,nlohmann-json,exception types for parse and type errors,1,1,1,1,1,1,1,1,4
+semble,nlohmann-json,how from_json populates a custom C++ type from JSON,1,1,1,3,1,1,1,2,1
+semble,nlohmann-json,how to_json serializes a custom C++ type to JSON,1,3,2,4,1,3,2,2,3
+semble,nlohmann-json,JSON Pointer (RFC 6901) for navigating nested values,1,1,1,1,1,1,1,2,1
+semble,nlohmann-json,ordered map for insertion-order-preserving JSON objects,1,1,1,1,1,1,1,1,1
+semble,nlohmann-json,type traits and SFINAE utilities for serialization detection,1,1,1,1,1,1,1,1,1
+semble,nlohmann-json,SAX-style event-driven JSON parsing interface,1,1,1,1,1,1,1,1,1
+semble,nlohmann-json,"value type enum for JSON null, boolean, number, string, array, object",1,1,1,2,2,2,2,3,2
+semble,nlohmann-json,"binary format support for BSON, CBOR, and MessagePack",1,1,1,1,1,1,1,1,1
+semble,nlohmann-json,how operator[] and at() access and create nested JSON values,1,1,1,1,1,1,1,1,1
+semble,nlohmann-json,JSON merge patch and diff operations,1,1,1,1,1,1,1,1,1
+semble,nlohmann-json,iterator implementation for JSON arrays and objects,1,1,1,1,1,1,1,1,1
+semble,nlohmann-json,basic_json,1,1,1,1,1,1,1,1,2
+semble,nlohmann-json,json_pointer,1,1,1,1,1,1,1,1,1
+semble,nlohmann-json,adl_serializer,1,1,1,1,,,,,1
+semble,axum,how axum Handler trait dispatches requests to async handler functions,1,1,2,1,1,1,2,1,1
+semble,axum,Router path_router implementation for storing and matching routes,1,2,2,1,1,2,2,1,1
+semble,axum,how extractors implement FromRequest and FromRequestParts,,,,,,,,,3
+semble,axum,Path extractor for capturing URL path parameters,1,1,1,1,1,1,1,1,1
+semble,axum,State extractor for sharing application state across handlers,4,1,1,4,4,1,1,3,1
+semble,axum,Json extractor and response for deserializing and serializing JSON bodies,1,1,1,1,1,1,1,1,1
+semble,axum,how IntoResponse converts handler return values to HTTP responses,1,5,3,2,1,7,3,3,2
+semble,axum,from_fn middleware for wrapping handlers with async functions,1,1,1,1,1,1,1,1,1
+semble,axum,error handling and how errors are converted to responses,1,1,1,1,1,1,1,1,1
+semble,axum,how axum nests routers and merges router trees,4,2,2,2,4,2,2,2,3
+semble,axum,Form extractor for parsing URL-encoded request bodies,3,1,1,1,3,1,1,1,2
+semble,axum,WebSocket upgrade and handler,1,1,1,1,1,1,1,1,1
+semble,axum,how MethodRouter dispatches GET POST PUT DELETE by HTTP method,1,1,1,1,3,3,3,2,1
+semble,axum,BoxedIntoRoute and type-erased route storage,3,2,2,3,3,2,2,2,3
+semble,axum,parsing uploaded binary file parts from HTTP requests,14,1,1,13,,1,1,,1
+semble,axum,how axum maps Tower middleware layers onto the router,10,15,15,19,,,,,7
+semble,axum,rejection types and rejection responses for failed extractions,3,1,1,4,,,,,1
+semble,axum,Router,1,1,1,1,3,1,1,1,1
+semble,axum,IntoResponse,2,2,2,2,,,,,1
+semble,axum,FromRequest,13,13,13,13,,,,,4
+semble,vitest,how vitest discovers and runs test files,5,2,2,2,5,3,2,3,10
+semble,vitest,test runner worker pool scheduling and execution,4,2,2,2,3,1,1,2,2
+semble,vitest,how vitest statically collects describe it and test block locations for test discovery,1,1,1,3,1,1,1,3,7
+semble,vitest,expect assertion API and matchers,6,2,2,1,5,2,2,1,2
+semble,vitest,vi mock and spy utilities for mocking modules and functions,5,1,1,3,5,1,1,3,3
+semble,vitest,snapshot testing serialization and comparison,1,1,1,1,1,1,1,1,1
+semble,vitest,coverage provider and instrumentation integration,2,2,2,1,1,2,2,1,3
+semble,vitest,vitest configuration options and defineConfig,2,2,2,2,2,2,2,2,10
+semble,vitest,how beforeAll afterAll and lifecycle hooks affect the test execution order,20,2,3,20,,2,3,,1
+semble,vitest,test reporter interface for listening to test events and results,,2,1,13,,2,1,,3
+semble,vitest,how vitest initializes worker threads for parallel test execution,10,7,2,11,,8,2,,1
+semble,vitest,module mocker for intercepting and replacing module imports at runtime,3,2,2,3,3,2,2,3,1
+semble,vitest,task state and task result tracking,3,6,7,3,3,,,11,3
+semble,vitest,fake timers and timer mocking utilities,1,1,1,1,1,1,1,1,1
+semble,vitest,how the StateManager tracks running cancelled and completed test state,1,1,1,1,1,1,1,1,1
+semble,vitest,project-level configuration and workspace projects,1,2,2,1,1,2,2,1,2
+semble,vitest,test watcher for file changes in watch mode,1,1,1,1,1,1,1,1,1
+semble,vitest,Vitest,1,1,1,1,2,1,1,1,
+semble,vitest,VitestProject,,,,,8,8,8,8,2
+semble,vitest,StateManager,1,1,1,1,1,1,1,1,1
+semble,newtonsoft-json,how JsonConvert serializes and deserializes objects,1,1,1,1,1,1,1,1,1
+semble,newtonsoft-json,JsonSerializer core serialization and deserialization engine,1,1,1,1,1,1,1,1,1
+semble,newtonsoft-json,JsonReader base class and token reading API,1,1,1,1,1,1,1,1,1
+semble,newtonsoft-json,JsonWriter base class and token writing API,1,1,1,1,1,1,1,1,1
+semble,newtonsoft-json,JsonTextReader for reading JSON from text input,1,1,1,1,1,1,1,1,1
+semble,newtonsoft-json,JsonTextWriter for writing JSON to text output,1,1,1,1,1,1,1,1,1
+semble,newtonsoft-json,JToken JObject JArray LINQ to JSON object model,1,1,1,1,2,2,2,1,2
+semble,newtonsoft-json,JObject for dynamic JSON object manipulation,1,1,1,1,1,1,1,1,1
+semble,newtonsoft-json,JsonConverter abstract class for custom type conversion,1,1,1,1,1,1,1,1,1
+semble,newtonsoft-json,how JsonSerializerSettings configures serializer behavior,1,1,1,1,1,1,1,1,1
+semble,newtonsoft-json,contract resolver and how JSON property names are determined,2,1,2,1,2,1,2,1,2
+semble,newtonsoft-json,how the internal serializer writer maps .NET objects to JSON tokens,1,2,1,1,1,1,1,1,1
+semble,newtonsoft-json,how the internal serializer reader maps JSON tokens to .NET objects,1,1,1,1,1,1,1,1,1
+semble,newtonsoft-json,NullValueHandling and reference loop handling settings,3,1,1,1,3,1,1,1,2
+semble,newtonsoft-json,JsonProperty and JsonObject attribute for controlling serialization,2,3,3,2,3,3,3,2,9
+semble,newtonsoft-json,JsonException and JSON error types,1,1,1,1,1,1,1,1,1
+semble,newtonsoft-json,date handling and ISO 8601 parsing in Newtonsoft.Json,3,3,5,1,3,3,4,1,
+semble,newtonsoft-json,JsonConvert,1,1,1,1,4,1,1,1,1
+semble,newtonsoft-json,JToken,1,1,1,1,1,1,1,1,1
+semble,newtonsoft-json,JsonConverter,1,1,1,1,2,1,1,1,1
+semble,dapper,how Dapper Query maps SQL results to typed objects,5,1,1,1,3,1,1,1,2
+semble,dapper,Execute and ExecuteScalar for running SQL commands,1,1,2,1,1,1,2,1,2
+semble,dapper,async Query and Execute methods for database operations,1,1,1,1,1,1,1,1,1
+semble,dapper,DynamicParameters for passing dynamic SQL parameters,1,1,1,1,1,1,1,1,1
+semble,dapper,how Dapper maps columns to object properties by name,10,6,5,5,7,5,4,4,6
+semble,dapper,multi-mapping QueryMultiple for reading multiple result sets,1,1,2,1,1,1,2,1,1
+semble,dapper,CommandDefinition for parameterized command configuration,1,1,1,1,1,1,1,1,1
+semble,dapper,DbString for specifying varchar vs nvarchar parameters,1,1,1,1,1,1,1,1,1
+semble,dapper,how Dapper caches parameter and deserializer IL,14,1,1,4,7,1,1,2,3
+semble,dapper,TypeHandler and custom type mapping,8,2,3,3,4,2,3,2,6
+semble,dapper,split-on multi-mapping for joining related objects,1,1,1,1,1,1,1,1,1
+semble,dapper,table-valued parameter support,1,1,1,1,1,1,1,1,1
+semble,dapper,how IDataReader is consumed and results materialized,9,6,6,6,8,6,6,7,1
+semble,dapper,QueryFirst and QuerySingle for single-row queries,1,1,1,1,1,1,1,1,1
+semble,dapper,transaction support in Dapper queries,6,2,1,3,6,2,1,3,2
+semble,dapper,FeatureSupport and database dialect detection,1,1,1,1,1,1,1,1,1
+semble,dapper,wrapping IDbConnection extension methods,8,4,2,5,,5,2,5,2
+semble,dapper,SqlMapper,1,1,1,1,1,1,1,1,1
+semble,dapper,DynamicParameters,1,1,1,1,1,1,1,1,1
+semble,dapper,CommandDefinition,1,1,1,1,1,1,1,1,1
+semble,kotlinx-coroutines,how launch and async coroutine builders start coroutines,2,2,2,2,2,2,2,1,3
+semble,kotlinx-coroutines,Deferred and await for async result computation,2,1,1,1,2,1,1,1,1
+semble,kotlinx-coroutines,Job interface and coroutine lifecycle management,1,1,1,1,1,1,1,1,2
+semble,kotlinx-coroutines,how coroutine lifetime is tied to a parent scope,1,1,1,1,1,1,1,1,1
+semble,kotlinx-coroutines,CoroutineContext and coroutine context elements,1,1,1,1,1,1,1,1,1
+semble,kotlinx-coroutines,Flow interface and cold stream definition,3,1,1,2,3,1,1,2,2
+semble,kotlinx-coroutines,flow builder and how cold flows are created,1,1,1,1,1,1,1,1,1
+semble,kotlinx-coroutines,flow operators map filter transform and collect,1,1,1,1,1,1,1,1,1
+semble,kotlinx-coroutines,Channel for sending and receiving values between coroutines,4,1,1,1,4,1,1,1,2
+semble,kotlinx-coroutines,how select expression waits on multiple suspending operations,1,1,1,1,1,1,1,1,1
+semble,kotlinx-coroutines,Mutex and Semaphore for coroutine synchronization,2,2,2,2,2,2,2,2,5
+semble,kotlinx-coroutines,withContext for switching coroutine dispatcher context,1,2,3,1,1,2,3,1,4
+semble,kotlinx-coroutines,CoroutineDispatcher and dispatching coroutines to threads,1,1,1,1,1,1,1,1,1
+semble,kotlinx-coroutines,StateFlow and SharedFlow for hot reactive state,1,2,2,2,2,2,1,3,1
+semble,kotlinx-coroutines,coroutine exception handling and CoroutineExceptionHandler,1,1,1,1,1,1,1,1,1
+semble,kotlinx-coroutines,SupervisorJob and supervisor scope for isolated failure handling,1,1,1,1,1,1,1,1,1
+semble,kotlinx-coroutines,delay and withTimeout suspending time functions,2,2,2,2,2,2,2,2,1
+semble,kotlinx-coroutines,Job,1,1,1,1,1,1,1,1,1
+semble,kotlinx-coroutines,Flow,1,1,1,1,4,1,1,1,1
+semble,kotlinx-coroutines,Channel,1,1,1,1,1,1,1,1,1
+semble,exposed,how Table defines columns and constraints in Exposed DSL,1,2,2,1,1,1,1,1,1
+semble,exposed,Column definition and column types in Exposed,2,1,1,1,,1,2,2,4
+semble,exposed,how SQL queries are built with the Exposed query DSL,1,1,2,1,1,2,2,1,4
+semble,exposed,Transaction block and database session management,7,3,3,7,5,4,3,2,4
+semble,exposed,Database connection configuration and dialect selection,3,1,1,3,6,1,1,4,3
+semble,exposed,insert insertAndGetId and batch insert operations,5,2,2,5,5,2,2,5,2
+semble,exposed,update and delete statement builders,3,3,3,3,3,2,2,6,2
+semble,exposed,Op and SqlExpressionBuilder for composing WHERE conditions,,2,2,2,9,2,2,2,2
+semble,exposed,aggregate functions sum count avg and groupBy,2,1,1,1,2,1,1,1,2
+semble,exposed,SchemaUtils for creating and dropping database tables,1,1,1,1,1,1,1,1,1
+semble,exposed,how expressions and SQL operators are composed in Exposed,3,2,5,4,3,2,5,4,4
+semble,exposed,vendor-specific SQL generation and database dialect interface,1,1,1,1,1,1,1,1,1
+semble,exposed,ResultRow and how query results are read by column,1,1,1,1,1,1,1,1,1
+semble,exposed,index and unique constraint definition on tables,2,2,2,2,2,2,2,2,2
+semble,exposed,ColumnType mapping between Kotlin types and SQL types,1,1,1,1,1,1,1,1,1
+semble,exposed,upsert and batch upsert statement for insert-or-update,5,2,2,3,5,1,2,3,2
+semble,exposed,database exceptions and error handling in Exposed,1,1,1,1,1,1,1,1,1
+semble,exposed,Table,1,1,1,1,2,1,1,1,1
+semble,exposed,Transaction,1,1,1,1,,1,1,1,1
+semble,exposed,ResultRow,1,1,1,1,2,1,1,1,1
+semble,circe,how Encoder typeclass converts Scala values to JSON,1,1,1,1,1,1,1,1,1
+semble,circe,how Decoder typeclass parses JSON into Scala values,1,1,1,1,1,1,1,1,1
+semble,circe,Json ADT representing JSON values null boolean number string array object,1,1,1,1,1,1,1,1,1
+semble,circe,Codec combining Encoder and Decoder for bidirectional conversion,1,1,1,1,1,1,1,1,2
+semble,circe,HCursor and cursor navigation for traversing JSON trees,1,1,1,1,1,1,1,1,1
+semble,circe,ACursor abstract cursor for JSON traversal with error accumulation,1,1,1,1,1,1,1,1,1
+semble,circe,JsonObject for key-value JSON object representation,1,1,1,1,1,1,1,1,1
+semble,circe,JsonNumber representation for precise numeric values,1,1,1,1,1,1,1,1,1
+semble,circe,how circe derives Encoder and Decoder instances for case classes,1,1,1,1,1,1,1,1,1
+semble,circe,Printer for controlling JSON serialization formatting,1,1,1,1,1,1,1,1,1
+semble,circe,accumulating decoder errors with andAccumulating,1,1,1,1,1,1,1,1,1
+semble,circe,emap and flatMap on Decoder for validation and transformation,1,1,1,1,1,1,1,1,1
+semble,circe,how circe parses a JSON string into a Json value,2,9,6,2,2,,9,4,7
+semble,circe,KeyEncoder and KeyDecoder for Map key serialization,1,1,1,2,1,1,1,2,1
+semble,circe,DecodingFailure and ParsingFailure error types for handling circe errors,1,1,1,1,1,1,1,1,1
+semble,circe,down field and array index cursor operations,5,4,4,5,6,6,6,6,4
+semble,circe,Encoder,1,1,1,1,1,1,1,1,1
+semble,circe,Decoder,1,1,1,1,1,1,1,1,1
+semble,circe,Json,1,1,1,1,1,1,1,1,1
+semble,http4s,how HttpRoutes define pattern-matched HTTP request handlers,1,1,1,1,1,1,1,1,1
+semble,http4s,Message Request and Response HTTP message representation,1,1,1,1,1,1,1,1,1
+semble,http4s,EntityDecoder for parsing request bodies,1,1,1,1,1,1,1,1,1
+semble,http4s,EntityEncoder for serializing response bodies,1,1,1,1,1,1,1,1,1
+semble,http4s,Headers and individual Header types,3,2,2,2,4,2,2,2,1
+semble,http4s,Uri parsing and construction,1,1,1,1,1,1,1,1,1
+semble,http4s,how Kleisli and OptionT power the Http and HttpRoutes algebra,1,1,1,1,1,1,1,1,1
+semble,http4s,Status codes and HTTP response status,1,1,1,1,1,1,1,1,1
+semble,http4s,Method HTTP verb enumeration,4,3,2,5,4,3,2,2,1
+semble,http4s,how query parameters are extracted and decoded from URIs,1,1,1,1,1,1,1,1,1
+semble,http4s,StaticFile for serving static assets,1,1,1,1,1,1,1,1,1
+semble,http4s,Media type and content type handling,,,,,,,,,2
+semble,http4s,how http4s HttpApp lifts routes to a cats-effect IO application,1,1,1,1,1,1,1,1,1
+semble,http4s,cookie parsing and Set-Cookie header handling,1,1,1,1,1,1,1,1,1
+semble,http4s,MessageFailure and http4s error types,1,1,1,1,1,1,1,1,1
+semble,http4s,Entity body representation and streaming,9,8,5,6,,,10,,3
+semble,http4s,FormDataDecoder for parsing URL-encoded form bodies,1,1,1,1,1,1,1,1,1
+semble,http4s,HttpRoutes,1,1,1,1,3,1,1,1,1
+semble,http4s,EntityDecoder,1,1,1,1,2,1,1,1,1
+semble,http4s,Uri,1,1,1,1,1,1,1,1,1
+semble,vapor,how Application configures and boots a Vapor server,4,3,3,1,3,2,1,1,4
+semble,vapor,how routes are registered on the RoutesBuilder,1,2,2,1,1,2,2,1,1
+semble,vapor,Request type and HTTP request representation in Vapor,9,1,2,1,,1,2,4,1
+semble,vapor,Response type and HTTP response construction in Vapor,11,1,1,1,,1,4,4,5
+semble,vapor,Content protocol for encoding and decoding request and response bodies,10,2,1,2,7,1,1,1,
+semble,vapor,Middleware protocol and how middleware wraps request handling,2,1,1,1,2,1,1,1,2
+semble,vapor,how Vapor Application stores and retrieves services via Storage,4,3,3,4,3,3,3,5,5
+semble,vapor,WebSocket upgrade and handler registration in Vapor,3,3,3,4,3,3,3,4,3
+semble,vapor,Abort error and HTTP error response throwing,5,2,2,2,5,2,2,1,1
+semble,vapor,Sessions and session driver for server-side session storage,6,5,6,4,5,5,6,5,2
+semble,vapor,Validations and Validatable for request body validation,7,3,3,5,5,3,3,3,2
+semble,vapor,how route groups and route collections compose routes,1,1,1,1,1,1,1,1,1
+semble,vapor,FileMiddleware for serving static files,1,1,1,1,1,1,1,1,1
+semble,vapor,how serve and boot commands start the Vapor HTTP server,4,1,1,1,4,1,1,1,1
+semble,vapor,Environment configuration for development production and testing,1,1,1,1,1,1,1,1,1
+semble,vapor,CORS middleware for cross-origin resource sharing,2,1,1,1,2,1,1,1,1
+semble,vapor,HTTP status codes and media types in Vapor,4,1,1,1,4,1,1,1,1
+semble,vapor,Application,12,12,12,12,,,,,1
+semble,vapor,Request,3,3,3,3,2,3,3,3,1
+semble,vapor,Middleware,1,1,1,1,2,1,1,1,1
+semble,snapkit,how makeConstraints activates AutoLayout constraints on a view using the snp closure,1,1,1,1,1,1,1,1,1
+semble,snapkit,how remakeConstraints removes all existing constraints before applying new ones,1,2,2,1,1,2,2,1,1
+semble,snapkit,how equalTo lessThanOrEqualTo greaterThanOrEqualTo establish the constraint relation,1,1,1,1,1,1,1,1,1
+semble,snapkit,how offset and inset modifiers adjust the constant value of a constraint,9,4,2,9,6,3,2,2,5
+semble,snapkit,how a constraint's constant or priority is updated after the constraint is already active,1,1,1,1,1,1,1,1,1
+semble,snapkit,how content hugging and compression resistance priorities are exposed through snp,1,1,1,1,,,,,3
+semble,snapkit,how debug descriptions identify the source file and line number where a constraint was created,2,1,1,2,1,1,1,1,2
+semble,snapkit,how the snp property bridges UIView and NSView into the SnapKit DSL,2,1,1,2,1,1,1,1,1
+semble,snapkit,"how DSL protocols define layout anchor properties like left, top, edges, and center for views and guides",3,1,1,2,5,3,1,6,4
+semble,snapkit,how ConstraintMaker accumulates descriptions and batch-activates them when the closure returns,1,1,1,1,1,1,1,1,1
+semble,snapkit,ConstraintMaker,1,1,1,1,1,1,1,1,1
+semble,snapkit,ConstraintPriority,1,1,1,1,5,1,1,1,1
+semble,snapkit,ConstraintConfig,1,1,1,1,5,1,1,1,1
+semble,abseil-cpp,absl::flat_hash_map and flat_hash_set hash table containers,1,1,1,1,1,1,1,1,1
+semble,abseil-cpp,raw_hash_set open addressing SIMD group-based slot probing implementation,1,1,1,1,1,1,1,1,2
+semble,abseil-cpp,absl::string_view for non-owning string references,2,2,1,2,2,2,1,2,3
+semble,abseil-cpp,absl::StrCat and StrAppend for efficient string concatenation,2,1,1,1,2,1,1,1,2
+semble,abseil-cpp,absl::StrSplit and StrJoin for string splitting and joining,2,2,2,2,2,2,2,2,4
+semble,abseil-cpp,absl::Status and StatusOr for error propagation,1,1,1,1,1,1,1,1,1
+semble,abseil-cpp,absl::Time and absl::Duration for time representation,3,1,1,1,3,1,1,1,2
+semble,abseil-cpp,absl::optional and absl::variant for vocabulary types,2,1,1,1,2,1,1,1,1
+semble,abseil-cpp,absl::Mutex and MutexLock for synchronization,1,1,1,1,1,1,1,1,1
+semble,abseil-cpp,absl logging macros ABSL_LOG and ABSL_CHECK,4,7,4,6,,,,,3
+semble,abseil-cpp,absl::Span for non-owning sequence view,2,1,1,1,1,1,1,1,4
+semble,abseil-cpp,absl::node_hash_map for pointer-stable hash map,1,1,1,1,1,1,1,1,1
+semble,abseil-cpp,absl::Hash and the Abseil hashing framework,,1,1,5,6,1,1,2,1
+semble,abseil-cpp,absl::Notification for one-time event signaling between threads,3,1,1,3,3,1,1,2,2
+semble,abseil-cpp,absl::AnyInvocable for move-only callable wrapper,1,1,1,1,1,1,1,1,1
+semble,abseil-cpp,absl::btree_map and btree_set sorted containers,1,1,1,1,1,1,1,1,2
+semble,abseil-cpp,absl::StrFormat and string formatting API,1,1,1,1,1,1,1,1,1
+semble,abseil-cpp,flat_hash_map,1,1,1,1,1,1,1,1,1
+semble,abseil-cpp,Status,1,1,1,1,1,1,1,1,3
+semble,abseil-cpp,Mutex,1,1,1,1,1,1,1,1,1
+semble,fmtlib,how fmt::format and fmt::print format strings at runtime,2,1,1,1,2,1,1,1,1
+semble,fmtlib,basic_format_args and format_arg argument storage and type erasure,1,2,2,1,1,2,2,1,1
+semble,fmtlib,formatter specialization for custom type formatting,1,2,2,2,1,2,2,1,1
+semble,fmtlib,compile-time format string checking and FMT_COMPILE macro,1,1,1,1,1,1,1,1,1
+semble,fmtlib,color and text style formatting for terminal output,1,1,1,1,1,1,1,1,1
+semble,fmtlib,formatting ranges containers and tuples,1,1,1,1,1,1,1,1,1
+semble,fmtlib,chrono duration and time point formatting,1,1,1,1,1,1,1,1,1
+semble,fmtlib,ostream integration for writing to std::ostream,1,1,1,1,1,1,1,1,1
+semble,fmtlib,printf-compatible formatting with fmt::printf and fmt::sprintf,1,1,1,1,1,1,1,1,1
+semble,fmtlib,format_to and back_insert_iterator output adapters,1,1,1,1,1,1,1,1,1
+semble,fmtlib,memory buffer and basic_memory_buffer for efficient allocation,1,1,1,1,1,1,1,1,1
+semble,fmtlib,dynamic_format_arg_store for building argument lists at runtime,1,1,1,1,1,1,1,1,2
+semble,fmtlib,std::filesystem path formatting support,1,1,1,1,1,1,1,1,1
+semble,fmtlib,format_error and error handling for invalid format strings,3,3,3,4,3,3,3,2,5
+semble,fmtlib,width precision fill and alignment format specifiers,1,1,1,1,1,1,1,1,1
+semble,fmtlib,fmt::arg named arguments for use in format strings,2,2,2,2,1,2,2,2,3
+semble,fmtlib,how fmt handles integer floating point and string formatting,1,1,1,1,1,1,1,1,1
+semble,fmtlib,formatter,3,3,3,3,1,3,3,3,1
+semble,fmtlib,basic_format_args,1,1,1,1,1,1,1,1,2
+semble,fmtlib,basic_memory_buffer,1,1,1,1,1,1,1,1,1
+semble,curl,how curl resolves and connects to a remote host,4,6,6,4,4,10,10,3,6
+semble,curl,how a new easy handle is initialized with default settings,7,6,5,5,6,9,5,5,9
+semble,curl,parsing the URL and filling the connection struct,1,1,1,1,1,1,1,1,1
+semble,curl,how curl checks whether an existing connection can be reused,1,1,1,1,1,1,1,1,1
+semble,curl,how HTTP authentication headers are selected and output,1,1,1,1,1,1,1,1,1
+semble,curl,how curl decides whether to retry a failed request,3,4,4,2,2,4,4,1,1
+semble,curl,"pre-transfer setup: resolving credentials, ranges, and timers",1,1,1,1,1,1,1,1,3
+semble,curl,how the multi interface drives socket event loop transfers,1,1,2,1,1,1,2,1,1
+semble,curl,cookie parsing and storage,1,1,1,1,1,1,1,1,1
+semble,curl,how progress reporting works during a transfer,1,1,1,1,1,1,1,1,1
+semble,curl,MIME multipart body construction for form uploads,1,2,2,1,1,2,2,1,1
+semble,curl,how the easy interface wraps the multi interface for synchronous use,1,1,1,1,1,1,1,1,1
+semble,curl,how curl checks if HTTP If-Modified-Since condition is met,3,4,4,8,3,4,4,5,
+semble,curl,connection filter chain setup for proxies and TLS,1,1,2,1,1,1,3,1,7
+semble,curl,how SSL is configured on a connection,1,2,5,1,2,4,,3,10
+semble,curl,how data is sent and received during a transfer,1,1,1,1,1,1,1,1,1
+semble,curl,how curl keepalive and connection upkeep works,5,2,2,2,5,2,2,2,2
+semble,curl,how an existing connection is detected as dead before reuse,1,1,2,1,1,1,1,1,1
+semble,curl,freeing all resources when closing an easy handle,4,2,1,3,4,2,1,2,2
+semble,curl,how HTTP proxy tunnel CONNECT method is initiated,7,1,2,1,6,1,1,1,4
+semble,redis,"how Redis implements the SET command with options like NX, EX, PX",1,1,1,1,1,1,1,1,2
+semble,redis,how active key expiration cycle works,1,1,1,1,1,1,1,1,1
+semble,redis,how RDB persistence serializes the database to disk,1,1,1,1,1,1,1,1,1
+semble,redis,how append-only file logging records write commands,1,1,1,1,1,1,1,1,1
+semble,redis,how pub/sub message delivery works to subscribers,1,1,1,1,1,1,1,1,1
+semble,redis,how master-replica replication syncs data to replicas,1,1,1,1,1,1,1,1,1
+semble,redis,reading and parsing client commands from the network,1,1,1,1,1,1,1,1,1
+semble,redis,how sorted sets score-based range queries work,1,1,1,2,1,1,1,2,1
+semble,redis,how Redis hash objects store and retrieve fields,1,1,1,1,1,1,1,1,1
+semble,redis,how SETRANGE modifies a substring within a string value,1,1,1,1,1,1,1,1,4
+semble,redis,how the event loop handles file events and time events,2,1,1,2,2,1,1,2,1
+semble,redis,expiring keys set with EXPIRE or TTL commands,1,1,1,1,1,1,1,1,1
+semble,redis,how slave keys with expiry are tracked in replication,2,2,2,2,2,2,2,2,2
+semble,redis,server startup initialization and configuration loading,1,1,1,1,1,1,1,1,1
+semble,redis,how RDB saves LZF-compressed string objects,1,1,1,1,1,1,1,1,1
+semble,redis,how Redis cluster handles slot assignment and routing,3,1,2,3,3,1,1,3,9
+semble,redis,how list push and pop operations are implemented,1,1,1,1,1,1,1,1,1
+semble,redis,how set intersection and union operations work,1,1,1,1,1,1,1,1,1
+semble,redis,how the database keyspace stores and looks up keys,5,2,1,2,5,2,1,3,1
+semble,redis,how server logging formats and writes log messages,1,1,1,1,1,1,1,1,1
+semble,libuv,how libuv implements the event loop run and tick,8,4,3,6,8,4,3,5,1
+semble,libuv,timer implementation and heap-based scheduling,1,1,1,1,1,1,1,1,1
+semble,libuv,thread pool and work queue for async operations,1,1,1,1,1,1,1,1,1
+semble,libuv,async handle for waking up the event loop from another thread,1,1,1,1,1,1,1,1,1
+semble,libuv,file system operations like read write open stat,6,2,1,5,6,4,1,5,4
+semble,libuv,TCP stream connect and accept implementation,2,2,2,2,2,2,2,2,2
+semble,libuv,UDP socket send and receive,1,2,2,1,1,2,2,1,2
+semble,libuv,resolving hostnames asynchronously using the thread pool,5,5,1,3,5,5,1,3,1
+semble,libuv,pipe IPC between processes,2,3,3,2,2,3,3,2,3
+semble,libuv,child process spawning and management,1,1,1,1,1,1,1,1,1
+semble,libuv,signal handling integration with event loop,1,1,1,1,1,1,1,1,1
+semble,libuv,file system event watching with inotify or kqueue,6,3,5,5,6,3,6,5,
+semble,libuv,idle and prepare handle callbacks before blocking,7,2,1,6,5,2,1,5,
+semble,libuv,random number generation using OS entropy,1,1,1,1,1,1,1,1,1
+semble,libuv,shared library dlopen and dlsym wrapper,1,2,2,2,1,2,2,2,2
+semble,libuv,network interface address enumeration,7,2,2,7,,2,2,,3
+semble,libuv,libuv handle reference counting and close,3,4,4,2,2,2,3,2,4
+semble,libuv,thread creation and mutex synchronization primitives,1,2,2,1,1,2,2,1,1
+semble,libuv,IDNA internationalized domain name encoding,1,2,2,1,1,1,1,1,1
+semble,libuv,tty terminal raw mode and window size,2,2,2,2,2,2,2,2,2
+semble,telescope.nvim,how Picker:find opens a floating window and starts fuzzy finding,1,1,1,1,1,1,1,1,1
+semble,telescope.nvim,how Sorter:score ranks a prompt against a candidate entry,1,1,1,1,1,1,1,1,1
+semble,telescope.nvim,how finders feed entries into a picker results buffer,5,3,6,2,5,3,6,5,
+semble,telescope.nvim,how telescope actions map keys to picker operations,1,1,1,1,1,1,1,1,1
+semble,telescope.nvim,how previewers render a selected entry in the preview window,1,1,1,1,1,1,1,1,1
+semble,telescope.nvim,how make_entry creates display strings and ordinals for results,1,1,1,1,1,1,1,1,1
+semble,telescope.nvim,how picker layout strategies position the floating windows,1,1,1,1,1,1,1,1,1
+semble,telescope.nvim,how telescope config sets defaults for all pickers,1,1,1,1,1,1,1,1,1
+semble,telescope.nvim,how builtin file_files picker searches and presents files,1,1,1,1,1,1,1,1,2
+semble,telescope.nvim,TelescopeGlobalState storing picker status keyed by prompt bufnr,1,1,1,1,1,1,1,1,3
+semble,telescope.nvim,how git status changes are listed in a picker,1,1,2,2,1,1,2,2,3
+semble,telescope.nvim,how LSP references and definitions are shown in telescope,1,1,1,1,1,1,1,1,1
+semble,telescope.nvim,how Picker:get_selection returns the currently highlighted entry,1,1,1,1,1,1,1,1,1
+semble,telescope.nvim,how themes modify the layout for dropdown or cursor pickers,1,1,1,1,1,1,1,1,4
+semble,telescope.nvim,how entry_manager stores and retrieves picker results,1,1,1,1,1,1,1,1,2
+semble,telescope.nvim,how utils provides path and string helper functions,1,1,2,1,1,1,2,1,1
+semble,telescope.nvim,how diagnostic entries are displayed with severity in telescope,1,1,1,1,1,1,1,1,3
+semble,telescope.nvim,how operators apply actions to multiple selected entries,2,3,4,1,2,3,3,1,8
+semble,telescope.nvim,how Picker:move_selection changes the highlighted row,1,1,1,1,1,1,1,1,1
+semble,telescope.nvim,how async_job runs an external command and streams results,1,1,1,1,1,1,1,1,2
+semble,lazy.nvim,how lazy.nvim loads a plugin on demand when its trigger fires,3,4,3,3,3,4,3,3,1
+semble,lazy.nvim,how plugin specs are parsed and normalized from user config,1,1,1,1,1,1,1,1,1
+semble,lazy.nvim,how lazy caches the module loader to speed up startup,2,1,1,2,2,1,1,2,1
+semble,lazy.nvim,how plugin installations and updates are managed with tasks,2,1,1,3,2,1,1,3,2
+semble,lazy.nvim,how lazy.nvim checks for plugin updates from git,3,4,5,3,3,4,6,4,
+semble,lazy.nvim,parsing and comparing semver version strings for plugin version constraints,1,1,1,1,1,1,1,1,1
+semble,lazy.nvim,how lazy.nvim renders the plugin UI view,1,1,1,1,1,1,1,1,1
+semble,lazy.nvim,how the lockfile pins plugin commits for reproducible installs,3,1,1,2,4,1,1,2,1
+semble,lazy.nvim,spawning and aborting async subprocess commands with uv,3,2,2,3,3,2,2,5,2
+semble,lazy.nvim,how event handlers trigger lazy loading on Neovim events,1,1,1,1,1,1,1,1,1
+semble,lazy.nvim,how lazy.nvim config is validated and merged with defaults,2,2,1,2,2,2,1,2,1
+semble,lazy.nvim,how M.load activates a plugin and sources its files,2,1,1,2,2,1,1,2,1
+semble,lazy.nvim,how plugin fragments handle multiple specs for the same plugin,1,1,1,1,1,1,1,1,1
+semble,lazy.nvim,reloading changed plugin files by detecting lua module changes,1,1,1,1,1,1,1,1,2
+semble,lazy.nvim,reading and writing lazy plugin state to disk between sessions,1,1,1,1,1,1,1,1,4
+semble,lazy.nvim,how the floating window for the lazy UI is created,1,1,1,1,1,1,1,1,1
+semble,lazy.nvim,how text sections are rendered in the lazy view,3,3,3,3,3,3,3,3,3
+semble,lazy.nvim,how git diff output is shown for plugin updates,2,2,1,1,2,2,1,4,2
+semble,lazy.nvim,how the startup sequence initializes lazy and loads start plugins,1,1,1,1,1,1,1,1,1
+semble,lazy.nvim,how lazy util functions provide error handling and module loading,1,1,1,1,1,1,1,1,4
+semble,mini.nvim,how mini.completion provides LSP-based autocompletion,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.files implements a file explorer in a floating buffer,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.pick implements a fuzzy finder picker,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.diff shows inline git diff signs in buffers,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.comment toggles line and block comments,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.ai extends text objects for selecting around and inside,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.statusline builds a configurable Neovim status line,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.animate smoothly animates cursor movement and scrolling,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.deps manages Neovim plugin installation and updates,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.git provides git integration for files and hunks,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.indentscope highlights the indent scope of the cursor block,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.fuzzy scores and ranks fuzzy matches,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.hipatterns highlights configurable text patterns in buffers,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.jump implements single-character jump navigation,1,1,1,1,1,1,1,1,2
+semble,mini.nvim,how mini.align aligns text using configurable separators,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.bufremove safely removes buffers without closing windows,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.colors manages and creates Neovim color schemes,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.clue shows pending keybinding hints as a popup,1,1,1,1,1,1,1,1,1
+semble,mini.nvim,how mini.base16 builds a full color scheme from a 16-color palette,1,1,1,2,1,1,1,2,1
+semble,mini.nvim,how mini.misc provides utility functions shared across mini modules,1,1,1,1,1,1,1,1,1
+new,celery,where are old lowercase and new-style setting names mapped and mixed keys rejected,1,1,1,1,1,1,1,1,1
+new,celery,"what builds the text printed when a user reports a bug, with versions and platform",11,1,1,10,,1,1,6,1
+new,celery,how is a worker's name put together from its name and host,1,1,1,1,1,1,1,1,2
+new,celery,how do we make a background thread crash the process if its loop fails,1,1,1,1,1,1,1,1,4
+new,celery,what happens to a message when its task was revoked or has expired before it runs,3,3,3,3,3,3,3,2,1
+new,celery,how does the worker reconnect when the broker connection drops,2,2,2,2,2,2,2,3,1
+new,celery,how can I ask running workers which tasks they are executing right now,6,,,18,,,,,
+new,celery,which command line options does starting a worker accept,,3,3,16,,3,3,,1
+new,celery,saving task results in Mongo,2,1,1,2,2,1,1,2,1
+new,celery,how are monitoring events buffered and sent out,3,5,5,3,3,6,5,3,1
+new,celery,how does the worker process start its components and shut down,6,1,2,2,4,1,2,3,1
+new,sqlalchemy,automatically generate names for constraints and indexes,1,1,1,1,1,1,1,1,9
+new,sqlalchemy,define a mapped class whose columns are read from the database later,,,,,,,,,6
+new,sqlalchemy,MySQL column type restricted to a fixed list of strings,,16,16,,,9,9,,4
+new,sqlalchemy,how does the test setup create and drop Postgres databases,,11,11,,,,,,1
+new,sqlalchemy,keep a position column in sync when items in a relationship list are moved,9,2,1,9,,2,1,,2
+new,sqlalchemy,where is a plain Python value turned into a SQL expression or rejected with an error,4,11,11,4,8,,,8,
+new,sqlalchemy,connecting to SQL Server through FreeTDS,11,1,2,10,,1,2,,1
+new,sqlalchemy,how does it decide that two statements are the same so the compiled SQL can be reused,,,,,,,,,
+new,sqlalchemy,"hooks that run when an object is loaded, refreshed or expired",,9,7,12,,,,,5
+new,prometheus,how is the layout of native histogram buckets written into a chunk,3,5,3,2,3,5,3,2,6
+new,prometheus,in-memory inverted index from label pairs to series ids,1,2,1,2,1,2,1,2,4
+new,prometheus,intersect and merge sorted lists of series references,2,2,1,2,2,2,1,2,8
+new,prometheus,command line tool that sends metrics from a file to a remote write endpoint,14,5,1,9,,4,1,,1
+new,prometheus,gorilla style compression of float samples,,14,14,,,,,,
+new,prometheus,find scrape targets from Docker Swarm services,2,2,1,1,2,2,1,1,1
+new,prometheus,listing cloud servers of IONOS as targets,1,2,2,1,1,2,2,1,1
+new,prometheus,speed up regex label matching by avoiding the regex engine,1,1,1,2,1,1,1,2,1
+new,prometheus,create the seed inputs for fuzz tests,3,2,2,2,3,2,2,2,1
+new,prometheus,how is a label set turned into JSON and YAML,2,1,2,2,2,1,2,2,7
+new,caddy,let other machines get certificates from our own internal authority over ACME,,4,2,7,9,4,2,9,4
+new,caddy,parsing the config block that turns on the built-in ACME server,2,1,1,1,2,1,1,1,2
+new,caddy,where are the local certificate authorities set up and started,12,2,2,10,,2,2,,2
+new,caddy,how are the command line subcommands wired up,1,1,1,1,1,1,1,1,1
+new,caddy,load trusted client leaf certificates from storage,1,1,1,2,1,1,1,3,2
+new,caddy,how are the global options at the top of the config file parsed,1,1,1,1,1,1,1,1,1
+new,caddy,list of trusted proxy addresses given as CIDR ranges,1,4,3,2,1,4,3,2,2
+new,caddy,back up and restore the certificate storage from the command line,17,11,11,10,,,,,3
+new,caddy,formatting config files that are pulled in by other config files,1,1,2,1,1,3,2,1,7
+new,caddy,send logs over the network and reconnect when the socket goes down,12,1,1,14,,1,1,,1
+new,nest,how are circular dependencies noticed while providers are still being resolved,2,1,1,1,2,1,1,3,2
+new,nest,get hold of the underlying express or fastify server inside a provider,10,3,7,,,3,9,,
+new,nest,make my own decorator that pulls a value out of the request,,,,,,,,,
+new,nest,mark a controller method as handling GET or POST,7,3,2,6,6,3,2,6,3
+new,nest,set quality of service and retain flag when publishing a message,2,1,1,1,2,1,1,1,3
+new,nest,get the payload of a socket message as a handler argument,,,,,,,,,
+new,nest,check that a cookie was not tampered with,1,1,1,2,1,1,1,3,3
+new,nest,what happens when an optional npm dependency is not installed,14,5,6,14,,5,5,,2
+new,nest,how are constructor arguments looked up and instantiated,4,2,3,2,4,2,3,2,1
+new,typeorm,run a statement on SQLite with the synchronous library and cache prepared statements,,2,1,,,,,,1
+new,typeorm,what describes an index of a table while the schema is being synced,2,1,2,2,1,19,3,2,6
+new,typeorm,interface for running queries and changing tables on one connection,3,2,2,11,2,2,2,,2
+new,typeorm,automatic upgrade of old SQL Server connection settings,,,,,,,,,
+new,typeorm,print queries through the debug npm package,2,1,1,2,3,1,1,2,1
+new,typeorm,active record style: call save directly on the object,9,2,3,1,2,1,2,1,
+new,typeorm,how does it connect to MongoDB and which options are allowed,3,2,2,1,3,2,2,2,2
+new,typeorm,building the SET part of an update statement,1,1,1,1,1,1,1,1,1
+new,typeorm,how is a where condition turned into SQL text with parameters,11,7,4,4,,,11,4,6
+new,typeorm,tell what kind of object this is without instanceof,,,,,,,,,1
+new,eslint,warn when a constructor is called without brackets,,,,,,,,,
+new,eslint,detect loops whose counter moves the wrong way and never end,4,1,1,8,3,1,1,6,3
+new,eslint,complain about generator functions that never produce a value,,,,,,,,,4
+new,eslint,disallow the arguments object in functions,13,13,13,12,,,,,
+new,eslint,binary search for the token at a position,2,1,1,1,2,1,1,1,1
+new,eslint,make sure property getters give back a value,1,1,1,1,1,1,1,1,5
+new,eslint,flag building a regular expression from a constant string,10,4,4,9,,4,4,,3
+new,eslint,require variables in one declaration to be alphabetical,,,,,,,,,
+new,eslint,helper for automatic fixes that keeps other fixes from touching the same range,1,1,1,1,1,1,1,1,1
+new,eslint,forbid tricks like double negation or adding an empty string to convert types,1,1,1,1,1,1,1,1,1
+new,ripgrep,walk directories with several threads while skipping ignored files,1,1,1,1,1,1,1,1,1
+new,ripgrep,generate the tab completion script for bash,1,1,1,1,1,1,1,1,1
+new,ripgrep,tab completion on Windows PowerShell,2,1,1,2,1,1,1,1,1
+new,ripgrep,use Perl-compatible regular expressions with look-around,7,12,12,7,,9,6,,
+new,ripgrep,make sure a pattern can never match a newline,20,,,20,,,,,
+new,ripgrep,which errors can building the default regex give,1,1,1,1,1,2,1,1,1
+new,ripgrep,decide whether a file given by the user should be searched,15,11,11,13,,,,,
+new,ripgrep,turn the raw command line flags into ready-to-use settings,4,4,4,8,5,4,4,7,4
+new,ripgrep,built-in link formats for editors like VS Code,,1,1,,,1,1,,2
+new,junit,take several resource locks together when tests run in parallel,,,,,,,,,5
+new,junit,check that the running Java version lies between a minimum and a maximum,14,1,1,5,,1,1,12,1
+new,junit,run the same test many times and stop after a number of failures,,,,,,6,6,,
+new,junit,annotation to skip a test on certain Java versions,,3,1,,,3,1,,6
+new,junit,find the methods to run before and after a whole suite,4,4,6,1,10,9,11,1,6
+new,junit,read the default time limits for test methods from configuration,,19,19,11,,,,,1
+new,junit,"holds the settings of a test that takes arguments, such as its display name pattern",,16,16,15,,,,,
+new,junit,"precedence of and, or and not when filtering tests by tag",5,7,10,4,17,,,16,4
+new,junit,extension point for turning a requested class or method into test descriptors,,16,16,,,,,,
+new,junit,run cleanup once when every test in the class is done,,,,,,,,,
+new,sidekiq,mounting the dashboard and protecting it from cross-site requests,1,2,2,1,1,2,2,1,2
+new,sidekiq,top level entry point for configuring server and client,1,4,4,1,1,4,4,1,8
+new,sidekiq,log lines as JSON with the thread id,1,1,1,1,1,1,1,1,1
+new,sidekiq,long running job that can be stopped and continue where it left off,2,7,4,3,1,7,4,4,3
+new,sidekiq,how is the next job pulled from the queues by weight,7,4,2,8,9,5,2,6,5
+new,sidekiq,moving the row selection up and down in the terminal dashboard,1,1,1,1,1,1,1,1,1
+new,sidekiq,start a thread that reports its exceptions,2,3,2,1,2,5,2,1,6
+new,sidekiq,tell systemd that the process is ready,2,1,1,2,2,1,1,2,3
+new,sidekiq,store job run times in buckets to save space,1,1,1,1,1,1,1,1,1
+new,sidekiq,pause or delete a queue from the terminal,1,1,1,1,1,1,1,1,1
+new,composer,leave out package versions with known vulnerabilities when resolving,,,,,,,,,
+new,composer,uninstall and install the same packages again,,,,,,,,,9
+new,composer,installing one package as the root of a new project directory,1,2,1,1,1,2,1,1,2
+new,composer,console output that prints nothing and never asks questions,14,4,4,9,,4,4,,
+new,composer,names of the events a plugin can listen to,6,1,1,3,5,1,1,2,1
+new,composer,create a zip or tar of a package,12,6,4,16,,12,4,13,2
+new,composer,"proxy settings for a single download, for curl and streams",4,2,2,4,3,2,2,2,2
+new,composer,edit the project's json file while keeping its formatting,2,3,7,2,2,3,15,2,3
+new,composer,check that the project's json file and lock file are correct,,9,7,,,,,,4
+new,redis,reduce memory fragmentation while the server is running,7,4,4,3,10,4,4,3,3
+new,redis,parse a connection address like redis://user:password@host for the command line tools,7,3,2,6,,3,2,,9
+new,redis,set members that can expire one by one,4,4,3,4,4,4,3,4,6
+new,redis,print a report with the stack trace when the server crashes,1,1,1,1,1,1,1,1,1
+new,redis,compact encoding of small lists as one block of bytes,5,5,1,4,5,6,1,4,1
+new,redis,random number generator with 64 bits,1,1,1,1,1,1,1,1,1
+new,redis,safe string copy that always ends with a zero byte,6,4,2,12,6,4,2,,
+new,redis,fast compression of strings,14,2,2,5,,2,2,5,
+new,redis,"register the kinds of connection such as TCP, unix socket and TLS",5,1,1,4,5,1,1,4,2
+new,redis,the fun command that draws computer art,3,2,3,3,3,2,3,3,3
+new,polly,add my own strategy or an existing pipeline to a builder,1,1,1,1,1,1,1,1,1
+new,polly,settings for logging and metrics of the strategies,,17,17,,,,2,,2
+new,polly,how does the breaker allow only one trial call after the break is over,6,1,1,6,,1,1,,
+new,polly,the loop that waits and tries an async action again,,,,,,,,,4
+new,polly,"stop calling when the share of failures in a time window is too high, for actions that return a value",,18,18,,,,,,2
+new,polly,run an async callback through the pipeline without a result,4,8,2,4,4,,3,4,
+new,polly,nest one async policy inside another,11,14,14,15,6,,6,,3
+new,polly,thread-safe collection of policies that can be updated,1,1,1,1,1,1,1,1,2
+new,polly,"how does a strategy report that something happened, such as a retry",2,1,2,1,1,1,2,1,4
+new,polly,keep pipelines by key and build them on first use,1,1,1,1,1,1,1,1,1
+last,scrapy,what decides whether to follow a 302 and with which method,2,4,2,3,2,4,2,4,1
+last,scrapy,reuse a page fetched earlier instead of downloading it again,,,,,,,,,1
+last,scrapy,slow down or speed up crawling depending on how fast the site answers,,,,,,,,,
+last,scrapy,ignore pages that came back with an error status unless the spider wants them,14,1,1,20,,1,1,,2
+last,scrapy,pick which kind of page object to create from the content type or file name,2,2,1,2,2,2,1,2,1
+last,scrapy,base spider for going through an XML or CSV file row by row,1,1,1,2,1,1,1,2,1
+last,scrapy,compress exported data while it is being written,10,2,1,15,,2,1,,2
+last,scrapy,keep a spider's data between runs so a paused job can go on,,12,12,14,,,,,1
+last,hugo,write a file that helps editors resolve JavaScript imports,,,,,,,,,
+last,hugo,menu entries that a page declares in its front matter,2,1,1,2,2,1,1,2,1
+last,hugo,the struct that holds every site setting for all languages,11,3,2,6,,3,2,,3
+last,hugo,override site settings from environment variables,2,1,1,3,2,1,1,3,1
+last,hugo,create a page object from its metadata and cascaded values,10,11,11,14,,,5,,3
+last,hugo,template function that combines two maps,,,,,,,,,
+last,hugo,how are pages of a section looked up in the tree,5,4,3,7,4,4,3,,4
+last,vue,keep old Vue 2 properties like $children and $set working on components,,,,,,,,,
+last,vue,how is a plain HTML tag compiled for server rendering,,3,5,,,3,12,14,1
+last,vue,warnings about outdated template syntax when migrating from version 2,,8,7,,,,,,
+last,vue,list of functions that compiled templates may import from vue,,,,17,,,,,
+last,vue,how does it know which effects to rerun when a property changes,1,1,1,1,1,1,1,1,1
+last,vue,shorthand for writing render functions by hand with optional props,,,,,,,,,10
+last,vue,turn props into an HTML attribute string on the server,4,1,1,6,4,1,1,4,2
+last,webpack,how are import statements recognized while parsing a file,,,,,,,,,6
+last,webpack,expose modules of one build so another app can load them at runtime,,,,,,,,,
+last,webpack,code emitted for an import statement and the error when an export is missing,,3,3,15,,3,3,,
+last,webpack,load the other chunks of a lazy group during hot update,1,1,1,4,1,1,1,4,10
+last,webpack,give modules of one chunk numeric ids between a start and an end,1,1,1,1,1,1,1,1,1
+last,webpack,how are the file names shown in source maps built,,,,,,,,,
+last,webpack,run loaders on a source file and then parse the result,5,4,4,4,7,5,6,6,5
+last,webpack,bring the user's configuration into one uniform shape,,,,,,,,,
+last,clap,placeholder trait implementations so a macro error does not cause more errors,,,,,,,,,8
+last,clap,"extra details attached to a parse failure, such as the invalid value or suggestions",7,7,7,7,,,,,4
+last,clap,check that a command definition has no duplicate flags or bad positions,2,1,1,2,2,1,1,2,1
+last,clap,on and off switches for how a command behaves,,,,,,,,,
+last,clap,colors used in help and error output,,,,,,,,,
+last,clap,"convert a raw argument string to a number, path or enum",5,2,2,8,,2,2,5,3
+last,mockito,fill test class fields that are annotated as mocks or captors,,9,8,,,7,7,8,
+last,mockito,what runs when a method on a generated mock subclass is called,,,,,,,,,
+last,mockito,stop static initializer blocks of a class from running,,13,13,,,,,,10
+last,mockito,"a recorded call with its arguments, order and whether it was verified",,,,,,,,,
+last,mockito,find out if an object is a mock or a spy,3,3,2,3,4,3,2,4,3
+last,mockito,find the type parameter that a class passes to its base class or interface,2,1,1,1,2,1,1,2,1
+last,jekyll,load drafts and dated articles from their folders,12,6,2,11,,,2,,4
+last,jekyll,load the gems and extra ruby files a site asks for,7,5,4,5,6,5,4,6,2
+last,jekyll,"helpers for templates to sort, group and convert values",2,1,1,2,2,1,1,2,1
+last,jekyll,keep computed results on disk between builds,2,2,2,2,2,2,2,2,2
+last,jekyll,base class that sets in which order extensions run,,,,,,,,,
+last,jekyll,check a site for problems such as two pages with the same address,,2,1,,,2,1,,2
+last,jekyll,insert another file into a page and pass it parameters,19,8,7,14,,,,,4
+last,jekyll,set up a fresh site with sample content,4,1,1,3,4,1,1,3,2
+last,twig,parse a call with parentheses and arguments in a template,,8,2,,13,5,2,12,
+last,twig,"parse something in parentheses, which may be the arguments of an arrow function",,2,1,,,2,1,,5
+last,twig,exception that knows the template name and line,4,2,2,3,4,2,2,3,2
+last,twig,try several template sources one after another,,12,12,18,,,,,6
+last,twig,generate the PHP class for a whole template,14,9,4,12,,,4,,
+last,twig,parse access to an attribute or method of a variable,9,1,2,14,10,1,2,9,3
+last,twig,what must a package provide to add its own filters and functions,15,2,3,14,,2,6,,7
+last,twig,"compile checks such as ""is defined"" or ""is even""",,,,,,,,,
+last,tmux,print the current settings and hooks,4,5,2,3,4,6,2,3,4
+last,tmux,parse JSON text into a tree,1,1,1,1,1,1,1,1,1
+last,tmux,rearrange the panes of a window into a preset arrangement,6,1,1,6,6,1,1,14,
+last,tmux,which other users may attach and whether they are read only,,,,,,,,,
+last,tmux,make another pane the active one or mark it,3,7,2,4,3,,2,4,
+last,tmux,interactive screen to browse and edit settings and key bindings,10,7,4,10,,14,5,,10
+last,tmux,lock all clients on request,1,2,2,2,1,2,2,2,3
+last,tmux,move a pane out into its own window,2,1,1,3,2,1,1,3,10
+last,serilog,base class that splits text into tokens,5,3,2,6,13,11,6,14,2
+last,serilog,turn a parsed filter into a delegate that can be executed,,,,,,,,,
+last,serilog,write the time of an event to the terminal,,7,7,18,,,6,,
+last,serilog,read log events back from newline separated JSON,1,1,1,1,1,1,1,1,1
+last,serilog,how are large byte buffers logged as short text,1,4,4,1,1,5,4,1,
+last,serilog,make built-in instance methods available to settings from appsettings.json,13,13,13,14,,,,,6
+last,serilog,write to a different sink depending on a property value,,10,4,,,,3,,1
+last,serilog,choose which extra fields are sent with each record to the collector,,,,,,,,,

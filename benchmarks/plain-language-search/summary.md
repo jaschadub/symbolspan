@@ -1,6 +1,6 @@
 # Plain-language search: before, after, and against Semble
 
-Measured 2026-12-26, before the new ranking was in a release.
+Measured 2026-12-26, before the new ranking was in a release. [Right file first](../right-file-first/summary.md) is the next round. The search model tested here is no longer supported: another one replaced it.
 
 The questions are the search benchmark of [Semble](https://github.com/MinishLab/semble) (MIT, commit b470e83): 1,251 questions on 63 open-source repos, each with the files that answer it. An AI model wrote the questions and labels, so they may contain mistakes. The score is NDCG@10 over files: 1.0 means all right files come first, 0 means none is in the first ten.
 
