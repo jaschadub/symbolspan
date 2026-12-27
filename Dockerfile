@@ -22,7 +22,9 @@ RUN find dist node_modules -type f \( -name '*.map' -o -name '*.d.ts' -o -name '
 FROM alpine:3.24
 # git lists the files to index and names the commit. The shell that comes with
 # Alpine is what CI systems such as GitLab run job scripts with.
-RUN apk add --no-cache nodejs git \
+# The upgrade brings fixes that are newer than the Alpine image.
+RUN apk upgrade --no-cache \
+ && apk add --no-cache nodejs git \
  && git config --system --add safe.directory '*' \
  && ln -s /app/dist/bin/codegraph.js /usr/local/bin/symbolspan
 COPY --from=build /app/package.json /app/package.json
