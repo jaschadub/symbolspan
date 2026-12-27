@@ -1,6 +1,6 @@
 # The publish protocol
 
-Several people, or CI, can run `spannercg index` or `sync` for one repo at the same time. Each run claims the repo in
+Several people, or CI, can run `symbolspan index` or `sync` for one repo at the same time. Each run claims the repo in
 the registry database, then deletes and uploads rows in the graph database. A run can crash, fail, or sleep at any
 point. This folder checks the promise that readers rely on: **when the newest run is recorded as `DONE`, the shared
 graph holds exactly the commit that the registry names.** When that breaks, `explore` and the MCP tools answer from a
