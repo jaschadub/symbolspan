@@ -25,7 +25,9 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **Private mode** (`"privateMode": true` in `spannercg.json`): lookups never return function bodies, constant values or default values, also in a repo that is checked out, and the shared graph doesn't hold them. `"no-comments"` leaves out comments too. Names, types, file paths and links still reach the model. See [Private mode](docs/private-mode.md).
 
-- **Better answers to questions in plain words:** `query`, `explore` and the agent tools now match other forms of a word and words inside names, so "how are routes registered" finds `registerRoute`. In [our test](benchmarks/plain-language-search/summary.md) with 1,013 questions, the first file `explore` shows was right for 67% instead of 47%. Existing indexes work as they are. `SPANNERCG_PLAIN_LANGUAGE=0` restores the old ranking. An optional small search model (`SPANNERCG_SEARCH_MODEL`) is experimental.
+- **Better answers to questions in plain words:** `query`, `explore` and the agent tools now match other forms of a word and words inside names, so "how are routes registered" finds `registerRoute`. They also read the function bodies of the likeliest files, where the repo is checked out or its source is stored, and never in private mode. In [our test](benchmarks/right-file-first/summary.md) with 1,013 questions, the first file `explore` shows was right for 76% instead of 47%. Existing indexes work as they are. `SPANNERCG_PLAIN_LANGUAGE=0` restores the old ranking. A small search model (`SPANNERCG_SEARCH_MODEL`) is optional and experimental.
+
+- `explore` is much faster on large repos: 2 to 3 seconds instead of 10 to 14 on Kubernetes, and 3 to 7 instead of 20 to 26 on VS Code, in an open session.
 
 - This fork is now called **Symbolspan** (npm package `symbolspan`). The command is now `symbolspan`; `spannercg` still works as an alias, and settings, config files and agent tool names are unchanged. `symbolspan upgrade` and the installer no longer replace it with upstream's package.
 

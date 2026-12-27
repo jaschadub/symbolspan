@@ -1,0 +1,140 @@
+@celery python celery
+app/utils.py | where are old lowercase and new-style setting names mapped and mixed keys rejected | app/defaults.py
+app/utils.py | what builds the text printed when a user reports a bug, with versions and platform
+utils/nodenames.py | how is a worker's name put together from its name and host
+utils/threads.py | how do we make a background thread crash the process if its loop fails
+worker/request.py | what happens to a message when its task was revoked or has expired before it runs
+worker/consumer/consumer.py | how does the worker reconnect when the broker connection drops
+app/control.py | how can I ask running workers which tasks they are executing right now | worker/control.py
+bin/worker.py | which command line options does starting a worker accept
+backends/mongodb.py | saving task results in Mongo
+events/dispatcher.py | how are monitoring events buffered and sent out
+worker/worker.py | how does the worker process start its components and shut down | bootsteps.py,apps/worker.py
+@sqlalchemy python lib/sqlalchemy
+sql/naming.py | automatically generate names for constraints and indexes
+ext/declarative/extensions.py | define a mapped class whose columns are read from the database later
+dialects/mysql/enumerated.py | MySQL column type restricted to a fixed list of strings
+dialects/postgresql/provision.py | how does the test setup create and drop Postgres databases
+ext/orderinglist.py | keep a position column in sync when items in a relationship list are moved
+sql/coercions.py | where is a plain Python value turned into a SQL expression or rejected with an error
+dialects/mssql/pymssql.py | connecting to SQL Server through FreeTDS
+sql/cache_key.py | how does it decide that two statements are the same so the compiled SQL can be reused
+orm/events.py | hooks that run when an object is loaded, refreshed or expired
+@prometheus go .
+tsdb/chunkenc/histogram_meta.go | how is the layout of native histogram buckets written into a chunk
+tsdb/index/postings.go | in-memory inverted index from label pairs to series ids
+tsdb/index/postings.go | intersect and merge sorted lists of series references
+cmd/promtool/metrics.go | command line tool that sends metrics from a file to a remote write endpoint
+tsdb/chunkenc/xor.go | gorilla style compression of float samples
+discovery/moby/services.go | find scrape targets from Docker Swarm services
+discovery/ionos/server.go | listing cloud servers of IONOS as targets
+model/labels/regexp.go | speed up regex label matching by avoiding the regex engine
+util/fuzzing/corpus_gen/main.go | create the seed inputs for fuzz tests
+model/labels/labels_common.go | how is a label set turned into JSON and YAML
+@caddy go .
+modules/caddypki/acmeserver/acmeserver.go | let other machines get certificates from our own internal authority over ACME
+modules/caddypki/acmeserver/caddyfile.go | parsing the config block that turns on the built-in ACME server
+modules/caddypki/pki.go | where are the local certificate authorities set up and started
+cmd/cobra.go | how are the command line subcommands wired up | cmd/commands.go,cmd/main.go
+modules/caddytls/leafstorageloader.go | load trusted client leaf certificates from storage
+caddyconfig/httpcaddyfile/options.go | how are the global options at the top of the config file parsed
+modules/caddyhttp/ip_range.go | list of trusted proxy addresses given as CIDR ranges
+cmd/storagefuncs.go | back up and restore the certificate storage from the command line
+caddyconfig/caddyfile/format_imports.go | formatting config files that are pulled in by other config files
+modules/logging/netwriter.go | send logs over the network and reconnect when the socket goes down
+@nest typescript packages
+core/injector/settlement-signal.ts | how are circular dependencies noticed while providers are still being resolved | core/injector/injector.ts
+core/helpers/http-adapter-host.ts | get hold of the underlying express or fastify server inside a provider
+common/decorators/http/create-route-param-metadata.decorator.ts | make my own decorator that pulls a value out of the request
+common/decorators/http/request-mapping.decorator.ts | mark a controller method as handling GET or POST
+microservices/record-builders/mqtt.record-builder.ts | set quality of service and retain flag when publishing a message
+websockets/decorators/message-body.decorator.ts | get the payload of a socket message as a handler argument
+core/helpers/cookies/cookie-signer.ts | check that a cookie was not tampered with
+common/utils/load-package.util.ts | what happens when an optional npm dependency is not installed
+core/injector/injector.ts | how are constructor arguments looked up and instantiated
+@typeorm typescript packages
+typeorm/src/driver/better-sqlite3/BetterSqlite3QueryRunner.ts | run a statement on SQLite with the synchronous library and cache prepared statements
+typeorm/src/schema-builder/table/TableIndex.ts | what describes an index of a table while the schema is being synced
+typeorm/src/query-runner/QueryRunner.ts | interface for running queries and changing tables on one connection
+codemod/src/transforms/v1/datasource-mssql.ts | automatic upgrade of old SQL Server connection settings
+typeorm/src/logger/DebugLogger.ts | print queries through the debug npm package
+typeorm/src/repository/BaseEntity.ts | active record style: call save directly on the object
+typeorm/src/driver/mongodb/MongoDriver.ts | how does it connect to MongoDB and which options are allowed
+typeorm/src/query-builder/UpdateQueryBuilder.ts | building the SET part of an update statement
+typeorm/src/query-builder/QueryBuilder.ts | how is a where condition turned into SQL text with parameters
+typeorm/src/util/InstanceChecker.ts | tell what kind of object this is without instanceof
+@eslint javascript lib
+rules/new-parens.js | warn when a constructor is called without brackets
+rules/for-direction.js | detect loops whose counter moves the wrong way and never end
+rules/require-yield.js | complain about generator functions that never produce a value
+rules/prefer-rest-params.js | disallow the arguments object in functions
+languages/js/source-code/token-store/utils.js | binary search for the token at a position
+rules/getter-return.js | make sure property getters give back a value
+rules/prefer-regex-literals.js | flag building a regular expression from a constant string
+rules/sort-vars.js | require variables in one declaration to be alphabetical
+rules/utils/fix-tracker.js | helper for automatic fixes that keeps other fixes from touching the same range
+rules/no-implicit-coercion.js | forbid tricks like double negation or adding an empty string to convert types
+@ripgrep rust crates
+ignore/src/walk.rs | walk directories with several threads while skipping ignored files
+core/flags/complete/bash.rs | generate the tab completion script for bash
+core/flags/complete/powershell.rs | tab completion on Windows PowerShell
+pcre2/src/matcher.rs | use Perl-compatible regular expressions with look-around
+regex/src/strip.rs | make sure a pattern can never match a newline
+regex/src/error.rs | which errors can building the default regex give
+core/haystack.rs | decide whether a file given by the user should be searched
+core/flags/hiargs.rs | turn the raw command line flags into ready-to-use settings
+printer/src/hyperlink/aliases.rs | built-in link formats for editors like VS Code
+@junit java .
+junit-platform-engine/src/main/java/org/junit/platform/engine/support/hierarchical/CompositeLock.java | take several resource locks together when tests run in parallel
+junit-jupiter-api/src/main/java/org/junit/jupiter/api/condition/AbstractJreRangeCondition.java | check that the running Java version lies between a minimum and a maximum | junit-jupiter-api/src/main/java/org/junit/jupiter/api/condition/EnabledForJreRangeCondition.java,junit-jupiter-api/src/main/java/org/junit/jupiter/api/condition/DisabledForJreRangeCondition.java
+junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/extension/RepeatedTestExtension.java | run the same test many times and stop after a number of failures
+junit-jupiter-api/src/main/java/org/junit/jupiter/api/condition/DisabledOnJre.java | annotation to skip a test on certain Java versions
+junit-platform-suite-engine/src/main/java/org/junit/platform/suite/engine/LifecycleMethodUtils.java | find the methods to run before and after a whole suite
+junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/extension/TimeoutConfiguration.java | read the default time limits for test methods from configuration
+junit-jupiter-params/src/main/java/org/junit/jupiter/params/ParameterizedTestContext.java | holds the settings of a test that takes arguments, such as its display name pattern
+junit-platform-launcher/src/main/java/org/junit/platform/launcher/tagexpression/Operator.java | precedence of and, or and not when filtering tests by tag
+junit-platform-engine/src/main/java/org/junit/platform/engine/support/discovery/SelectorResolver.java | extension point for turning a requested class or method into test descriptors
+junit-jupiter-api/src/main/java/org/junit/jupiter/api/AfterAll.java | run cleanup once when every test in the class is done
+@sidekiq ruby lib
+sidekiq/web.rb | mounting the dashboard and protecting it from cross-site requests
+sidekiq.rb | top level entry point for configuring server and client
+sidekiq/logger.rb | log lines as JSON with the thread id
+sidekiq/job/iterable.rb | long running job that can be stopped and continue where it left off
+sidekiq/fetch.rb | how is the next job pulled from the queues by weight
+sidekiq/tui/tabs/base_tab.rb | moving the row selection up and down in the terminal dashboard
+sidekiq/component.rb | start a thread that reports its exceptions
+sidekiq/sd_notify.rb | tell systemd that the process is ready
+sidekiq/metrics/shared.rb | store job run times in buckets to save space
+sidekiq/tui/tabs/queues.rb | pause or delete a queue from the terminal
+@composer php src
+Composer/DependencyResolver/SecurityAdvisoryPoolFilter.php | leave out package versions with known vulnerabilities when resolving
+Composer/Command/ReinstallCommand.php | uninstall and install the same packages again
+Composer/Installer/ProjectInstaller.php | installing one package as the root of a new project directory
+Composer/IO/NullIO.php | console output that prints nothing and never asks questions
+Composer/Plugin/PluginEvents.php | names of the events a plugin can listen to
+Composer/Package/Archiver/ArchiveManager.php | create a zip or tar of a package
+Composer/Util/Http/RequestProxy.php | proxy settings for a single download, for curl and streams
+Composer/Json/JsonManipulator.php | edit the project's json file while keeping its formatting
+Composer/Command/ValidateCommand.php | check that the project's json file and lock file are correct
+@redis c src
+defrag.c | reduce memory fragmentation while the server is running
+cli_common.c | parse a connection address like redis://user:password@host for the command line tools
+set_entry.c | set members that can expire one by one
+debug.c | print a report with the stack trace when the server crashes
+listpack.c | compact encoding of small lists as one block of bytes
+mt19937-64.c | random number generator with 64 bits
+strl.c | safe string copy that always ends with a zero byte
+lzf_c.c | fast compression of strings
+connection.c | register the kinds of connection such as TCP, unix socket and TLS
+lolwut.c | the fun command that draws computer art
+@polly csharp src
+Polly.Core/ResiliencePipelineBuilderExtensions.cs | add my own strategy or an existing pipeline to a builder
+Polly.Extensions/Telemetry/TelemetryOptions.cs | settings for logging and metrics of the strategies
+Polly/CircuitBreaker/CircuitStateController.cs | how does the breaker allow only one trial call after the break is over
+Polly/Retry/AsyncRetryEngine.cs | the loop that waits and tries an async action again
+Polly/CircuitBreaker/AdvancedCircuitBreakerTResultSyntax.cs | stop calling when the share of failures in a time window is too high, for actions that return a value
+Polly.Core/ResiliencePipeline.Async.cs | run an async callback through the pipeline without a result
+Polly/Wrap/IAsyncPolicyPolicyWrapExtensions.cs | nest one async policy inside another
+Polly/Registry/IConcurrentPolicyRegistry.cs | thread-safe collection of policies that can be updated
+Polly.Core/Telemetry/ResilienceStrategyTelemetry.cs | how does a strategy report that something happened, such as a retry
+Polly.Core/Registry/ResiliencePipelineRegistry.cs | keep pipelines by key and build them on first use
