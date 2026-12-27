@@ -386,6 +386,10 @@ export class MemoryMirrorStore implements GraphStore {
     return out;
   }
 
+  async questionFiles(query: string, options: SearchOptions = {}): Promise<string[]> {
+    return this.remote.questionFiles(query, options);
+  }
+
   /** Full port of the searchNodes pipeline over the in-memory index —
    *  same stages and the same shared scoring modules as both backends. */
   async searchNodes(query: string, options: SearchOptions = {}): Promise<SearchResult[]> {

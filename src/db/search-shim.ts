@@ -247,12 +247,6 @@ export class SearchShim {
     for (const m of schemaSql.match(/^CREATE INDEX IF NOT EXISTS idx_nodes_[^;]+;/gm) ?? []) {
       db.exec(m);
     }
-    // Shim-only extra index: the search pipeline's exact-name lookups use
-    // `name = ? COLLATE NOCASE`, which a binary-collation index cannot serve
-    // — profiled as 353k-row full scans, hundreds per explore (the dominant
-    // warm-query cost at vscode scale). A NOCASE-collated index turns each
-    // into an index hit. Speed-only: result sets are identical.
-    db.exec('CREATE INDEX IF NOT EXISTS idx_shim_name_nocase ON nodes(name COLLATE NOCASE)');
     for (const m of schemaSql.match(/CREATE TRIGGER IF NOT EXISTS nodes_a[iud][\s\S]*?END;/g) ?? []) {
       db.exec(m);
     }

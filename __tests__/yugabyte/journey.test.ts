@@ -154,6 +154,18 @@ describeYugabyte(`${FLAVOR.name} journey through the CLI`, () => {
     expect(await explore('how are cards refunded')).toContain('refundCard(id: string)');
   });
 
+  it('ranks by the stored text of files', async () => {
+    // The names are the same, so only the bodies tell the files apart.
+    const settle = (body: string) => `export function settleAccount(id: string): string {\n  ${body}\n  return id;\n}\n`;
+    fs.writeFileSync(path.join(repo, 'src', 'a.ts'), settle('const plain = id;'));
+    fs.writeFileSync(path.join(repo, 'src', 'b.ts'), settle('// Ask the insurer first, then wait for the insurer.'));
+    commit(WITH_REFUND);
+    const sync = await cli('sync', repo, '--store-source');
+    expect(sync.code, sync.out).toBe(0);
+    const text = await explore('how is an account settled with the insurer');
+    expect(text.match(/^\*\*`([^`]+)`/m)?.[1]).toBe('src/b.ts');
+  });
+
   it('fails fast while the server is away and recovers when it returns', async () => {
     await proxy.pause();
     try {

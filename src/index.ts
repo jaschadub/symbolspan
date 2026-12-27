@@ -68,6 +68,7 @@ import {
 } from './resolution';
 import { GraphTraverser, GraphQueryManager } from './graph';
 import { ContextBuilder, createContextBuilder } from './context';
+import { searchWithBodies, type BodySource } from './search/question-search';
 import { Mutex, FileLock } from './utils';
 import { PRIVATE_MODE_KEY, configuredPrivateLevel, recordedPrivateLevel, stricterLevel, type PrivateLevel } from './private-mode';
 import { GraphMovedError } from './db/resting-graph';
@@ -264,7 +265,8 @@ export class CodeGraph {
     this.contextBuilder = createContextBuilder(
       this.projectRoot,
       this.store,
-      this.traverser
+      this.traverser,
+      (query, options) => this.searchNodes(query, options)
     );
   }
 
@@ -290,7 +292,8 @@ export class CodeGraph {
     this.contextBuilder = createContextBuilder(
       this.projectRoot,
       this.store,
-      this.traverser
+      this.traverser,
+      (query, options) => this.searchNodes(query, options)
     );
   }
 
@@ -574,7 +577,8 @@ export class CodeGraph {
     instance.store = BatchingStore.forRequest(store);
     instance.graphManager = new GraphQueryManager(instance.store);
     instance.traverser = new GraphTraverser(instance.store);
-    instance.contextBuilder = createContextBuilder(resolvedRoot, instance.store, instance.traverser);
+    instance.contextBuilder = createContextBuilder(resolvedRoot, instance.store, instance.traverser,
+      (query, options) => instance.searchNodes(query, options));
     // Graph reads always go to Spanner (through the batching layer above) —
     // whole-graph RAM mirroring doesn't scale to the repos remote serving
     // exists for and is not used. The ONE in-memory structure is the
@@ -1695,11 +1699,17 @@ export class CodeGraph {
     return results.map((r) => r.node);
   }
 
+  private readonly bodySource: BodySource = {
+    projectRoot: () => this.projectRoot,
+    stored: (paths) => this.getStoredFileContents(paths),
+    isPrivate: async () => (await this.privateLevel()) !== 'off',
+  };
+
   /**
-   * Search nodes by text
+   * Search nodes by text. A question in plain words also reads the likeliest files.
    */
   async searchNodes(query: string, options?: SearchOptions): Promise<SearchResult[]> {
-    return this.store.searchNodes(query, options);
+    return searchWithBodies(this.store, this.bodySource, query, options);
   }
 
   /**

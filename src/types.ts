@@ -461,6 +461,9 @@ export interface SearchOptions {
 
   /** Whether search is case-sensitive */
   caseSensitive?: boolean;
+
+  /** Text of files by path, to rank the answers to a question in plain words. */
+  bodies?: ReadonlyMap<string, string>;
 }
 
 /**

@@ -204,7 +204,9 @@ export class ContextBuilder {
   constructor(
     projectRoot: string,
     queries: GraphStore,
-    traverser: GraphTraverser
+    traverser: GraphTraverser,
+    /** Search that may also read files, for questions in plain words. */
+    private readonly search: GraphStore['searchNodes'] = (query, options) => queries.searchNodes(query, options)
   ) {
     this.projectRoot = projectRoot;
     this.queries = queries;
@@ -1038,10 +1040,16 @@ export class ContextBuilder {
     // A question in plain words: start from the symbols that the question's own
     // index ranks best, one or two per file, and keep that file order for the
     // caller. What the channels above found follows, up to the cap below.
+    // One name works the same way, with the files that define it: "StreamHandler"
+    // asks for that class before the classes that extend it.
     let fileRanking: string[] | undefined;
-    if (isPlainLanguage(query)) {
-      const ranked = (await this.queries.searchNodes(query, { limit: 50, kinds: opts.nodeKinds?.length ? opts.nodeKinds : undefined }))
-        .filter((r) => r.node.kind !== 'import' && r.node.kind !== 'export');
+    const oneName = /^[\w$]+$/.test(query.trim()) ? query.trim().toLowerCase() : null;
+    const found = oneName || isPlainLanguage(query)
+      ? (await this.search(query, { limit: 50, kinds: opts.nodeKinds?.length ? opts.nodeKinds : undefined }))
+          .filter((r) => r.node.kind !== 'import' && r.node.kind !== 'export')
+      : [];
+    const ranked = oneName ? found.filter((r) => r.node.name.toLowerCase() === oneName) : found;
+    if (ranked.length > 0) {
       fileRanking = [...new Set(ranked.map((r) => r.node.filePath))].slice(0, 10);
       const perFile = new Map<string, number>();
       const entries: SearchResult[] = [];
@@ -1591,9 +1599,10 @@ export class ContextBuilder {
 export function createContextBuilder(
   projectRoot: string,
   queries: GraphStore,
-  traverser: GraphTraverser
+  traverser: GraphTraverser,
+  search?: GraphStore['searchNodes']
 ): ContextBuilder {
-  return new ContextBuilder(projectRoot, queries, traverser);
+  return new ContextBuilder(projectRoot, queries, traverser, search);
 }
 
 // Re-export formatter

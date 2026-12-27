@@ -600,7 +600,12 @@ export class BatchingStore implements GraphStore {
   }
 
   searchNodes(...a: Parameters<GraphStore['searchNodes']>) {
-    return this.memoized(`s:${a[0]}:${JSON.stringify(a[1] ?? {})}`, () => this.inner.searchNodes(...a));
+    // The text of the files is the same for one question, but a search with it ranks differently.
+    const { bodies, ...options } = a[1] ?? {};
+    return this.memoized(`s:${a[0]}:${JSON.stringify(options)}${bodies ? ':bodies' : ''}`, () => this.inner.searchNodes(...a));
+  }
+  questionFiles(...a: Parameters<GraphStore['questionFiles']>) {
+    return this.inner.questionFiles(...a);
   }
   findNodesByExactName(...a: Parameters<GraphStore['findNodesByExactName']>) {
     return this.memoized(`e:${a[0].join('\u0000')}:${JSON.stringify(a[1] ?? {})}`, () =>

@@ -30,8 +30,8 @@ import { kindBonus, nameMatchBonus, scorePathRelevance } from '../search/query-u
 import { parseQuery, boundedEditDistance } from '../search/query-parser';
 import { isGeneratedFile } from '../extraction/generated-detection';
 import { splitIdentifierSegments } from '../search/identifier-segments';
-import { PlainLanguageIndex, isPlainLanguage } from '../search/plain-language';
-import { loadSearchModel } from '../search/static-embeddings';
+import { NameList, graphVersion } from './name-list';
+import { PlainLanguageIndex, isPlainLanguage, type Bodies } from '../search/plain-language';
 import { logDebug } from '../errors';
 
 /**
@@ -253,7 +253,6 @@ export class QueryBuilder {
     deleteRefsByRowIdsFull?: SqliteStatement;
     getAllFilePaths?: SqliteStatement;
     getAllNodeNames?: SqliteStatement;
-    getDominantFile?: SqliteStatement;
     getTopRouteFile?: SqliteStatement;
     getRoutingManifest?: SqliteStatement;
     insertNameSegment?: SqliteStatement;
@@ -307,6 +306,8 @@ export class QueryBuilder {
   }
 
   /** Built on the first question, for the connection it was built on. */
+  private nameList: { db: SqliteDatabase; list: NameList } | null = null;
+  private dominantFile: { version: string; value: ReturnType<QueryBuilder['getDominantFile']> } | null = null;
   private plainLanguage: { db: SqliteDatabase; index: PlainLanguageIndex } | null = null;
 
   constructor(db: SqliteDatabase) {
@@ -950,27 +951,48 @@ export class QueryBuilder {
     return rows.map((r) => r.file_path);
   }
 
+  private names(): NameList {
+    if (this.nameList?.db !== this.db) this.nameList = { db: this.db, list: new NameList(this.db) };
+    return this.nameList.list;
+  }
+
+  /** Asked once per explore, and the same until the graph changes. */
   getDominantFile(): { filePath: string; edgeCount: number; nextEdgeCount: number } | null {
-    if (!this.stmts.getDominantFile) {
-      // Pull top 20 candidates; we then filter out test/generated files
-      // in code (regex-grade matching that SQL LIKE can't express). The
-      // generated-file filter is critical — without it, etcd's
-      // `api/etcdserverpb/rpc.pb.go` (1916 in-file edges, generated
-      // protobuf stub) outranks the real `server/etcdserver/server.go`
-      // (470 edges) by 4×, and the boost would push the agent toward
-      // generated code.
-      this.stmts.getDominantFile = this.db.prepare(`
-        SELECT n.file_path AS file_path, COUNT(*) AS edge_count
-        FROM edges e
-        JOIN nodes n ON e.source = n.id
-        JOIN nodes m ON e.target = m.id
-        WHERE n.file_path = m.file_path
-        GROUP BY n.file_path
-        ORDER BY edge_count DESC
-        LIMIT 20
-      `);
+    const version = graphVersion(this.db);
+    if (this.dominantFile?.version !== version) this.dominantFile = { version, value: this.findDominantFile() };
+    return this.dominantFile.value;
+  }
+
+  private findDominantFile(): { filePath: string; edgeCount: number; nextEdgeCount: number } | null {
+    // The edges that leave a file are at least as many as those inside it, and
+    // much cheaper to count for the whole graph. So count exactly for one file
+    // after another until no other can reach the top 20 any more.
+    const bounds = this.db.prepare(`
+      SELECT n.file_path AS file_path, SUM(e.count) AS edge_count
+      FROM (SELECT source, COUNT(*) AS count FROM edges GROUP BY source) e
+      JOIN nodes n ON n.id = e.source
+      GROUP BY n.file_path
+      ORDER BY edge_count DESC
+    `).all() as Array<{ file_path: string; edge_count: number }>;
+    const exact = this.db.prepare(`
+      SELECT COUNT(*) AS n
+      FROM nodes n JOIN edges e ON e.source = n.id JOIN nodes m ON m.id = e.target
+      WHERE n.file_path = ? AND m.file_path = n.file_path
+    `);
+    let rows: Array<{ file_path: string; edge_count: number }> = [];
+    for (const { file_path, edge_count } of bounds) {
+      if (rows.length === 20 && edge_count < rows[19]!.edge_count) break;
+      rows.push({ file_path, edge_count: (exact.get(file_path) as { n: number }).n });
+      rows = rows
+        .sort((a, b) => b.edge_count - a.edge_count || (a.file_path < b.file_path ? -1 : 1))
+        .slice(0, 20);
     }
-    const rows = this.stmts.getDominantFile.all() as Array<{ file_path: string; edge_count: number }>;
+    // Of the top 20 leave out test and generated files (regex-grade matching
+    // that SQL LIKE can't express). The generated-file filter is critical —
+    // without it, etcd's `api/etcdserverpb/rpc.pb.go` (1916 in-file edges,
+    // generated protobuf stub) outranks the real `server/etcdserver/server.go`
+    // (470 edges) by 4×, and the boost would push the agent toward generated
+    // code.
     const filtered = rows.filter(r => !isLowValueFile(r.file_path));
     if (filtered.length === 0 || filtered[0]!.edge_count < 20) return null;
     return {
@@ -1359,7 +1381,7 @@ export class QueryBuilder {
 
     // A question in plain words has its own index; what the word search below
     // finds only fills the rest of the list.
-    const plain = offset === 0 && isPlainLanguage(text) ? this.searchPlainLanguage(text, { kinds, languages }) : [];
+    const plain = offset === 0 && isPlainLanguage(text) ? this.searchPlainLanguage(text, { kinds, languages }, options.bodies) : [];
     if (plain.length >= limit && pathFilters.length === 0 && nameFilters.length === 0) return plain.slice(0, limit);
 
     // First try FTS5 with prefix matching
@@ -1395,7 +1417,7 @@ export class QueryBuilder {
       const maxFtsScore = Math.max(...results.map(r => r.score));
       const terms = query.split(/\s+/).filter(t => t.length >= 2);
       for (const term of terms) {
-        let sql = 'SELECT * FROM nodes WHERE name = ? COLLATE NOCASE';
+        let sql = 'SELECT * FROM nodes WHERE lower(name) = lower(?)';
         const params: (string | number)[] = [term];
         if (kinds && kinds.length > 0) {
           sql += ` AND kind IN (${kinds.map(() => '?').join(',')})`;
@@ -1465,14 +1487,32 @@ export class QueryBuilder {
   }
 
   /** Ranked matches for a question, or none when that index is off or cannot be built. */
-  searchPlainLanguage(text: string, filter: { kinds?: NodeKind[]; languages?: Language[] } = {}): SearchResult[] {
+  private searchPlainLanguage(
+    text: string, filter: { kinds?: NodeKind[]; languages?: Language[] }, bodies?: Bodies,
+  ): SearchResult[] {
     try {
-      if (this.plainLanguage?.db !== this.db) {
-        this.plainLanguage = { db: this.db, index: new PlainLanguageIndex(this.db, loadSearchModel()) };
-      }
       const read = this.db.prepare('SELECT * FROM nodes WHERE rowid = ?');
-      return this.plainLanguage.index.search(text, filter)
+      return this.plainLanguageIndex().search(text, filter, bodies)
         .map(({ rowid, score }) => ({ node: rowToNode(read.get(rowid) as NodeRow), score }));
+    } catch (error) {
+      logDebug('Plain-language search failed', { error: String(error) });
+      return [];
+    }
+  }
+
+  private plainLanguageIndex(): PlainLanguageIndex {
+    if (this.plainLanguage?.db !== this.db) this.plainLanguage = { db: this.db, index: new PlainLanguageIndex(this.db) };
+    return this.plainLanguage.index;
+  }
+
+  /** The files whose text would help to answer a question. None for a symbol lookup. */
+  questionFiles(query: string, options: SearchOptions = {}): string[] {
+    const { text, kinds, languages } = parseQuery(query);
+    if (!isPlainLanguage(text)) return [];
+    const both = <T>(a: T[] | undefined, b: T[]) => (b.length > 0 ? [...new Set([...(a ?? []), ...b])] : a);
+    try {
+      return this.plainLanguageIndex().candidateFiles(
+        text, { kinds: both(options.kinds, kinds), languages: both(options.languages, languages) });
     } catch (error) {
       logDebug('Plain-language search failed', { error: String(error) });
       return [];
@@ -1523,17 +1563,14 @@ export class QueryBuilder {
     const lowered = text.toLowerCase();
     const maxDist = lowered.length <= 4 ? 1 : 2;
 
-    // Pull the distinct name list once. The set is cached on QueryBuilder
-    // by getAllNodeNames(); even on a 200k-node project the distinct
-    // name set is typically O(10k) because most names repeat. The
-    // candidate-cap below bounds memory regardless.
-    const allNames = this.getAllNodeNames();
+    // Only names of about the same length can be this close.
+    const allNames = this.names().ofLength(lowered.length - maxDist, lowered.length + maxDist);
     const candidates: Array<{ name: string; dist: number }> = [];
     for (const name of allNames) {
       const dist = boundedEditDistance(name.toLowerCase(), lowered, maxDist);
       if (dist <= maxDist) candidates.push({ name, dist });
     }
-    candidates.sort((a, b) => a.dist - b.dist);
+    candidates.sort((a, b) => a.dist - b.dist || (a.name < b.name ? -1 : 1));
 
     // Cap the per-name follow-up queries. Each survivor triggers a
     // separate `SELECT * FROM nodes WHERE name = ?`; without this cap
@@ -1605,26 +1642,35 @@ export class QueryBuilder {
     // nameMatchBonus) can promote results that BM25 alone undervalues.
     const ftsLimit = Math.max(limit * 5, 100);
 
-    let sql = `
-      SELECT nodes.*, bm25(nodes_fts, 0, 20, 5, 1, 2) as score
-      FROM nodes_fts
-      JOIN nodes ON nodes_fts.id = nodes.id
-      WHERE nodes_fts MATCH ?
-    `;
-
+    // Without a filter only the best rows are read from `nodes`, not every match.
     const params: (string | number)[] = [ftsQuery];
-
-    if (kinds && kinds.length > 0) {
-      sql += ` AND nodes.kind IN (${kinds.map(() => '?').join(',')})`;
-      params.push(...kinds);
+    let sql: string;
+    if (!kinds?.length && !languages?.length) {
+      sql = `
+        SELECT nodes.*, f.score AS score
+        FROM (
+          SELECT rowid, bm25(nodes_fts, 0, 20, 5, 1, 2) AS score FROM nodes_fts
+          WHERE nodes_fts MATCH ? ORDER BY score LIMIT ? OFFSET ?
+        ) f JOIN nodes ON nodes.rowid = f.rowid
+        ORDER BY f.score
+      `;
+    } else {
+      sql = `
+        SELECT nodes.*, bm25(nodes_fts, 0, 20, 5, 1, 2) as score
+        FROM nodes_fts
+        JOIN nodes ON nodes.rowid = nodes_fts.rowid
+        WHERE nodes_fts MATCH ?
+      `;
+      if (kinds && kinds.length > 0) {
+        sql += ` AND nodes.kind IN (${kinds.map(() => '?').join(',')})`;
+        params.push(...kinds);
+      }
+      if (languages && languages.length > 0) {
+        sql += ` AND nodes.language IN (${languages.map(() => '?').join(',')})`;
+        params.push(...languages);
+      }
+      sql += ' ORDER BY score LIMIT ? OFFSET ?';
     }
-
-    if (languages && languages.length > 0) {
-      sql += ` AND nodes.language IN (${languages.map(() => '?').join(',')})`;
-      params.push(...languages);
-    }
-
-    sql += ' ORDER BY score LIMIT ? OFFSET ?';
     params.push(ftsLimit, offset);
 
     try {
@@ -1721,7 +1767,7 @@ export class QueryBuilder {
     // Pass 1: Find files containing each queried name, identify distinctive names
     const nameToFiles = new Map<string, Set<string>>();
     for (const name of names) {
-      let sql = 'SELECT DISTINCT file_path FROM nodes WHERE name COLLATE NOCASE = ?';
+      let sql = 'SELECT DISTINCT file_path FROM nodes WHERE lower(name) = lower(?)';
       const params: (string | number)[] = [name];
       if (kinds && kinds.length > 0) {
         sql += ` AND kind IN (${kinds.map(() => '?').join(',')})`;
@@ -1749,7 +1795,7 @@ export class QueryBuilder {
       let sql = `
         SELECT nodes.*, 1.0 as score
         FROM nodes
-        WHERE name COLLATE NOCASE = ?
+        WHERE lower(name) = lower(?)
       `;
       const params: (string | number)[] = [name];
 
@@ -1803,33 +1849,37 @@ export class QueryBuilder {
   ): SearchResult[] {
     const { kinds, languages, limit = 30, excludePrefix } = options;
 
-    let sql = `
-      SELECT nodes.*, 1.0 as score
-      FROM nodes
-      WHERE name LIKE ?
-    `;
-    const params: (string | number)[] = [`%${substring}%`];
-
-    // Exclude prefix matches (handled by FTS-based prefix search in Step 2b)
-    if (excludePrefix) {
-      sql += ` AND name NOT LIKE ?`;
-      params.push(`${substring}%`);
-    }
-
+    let filter = '';
+    const filterParams: string[] = [];
     if (kinds && kinds.length > 0) {
-      sql += ` AND kind IN (${kinds.map(() => '?').join(',')})`;
-      params.push(...kinds);
+      filter += ` AND kind IN (${kinds.map(() => '?').join(',')})`;
+      filterParams.push(...kinds);
     }
-
     if (languages && languages.length > 0) {
-      sql += ` AND language IN (${languages.map(() => '?').join(',')})`;
-      params.push(...languages);
+      filter += ` AND language IN (${languages.map(() => '?').join(',')})`;
+      filterParams.push(...languages);
     }
+    const order = ' ORDER BY length(name), kind, nodes.rowid LIMIT ?';
 
-    sql += ' ORDER BY length(name) ASC LIMIT ?';
-    params.push(limit);
-
-    const rows = this.db.prepare(sql).all(...params) as (NodeRow & { score: number })[];
+    let names = this.names().containing(substring);
+    let rows: (NodeRow & { score: number })[] = [];
+    if (names) {
+      // Exclude prefix matches (handled by FTS-based prefix search in Step 2b)
+      if (excludePrefix) names = names.filter((n) => n.slice(0, substring.length).toLowerCase() !== substring.toLowerCase());
+      const read = this.db.prepare(
+        `SELECT nodes.*, 1.0 as score FROM nodes WHERE name IN (SELECT value FROM json_each(?))${filter}${order}`);
+      // The shortest names win, so most of a long list is never read.
+      for (let from = 0, size = 200; from < names.length && rows.length < limit; size *= 4) {
+        let to = Math.min(names.length, from + size);
+        while (to < names.length && names[to]!.length === names[to - 1]!.length) to++;
+        rows.push(...read.all(JSON.stringify(names.slice(from, to)), ...filterParams, limit - rows.length) as typeof rows);
+        from = to;
+      }
+    } else {
+      const prefix = excludePrefix ? ' AND name NOT LIKE ?' : '';
+      rows = this.db.prepare(`SELECT nodes.*, 1.0 as score FROM nodes WHERE name LIKE ?${prefix}${filter}${order}`)
+        .all(`%${substring}%`, ...(excludePrefix ? [`${substring}%`] : []), ...filterParams, limit) as typeof rows;
+    }
     return rows.map((row) => ({
       node: rowToNode(row),
       score: row.score,
