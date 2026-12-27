@@ -227,6 +227,8 @@ Most teams run sync as a CI job on every merge to the main branch, so the graph 
 symbolspan sync --no-local-state --scip SCIP_FILE
 ```
 
+To skip installing Node.js and Symbolspan on the runner, use the [Docker image](docs/docker.md#sync-from-ci), which has examples for GitHub Actions and GitLab.
+
 `--no-local-state` tells `sync` to read the previous state from the shared instance. Without it, a fresh runner stops with `Symbolspan not initialized`, unless you also set `SYMBOLSPAN_SPANNER_DATABASE` to the repo's graph database.
 
 The runner needs no machine config. Commit `symbolspan.json` so the job knows which repo it is, and point it at the instance with environment variables:

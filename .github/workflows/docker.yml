@@ -1,0 +1,118 @@
+# Use of this source code is governed by an MIT-style
+# license that can be found in the LICENSE file or at
+# https://opensource.org/licenses/MIT.
+
+# Build and test the Docker image on every change, and publish it to
+# ghcr.io/jaschadub/symbolspan for a version tag (v1.2.3) only.
+#
+# To rebuild a release with the newest Alpine packages, run this workflow by hand
+# and choose the release's tag instead of a branch.
+#
+# The first publish creates the package as private. Make it public once, under
+# the package's settings on GitHub.
+name: Docker image
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  test:
+    name: Docker image (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: docker build --pull -t symbolspan:ci .
+
+      - name: Test the image and compose.yaml
+        run: scripts/ci/docker-smoke.sh symbolspan:ci
+
+      # For information: a new report must not block an unrelated change.
+      - name: Report size and known vulnerabilities
+        continue-on-error: true
+        run: |
+          docker save symbolspan:ci | gzip | wc -c | awk '{ printf "Download size: about %.0f MB\n", $1 / 1e6 }'
+          docker run --rm --entrypoint sh symbolspan:ci -c 'du -sh / 2>/dev/null; apk list -I 2>/dev/null | wc -l; node --version; git --version'
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            image --scanners vuln --no-progress symbolspan:ci
+
+  publish:
+    name: Publish to ghcr.io
+    if: github.repository == 'jaschadub/symbolspan' && startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Choose the image tags
+        id: tags
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "Tag $TAG does not match package.json version $VERSION" >&2
+            exit 1
+          fi
+          IMAGE=ghcr.io/jaschadub/symbolspan
+          NEWEST="$(git ls-remote --tags --refs --sort=-v:refname origin 'v*' | sed -n '1s|.*refs/tags/||p')"
+          {
+            echo "tags<<END"
+            echo "$IMAGE:$VERSION"
+            # Rebuilding an older release must not move `latest` back.
+            if [ "$TAG" = "$NEWEST" ]; then echo "$IMAGE:latest"; fi
+            echo "END"
+            echo "version=$VERSION"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          pull: true
+          no-cache: true
+          push: true
+          tags: ${{ steps.tags.outputs.tags }}
+          labels: |
+            org.opencontainers.image.title=Symbolspan
+            org.opencontainers.image.version=${{ steps.tags.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=MIT

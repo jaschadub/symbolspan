@@ -5,6 +5,7 @@ New here? Start with the [README](../README.md#get-started).
 | I want to | Read |
 |---|---|
 | Install the CLI | [Install the CLI](install.md) |
+| Sync from CI with a Docker image, or try it without Node.js | [Docker](docker.md) |
 | Set up a database | [YugabyteDB](yugabytedb.md), [PostgreSQL](postgresql.md), [Google Cloud Spanner](google-cloud-spanner.md) or [Spanner Omni](spanner-omni.md) |
 | Deploy on Google Cloud with Terraform | [Deploy Symbolspan with Terraform](../terraform/README.md) |
 | Connect my agent and ask questions | [Use Symbolspan with your AI agent](../using-symbolspan.md) |

@@ -2,6 +2,8 @@
 
 Engineers who use a supported agent can [install the plugin](../using-symbolspan.md#install-as-an-agent-plugin-recommended) instead.
 
+To run it without Node.js, use the [Docker image](docker.md).
+
 Platform teams onboarding repositories (`setup`, `census`, `index`, `sync`) — as well as engineers using other coding agents — should install the CLI globally:
 
 1. Check your Node.js version:
