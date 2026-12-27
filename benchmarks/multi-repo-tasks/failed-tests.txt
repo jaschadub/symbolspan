@@ -1,0 +1,163 @@
+## docker_actions_toolkit_bake_action_build without 66 with 77 both 66
+    with only actions_toolkit-hidden: gitContext > given { ref: 'master', format: 'fragment', prHeadRef: false, sendGitQueryAsInput: false, buildxQuerySupport: 
+    with only actions_toolkit-hidden: gitContext > given { ref: 'master', format: undefined, prHeadRef: false, sendGitQueryAsInput: false, buildxQuerySupport: t
+    with only actions_toolkit-hidden: gitContext > given { ref: 'refs/heads/master', format: 'fragment', prHeadRef: false, sendGitQueryAsInput: false, buildxQue
+    with only actions_toolkit-hidden: gitContext > given { ref: 'refs/heads/master', format: undefined, prHeadRef: false, sendGitQueryAsInput: false, buildxQuer
+    with only actions_toolkit-hidden: gitContext > given { ref: 'refs/heads/master', format: undefined, prHeadRef: false, sendGitQueryAsInput: true, buildxQuery
+    with only actions_toolkit-hidden: gitContext > given { ref: 'refs/pull/15/merge', format: 'fragment', prHeadRef: false, sendGitQueryAsInput: false, buildxQu
+    with only actions_toolkit-hidden: gitContext > given { ref: 'refs/pull/15/merge', format: 'fragment', prHeadRef: true, sendGitQueryAsInput: false, buildxQue
+    with only actions_toolkit-hidden: gitContext > given { ref: 'refs/pull/15/merge', format: undefined, prHeadRef: false, sendGitQueryAsInput: false, buildxQue
+    with only actions_toolkit-hidden: gitContext > given { ref: 'refs/pull/15/merge', format: undefined, prHeadRef: true, sendGitQueryAsInput: false, buildxQuer
+    with only actions_toolkit-hidden: gitContext > given { ref: 'refs/tags/v1.0.0', format: 'fragment', prHeadRef: false, sendGitQueryAsInput: false, buildxQuer
+    with only actions_toolkit-hidden: gitContext > given { ref: 'refs/tags/v1.0.0', format: undefined, prHeadRef: false, sendGitQueryAsInput: false, buildxQuery
+    both actions_toolkit-hidden: gitContext > given { ref: 'master', format: 'query', prHeadRef: false, sendGitQueryAsInput: false, buildxQuerySupport: true } s
+    both actions_toolkit-hidden: gitContext > given { ref: 'refs/heads/master', format: 'query', prHeadRef: false, sendGitQueryAsInput: false, buildxQuerySuppor
+    both actions_toolkit-hidden: gitContext > given { ref: 'refs/pull/15/merge', format: 'query', prHeadRef: false, sendGitQueryAsInput: false, buildxQuerySuppo
+    both actions_toolkit-hidden: gitContext > given { ref: 'refs/pull/15/merge', format: 'query', prHeadRef: true, sendGitQueryAsInput: false, buildxQuerySuppor
+    both actions_toolkit-hidden: gitContext > given { ref: 'refs/pull/15/merge', format: undefined, prHeadRef: true, sendGitQueryAsInput: true, buildxQuerySuppo
+    both actions_toolkit-hidden: gitContext > given { ref: 'refs/tags/v1.0.0', format: 'query', prHeadRef: false, sendGitQueryAsInput: false, buildxQuerySupport
+    both bake_action-hidden: getArgs > [0] given '0.4.1' with Map{ 'source' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'fals
+    both bake_action-hidden: getArgs > [10] given '0.10.0' with Map{ 'source' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'fa
+    both bake_action-hidden: getArgs > [11] given '0.10.0' with Map{ 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'false', 'files' => 
+    both bake_action-hidden: getArgs > [12] given '0.17.0' with Map{ 'source' => '.', 'allow' => 'network.host', 'load' => 'false', 'no-cache' => 'false', 'push
+    both bake_action-hidden: getArgs > [13] given '0.15.0' with Map{ 'source' => '{{defaultContext}}:subdir', 'load' => 'false', 'no-cache' => 'false', 'push' =
+    both bake_action-hidden: getArgs > [14] given '0.15.0' with Map{ 'source' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'fa
+    both bake_action-hidden: getArgs > [15] given '0.29.0' with Map{ 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'false', 'files' => 
+    both bake_action-hidden: getArgs > [16] given '0.28.0' with Map{ 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'false', 'files' => 
+    both bake_action-hidden: getArgs > [1] given '0.8.2' with Map{ 'source' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'fals
+    both bake_action-hidden: getArgs > [2] given '0.8.2' with Map{ 'source' => '.', 'targets' => 'webapp\nvalidate', 'load' => 'false', 'no-cache' => 'false', '
+    both bake_action-hidden: getArgs > [3] given '0.8.2' with Map{ 'source' => '.', 'set' => '*.cache-from=type=gha\n*.cache-to=type=gha', 'load' => 'false', 'n
+    both bake_action-hidden: getArgs > [4] given '0.10.0' with Map{ 'source' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'fal
+    both bake_action-hidden: getArgs > [5] given '0.10.0' with Map{ 'source' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'fal
+    both bake_action-hidden: getArgs > [6] given '0.10.0' with Map{ 'source' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'fal
+    both bake_action-hidden: getArgs > [7] given '0.10.0' with Map{ 'source' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'fal
+    both bake_action-hidden: getArgs > [8] given '0.10.0' with Map{ 'source' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'fal
+    both bake_action-hidden: getArgs > [9] given '0.10.0' with Map{ 'source' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'fal
+    both bake_action-hidden: getInputs > renders defaultContext source templates from Build git context
+    both bake_action-hidden: getInputs > uses Build git context when source input is empty
+    both build_push_action-hidden: getArgs > [0] given '0.4.1' with Map{ 'context' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' =
+    both build_push_action-hidden: getArgs > [10] given '0.4.2' with Map{ 'context' => 'https://github.com/docker/build-push-action.git#refs/heads/master', 'tag
+    both build_push_action-hidden: getArgs > [11] given '0.5.1' with Map{ 'context' => 'https://github.com/docker/build-push-action.git#refs/heads/master', 'tag
+    both build_push_action-hidden: getArgs > [12] given '0.4.2' with Map{ 'context' => '.', 'labels' => 'org.opencontainers.image.title=filter_results_top_n\nor
+    both build_push_action-hidden: getArgs > [13] given '0.6.0' with Map{ 'context' => '.', 'tag' => 'localhost:5000/name/app:latest', 'file' => './test/Dockerf
+    both build_push_action-hidden: getArgs > [14] given '0.7.0' with Map{ 'context' => '.', 'file' => './test/Dockerfile', 'add-hosts' => 'docker:10.180.0.1\nfo
+    both build_push_action-hidden: getArgs > [15] given '0.7.0' with Map{ 'context' => '{{defaultContext}}:docker', 'load' => 'false', 'no-cache' => 'false', 'p
+    both build_push_action-hidden: getArgs > [16] given '0.8.2' with Map{ 'github-token' => 'abcdefghijklmno0123456789', 'context' => '{{defaultContext}}:subdir
+    both build_push_action-hidden: getArgs > [17] given '0.8.2' with Map{ 'context' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' 
+    both build_push_action-hidden: getArgs > [18] given '0.10.0' with Map{ 'context' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull'
+    both build_push_action-hidden: getArgs > [19] given '0.10.0' with Map{ 'context' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull'
+    both build_push_action-hidden: getArgs > [1] given '0.4.2' with Map{ 'build-args' => 'MY_ARG=val1,val2,val3\nARG=val\n"MULTILINE=aaaa\nbbbb\nccc"', 'load' =
+    both build_push_action-hidden: getArgs > [20] given '0.10.0' with Map{ 'context' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull'
+    both build_push_action-hidden: getArgs > [21] given '0.10.0' with Map{ 'context' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull'
+    both build_push_action-hidden: getArgs > [22] given '0.10.0' with Map{ 'context' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull'
+    both build_push_action-hidden: getArgs > [23] given '0.10.0' with Map{ 'context' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull'
+    both build_push_action-hidden: getArgs > [24] given '0.10.0' with Map{ 'context' => '.', 'load' => 'true', 'no-cache' => 'false', 'push' => 'false', 'pull' 
+    both build_push_action-hidden: getArgs > [25] given '0.10.0' with Map{ 'context' => '.', 'build-args' => 'FOO=bar#baz', 'load' => 'true', 'no-cache' => 'fal
+    both build_push_action-hidden: getArgs > [26] given '0.10.0' with Map{ 'context' => '.', 'no-cache' => 'false', 'load' => 'true', 'push' => 'false', 'pull' 
+    both build_push_action-hidden: getArgs > [27] given '0.10.0' with Map{ 'context' => '.', 'no-cache' => 'false', 'load' => 'true', 'push' => 'false', 'pull' 
+    both build_push_action-hidden: getArgs > [28] given '0.11.0' with Map{ 'context' => '.', 'annotations' => 'example1=www\nindex:example2=xxx\nmanifest:exampl
+    both build_push_action-hidden: getArgs > [29] given '0.12.0' with Map{ 'context' => '.', 'annotations' => 'example1=www\nindex:example2=xxx\nmanifest:exampl
+    both build_push_action-hidden: getArgs > [2] given '0.4.2' with Map{ 'tags' => 'name/app:7.4, name/app:latest', 'load' => 'false', 'no-cache' => 'false', 'p
+    both build_push_action-hidden: getArgs > [30] given '0.12.0' with Map{ 'context' => '.', 'outputs' => 'type=image,"name=localhost:5000/name/app:latest,local
+    both build_push_action-hidden: getArgs > [31] given '0.13.1' with Map{ 'context' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull'
+    both build_push_action-hidden: getArgs > [32] given '0.13.1' with Map{ 'context' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull'
+    both build_push_action-hidden: getArgs > [33] given '0.13.1' with Map{ 'context' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull'
+    both build_push_action-hidden: getArgs > [34] given '0.13.1' with Map{ 'context' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull'
+    both build_push_action-hidden: getArgs > [35] given '0.13.1' with Map{ 'github-token' => 'abcdefghijklmno0123456789', 'context' => '{{defaultContext}}', 'lo
+    both build_push_action-hidden: getArgs > [36] given '0.13.1' with Map{ 'github-token' => 'abcdefghijklmno0123456789', 'context' => '{{defaultContext}}', 'lo
+    both build_push_action-hidden: getArgs > [37] given '0.29.0' with Map{ 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'false' } as i
+    both build_push_action-hidden: getArgs > [38] given '0.28.0' with Map{ 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' => 'false' } as i
+    both build_push_action-hidden: getArgs > [3] given '0.4.2' with Map{ 'context' => '.', 'labels' => 'org.opencontainers.image.title=buildkit\norg.opencontain
+    both build_push_action-hidden: getArgs > [4] given '0.4.1' with Map{ 'context' => '.', 'platforms' => 'linux/amd64,linux/arm64', 'load' => 'false', 'no-cach
+    both build_push_action-hidden: getArgs > [5] given '0.4.1' with Map{ 'context' => '.', 'load' => 'false', 'no-cache' => 'false', 'push' => 'false', 'pull' =
+    both build_push_action-hidden: getArgs > [6] given '0.4.2' with Map{ 'context' => '.', 'secrets' => 'GIT_AUTH_TOKEN=abcdefghijklmno=0123456789', 'load' => '
+    both build_push_action-hidden: getArgs > [7] given '0.4.2' with Map{ 'github-token' => 'abcdefghijklmno0123456789', 'outputs' => '.', 'load' => 'false', 'no
+    both build_push_action-hidden: getArgs > [8] given '0.4.2' with Map{ 'context' => 'https://github.com/docker/build-push-action.git#refs/heads/master', 'tag'
+    both build_push_action-hidden: getArgs > [9] given '0.4.2' with Map{ 'context' => 'https://github.com/docker/build-push-action.git#refs/heads/master', 'tag'
+    both build_push_action-hidden: getInputs > renders defaultContext templates from Build git context
+    both build_push_action-hidden: getInputs > uses Build git context when context input is empty
+## ipfs_boxo_helia_7da5d4601ae4 without 3 with 2 both 2
+    without only helia-hidden: should evict old wants
+    both boxo-hidden: <package-build>
+    both boxo-hidden: TestWantlistOverflow
+## nextcloud_calendar_cdav_library_server_9 without 12 with 12 both 12
+    both calendar-hidden: store/settings test suite > should provide a default state
+    both calendar-hidden: store/settings test suite > should provide a mutation to set the settings initially
+    both calendar-hidden: store/settings test suite > should provide an action to set the default reminder setting - different value
+    both calendar-hidden: store/settings test suite > should provide an action to set the default reminder setting - same value
+    both calendar-hidden: testIndexViewFix with data set #0
+    both calendar-hidden: testIndexViewFix with data set #1
+    both calendar-hidden: testIndexViewFix with data set #2
+    both calendar-hidden: testIndexViewFix with data set #3
+    both calendar-hidden: testIndexViewFix with data set #4
+    both calendar-hidden: testIndexViewFix with data set #5
+    both calendar-hidden: testRun
+    both calendar-hidden: testRunAnonymously
+## ansible_metrics_service_metrics_utility_ without 17 with 16 both 16
+    without only metrics_utility-hidden: test_prepare_missing_name_column_returns_empty_list
+    both metrics_service-hidden: test_retry_with_injected_timestamp_ignores_wall_clock
+    both metrics_service-hidden: test_timezone_now_not_called_when_hour_timestamp_provided
+    both metrics_service-hidden: test_uses_injected_hour_timestamp_as_today_midnight
+    both metrics_utility-hidden: test_base_with_dataframe_calls_prepare
+    both metrics_utility-hidden: test_base_with_prepared_list
+    both metrics_utility-hidden: test_merge_always_returns_new_data
+    both metrics_utility-hidden: test_merge_with_none_old_returns_new
+    both metrics_utility-hidden: test_prepare_all_hourly_collectors_expect_24
+    both metrics_utility-hidden: test_prepare_all_snapshot_collectors_expect_1
+    both metrics_utility-hidden: test_prepare_executions_exceeding_expected_give_zero_missing
+    both metrics_utility-hidden: test_prepare_hourly_collector_counts_and_durations
+    both metrics_utility-hidden: test_prepare_missing_timestamps_gives_none_durations
+    both metrics_utility-hidden: test_prepare_multiple_collector_types_produces_one_row_each
+    both metrics_utility-hidden: test_prepare_snapshot_collector_expected_1
+    both metrics_utility-hidden: test_prepare_strips_surrounding_quotes_from_collector_type
+    both metrics_utility-hidden: test_prepare_unknown_collector_defaults_to_24_expected
+## prettier_prettier_yaml_unist_parser_783b without 2 with 17 both 1
+    without only yaml_unist_parser-hidden: no report
+    with only yaml_unist_parser-hidden: 2LFX.yaml: Spec Example 6.13. Reserved Directives [1.3]
+    with only yaml_unist_parser-hidden: 4ABK.yaml: Flow Mapping Separate Values
+    with only yaml_unist_parser-hidden: 5U3A.yaml: Sequence on same Line as Mapping Key
+    with only yaml_unist_parser-hidden: 6LVF.yaml: Spec Example 6.13. Reserved Directives
+    with only yaml_unist_parser-hidden: 7T8X.yaml: Spec Example 8.10. Folded Lines - 8.13. Final Empty Lines
+    with only yaml_unist_parser-hidden: BEC7.yaml: Spec Example 6.14. “YAML” directive
+    with only yaml_unist_parser-hidden: DWX9.yaml: Spec Example 8.8. Literal Content
+    with only yaml_unist_parser-hidden: FRK4.yaml: Spec Example 7.3. Completely Empty Flow Nodes
+    with only yaml_unist_parser-hidden: K858.yaml: Spec Example 8.6. Empty Scalar Chomping
+    with only yaml_unist_parser-hidden: L24T-2.yaml: Trailing line of spaces
+    with only yaml_unist_parser-hidden: L24T.yaml: Trailing line of spaces
+    with only yaml_unist_parser-hidden: L383.yaml: Two scalar docs with trailing comments
+    with only yaml_unist_parser-hidden: MUS6-5.yaml: Directive variants
+    with only yaml_unist_parser-hidden: T26H.yaml: Spec Example 8.8. Literal Content [1.3]
+    with only yaml_unist_parser-hidden: syntax-error-1
+    with only yaml_unist_parser-hidden: throw if node.error is not null
+    both prettier-hidden: no report
+## storybookjs_mcp_storybook_365af0fa39df without 3 with 9 both 2
+    without only mcp-hidden: no report
+    with only mcp-hidden: MCP Endpoint E2E Tests > Tool: run-story-tests > should disable accessibility results when requested
+    with only mcp-hidden: MCP Endpoint E2E Tests > Tool: run-story-tests > should return error for non-existent story
+    with only mcp-hidden: MCP Endpoint E2E Tests > Tool: run-story-tests > should run all tests when stories are omitted
+    with only mcp-hidden: MCP Endpoint E2E Tests > Tool: run-story-tests > should run tests for a story and report accessibility violations
+    with only mcp-hidden: MCP Endpoint E2E Tests > Tool: run-story-tests > should run tests for multiple stories
+    with only mcp-hidden: MCP Endpoint E2E Tests > Tool: run-story-tests > should sequentialize 4 concurrent calls to run-story-tests
+    with only mcp-hidden: MCP Endpoint E2E Tests > Tools Discovery > should list available tools
+    both storybook-hidden: TestManager > should trigger only selected stories across multiple files
+    both storybook-hidden: TestManager > should trigger only selected stories in the same file
+## langgenius_dify_graphon_98bb3070fc3a without 5 with 5 both 3
+    without only dify-hidden: test_process_trace_tasks_retries_transient_dispatch_and_preserves_payload
+    without only dify-hidden: test_process_trace_tasks_retry_does_not_duplicate_enterprise_trace
+    with only dify-hidden: test_workflow_trace_keeps_duplicate_body_node_children_under_enclosing_structure[iteration-iteration_id]
+    with only dify-hidden: test_workflow_trace_keeps_duplicate_body_node_children_under_enclosing_structure[loop-loop_id]
+    both dify-hidden: test_workflow_trace_bridges_nested_workflow_to_outer_tool_span_across_instances
+    both dify-hidden: test_workflow_trace_falls_back_to_workflow_span_for_parallel_like_ambiguous_predecessors
+    both dify-hidden: test_workflow_trace_reuses_stable_root_for_same_top_level_workflow_run
+## home_assistant_core_supervisor_5ec0c95de without 3 with 3 both 3
+    both supervisor-hidden: test_addon_restore_rejects_path_traversal
+    both supervisor-hidden: test_addon_restore_rejects_symlink_escape
+    both supervisor-hidden: test_homeassistant_restore_rejects_path_traversal
+## kubernetes_cloud_provider_aws_kops_b75c3 without 5 with 5 both 5
+    both cloud_provider_aws-hidden: <package-build>
+    both cloud_provider_aws-hidden: TestTargetGroupAttributesPublicContract
+    both cloud_provider_aws-hidden: TestTargetGroupAttributesPublicContract/rejects_false_preserve_client_IP_with_TCP_UDP
+    both cloud_provider_aws-hidden: TestTargetGroupAttributesPublicContract/rejects_false_preserve_client_IP_with_UDP
+    both cloud_provider_aws-hidden: TestTargetGroupAttributesPublicContract/rejects_false_preserve_client_IP_with_mixed_ports
+## getsentry_sentry_javascript_sentry_wizar without 1 with 1 both 1
+    both sentry_wizard-hidden: instrumentClientEntry should not add Sentry.init when Sentry content already exists but still add onError

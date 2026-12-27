@@ -9,6 +9,7 @@ What we measured about Symbolspan, including the results that do not favor it. T
 | Does it help with private code the agent cannot fetch? | **Yes.** Key facts found rose from 36% to 99%. Giving the agent the code itself worked as well, for fewer tokens. | [Below](#does-it-help-with-private-code) |
 | Can an agent answer without seeing source code? | **Mostly, but less reliably.** It named 98% of the key facts, but could confirm only 79%, took twice as long, and got one rule wrong. No function body reached it, but names, parameter lists and constant values did. | [Below](#can-an-agent-answer-without-seeing-source-code) |
 | Does it help with questions that span many repos? | **Yes, for finding every use of something.** With the all-repo lookup, agents that could clone the repos needed 38 s instead of 64 s and 16% fewer tokens. For other questions, cloning was better. | [Below](#does-it-help-with-questions-that-span-many-repos) |
+| Does it help an agent finish coding tasks that span several repos? | **No.** It solved 9 of 19 tasks with it, and the same 9 without. | [Below](#does-it-help-finish-coding-tasks) |
 | Does it find the right file for a question in plain words? | **Better, and level with a tool made for this.** The first file `explore` shows is right for 76% of questions, up from 47%, and Semble reaches 76%. On harder questions, written afterwards, it is 23%, and Semble reaches 22%. Without access to the source, as in private mode, it does less well. | [Right file first](right-file-first/summary.md), [first round](plain-language-search/summary.md) |
 | Can one YugabyteDB cluster hold many repos? | **Yes, 353 repos** on 3 small nodes, after three problems were fixed. | [Many repos](../docs/yugabytedb-testing.md#many-repos) |
 | Does it survive losing a node? | **Yes**, with no lost writes. A frozen node stops work for about 25 seconds. | [Losing a node](../docs/yugabytedb-testing.md#losing-a-node) |
@@ -152,7 +153,25 @@ At first only when the agent could not clone them. The same test, by kind of que
 
 Data: [`all-repo-lookup`](all-repo-lookup/), with every question in [`summary.md`](all-repo-lookup/summary.md) and the first version in [`first-version`](all-repo-lookup/first-version/). The scripts are those of `many-repos-private`. The tested version still showed matching lines of YAML files. The merged one gives only the place, because such lines can hold secrets.
 
+## Does it help finish coding tasks?
+
+No. We gave an agent 19 bug fixes and features from the public benchmark WideSWE. Each needs changes in at least two repos, and hidden tests decide whether it is solved. Each task ran once with Symbolspan 0.1.25 and once without (38 runs).
+
+| Average per task | Without | With | Typical change (95% interval) |
+|---|---|---|---|
+| Tasks solved | 9 of 19 | 9 of 19 | none |
+| Tokens | 140.5k | 130.0k | -7% (-13% to 0%) |
+| Time | 581 s | 716 s | +23% (-4% to +59%) |
+
+- **The same tasks were solved both ways.** Where both failed, they mostly failed the same tests.
+- **Tokens and time:** both differences could be chance.
+- **The tested version is older than the current search.** It does not read function bodies to answer questions in plain words.
+
+Every task, the method and the limits: [`multi-repo-tasks`](multi-repo-tasks/summary.md).
+
 ## How the agent tests work
+
+This section is about the tests with questions. The coding tasks have [their own](multi-repo-tasks/summary.md#how-it-was-tested).
 
 - **Agent:** a coding agent on Claude Sonnet (the `sonnet` alias; the tool did not show the exact version), with a new context for each run.
 - **Same moment:** the ways of asking one question ran at the same time, six runs at once. In test 3, with and without Symbolspan ran at the same time, eight at once, but the kinds of access ran one after the other so that each could be enforced.
@@ -169,7 +188,7 @@ Data: [`all-repo-lookup`](all-repo-lookup/), with every question in [`summary.md
 - That test tried an index without source as it is today. Hiding constant values or comments as well was not tested.
 
 - Tokens are the size of the agent's context at the end of a run, not the billed total. About 42k to 45k of it in test 1, and 37k in test 2, is there before the agent starts. The difference in the work itself is therefore larger than the percentages show.
-- One model, 3 repeats per question, and only questions about reading code. Editing tasks are untested.
+- One model, 3 repeats per question, and only questions about reading code. Editing is covered by the [coding tasks](#does-it-help-finish-coding-tasks).
 - These are well-known public projects that a model may partly know and an agent can clone in seconds.
 - In test 1, the 3 questions without code names were added after seeing early results, because naming code favors plain search.
 - In test 2, one test question was looked at while designing the shorter output. For projects that were not cloned, the shorter version also had the `--repo` fix. Three Kafka runs made before that fix were discarded and repeated.
