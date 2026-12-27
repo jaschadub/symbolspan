@@ -2,6 +2,16 @@
 
 # Symbolspan
 
+[![npm version](https://img.shields.io/npm/v/symbolspan?logo=npm)](https://www.npmjs.com/package/symbolspan)
+[![Documentation](https://img.shields.io/badge/docs-read-blue?logo=readthedocs&logoColor=white)](https://github.com/jaschadub/symbolspan/blob/main/docs/README.md)
+[![CI](https://github.com/jaschadub/symbolspan/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jaschadub/symbolspan/actions/workflows/ci.yml?query=branch%3Amain)
+[![YugabyteDB tests](https://github.com/jaschadub/symbolspan/actions/workflows/yugabyte.yml/badge.svg?branch=main)](https://github.com/jaschadub/symbolspan/actions/workflows/yugabyte.yml?query=branch%3Amain)
+[![PostgreSQL tests](https://github.com/jaschadub/symbolspan/actions/workflows/postgres.yml/badge.svg?branch=main)](https://github.com/jaschadub/symbolspan/actions/workflows/postgres.yml?query=branch%3Amain)
+[![Formal proofs](https://github.com/jaschadub/symbolspan/actions/workflows/formal-proofs.yml/badge.svg?branch=main)](https://github.com/jaschadub/symbolspan/actions/workflows/formal-proofs.yml?query=branch%3Amain)
+[![Node.js version](https://img.shields.io/node/v/symbolspan?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![MIT license](https://img.shields.io/npm/l/symbolspan)](https://github.com/jaschadub/symbolspan/blob/main/LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/jaschadub/symbolspan?style=social)](https://github.com/jaschadub/symbolspan/stargazers)
+
 **Let your agents understand all your repos, even the ones they can't open.**
 
 Symbolspan is a shared code graph for AI coding agents. It runs on a YugabyteDB or PostgreSQL server you control, with no cloud account needed. Index each repo once, and every engineer's agent can ask about all of them over MCP.
