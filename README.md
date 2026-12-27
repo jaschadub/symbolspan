@@ -49,7 +49,7 @@ symbolspan install
 
 Restart your agent and ask "How does a payment request reach the database?", or anything else about the repo. The [YugabyteDB guide](docs/yugabytedb.md) explains each step, how to remove the trial, and how to run a cluster for your team.
 
-Already have a PostgreSQL server? Use [that instead](docs/postgresql.md).
+No Node.js? [Use Docker Compose](docs/docker.md#try-it-with-docker-compose). Already have a PostgreSQL server? Use [that instead](docs/postgresql.md).
 
 ## What you can do with it
 
@@ -168,6 +168,7 @@ Symbolspan serves one shared code graph to a whole team. Which commands you run 
 **Set up**
 
 - [Install the CLI](docs/install.md)
+- [Docker](docs/docker.md): the image for CI jobs, and a Compose file for trying it without Node.js.
 - [YugabyteDB](docs/yugabytedb.md): quick start, team setup, CI, sizing and large repos.
 - [PostgreSQL](docs/postgresql.md): quick start, team setup, CI, connection limits and large repos.
 - [Google Cloud Spanner](docs/google-cloud-spanner.md): connecting as an engineer, and onboarding repos as the platform team.

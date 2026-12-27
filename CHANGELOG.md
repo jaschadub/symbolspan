@@ -31,6 +31,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **Everything is now named after Symbolspan:** environment variables (`SYMBOLSPAN_SEARCH_MODEL`), agent tools (`symbolspan_explore`), the server in agent settings, `symbolspan.json`, `.symbolspan/` and `~/.config/symbolspan/`. The old `spannercg` names keep working, and existing files and folders stay in use. Agents may ask once more for permission to use the renamed tools of the plugin. Versions up to 0.1.25 know only the old names, so upgrade before you rename anything. See [names from before the rename](using-symbolspan.md#names-from-before-the-rename).
 
+- **Docker image** (`ghcr.io/jaschadub/symbolspan`) for syncing repos from CI without installing Node.js, and a Compose file that starts YugabyteDB and runs the CLI for trying it out. See [Use Symbolspan with Docker](docs/docker.md).
+
 - This fork is now called **Symbolspan** (npm package `symbolspan`). The command is now `symbolspan`; `spannercg` still works as an alias. `symbolspan upgrade` and the installer no longer replace it with upstream's package.
 
 ### Fixes

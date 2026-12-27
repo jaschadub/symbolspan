@@ -1,0 +1,47 @@
+# Try Symbolspan with only Docker installed: YugabyteDB, and the CLI for it.
+# Run from the repo you want to index. See docs/docker.md.
+#
+#   docker compose -f <this file> run --rm symbolspan index --store-source
+#
+# For one machine only: the database doesn't check passwords.
+
+name: symbolspan
+
+services:
+  yugabyte:
+    image: yugabytedb/yugabyte:2025.2.9.1-b3
+    hostname: yugabyte
+    command: >-
+      bin/yugabyted start --background=false --callhome=false
+      --tserver_flags=yb_enable_read_committed_isolation=true
+    ports:
+      # For agents on this machine, which run Symbolspan themselves.
+      - "127.0.0.1:${YUGABYTE_PORT:-5433}:5433"
+    volumes:
+      - yugabyte:/root/var
+    healthcheck:
+      test: ["CMD", "bin/ysqlsh", "-h", "yugabyte", "-c", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+      start_interval: 2s
+
+  # Starts with `run`, not with `up`: it is a command, not a server.
+  symbolspan:
+    image: ghcr.io/jaschadub/symbolspan:${SYMBOLSPAN_VERSION:-latest}
+    build: .
+    profiles: [cli]
+    init: true
+    depends_on:
+      yugabyte:
+        condition: service_healthy
+    environment:
+      SYMBOLSPAN_SPANNER_BACKEND: yugabyte
+      SYMBOLSPAN_SPANNER_ENDPOINT: postgresql://yugabyte@yugabyte:5433?sslmode=disable
+    user: ${SYMBOLSPAN_USER:-1000:1000}
+    volumes:
+      - ${SYMBOLSPAN_REPO:-${PWD:-.}}:/repo
+
+volumes:
+  yugabyte:
