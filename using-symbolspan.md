@@ -243,7 +243,7 @@ To get better answers:
 
 The first file shown is a right one for 76% of the questions in [our test](benchmarks/right-file-first/summary.md), and for 23% of a harder set that avoids the words used in the code. So if the first answer looks wrong, look at the next files or ask again in other words.
 
-The first question on a repo builds a small index, which takes up to 4 seconds on very large repos. For a repo on your machine it is kept in `.spannercg/question-index.db`, which you can delete at any time. For the settings that change the ranking, see [`SPANNERCG_PLAIN_LANGUAGE` and `SPANNERCG_SEARCH_MODEL`](#reference).
+The first question on a repo builds a small index, which takes up to 4 seconds on very large repos. For a repo on your machine it is kept in `.spannercg/question-index.db`, which you can delete at any time. For the settings that change the ranking, see [`SYMBOLSPAN_PLAIN_LANGUAGE` and `SYMBOLSPAN_SEARCH_MODEL`](#reference).
 
 ## Ask questions across repos
 
@@ -383,7 +383,7 @@ Run `symbolspan repos` and check that the repo is listed. If it's missing, ask y
 
 - Ask again with words the code might use, or name the folder. See [Ask in your own words](#ask-in-your-own-words).
 - For a repo you haven't cloned, check that it was published with `--store-source`. Without the source, search sees only names, signatures and comments. In private mode that is on purpose.
-- Check that `SPANNERCG_NO_SEARCH_SHIM` isn't set. It turns this ranking off for shared repos.
+- Check that `SYMBOLSPAN_NO_SEARCH_SHIM` isn't set. It turns this ranking off for shared repos.
 
 ### Answers describe code that has changed
 
@@ -403,8 +403,8 @@ The same messages exist for PostgreSQL. Check that the server is running and tha
 
 | Database | Default port | Password variable | Setup |
 |---|---|---|---|
-| YugabyteDB | 5433 (YSQL) | `SPANNERCG_YUGABYTE_PASSWORD` | [Run YugabyteDB for your team](docs/yugabytedb.md#run-yugabytedb-for-your-team) |
-| PostgreSQL | 5432 | `SPANNERCG_POSTGRES_PASSWORD` | [Run PostgreSQL for your team](docs/postgresql.md#run-postgresql-for-your-team) |
+| YugabyteDB | 5433 (YSQL) | `SYMBOLSPAN_YUGABYTE_PASSWORD` | [Run YugabyteDB for your team](docs/yugabytedb.md#run-yugabytedb-for-your-team) |
+| PostgreSQL | 5432 | `SYMBOLSPAN_POSTGRES_PASSWORD` | [Run PostgreSQL for your team](docs/postgresql.md#run-postgresql-for-your-team) |
 
 ### `YugabyteDB … has no free connections`
 
@@ -428,11 +428,17 @@ symbolspan daemon
 | `--repo NAME` | `explore`, `uses`, `status`, `query`, `node`, `callers`, `callees`, `impact`, `files`, `affected` | Query another repo on the instance, no checkout needed. |
 | `--tests` | `uses` | List uses in test and example files too, instead of only counting them. |
 | `--json` | `repos`, `status`, `query` | Machine-readable output. |
-| `SPANNERCG_EXPLORE_DETAIL` | environment | Set to `full` for longer lookups with more of the surrounding code. In [our tests](benchmarks/README.md#do-shorter-lookups-fix-that), agents used 24% to 30% more tokens with it. |
-| `SPANNERCG_PLAIN_LANGUAGE` | environment | Set to `0` to rank [questions in plain words](#ask-in-your-own-words) as versions before 0.1.25 did. |
-| `SPANNERCG_SEARCH_MODEL` | environment | Experimental: a folder with `model_int8.onnx` and `tokenizer.json` of [LateOn-Code-edge](https://huggingface.co/lightonai/LateOn-Code-edge), a 17 MB search model that also finds code that uses other words. It needs `npm install -g onnxruntime-node` (about 300 MB), runs on the CPU and sends nothing anywhere. The gain is [small](benchmarks/right-file-first/summary.md), and each question takes about 0.4 s longer. It is not used in private mode. Version 0.1.25 takes another model, named in its own guide. |
-| `SPANNERCG_MCP_TOOLS` | environment | Expose more MCP tools to agents, such as `explore,node,search,callers`. The default is `explore`, plus `uses` and `list_repos` on a machine connected to a shared database. Setting this replaces the default, so name every tool you want. |
-| `SPANNERCG_NO_SEARCH_SHIM` | environment | Set to `1` to search in the database instead of downloading all symbols first. Faster to start on very large repos, but [questions in plain words](#ask-in-your-own-words) then find the right file less often. |
+| `SYMBOLSPAN_EXPLORE_DETAIL` | environment | Set to `full` for longer lookups with more of the surrounding code. In [our tests](benchmarks/README.md#do-shorter-lookups-fix-that), agents used 24% to 30% more tokens with it. |
+| `SYMBOLSPAN_PLAIN_LANGUAGE` | environment | Set to `0` to rank [questions in plain words](#ask-in-your-own-words) as versions before 0.1.25 did. |
+| `SYMBOLSPAN_SEARCH_MODEL` | environment | Experimental: a folder with `model_int8.onnx` and `tokenizer.json` of [LateOn-Code-edge](https://huggingface.co/lightonai/LateOn-Code-edge), a 17 MB search model that also finds code that uses other words. It needs `npm install -g onnxruntime-node` (about 300 MB), runs on the CPU and sends nothing anywhere. The gain is [small](benchmarks/right-file-first/summary.md), and each question takes about 0.4 s longer. It is not used in private mode. Version 0.1.25 takes another model, named in its own guide. |
+| `SYMBOLSPAN_MCP_TOOLS` | environment | Expose more MCP tools to agents, such as `explore,node,search,callers`. The default is `explore`, plus `uses` and `list_repos` on a machine connected to a shared database. Setting this replaces the default, so name every tool you want. |
+| `SYMBOLSPAN_NO_SEARCH_SHIM` | environment | Set to `1` to search in the database instead of downloading all symbols first. Faster to start on very large repos, but [questions in plain words](#ask-in-your-own-words) then find the right file less often. |
+
+### Environment variable names
+
+The `SYMBOLSPAN_` names need a version newer than 0.1.25. Older versions know only the names from before the project was renamed, which start with `SPANNERCG_` (`SPANNERCG_SEARCH_MODEL` instead of `SYMBOLSPAN_SEARCH_MODEL`), and ignore the new ones without a message. The old names keep working in newer versions too. If both are set, the new name wins.
+
+### Where settings are kept
 
 Your connection settings live in `~/.config/spannercg/config.json` (`%APPDATA%\spannercg` on Windows). The file holds the address only, never credentials: those stay with gcloud, or for YugabyteDB and PostgreSQL in `~/.pgpass` or your environment.
 

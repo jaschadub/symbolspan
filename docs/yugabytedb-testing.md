@@ -71,7 +71,7 @@ On 3 nodes with 3 copies of the data, with reads, transactions and uploads runni
 | Kubernetes | 2.5 million rows | First upload in 7 minutes, on 3 nodes; contents match the local index |
 | Linux kernel | 72,571 files, 2.1M symbols, 6.7M relationships | First upload in 28 minutes, one-file publish in 6 seconds, on 3 nodes; contents match |
 
-On the Linux kernel, every new process first downloads all symbols to build its search index, which took 77 seconds and 1.4 GB of memory. With `SPANNERCG_NO_SEARCH_SHIM=1` it searches in the database instead, in 4 seconds, but [questions in plain words](../using-symbolspan.md#ask-in-your-own-words) then find the right file less often.
+On the Linux kernel, every new process first downloads all symbols to build its search index, which took 77 seconds and 1.4 GB of memory. With `SYMBOLSPAN_NO_SEARCH_SHIM=1` it searches in the database instead, in 4 seconds, but [questions in plain words](../using-symbolspan.md#ask-in-your-own-words) then find the right file less often.
 
 ### Same answers as a local index
 
@@ -88,7 +88,7 @@ Manual tests, from December 2026, on one machine with 4 CPU cores and 16 GB of m
 | Django (3,031 files, 62,986 symbols), first upload | 14 seconds, PostgreSQL 18 |
 | Kubernetes (20,662 files, 277,263 symbols, 1,259,296 relationships), first upload | 77 seconds, 1.2 GB on disk, PostgreSQL 18; row counts match the local index |
 | Kubernetes, publish after a one-file change | Under 1 second |
-| Kubernetes, one `explore` question in a new process | 6 seconds, or 1.3 with `SPANNERCG_NO_SEARCH_SHIM=1` |
+| Kubernetes, one `explore` question in a new process | 6 seconds, or 1.3 with `SYMBOLSPAN_NO_SEARCH_SHIM=1` |
 | Server restarted in the middle of the Django upload | The upload finished by itself; symbols, files and every relationship match an undisturbed upload (PostgreSQL 16) |
 | A user with `pg_read_all_data` and no other rights | `setup`, `repos` and `explore` work |
 
@@ -99,7 +99,7 @@ To run the suites yourself:
 ```bash
 npm ci && npm run build
 docker run -d --name spannercg-pg -e POSTGRES_PASSWORD=test -p 127.0.0.1:5432:5432 postgres:18
-export SPANNERCG_POSTGRES_ENDPOINT=localhost:5432 SPANNERCG_POSTGRES_PASSWORD=test
+export SYMBOLSPAN_POSTGRES_ENDPOINT=localhost:5432 SYMBOLSPAN_POSTGRES_PASSWORD=test
 npx vitest run -c vitest.yugabyte.config.ts
 docker rm -fv spannercg-pg
 ```
@@ -124,7 +124,7 @@ You need Docker and Node.js 22.16 or later.
    ```bash
    npm ci && npm run build
    scripts/ci/yugabyte-start.sh 2025.2.9.1-b3 3
-   export SPANNERCG_YUGABYTE_ENDPOINT=localhost:5433,localhost:5434,localhost:5435
+   export SYMBOLSPAN_YUGABYTE_ENDPOINT=localhost:5433,localhost:5434,localhost:5435
    ```
 
 2. Run the integration suites. They take 5 to 10 minutes, and create and drop only their own `cg-*` databases:
@@ -137,11 +137,11 @@ You need Docker and Node.js 22.16 or later.
 
    ```bash
    # Kill a node under load
-   SPANNERCG_YUGABYTE_STOPPABLE_NODE=spannercg-yb3 \
+   SYMBOLSPAN_YUGABYTE_STOPPABLE_NODE=spannercg-yb3 \
      npx vitest run -c vitest.yugabyte.config.ts __tests__/yugabyte/failover.test.ts
 
    # More repos
-   SPANNERCG_YUGABYTE_MANY_REPOS=300 \
+   SYMBOLSPAN_YUGABYTE_MANY_REPOS=300 \
      npx vitest run -c vitest.yugabyte.config.ts __tests__/yugabyte/many-repos.test.ts
    ```
 

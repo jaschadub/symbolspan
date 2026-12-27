@@ -42,7 +42,7 @@ export function configuredPrivateLevel(
   const fromEnv = env.SPANNERCG_PRIVATE_MODE?.trim().toLowerCase();
   if (fromEnv) {
     const level = parseLevel(fromEnv);
-    if (!level) throw new Error(`SPANNERCG_PRIVATE_MODE is "${fromEnv}": ${known}.`);
+    if (!level) throw new Error(`SYMBOLSPAN_PRIVATE_MODE is "${fromEnv}": ${known}.`);
     return level;
   }
   if (!projectRoot) return undefined;

@@ -97,7 +97,7 @@ export class MCPEngine {
     if (!this.opts.queryPool || this.queryPool || this.closed) return;
     const size = resolvePoolSize(process.env.SPANNERCG_QUERY_POOL_SIZE, os.cpus().length);
     if (size <= 0) {
-      process.stderr.write('[Symbolspan MCP] Query pool disabled (SPANNERCG_QUERY_POOL_SIZE=0); serving reads in-process.\n');
+      process.stderr.write('[Symbolspan MCP] Query pool disabled (SYMBOLSPAN_QUERY_POOL_SIZE=0); serving reads in-process.\n');
       return;
     }
     try {
@@ -357,7 +357,7 @@ export class MCPEngine {
     // FileWatcher default. We log the active value so it's discoverable.
     const debounceMs = parseDebounceEnv(process.env.SPANNERCG_WATCH_DEBOUNCE_MS);
     if (debounceMs !== undefined) {
-      process.stderr.write(`[Symbolspan MCP] File watcher debounce: ${debounceMs}ms (SPANNERCG_WATCH_DEBOUNCE_MS)\n`);
+      process.stderr.write(`[Symbolspan MCP] File watcher debounce: ${debounceMs}ms (SYMBOLSPAN_WATCH_DEBOUNCE_MS)\n`);
     }
 
     const started = this.cg.watch({

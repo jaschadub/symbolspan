@@ -35,6 +35,8 @@
 // launcher is (almost certainly) still alive. A launcher killed mid-startup
 // otherwise blinds the PPID watchdog forever (#1185) — see early-ppid.ts.
 import '../mcp/early-ppid';
+// Before anything reads a setting: accept the SYMBOLSPAN_* names.
+import '../env-names';
 
 
 // Persist V8 compile artifacts across runs (Node ≥22.8). Every invocation —
@@ -1212,7 +1214,7 @@ program
       const { fromConnectionProfile, formatSpannerBackendLabel, toConnectionProfile } = await import('../db/connection-profile');
       const coords = resolveRegistryCoords();
       if (!coords) {
-        clack.log.error('No shared instance is configured on this machine — nothing to drop from. Run `symbolspan setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).');
+        clack.log.error('No shared instance is configured on this machine — nothing to drop from. Run `symbolspan setup` (or set SYMBOLSPAN_SPANNER_INSTANCE or SYMBOLSPAN_SPANNER_BACKEND=omni|yugabyte|postgres).');
         process.exitCode = 1;
         clack.outro('');
         return;
@@ -1346,7 +1348,7 @@ async function indexPreflight(
     } else if (repoId) {
       info(`Backend: ${formatSpannerBackendLabel(coords)} · repo "${repoId}"   (machine config from setup)`);
     } else {
-      info('Repo not bound — building local knowledge only (re-run `symbolspan index` in a terminal to bind it, or set SPANNERCG_REGISTRY_REPO_ID).');
+      info('Repo not bound — building local knowledge only (re-run `symbolspan index` in a terminal to bind it, or set SYMBOLSPAN_REGISTRY_REPO_ID).');
     }
   } else {
     info('No remote backend configured — building local knowledge only (run `symbolspan setup` to create one).');
@@ -1484,7 +1486,7 @@ program
   .option('--no-scip-guard', 'Acknowledge publishing WITHOUT a SCIP artifact over remote codebase knowledge that has compiler-verified coverage (downgrades verified results to best-effort matching)')
   .option('--store-source', 'Store verbatim source code in Spanner to enable remote repo context for agents')
   .option('--no-store-source', 'Do not store verbatim source code in Spanner (symbol-only remote mode)')
-  .option('--no-local-state', 'Do not create or persist a local .spannercg/ directory in the repository; index using a disposable scratch workspace in $TMPDIR (os.tmpdir(), deleted on exit) and publish to Spanner. Requires a Spanner backend; automatically enabled for env-pinned CI writers (SPANNERCG_SPANNER_*) with no local .spannercg/. Requires no prior init.')
+  .option('--no-local-state', 'Do not create or persist a local .spannercg/ directory in the repository; index using a disposable scratch workspace in $TMPDIR (os.tmpdir(), deleted on exit) and publish to Spanner. Requires a Spanner backend; automatically enabled for env-pinned CI writers (SYMBOLSPAN_SPANNER_*) with no local .spannercg/. Requires no prior init.')
   .addOption(new Option('--ephemeral', 'Deprecated alias for --no-local-state').hideHelp())
   .action(async (pathArg: string | undefined, options: { force?: boolean; quiet?: boolean; verbose?: boolean; scip?: string[]; localState?: boolean; ephemeral?: boolean; scipGuard?: boolean; storeSource?: boolean }) => {
     const projectPath = resolveProjectPath(pathArg);
@@ -1512,7 +1514,7 @@ program
       if (noLocalState) {
         const { resolveWriterTargetSync } = await import('../db/attach-resolver');
         if (!resolveWriterTargetSync(projectPath)) {
-          error('index --no-local-state needs a Spanner backend (`symbolspan setup` on this machine + a committed repoId / SPANNERCG_REGISTRY_REPO_ID, or SPANNERCG_SPANNER_* env) — with no local .spannercg/ and no remote backend, nothing would be persisted.');
+          error('index --no-local-state needs a Spanner backend (`symbolspan setup` on this machine + a committed repoId / SYMBOLSPAN_REGISTRY_REPO_ID, or SYMBOLSPAN_SPANNER_* env) — with no local .spannercg/ and no remote backend, nothing would be persisted.');
           process.exit(1);
         }
       }
@@ -1644,7 +1646,7 @@ program
   .description('Sync changes since last index')
   .option('-q, --quiet', 'Suppress output (for git hooks)')
   .option('--scip <paths...>', 'Re-apply user-supplied SCIP index(es) for the synced files (file or targetroot dir, repeatable)')
-  .option('--no-local-state', 'Sync without a local .spannercg/ directory: hydrate a disposable scratch workspace in $TMPDIR (os.tmpdir()) from the remote codebase knowledge (scoped batched reads), sync only what changed on disk, push the delta, and delete the scratch workspace. Requires a Spanner backend (machine config from `symbolspan setup` + committed repoId, or SPANNERCG_SPANNER_* env); automatically enabled for env-pinned CI writers with no local .spannercg/.')
+  .option('--no-local-state', 'Sync without a local .spannercg/ directory: hydrate a disposable scratch workspace in $TMPDIR (os.tmpdir()) from the remote codebase knowledge (scoped batched reads), sync only what changed on disk, push the delta, and delete the scratch workspace. Requires a Spanner backend (machine config from `symbolspan setup` + committed repoId, or SYMBOLSPAN_SPANNER_* env); automatically enabled for env-pinned CI writers with no local .spannercg/.')
   .addOption(new Option('--ephemeral', 'Deprecated alias for --no-local-state').hideHelp())
   .option('--no-scip-guard', 'Acknowledge publishing WITHOUT a SCIP artifact over remote codebase knowledge that has compiler-verified coverage (downgrades verified results to best-effort matching)')
   .option('--store-source', 'Store verbatim source code in Spanner to enable remote repo context for agents')
@@ -1686,7 +1688,7 @@ program
         const { resolveWriterTarget } = await import('../db/attach-resolver');
         const target = await resolveWriterTarget(projectPath);
         if (!target) {
-          error('sync --no-local-state needs a Spanner backend (`symbolspan setup` on this machine + a committed repoId, or SPANNERCG_SPANNER_* env) — the remote codebase knowledge IS the state being synced.');
+          error('sync --no-local-state needs a Spanner backend (`symbolspan setup` on this machine + a committed repoId, or SYMBOLSPAN_SPANNER_* env) — the remote codebase knowledge IS the state being synced.');
           process.exit(1);
         }
         activateEphemeralScratch(projectPath);
@@ -1851,7 +1853,7 @@ async function runStatusPortal(
   if (!registryConfig) {
     error(
       'No Spanner instance is configured on this machine. Run `symbolspan setup` once ' +
-      '(or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres); after that the portal works from any directory.',
+      '(or set SYMBOLSPAN_SPANNER_INSTANCE or SYMBOLSPAN_SPANNER_BACKEND=omni|yugabyte|postgres); after that the portal works from any directory.',
     );
     process.exitCode = 1;
     return;
@@ -1976,7 +1978,7 @@ program
       const { formatSpannerBackendLabel } = await import('../db/connection-profile');
       const coords = resolveRegistryCoords();
       if (!coords && options.repo) {
-        error('No shared instance is configured — `--repo` reads from the shared instance. Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).');
+        error('No shared instance is configured — `--repo` reads from the shared instance. Run `symbolspan setup` once (or set SYMBOLSPAN_SPANNER_INSTANCE or SYMBOLSPAN_SPANNER_BACKEND=omni|yugabyte|postgres).');
         process.exit(1);
       }
       if (coords) {
@@ -2397,7 +2399,7 @@ program
       if (options.repo) {
         const router = await buildCliRepoRouter();
         if (!router) {
-          error('No shared instance is configured — --repo reads from the shared instance. Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).');
+          error('No shared instance is configured — --repo reads from the shared instance. Run `symbolspan setup` once (or set SYMBOLSPAN_SPANNER_INSTANCE or SYMBOLSPAN_SPANNER_BACKEND=omni|yugabyte|postgres).');
           process.exit(1);
         }
         handler.setRepoRouter(router);
@@ -2450,7 +2452,7 @@ async function openRemoteRepoGraph(
   if (!router) {
     throw new Error(
       'No shared instance is configured — `--repo` reads from the shared instance. ' +
-      'Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).',
+      'Run `symbolspan setup` once (or set SYMBOLSPAN_SPANNER_INSTANCE or SYMBOLSPAN_SPANNER_BACKEND=omni|yugabyte|postgres).',
     );
   }
   let res;
@@ -2493,7 +2495,7 @@ program
     try {
       const router = await buildCliRepoRouter();
       if (!router) {
-        error('No shared instance is configured on this machine — run `symbolspan setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).');
+        error('No shared instance is configured on this machine — run `symbolspan setup` (or set SYMBOLSPAN_SPANNER_INSTANCE or SYMBOLSPAN_SPANNER_BACKEND=omni|yugabyte|postgres).');
         process.exit(1);
       }
       const repos = await router.listRepos();
@@ -2529,7 +2531,7 @@ program
   .action(async (texts: string[], options: { tests?: boolean; repo?: string }) => {
     const router = await buildCliRepoRouter();
     if (!router) {
-      error('No shared instance is configured on this machine — run `symbolspan setup` (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).');
+      error('No shared instance is configured on this machine — run `symbolspan setup` (or set SYMBOLSPAN_SPANNER_INSTANCE or SYMBOLSPAN_SPANNER_BACKEND=omni|yugabyte|postgres).');
       process.exit(1);
     }
     const { ToolHandler } = await import('../mcp/tools');
@@ -2751,7 +2753,7 @@ program
       if (options.repo) {
         const router = await buildCliRepoRouter();
         if (!router) {
-          error('No shared instance is configured — `--repo` reads from the shared instance. Run `symbolspan setup` once (or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).');
+          error('No shared instance is configured — `--repo` reads from the shared instance. Run `symbolspan setup` once (or set SYMBOLSPAN_SPANNER_INSTANCE or SYMBOLSPAN_SPANNER_BACKEND=omni|yugabyte|postgres).');
           process.exit(1);
         }
         handler.setRepoRouter(router);

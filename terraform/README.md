@@ -202,8 +202,8 @@ jobs:
 
       - uses: google-github-actions/auth@v2
         with:
-          workload_identity_provider: ${{ vars.SPANNERCG_WIF_PROVIDER }}
-          service_account: ${{ vars.SPANNERCG_CI_SERVICE_ACCOUNT }}
+          workload_identity_provider: ${{ vars.SYMBOLSPAN_WIF_PROVIDER }}
+          service_account: ${{ vars.SYMBOLSPAN_CI_SERVICE_ACCOUNT }}
 
       - uses: actions/setup-node@v4
         with:
@@ -218,6 +218,8 @@ jobs:
           SPANNERCG_SPANNER_INSTANCE: spanner-code-knowledge
           SPANNERCG_REGISTRY_DATABASE: codegraph-registry
 ```
+
+The template and this example keep the older `SPANNERCG_` variable names, because the version they install (0.1.19) does not know the [`SYMBOLSPAN_` names](../using-symbolspan.md#environment-variable-names).
 
 Do not set `SPANNERCG_REGISTRY_PROJECT` or `SPANNERCG_REGISTRY_INSTANCE`: the CLI removed them and exits with an error if either is present. The `ci_environment_variables` output contains exactly the supported set. `--ephemeral` is accepted by every release; 0.1.19 and later call it `--no-local-state` and keep `--ephemeral` as a deprecated alias.
 

@@ -171,7 +171,7 @@ GRANT pg_read_all_data TO cg_reader;
 **Platform team.** Connect with the writing user, then [index your repos](#quick-start-with-yugabytedb) from step 3:
 
 ```bash
-export SPANNERCG_YUGABYTE_PASSWORD='...'
+export SYMBOLSPAN_YUGABYTE_PASSWORD='...'
 symbolspan setup --backend yugabyte \
   --endpoint 'postgresql://cg_writer@yb1.example.com:5433,yb2.example.com:5433,yb3.example.com:5433?sslrootcert=/etc/ssl/yb-ca.crt'
 ```
@@ -180,16 +180,16 @@ symbolspan setup --backend yugabyte \
 
 **Clusters.** List several nodes in the endpoint, separated by commas. Connections are spread over them, and when a node fails the work moves to the others: reads and unfinished transactions are repeated, and a node that stops responding is given up after about 20 seconds. With only one node listed, or behind a load balancer, the same retries apply but there is nowhere else to go until that address answers again. The cluster itself needs a replication factor of 3 to survive losing a node.
 
-**Passwords** are never accepted in the endpoint or saved. Set `SPANNERCG_YUGABYTE_PASSWORD` (version 0.1.22 or later) or `PGPASSWORD`, or use `~/.pgpass`.
+**Passwords** are never accepted in the endpoint or saved. Set `SYMBOLSPAN_YUGABYTE_PASSWORD` or `PGPASSWORD`, or use `~/.pgpass`. Versions up to 0.1.25 need the variables on this page with `SPANNERCG_` in front instead of `SYMBOLSPAN_`; see [variable names](../using-symbolspan.md#environment-variable-names).
 
 **TLS** is off for loopback addresses and `sslmode=verify-full` everywhere else. Override it in the endpoint with `sslmode=disable`, `require`, `verify-ca` or `verify-full`, and name a private CA with `sslrootcert`.
 
 **CI.** Set these instead of running `setup`, then run `symbolspan sync --no-local-state --store-source` after each merge. The repo needs its committed `spannercg.json`:
 
 ```bash
-export SPANNERCG_SPANNER_BACKEND=yugabyte
-export SPANNERCG_SPANNER_ENDPOINT='postgresql://cg_writer@yb1.example.com:5433,yb2.example.com:5433'
-export SPANNERCG_YUGABYTE_PASSWORD=...   # from your CI's secret store
+export SYMBOLSPAN_SPANNER_BACKEND=yugabyte
+export SYMBOLSPAN_SPANNER_ENDPOINT='postgresql://cg_writer@yb1.example.com:5433,yb2.example.com:5433'
+export SYMBOLSPAN_YUGABYTE_PASSWORD=...   # from your CI's secret store
 ```
 
 **Differences from Google Cloud Spanner:**
@@ -208,12 +208,12 @@ export SPANNERCG_YUGABYTE_PASSWORD=...   # from your CI's secret store
 
 [How the backend is tested](yugabytedb-testing.md) has the full results, and lists what has not been tested.
 
-**Large repositories.** The largest one tested is the Linux kernel (72,571 files, 2.1M symbols, 6.7M relationships) on a 3-node cluster sharing one 4-core machine: 28 minutes for the first upload, and 6 seconds to publish a one-file change. By default every new process downloads all symbols to build an exact search index, which took 77 seconds and 1.4 GB of memory for that repository. Set `SPANNERCG_NO_SEARCH_SHIM=1` to search in the database instead (4 seconds); [questions in plain words](../using-symbolspan.md#ask-in-your-own-words) then find the right file less often.
+**Large repositories.** The largest one tested is the Linux kernel (72,571 files, 2.1M symbols, 6.7M relationships) on a 3-node cluster sharing one 4-core machine: 28 minutes for the first upload, and 6 seconds to publish a one-file change. By default every new process downloads all symbols to build an exact search index, which took 77 seconds and 1.4 GB of memory for that repository. Set `SYMBOLSPAN_NO_SEARCH_SHIM=1` to search in the database instead (4 seconds); [questions in plain words](../using-symbolspan.md#ask-in-your-own-words) then find the right file less often.
 
 | Variable | Purpose |
 |---|---|
-| `SPANNERCG_YUGABYTE_POOL_SIZE` | Connections per database and process (default 8). |
-| `SPANNERCG_BATCHWRITE_CONCURRENCY` | Batches uploaded at the same time (default 4 on YugabyteDB, at most 32). |
-| `SPANNERCG_YUGABYTE_COLOCATION=off` | Give each table its own tablets in databases created from now on, for repos too big for one tablet. |
+| `SYMBOLSPAN_YUGABYTE_POOL_SIZE` | Connections per database and process (default 8). |
+| `SYMBOLSPAN_BATCHWRITE_CONCURRENCY` | Batches uploaded at the same time (default 4 on YugabyteDB, at most 32). |
+| `SYMBOLSPAN_YUGABYTE_COLOCATION=off` | Give each table its own tablets in databases created from now on, for repos too big for one tablet. |
 
 **Testing.** [How the YugabyteDB backend is tested](yugabytedb-testing.md) has the results so far, what is untested, and how to run the tests.

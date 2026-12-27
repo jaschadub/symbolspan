@@ -1053,7 +1053,7 @@ export class ToolHandler {
       if (outcome === 'timeout') {
         process.stderr.write(
           `[Symbolspan MCP] Catch-up reconcile still running after ${timeoutMs}ms; serving this tool call now and finishing the reconcile in the background (#905). ` +
-          `Set SPANNERCG_CATCHUP_GATE_TIMEOUT_MS=0 to always wait for it.\n`
+          `Set SYMBOLSPAN_CATCHUP_GATE_TIMEOUT_MS=0 to always wait for it.\n`
         );
       }
     } finally {
@@ -1337,7 +1337,7 @@ export class ToolHandler {
       throw new RepoGuidanceError(
         `Cross-repo queries aren't available here — this spannercg server isn't bound to a shared ` +
         `instance. Query the local project (omit \`repo\`), or point the server at an instance ` +
-        `(run \`symbolspan setup\` or \`symbolspan connect\` on this machine, or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).`
+        `(run \`symbolspan setup\` or \`symbolspan connect\` on this machine, or set SYMBOLSPAN_SPANNER_INSTANCE or SYMBOLSPAN_SPANNER_BACKEND=omni|yugabyte|postgres).`
       );
     }
     let res;
@@ -1693,7 +1693,7 @@ export class ToolHandler {
       // Honor the optional tool allowlist (SPANNERCG_MCP_TOOLS): a trimmed
       // surface rejects ablated tools defensively even if a client cached them.
       if (!this.isToolAllowed(toolName)) {
-        return this.errorResult(`Tool ${toolName} is disabled via SPANNERCG_MCP_TOOLS`);
+        return this.errorResult(`Tool ${toolName} is disabled via SYMBOLSPAN_MCP_TOOLS`);
       }
       // Cross-cutting input validation. All tools accept an optional
       // `projectPath` and most accept either `query`, `task`, or

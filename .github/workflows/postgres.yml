@@ -60,8 +60,8 @@ jobs:
 
       - name: Run the database and retargeted Omni suites
         env:
-          SPANNERCG_POSTGRES_ENDPOINT: localhost:5432
-          SPANNERCG_POSTGRES_PASSWORD: test
+          SYMBOLSPAN_POSTGRES_ENDPOINT: localhost:5432
+          SYMBOLSPAN_POSTGRES_PASSWORD: test
         run: |
           npx vitest run -c vitest.yugabyte.config.ts \
             --reporter=default --reporter=json --outputFile=postgres-results.json

@@ -7,6 +7,7 @@
 /** One actionable sentence for each way a YugabyteDB or PostgreSQL connection fails. */
 
 import { formatSpannerBackendLabel, type SpannerCoordsLike } from '../connection-profile';
+import { publicEnvName } from '../../env-names';
 import { YUGABYTE, ysqlFlavor } from './flavor';
 import { GRPC, TOO_MANY_CONNECTIONS } from './errors';
 
@@ -31,7 +32,7 @@ export function classifyYugabyteError(err: unknown, cfg: SpannerCoordsLike & { d
       if ((err as { sqlState?: string }).sqlState !== TOO_MANY_CONNECTIONS) break;
       return (
         `${name} (${label}) has no free connections: ${message}. Try again when other work has finished, lower ` +
-        `${flavor.poolSizeVariable}, or raise ${yugabyte ? 'ysql_max_connections' : 'max_connections'}.` +
+        `${publicEnvName(flavor.poolSizeVariable)}, or raise ${yugabyte ? 'ysql_max_connections' : 'max_connections'}.` +
         (yugabyte ? ' If nothing else is running, start yugabyted with --callhome=false (see the README).' : '')
       );
     case GRPC.DEADLINE_EXCEEDED:

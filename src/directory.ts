@@ -56,7 +56,7 @@ export function codeGraphDirName(): string {
       warnedBadDirName = true;
       // stderr only — stdout is the MCP protocol channel.
       console.warn(
-        `[spannercg] Ignoring invalid SPANNERCG_DIR="${raw}" — it must be a plain ` +
+        `[spannercg] Ignoring invalid SYMBOLSPAN_DIR="${raw}" — it must be a plain ` +
           `directory name (no path separators, no "..", not absolute). Using "${DEFAULT_SPANNERCG_DIR}".`
       );
     }

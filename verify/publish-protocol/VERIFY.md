@@ -249,7 +249,7 @@ Replay and logs, with a YugabyteDB (Docker) and Node 22 or later:
 ```sh
 npm ci
 scripts/ci/yugabyte-start.sh 2025.2.9.1-b3
-TRACE_DIR=/tmp/publish-logs SPANNERCG_YUGABYTE_ENDPOINT=localhost:5433 \
+TRACE_DIR=/tmp/publish-logs SYMBOLSPAN_YUGABYTE_ENDPOINT=localhost:5433 \
   npx vitest run -c verify/publish-protocol/vitest.config.ts --root .
 npx tsc -p verify/publish-protocol
 ```

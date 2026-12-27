@@ -530,7 +530,7 @@ async function selfHealPromptHook(deps: UpgradeDeps): Promise<void> {
   const res = writePromptHookEntry('global');
   if (res.action === 'created' || res.action === 'updated') {
     deps.log(
-      c.dim('Enabled the Symbolspan front-load hook for Claude Code (structural prompts). Disable any time: SPANNERCG_NO_PROMPT_HOOK=1'),
+      c.dim('Enabled the Symbolspan front-load hook for Claude Code (structural prompts). Disable any time: SYMBOLSPAN_NO_PROMPT_HOOK=1'),
     );
   }
 }

@@ -238,8 +238,8 @@ export function resolveConnectionProfile(
     const val = env[key]?.trim();
     if (val) {
       throw new SpannerConfigError(
-        `${key} has been removed. Configure Spanner using the single SPANNERCG_SPANNER_* namespace ` +
-        '(SPANNERCG_SPANNER_BACKEND=cloud|omni|yugabyte|postgres, SPANNERCG_SPANNER_INSTANCE, SPANNERCG_SPANNER_PROJECT, or SPANNERCG_SPANNER_ENDPOINT).'
+        `${key} has been removed. Configure Spanner using the single SYMBOLSPAN_SPANNER_* namespace ` +
+        '(SYMBOLSPAN_SPANNER_BACKEND=cloud|omni|yugabyte|postgres, SYMBOLSPAN_SPANNER_INSTANCE, SYMBOLSPAN_SPANNER_PROJECT, or SYMBOLSPAN_SPANNER_ENDPOINT).'
       );
     }
   }
@@ -255,7 +255,7 @@ export function resolveConnectionProfile(
   if (hasLayer1Env) {
     if (envBackend !== undefined && !isBackendKind(envBackend)) {
       throw new SpannerConfigError(
-        `Invalid SPANNERCG_SPANNER_BACKEND="${envBackend}": ${EXPECTED_BACKENDS}.`
+        `Invalid SYMBOLSPAN_SPANNER_BACKEND="${envBackend}": ${EXPECTED_BACKENDS}.`
       );
     }
     const backend: SpannerBackendKind = envBackend ?? 'cloud';
@@ -271,12 +271,12 @@ export function resolveConnectionProfile(
     if (backend === 'omni') {
       if (envProject && envProject !== 'default') {
         throw new SpannerConfigError(
-          `SPANNERCG_SPANNER_PROJECT="${envProject}" cannot be used with SPANNERCG_SPANNER_BACKEND=omni (Spanner Omni uses fixed project "default").`
+          `SYMBOLSPAN_SPANNER_PROJECT="${envProject}" cannot be used with SYMBOLSPAN_SPANNER_BACKEND=omni (Spanner Omni uses fixed project "default").`
         );
       }
       if (envInstance && envInstance !== 'default') {
         throw new SpannerConfigError(
-          `SPANNERCG_SPANNER_INSTANCE="${envInstance}" cannot be used with SPANNERCG_SPANNER_BACKEND=omni (Spanner Omni uses fixed instance "default").`
+          `SYMBOLSPAN_SPANNER_INSTANCE="${envInstance}" cannot be used with SYMBOLSPAN_SPANNER_BACKEND=omni (Spanner Omni uses fixed instance "default").`
         );
       }
       const parsed = parseOmniEndpoint(envEndpoint ?? DEFAULT_OMNI_ENDPOINT);
@@ -294,12 +294,12 @@ export function resolveConnectionProfile(
 
     if (envEndpoint) {
       throw new SpannerConfigError(
-        'SPANNERCG_SPANNER_ENDPOINT requires SPANNERCG_SPANNER_BACKEND=omni, yugabyte or postgres (Cloud Spanner connects via SPANNERCG_SPANNER_INSTANCE).'
+        'SYMBOLSPAN_SPANNER_ENDPOINT requires SYMBOLSPAN_SPANNER_BACKEND=omni, yugabyte or postgres (Cloud Spanner connects via SYMBOLSPAN_SPANNER_INSTANCE).'
       );
     }
     if (!envInstance) {
       throw new SpannerConfigError(
-        'SPANNERCG_SPANNER_INSTANCE is required when configuring Cloud Spanner via environment variables.'
+        'SYMBOLSPAN_SPANNER_INSTANCE is required when configuring Cloud Spanner via environment variables.'
       );
     }
     return {

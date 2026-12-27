@@ -129,7 +129,7 @@ describe('the setting', () => {
     expect(() => configuredPrivateLevel(dir, {})).toThrow(/privateMode/);
     config('{"privateMode": true,}');
     expect(() => configuredPrivateLevel(dir, {})).toThrow(/not valid JSON/);
-    expect(() => configuredPrivateLevel(dir, { SPANNERCG_PRIVATE_MODE: 'maybe' })).toThrow(/SPANNERCG_PRIVATE_MODE/);
+    expect(() => configuredPrivateLevel(dir, { SPANNERCG_PRIVATE_MODE: 'maybe' })).toThrow(/SYMBOLSPAN_PRIVATE_MODE/);
   });
 
   it('stays on for a machine that does not set it', () => {

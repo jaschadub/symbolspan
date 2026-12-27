@@ -47,7 +47,7 @@ jobs:
 
       - name: Run the YugabyteDB and retargeted Omni suites
         env:
-          SPANNERCG_YUGABYTE_ENDPOINT: ${{ matrix.nodes == 1 && 'localhost:5433' || 'localhost:5433,localhost:5434,localhost:5435' }}
+          SYMBOLSPAN_YUGABYTE_ENDPOINT: ${{ matrix.nodes == 1 && 'localhost:5433' || 'localhost:5433,localhost:5434,localhost:5435' }}
         run: |
           npx vitest run -c vitest.yugabyte.config.ts \
             --reporter=default --reporter=json --outputFile=yugabyte-results.json
@@ -58,8 +58,8 @@ jobs:
       - name: Keep reading and writing while a node is killed
         if: matrix.nodes == 3
         env:
-          SPANNERCG_YUGABYTE_ENDPOINT: localhost:5433,localhost:5434,localhost:5435
-          SPANNERCG_YUGABYTE_STOPPABLE_NODE: spannercg-yb3
+          SYMBOLSPAN_YUGABYTE_ENDPOINT: localhost:5433,localhost:5434,localhost:5435
+          SYMBOLSPAN_YUGABYTE_STOPPABLE_NODE: spannercg-yb3
         run: npx vitest run -c vitest.yugabyte.config.ts __tests__/yugabyte/failover.test.ts
 
       - name: Collect YugabyteDB logs on failure

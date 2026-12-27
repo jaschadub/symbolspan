@@ -295,7 +295,7 @@ export class MCPServer {
     // Direct mode if the user opted out. Setting the env var is sufficient to
     // get the pre-#411 single-process behavior.
     if (daemonOptOutSet()) {
-      return this.startDirect('SPANNERCG_NO_DAEMON set');
+      return this.startDirect('SYMBOLSPAN_NO_DAEMON set');
     }
 
     const root = resolveDaemonRoot(this.projectPath);

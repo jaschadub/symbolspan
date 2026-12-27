@@ -74,11 +74,11 @@ Ask the user which database holds their team's code graph (unless they already t
 
 ## Step 3B — Connect to a YugabyteDB cluster or PostgreSQL server
 
-The steps show YugabyteDB. For PostgreSQL, use `--backend postgres`, port `5432` and `SPANNERCG_POSTGRES_PASSWORD` instead, and give one host only.
+The steps show YugabyteDB. For PostgreSQL, use `--backend postgres`, port `5432` and `SYMBOLSPAN_POSTGRES_PASSWORD` instead, and give one host only.
 
 1. **Ask for the endpoint:** `host:5433`, or `postgresql://USER@host1:5433,host2:5433` for several nodes. Do not guess it. Without one, setup uses `localhost:5433` and the user `yugabyte` (PostgreSQL: `localhost:5432` and `postgres`).
 
-2. **Password:** never put it in the endpoint, and never ask the user to paste it into the chat. If the server needs one, ask the user to add a line `HOST:5433:*:USER:PASSWORD` for each node to `~/.pgpass` themselves, then run `chmod 600 ~/.pgpass`. The `SPANNERCG_YUGABYTE_PASSWORD` environment variable also works, but only if the agent itself was started with it set.
+2. **Password:** never put it in the endpoint, and never ask the user to paste it into the chat. If the server needs one, ask the user to add a line `HOST:5433:*:USER:PASSWORD` for each node to `~/.pgpass` themselves, then run `chmod 600 ~/.pgpass`. The `SYMBOLSPAN_YUGABYTE_PASSWORD` environment variable also works, but only if the agent itself was started with it set. Symbolspan 0.1.25 and earlier know this variable, and the PostgreSQL one, only with `SPANNERCG_` in front instead of `SYMBOLSPAN_`.
 
 3. **Save and verify the connection:**
 

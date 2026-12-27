@@ -98,8 +98,8 @@ S=<symbolspan>/benchmarks/plain-language-search; mkdir out
 python3 $S/make-spec.py <semble> ~/.cache/semble-bench > spec.json
 python3 -c "import json; [print(o['dir']) for o in json.load(open('spec.json'))]" | xargs -n1 node $S/index-repo.cjs
 node $S/run.cjs <symbolspan>/dist out/plain-search.json search      # or explore
-SPANNERCG_PLAIN_LANGUAGE=0 node $S/run.cjs <symbolspan>/dist out/base-search.json search
-SPANNERCG_SEARCH_MODEL=<model folder> node $S/run.cjs <symbolspan>/dist out/model-search.json search
+SYMBOLSPAN_PLAIN_LANGUAGE=0 node $S/run.cjs <symbolspan>/dist out/base-search.json search
+SYMBOLSPAN_SEARCH_MODEL=<model folder> node $S/run.cjs <symbolspan>/dist out/model-search.json search
 python $S/run-semble.py
 python3 $S/score.py out/*.json; python3 $S/compare.py
 ```

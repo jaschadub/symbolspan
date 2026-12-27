@@ -18,6 +18,7 @@
  */
 
 import { SpannerConfigError } from '../connection-profile';
+import { publicEnvName } from '../../env-names';
 import { YUGABYTE, type YsqlFlavor } from './flavor';
 
 export const defaultEndpoint = (flavor: YsqlFlavor): string => `localhost:${flavor.defaultPort}`;
@@ -105,7 +106,7 @@ export function parseYugabyteEndpoint(raw: string, flavor: YsqlFlavor = YUGABYTE
   if (url.password || url.searchParams.has('password')) {
     throw new SpannerConfigError(
       `The ${flavor.name} endpoint must not contain a password, because it is saved to disk and shown in status output. ` +
-      `Remove it and set ${flavor.passwordVariable} (or PGPASSWORD, or use ~/.pgpass).`
+      `Remove it and set ${publicEnvName(flavor.passwordVariable)} (or PGPASSWORD, or use ~/.pgpass).`
     );
   }
 

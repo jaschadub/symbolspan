@@ -174,8 +174,8 @@ export async function runSetup(deps: SetupDeps): Promise<SetupResult> {
   prompt.note(
     `Saved to ${configPath}\n\n` +
     `For headless CI runners (do not set in your local interactive shell if you switch between Cloud and Omni):\n` +
-    `  export SPANNERCG_SPANNER_PROJECT=${project}\n` +
-    `  export SPANNERCG_SPANNER_INSTANCE=${instance}\n\n` +
+    `  export SYMBOLSPAN_SPANNER_PROJECT=${project}\n` +
+    `  export SYMBOLSPAN_SPANNER_INSTANCE=${instance}\n\n` +
     `Repos commit only their name (repoId) — this machine config decides which instance every command talks to.`,
     'Configuration complete'
   );

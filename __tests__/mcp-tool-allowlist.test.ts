@@ -58,7 +58,7 @@ describe('SPANNERCG_MCP_TOOLS allowlist', () => {
     process.env[ENV] = 'node';
     const res = await new ToolHandler(null).execute('spannercg_explore', {});
     expect(res.isError).toBe(true);
-    expect(res.content[0].text).toMatch(/disabled via SPANNERCG_MCP_TOOLS/);
+    expect(res.content[0].text).toMatch(/disabled via SYMBOLSPAN_MCP_TOOLS/);
   });
 
   it('lets an allowlisted tool past the guard', async () => {
@@ -66,6 +66,6 @@ describe('SPANNERCG_MCP_TOOLS allowlist', () => {
     // No SpannerCG attached, so it fails *after* the allowlist guard — the
     // "disabled" message must NOT appear, proving the guard passed it through.
     const res = await new ToolHandler(null).execute('spannercg_search', { query: 'x' });
-    expect(res.content[0].text).not.toMatch(/disabled via SPANNERCG_MCP_TOOLS/);
+    expect(res.content[0].text).not.toMatch(/disabled via SYMBOLSPAN_MCP_TOOLS/);
   });
 });

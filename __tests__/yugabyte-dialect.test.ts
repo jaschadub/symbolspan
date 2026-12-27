@@ -312,7 +312,7 @@ describe('errors', () => {
     const err = toYugabyteError(pg('28P01', 'password authentication failed for user "x"'));
     const cfg = { backend: 'yugabyte' as const, instance: 'default', endpoint: 'localhost' };
     for (const msg of [authErrorHint(err)!, classifySpannerError(err, cfg)]) {
-      expect(msg).toContain('SPANNERCG_YUGABYTE_PASSWORD');
+      expect(msg).toContain('SYMBOLSPAN_YUGABYTE_PASSWORD');
       expect(msg).not.toContain('gcloud');
     }
   });
@@ -340,11 +340,11 @@ describe('PostgreSQL', () => {
   it('names its own settings when a login or a connection fails', () => {
     const login = toYugabyteError(pg('28P01', 'password authentication failed for user "x"'), POSTGRES);
     for (const msg of [authErrorHint(login)!, classifySpannerError(login, cfg)]) {
-      expect(msg).toContain('SPANNERCG_POSTGRES_PASSWORD');
+      expect(msg).toContain('SYMBOLSPAN_POSTGRES_PASSWORD');
       expect(msg).not.toMatch(/gcloud|yugabyte/i);
     }
     const full = classifySpannerError(toYugabyteError(pg('53300', 'sorry, too many clients already')), cfg);
-    expect(full).toMatch(/SPANNERCG_POSTGRES_POOL_SIZE, or raise max_connections/);
+    expect(full).toMatch(/SYMBOLSPAN_POSTGRES_POOL_SIZE, or raise max_connections/);
     expect(full).not.toMatch(/yugabyte/i);
   });
 

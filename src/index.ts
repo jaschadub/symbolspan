@@ -13,6 +13,8 @@
  * knowledge graph from any codebase.
  */
 
+// First: accept the SYMBOLSPAN_* names before any module reads a setting.
+import './env-names';
 import * as path from 'path';
 import {
   Node,
@@ -2335,7 +2337,7 @@ export class CodeGraph {
     const target = await resolveWriterTarget(this.projectRoot);
     if (!target) {
       throw new Error(
-        'No Spanner backend configured — run `symbolspan setup` on this machine (or set SPANNERCG_SPANNER_INSTANCE + SPANNERCG_SPANNER_DATABASE, or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres), and bind the repo with `symbolspan index`.'
+        'No Spanner backend configured — run `symbolspan setup` on this machine (or set SYMBOLSPAN_SPANNER_INSTANCE + SYMBOLSPAN_SPANNER_DATABASE, or SYMBOLSPAN_SPANNER_BACKEND=omni|yugabyte|postgres), and bind the repo with `symbolspan index`.'
       );
     }
     const cfg = target.cfg;

@@ -96,7 +96,7 @@ Two questions got worse by one fact each, one on Kubernetes and one on Tokio. Wh
 ## What did not help
 
 - **Larger models.** [hs-rerank-1](https://huggingface.co/hindsight-ai/hs-rerank-1) (160 MB) and [gte-reranker-modernbert-base](https://huggingface.co/Alibaba-NLP/gte-reranker-modernbert-base) (150 MB) put the right file first for about 11 points more of the new questions, but for none more of Semble's. Reading 20 file outlines took them 1.1 s and 2.8 s, against 0.3 s for the model chosen. A MiniLM reranker took 0.7 s and gained little.
-- **The earlier model**, [blink-code-16M](https://huggingface.co/minishlab/blink-code-16M-int8), which `SPANNERCG_SEARCH_MODEL` used before. The new one replaces it.
+- **The earlier model**, [blink-code-16M](https://huggingface.co/minishlab/blink-code-16M-int8), which `SYMBOLSPAN_SEARCH_MODEL` used before. The new one replaces it.
 - **More complicated ranking.** Decision trees and more features scored no better than a weighted sum.
 
 ## Private mode
@@ -111,7 +111,7 @@ B=<symbolspan>/benchmarks; F=$B/right-file-first; S=$B/plain-language-search; mk
 python3 $F/make-spec.py $F/last-questions.txt last > spec.json       # or new-questions.txt new
 python3 -c "import json; [print(o['dir']) for o in json.load(open('spec.json'))]" | xargs -n1 node $S/index-repo.cjs
 node $S/run.cjs <symbolspan>/dist out/now-explore.json explore        # or search
-SPANNERCG_SEARCH_MODEL=<model folder> node $S/run.cjs <symbolspan>/dist out/model-explore.json explore
+SYMBOLSPAN_SEARCH_MODEL=<model folder> node $S/run.cjs <symbolspan>/dist out/model-explore.json explore
 python $S/run-semble.py
 python3 $S/score.py out/*.json
 ```

@@ -91,7 +91,7 @@ export function watchDisabledReason(projectRoot: string, probe: WatchProbe = {})
   const env = probe.env ?? process.env;
 
   if (env.SPANNERCG_NO_WATCH === '1') {
-    return 'SPANNERCG_NO_WATCH=1 is set';
+    return 'SYMBOLSPAN_NO_WATCH=1 is set';
   }
   if (env.SPANNERCG_FORCE_WATCH === '1') {
     return null;

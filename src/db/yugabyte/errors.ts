@@ -11,6 +11,7 @@
  * original kept in `sqlState`.
  */
 
+import { publicEnvName } from '../../env-names';
 import { YUGABYTE, type YsqlFlavor } from './flavor';
 
 export const GRPC = {
@@ -100,7 +101,7 @@ export function toYugabyteError(err: unknown, flavor: YsqlFlavor = YUGABYTE): Yu
   if (code === GRPC.UNAUTHENTICATED) {
     message =
       `${flavor.name}${LOGIN_REJECTED}${message}. Check the user in the endpoint, and set ` +
-      `${flavor.passwordVariable}, PGPASSWORD or ~/.pgpass.`;
+      `${publicEnvName(flavor.passwordVariable)}, PGPASSWORD or ~/.pgpass.`;
   }
 
   if (message.includes('"yb_fetch_size_limit"')) {
@@ -108,7 +109,7 @@ export function toYugabyteError(err: unknown, flavor: YsqlFlavor = YUGABYTE): Yu
     code = GRPC.FAILED_PRECONDITION;
     message =
       'This is a PostgreSQL server, not YugabyteDB. Run `symbolspan setup --backend postgres`, or set ' +
-      'SPANNERCG_SPANNER_BACKEND=postgres.';
+      'SYMBOLSPAN_SPANNER_BACKEND=postgres.';
   }
 
   const out = new Error(message, { cause: err }) as YugabyteError;
