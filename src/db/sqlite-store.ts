@@ -71,6 +71,9 @@ export class SqliteStore implements GraphStore {
   async searchNodes(...a: Parameters<QueryBuilder['searchNodes']>) {
     return this.q.searchNodes(...a);
   }
+  async questionFiles(...a: Parameters<QueryBuilder['questionFiles']>) {
+    return this.q.questionFiles(...a);
+  }
   async findNodesByExactName(...a: Parameters<QueryBuilder['findNodesByExactName']>) {
     return this.q.findNodesByExactName(...a);
   }

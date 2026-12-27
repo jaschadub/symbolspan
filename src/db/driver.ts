@@ -60,6 +60,7 @@ export type GraphStoreMethodName =
   | 'findEdgesBetweenNodes'
   // search
   | 'searchNodes'
+  | 'questionFiles'
   | 'findNodesByExactName'
   | 'findNodesByNameSubstring'
   // files

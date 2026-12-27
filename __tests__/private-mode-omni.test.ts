@@ -134,6 +134,7 @@ describeOmni('private mode over Omni', () => {
   it('shows none of it in a lookup from a checkout that has the files', () => {
     for (const args of [
       ['explore', 'connect App start unrelated'],
+      ['explore', 'how does the app connect to a host'],
       ['node', 'connect', '--repo', REPO],
       ['node', '--file', 'keys.py', '--repo', REPO],
       ['query', 'API_KEY', '--repo', REPO],

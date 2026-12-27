@@ -102,6 +102,9 @@ export async function renderCompactExplore(input: CompactExploreInput): Promise<
     (fileRank.get(a.filePath) ?? 1e6) - (fileRank.get(b.filePath) ?? 1e6);
   const named = [...namedIds].map((id) => subgraph.nodes.get(id)).filter(usable);
   const targets = new Map<string, Node>();
+  // The best file for a question comes first, so that the size limit cannot drop it.
+  const best = roots.find((n) => n.filePath === subgraph.fileRanking?.[0]);
+  if (best) targets.set(best.id, best);
   for (const n of [...pathNodeIds].map((id) => pathNodes.get(id)).filter(usable)) targets.set(n.id, n);
   for (const n of named) targets.set(n.id, n);
   // A wrapper and the method it wraps often share a name, so a hit named in the

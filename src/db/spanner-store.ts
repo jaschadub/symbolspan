@@ -1003,6 +1003,11 @@ export class SpannerStore implements GraphStore {
 
   // --- search (phase 4: SEARCH/SCORE port of the SQLite FTS pipeline) ---
 
+  /** Only the search index knows them; without it a question is ranked like any other search. */
+  async questionFiles(query: string, options: SearchOptions = {}): Promise<string[]> {
+    return (await this.shimQB())?.qb.questionFiles(query, options) ?? [];
+  }
+
   /**
    * Full port of QueryBuilder.searchNodes: parse field filters → full-text
    * stage → LIKE fallback → fuzzy (edit-distance) fallback → exact-name
