@@ -3,11 +3,12 @@
 # Symbolspan
 
 [![npm version](https://img.shields.io/npm/v/symbolspan?logo=npm)](https://www.npmjs.com/package/symbolspan)
+[![npm downloads](https://img.shields.io/npm/dm/symbolspan)](https://www.npmjs.com/package/symbolspan)
 [![Documentation](https://img.shields.io/badge/docs-read-blue?logo=readthedocs&logoColor=white)](https://github.com/jaschadub/symbolspan/blob/main/docs/README.md)
-[![CI](https://github.com/jaschadub/symbolspan/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jaschadub/symbolspan/actions/workflows/ci.yml?query=branch%3Amain)
-[![YugabyteDB tests](https://github.com/jaschadub/symbolspan/actions/workflows/yugabyte.yml/badge.svg?branch=main)](https://github.com/jaschadub/symbolspan/actions/workflows/yugabyte.yml?query=branch%3Amain)
-[![PostgreSQL tests](https://github.com/jaschadub/symbolspan/actions/workflows/postgres.yml/badge.svg?branch=main)](https://github.com/jaschadub/symbolspan/actions/workflows/postgres.yml?query=branch%3Amain)
-[![Formal proofs](https://github.com/jaschadub/symbolspan/actions/workflows/formal-proofs.yml/badge.svg?branch=main)](https://github.com/jaschadub/symbolspan/actions/workflows/formal-proofs.yml?query=branch%3Amain)
+[![Build](https://img.shields.io/github/actions/workflow/status/jaschadub/symbolspan/ci.yml?branch=main&label=build&logo=github)](https://github.com/jaschadub/symbolspan/actions/workflows/ci.yml?query=branch%3Amain)
+[![YugabyteDB tests](https://img.shields.io/github/actions/workflow/status/jaschadub/symbolspan/yugabyte.yml?branch=main&label=YugabyteDB%20tests)](https://github.com/jaschadub/symbolspan/actions/workflows/yugabyte.yml?query=branch%3Amain)
+[![PostgreSQL tests](https://img.shields.io/github/actions/workflow/status/jaschadub/symbolspan/postgres.yml?branch=main&label=PostgreSQL%20tests)](https://github.com/jaschadub/symbolspan/actions/workflows/postgres.yml?query=branch%3Amain)
+[![Formal proofs](https://img.shields.io/github/actions/workflow/status/jaschadub/symbolspan/formal-proofs.yml?branch=main&label=formal%20proofs)](https://github.com/jaschadub/symbolspan/actions/workflows/formal-proofs.yml?query=branch%3Amain)
 [![Node.js version](https://img.shields.io/node/v/symbolspan?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![MIT license](https://img.shields.io/npm/l/symbolspan)](https://github.com/jaschadub/symbolspan/blob/main/LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/jaschadub/symbolspan?style=social)](https://github.com/jaschadub/symbolspan/stargazers)
