@@ -434,6 +434,8 @@ symbolspan daemon
 | `SYMBOLSPAN_MCP_TOOLS` | environment | Expose more MCP tools to agents, such as `explore,node,search,callers`. The default is `explore`, plus `uses` and `list_repos` on a machine connected to a shared database. Setting this replaces the default, so name every tool you want. |
 | `SYMBOLSPAN_NO_SEARCH_SHIM` | environment | Set to `1` to search in the database instead of downloading all symbols first. Faster to start on very large repos, but [questions in plain words](#ask-in-your-own-words) then find the right file less often. |
 
+A lookup that could not be done, for example because the database is down, prints the reason to stderr and exits with 1. A lookup that finds nothing exits with 0. When `uses` can search only some of the repos, it names the others and exits with 0.
+
 ### Names from before the rename
 
 Up to version 0.1.25, settings, files and tools still carried the name of SpannerCG, the project Symbolspan is built on. Newer versions use these names:

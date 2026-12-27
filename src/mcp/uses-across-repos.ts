@@ -281,7 +281,9 @@ function renderText(text: string, results: UsesInRepo[], maxChars: number): stri
   const testsOnly = searched.filter((r) => r.files.length === 0 && (r.testFiles > 0 || r.unreadFiles > 0));
   const files = hits.reduce((n, r) => n + r.files.length, 0);
 
-  const head = hits.length > 0
+  const head = searched.length === 0
+    ? `"${text}" could not be looked up in any repo.`
+    : hits.length > 0
     ? `"${text}" is in ${plural(files, 'file')} of ${plural(hits.length, 'repo')} (${searched.length} searched).`
     : `"${text}" is not in the non-test code of the ${plural(searched.length, 'repo')} searched.`;
 

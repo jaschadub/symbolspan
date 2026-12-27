@@ -72,6 +72,7 @@ import { installFatalHandlers } from './fatal-handler';
 import { relaunchWithWasmRuntimeFlagsIfNeeded } from '../extraction/wasm-runtime-flags';
 import { installCommandSupervision } from './command-supervision';
 import { EXTRACTION_VERSION } from '../extraction/extraction-version';
+import { isUnanswered } from '../mcp/unanswered';
 
 // Decided once, before `--color`/`--no-color` are stripped from argv below
 // (#1281). Piped/redirected stdout, NO_COLOR, or --no-color -> plain output.
@@ -348,6 +349,12 @@ function success(message: string): void {
  */
 function error(message: string): void {
   console.error(chalk.red(getGlyphs().err) + ' ' + message);
+}
+
+/** Print a lookup: an answer to stdout, the reason for having none to stderr. */
+function printLookup(text: string, unanswered: boolean): void {
+  if (unanswered) error(text.replace(/^Error: /, ''));
+  else console.log(text);
 }
 
 /**
@@ -2374,8 +2381,8 @@ program
           spawnDaemon: spawnDetachedDaemon,
         });
         if (res.ok) {
-          console.log(res.text);
-          process.exit(res.isError ? 1 : 0);
+          printLookup(res.text, res.unanswered);
+          process.exit(res.unanswered ? 1 : 0);
         }
         // Daemon genuinely unavailable — fall through to in-process below.
       } catch {
@@ -2408,9 +2415,9 @@ program
 
       const result = await handler.execute('symbolspan_explore', args);
 
-      console.log(result.content[0]?.text ?? '');
+      printLookup(result.content[0]?.text ?? '', isUnanswered(result));
       localCg?.destroy();
-      if (result.isError) process.exit(1);
+      if (isUnanswered(result)) process.exit(1);
     } catch (err) {
       error(`Explore failed: ${err instanceof Error ? err.message : String(err)}`);
       process.exit(1);
@@ -2539,8 +2546,8 @@ program
     const handler = new ToolHandler(null);
     handler.setRepoRouter(router);
     const result = await handler.execute('symbolspan_uses', { texts, tests: options.tests, repo: options.repo });
-    console.log(result.content[0]?.text ?? '');
-    process.exit(result.isError ? 1 : 0);
+    printLookup(result.content[0]?.text ?? '', isUnanswered(result));
+    process.exit(isUnanswered(result) ? 1 : 0);
   });
 
 /**
@@ -2640,7 +2647,7 @@ program
             const handler = new ToolHandler(cg);
             const result = await handler.execute('symbolspan_explore', { query: prompt });
             const text = result.content[0]?.text ?? '';
-            if (!result.isError && text.trim()) {
+            if (!isUnanswered(result) && text.trim()) {
               // Cap the injection so a large-repo explore can't flood the prompt.
               const MAX = 16000;
               const body = text.length > MAX ? `${text.slice(0, MAX)}\n…(truncated; call symbolspan_explore for the rest)` : text;
@@ -2789,9 +2796,9 @@ program
 
       const result = await handler.execute('symbolspan_node', args);
 
-      console.log(result.content[0]?.text ?? '');
+      printLookup(result.content[0]?.text ?? '', isUnanswered(result));
       localCg?.destroy();
-      if (result.isError) process.exit(1);
+      if (isUnanswered(result)) process.exit(1);
     } catch (err) {
       error(`Node lookup failed: ${err instanceof Error ? err.message : String(err)}`);
       process.exit(1);

@@ -37,6 +37,8 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixes
 
+- `explore`, `node` and `uses` exit with an error, and print the reason to stderr, when they could not look anything up: the database is down, or the repo is unknown or not indexed. They used to print the reason as if it were the answer and exit 0. `uses` still succeeds when only some repos could not be searched, and names them. Agent tools still get a normal reply that says what is wrong, because an error makes agents stop using the tools; it now carries the mark `symbolspan/unanswered` in `_meta` for programs.
+
 - `callers` and `callees`, and the agent tools `spannercg_callers` and `spannercg_callees`, say when their list is cut and how many entries there are in all. They used to give the length of the cut list as the total, so a function with 60 callers was reported to have 20. `--json` has a new `total` field.
 
 - A `sync` without local state, as in CI, no longer loses symbols and links after a run that stopped halfway, or when another run publishes at the same time. The retry reported success, but the files that the stopped run had planned lost their symbols, up to and including 0.1.23. The sync now indexes the whole repo in these cases, which takes as long as `index`. The first sync with a newer version repairs a graph that was damaged this way.

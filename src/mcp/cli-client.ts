@@ -30,12 +30,15 @@
 import * as net from 'net';
 import { connectWithHello } from './proxy';
 import { getDaemonSocketCandidates } from './daemon-paths';
+import type { ToolResult } from './tools';
+import { isUnanswered } from './unanswered';
 import { CodeGraphPackageVersion } from './version';
 
 export interface DaemonToolCallOk {
   ok: true;
   text: string;
-  isError: boolean;
+  /** No answer: an error, or a reply that only says why (see isUnanswered). */
+  unanswered: boolean;
   /** Whether this call spawned the daemon (cold) or found one running (warm). */
   spawned: boolean;
 }
@@ -171,11 +174,11 @@ export async function callToolViaDaemon(
             finish({ ok: false, reason: 'protocol', detail: msg.error.message ?? 'tool call failed' });
             return;
           }
-          const result = msg.result as { content?: Array<{ text?: string }>; isError?: boolean } | undefined;
+          const result = msg.result as Partial<ToolResult> | undefined;
           finish({
             ok: true,
             text: result?.content?.[0]?.text ?? '',
-            isError: result?.isError === true,
+            unanswered: isUnanswered(result ?? {}),
             spawned,
           });
           return;
