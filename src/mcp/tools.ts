@@ -15,6 +15,7 @@
 import type CodeGraph from '../index';
 import { SpannerBackendError } from '../errors';
 import type { QueryPool } from './query-pool';
+import { isUnanswered, unansweredResult } from './unanswered';
 import { findNearestCodeGraphRoot } from '../directory';
 import { GraphTraverser } from '../graph/traversal';
 import { StaticSubgraphStore } from '../db/static-subgraph';
@@ -557,6 +558,8 @@ export interface ToolResult {
     text: string;
   }>;
   isError?: boolean;
+  /** Data for programs, not for the model (see unanswered.ts). */
+  _meta?: Record<string, unknown>;
 }
 
 /**
@@ -1587,7 +1590,7 @@ export class ToolHandler {
   }
 
   private async withStalenessNotice(result: ToolResult, projectPath?: string): Promise<ToolResult> {
-    if (result.isError) return result;
+    if (isUnanswered(result)) return result;
 
     let cg: CodeGraph;
     try {
@@ -1758,18 +1761,18 @@ export class ToolHandler {
       // agent keeps trusting the toolset for projects that ARE indexed.
       // (An isError here teaches session-long abandonment — see NotIndexedError.)
       if (err instanceof NotIndexedError) {
-        return this.textResult(err.message);
+        return unansweredResult(err.message);
       }
       // Unknown/ambiguous repo, or no router: the served-repo list, success-
       // shaped so the agent corrects the name in one round trip (E3).
       if (err instanceof RepoGuidanceError) {
-        return this.textResult(err.message);
+        return unansweredResult(err.message);
       }
       // Registry unreachable — environmental, not a malfunction. Success-shaped
       // everywhere (list_repos, servedReposNote, any cross-repo call), matching
       // the repo-param path in getRepoGraph.
       if (err instanceof RegistryUnavailableError) {
-        return this.textResult(
+        return unansweredResult(
           `The shared instance's registry is unreachable right now, so cross-repo queries can't be resolved. ` +
           `The local project still works; retry the cross-repo query shortly.`
         );
@@ -1778,7 +1781,7 @@ export class ToolHandler {
       // a malfunction — success-shaped so the agent retries later instead of
       // abandoning the toolset.
       if (err instanceof SpannerBackendError) {
-        return this.textResult(spannerOutageGuidance(err));
+        return unansweredResult(spannerOutageGuidance(err));
       }
       // Security refusal: a clean error, no retry encouragement.
       if (err instanceof PathRefusalError) {
@@ -1810,19 +1813,19 @@ export class ToolHandler {
       return await this.dispatchTool(toolName, args);
     } catch (err) {
       if (err instanceof NotIndexedError) {
-        return this.textResult(err.message);
+        return unansweredResult(err.message);
       }
       if (err instanceof RepoGuidanceError) {
-        return this.textResult(err.message);
+        return unansweredResult(err.message);
       }
       if (err instanceof RegistryUnavailableError) {
-        return this.textResult(
+        return unansweredResult(
           `The shared instance's registry is unreachable right now, so cross-repo queries can't be resolved. ` +
           `The local project still works; retry the cross-repo query shortly.`
         );
       }
       if (err instanceof SpannerBackendError) {
-        return this.textResult(spannerOutageGuidance(err));
+        return unansweredResult(spannerOutageGuidance(err));
       }
       if (err instanceof PathRefusalError) {
         return this.errorResult(err.message);
@@ -1926,7 +1929,7 @@ export class ToolHandler {
       repos = [res.repo];
     }
     if (repos.length === 0) {
-      return this.textResult(`Instance ${router.instanceLabel} has no indexed repos yet.`);
+      return unansweredResult(`Instance ${router.instanceLabel} has no indexed repos yet.`);
     }
     const { findUsesAcrossRepos, renderUses } = await import('./uses-across-repos');
     const { SpannerStore } = await import('../db/spanner-store');
@@ -1936,6 +1939,9 @@ export class ToolHandler {
       texts,
       tests: args.tests === true,
     });
+    if (results.every((found) => found.every((r) => r.error))) {
+      return unansweredResult(renderUses(texts, results));
+    }
     return this.textResult(
       `${renderUses(texts, results)}\n\n` +
       'To read the code around a line, pass the repo and file path to symbolspan_explore ' +

@@ -35,6 +35,7 @@ import { Worker } from 'worker_threads';
 import * as path from 'path';
 import * as os from 'os';
 import type { ToolResult } from './tools';
+import { unansweredResult } from './unanswered';
 
 /** Compiled sibling — `query-worker.js` lives next to this file in `dist/mcp/`. */
 const WORKER_FILE = path.join(__dirname, 'query-worker.js');
@@ -136,15 +137,11 @@ function resolveBusyTimeoutMs(): number {
 /** Success-shaped overload guidance (NEVER isError — see the abandonment rule). */
 function busyGuidance(waitedMs: number): ToolResult {
   const secs = Math.max(1, Math.round(waitedMs / 1000));
-  return {
-    content: [{
-      type: 'text',
-      text:
-        `Symbolspan is busy serving other concurrent requests right now (this call waited ${secs}s in the queue). ` +
-        `This is NOT an error and the index is fine — wait a few seconds and retry this exact call; it will return normally. ` +
-        `If you can't wait, use your built-in tools for just this one step.`,
-    }],
-  };
+  return unansweredResult(
+    `Symbolspan is busy serving other concurrent requests right now (this call waited ${secs}s in the queue). ` +
+    `This is NOT an error and the index is fine — wait a few seconds and retry this exact call; it will return normally. ` +
+    `If you can't wait, use your built-in tools for just this one step.`
+  );
 }
 
 export class QueryPool {
