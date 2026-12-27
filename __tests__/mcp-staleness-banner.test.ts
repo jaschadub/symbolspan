@@ -58,7 +58,7 @@ describe('MCP staleness banner', () => {
     fs.mkdirSync(path.join(testDir, 'src'));
     // Three isolated files with no cross-references — keeps each test's
     // "which path does the response mention?" assertion unambiguous. If the
-    // files shared imports/calls, spannercg_search responses would surface
+    // files shared imports/calls, symbolspan_search responses would surface
     // multiple file paths and the banner-vs-footer split would be racy.
     fs.writeFileSync(
       path.join(testDir, 'src', 'alpha-only.ts'),
@@ -117,7 +117,7 @@ describe('MCP staleness banner', () => {
     // and the small window before the pending-file Map is populated).
     await waitFor(() => cg.getPendingFiles().some((p) => p.path === 'src/alpha-only.ts'));
 
-    const res = await handler.execute('spannercg_search', { query: 'alphaOnly' });
+    const res = await handler.execute('symbolspan_search', { query: 'alphaOnly' });
     expect(res.isError).toBeFalsy();
     const text = res.content[0].text;
 
@@ -144,7 +144,7 @@ describe('MCP staleness banner', () => {
     __emitWatchEventForTests(testDir, 'src/bravo-only.ts');
     await waitFor(() => cg.getPendingFiles().some((p) => p.path === 'src/bravo-only.ts'));
 
-    const res = await handler.execute('spannercg_search', { query: 'alphaOnly' });
+    const res = await handler.execute('symbolspan_search', { query: 'alphaOnly' });
     const text = res.content[0].text;
 
     expect(text.startsWith('⚠️')).toBe(false);
@@ -164,13 +164,13 @@ describe('MCP staleness banner', () => {
     // Wait through debounce (200ms) + sync; pendingFiles drains back to empty.
     await waitFor(() => cg.getPendingFiles().length === 0, 3000);
 
-    const res = await handler.execute('spannercg_search', { query: 'alphaOnly' });
+    const res = await handler.execute('symbolspan_search', { query: 'alphaOnly' });
     const text = res.content[0].text;
     expect(text.startsWith('⚠️')).toBe(false);
     expect(text).not.toMatch(/elsewhere in this project are pending index sync/);
   });
 
-  it('lists pending files under "Pending sync" in spannercg_status', async () => {
+  it('lists pending files under "Pending sync" in symbolspan_status', async () => {
     cg.watch({ debounceMs: 4000, inertForTests: true });
     await cg.waitUntilWatcherReady();
 
@@ -181,7 +181,7 @@ describe('MCP staleness banner', () => {
     __emitWatchEventForTests(testDir, 'src/charlie-only.ts');
     await waitFor(() => cg.getPendingFiles().some((p) => p.path === 'src/charlie-only.ts'));
 
-    const res = await handler.execute('spannercg_status', {});
+    const res = await handler.execute('symbolspan_status', {});
     const text = res.content[0].text;
     expect(text).toContain('**Pending sync:');
     expect(text).toContain('src/charlie-only.ts');
@@ -196,7 +196,7 @@ describe('MCP staleness banner', () => {
   it('prepends a whole-index degraded banner once live watching has permanently stopped (#876)', async () => {
     degradeWatcher();
 
-    const res = await handler.execute('spannercg_search', { query: 'alphaOnly' });
+    const res = await handler.execute('symbolspan_search', { query: 'alphaOnly' });
     expect(res.isError).toBeFalsy();
     const text = res.content[0].text;
 
@@ -207,10 +207,10 @@ describe('MCP staleness banner', () => {
     expect(text).toMatch(/alphaOnly/); // the real result still follows the banner
   });
 
-  it('surfaces the degraded state as its own section in spannercg_status (#876)', async () => {
+  it('surfaces the degraded state as its own section in symbolspan_status (#876)', async () => {
     degradeWatcher();
 
-    const res = await handler.execute('spannercg_status', {});
+    const res = await handler.execute('symbolspan_status', {});
     const text = res.content[0].text;
     expect(text).toContain('**Auto-sync disabled:');
     expect(text).toContain('OS watch/file limit exhausted');

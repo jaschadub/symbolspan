@@ -454,7 +454,7 @@ describe('runOmniSetup', () => {
   it('requires writeProfile/writeConfig in setup flows and defaults globalConfigPath() to hermetic temp XDG dir under Vitest (R4-1b/d/e)', async () => {
     // R4-1(b): Vitest setupFiles/globalSetup points XDG_CONFIG_HOME & APPDATA at os.tmpdir():
     const defaultCfgPath = globalConfigPath();
-    const realHomeConfig = path.join(os.homedir(), '.config', 'spannercg', 'config.json');
+    const realHomeConfig = path.join(os.homedir(), '.config', 'symbolspan', 'config.json');
     expect(defaultCfgPath).not.toBe(realHomeConfig);
     expect(defaultCfgPath.startsWith(os.tmpdir())).toBe(true);
 

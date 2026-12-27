@@ -7,7 +7,7 @@
  */
 
 /**
- * Regression: spannercg_explore must SURFACE a synthesized edge whose endpoints are
+ * Regression: symbolspan_explore must SURFACE a synthesized edge whose endpoints are
  * `constant` nodes (RTK thunk→thunk), on a SMALL repo.
  *
  * `buildFlowFromNamedSymbols` historically filtered its "named" set to CALLABLE kinds
@@ -28,7 +28,7 @@ import * as os from 'node:os';
 import CodeGraph from '../src/index';
 import { ToolHandler } from '../src/mcp/tools';
 
-// Assertions read RAW spannercg_explore output; managed offload would replace it. Disable
+// Assertions read RAW symbolspan_explore output; managed offload would replace it. Disable
 // it for this file so the suite is hermetic regardless of dev-machine config, then restore.
 let _prevOffloadDisable: string | undefined;
 beforeAll(() => { _prevOffloadDisable = process.env.SPANNERCG_OFFLOAD_DISABLE; process.env.SPANNERCG_OFFLOAD_DISABLE = '1'; });
@@ -37,7 +37,7 @@ afterAll(() => {
   else process.env.SPANNERCG_OFFLOAD_DISABLE = _prevOffloadDisable;
 });
 
-describe('spannercg_explore — synthesized constant→constant edges surface on small repos', () => {
+describe('symbolspan_explore — synthesized constant→constant edges surface on small repos', () => {
   let dir: string;
   let cg: CodeGraph;
   let handler: ToolHandler;
@@ -80,7 +80,7 @@ export const outerThunk = createAsyncThunk('app/outer', async (n: number, { disp
     expect(outerKind).toBe('constant');
 
     handler = new ToolHandler(cg);
-    const res = await handler.execute('spannercg_explore', { query: 'outerThunk innerThunk' });
+    const res = await handler.execute('symbolspan_explore', { query: 'outerThunk innerThunk' });
     const text = res.content[0].text as string;
 
     // The synthesized hop now surfaces (was invisible: both endpoints `constant` AND the

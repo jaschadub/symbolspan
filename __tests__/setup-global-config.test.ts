@@ -30,11 +30,11 @@ describe('global config', () => {
   it('resolves the config dir from XDG / APPDATA', () => {
     if (process.platform === 'win32') {
       expect(globalConfigDir({ APPDATA: 'C:\\Users\\me\\AppData\\Roaming' } as NodeJS.ProcessEnv))
-        .toBe(path.join('C:\\Users\\me\\AppData\\Roaming', 'spannercg'));
+        .toBe(path.join('C:\\Users\\me\\AppData\\Roaming', 'symbolspan'));
     } else {
-      expect(globalConfigDir({ XDG_CONFIG_HOME: '/x/cfg' } as NodeJS.ProcessEnv)).toBe('/x/cfg/spannercg');
+      expect(globalConfigDir({ XDG_CONFIG_HOME: '/x/cfg' } as NodeJS.ProcessEnv)).toBe('/x/cfg/symbolspan');
       // Falls back to ~/.config when XDG unset.
-      expect(globalConfigDir({} as NodeJS.ProcessEnv)).toBe(path.join(os.homedir(), '.config', 'spannercg'));
+      expect(globalConfigDir({} as NodeJS.ProcessEnv)).toBe(path.join(os.homedir(), '.config', 'symbolspan'));
     }
   });
 
@@ -145,7 +145,7 @@ describe('global config', () => {
 
     // R4-3b: resolveRealUserConfigPath delegates to globalConfigPath(env), honoring custom XDG_CONFIG_HOME:
     expect(resolveRealUserConfigPath({ XDG_CONFIG_HOME: dir, APPDATA: dir })).toBe(
-      path.join(dir, 'spannercg', 'config.json')
+      path.join(dir, 'symbolspan', 'config.json')
     );
 
     const watchedFile = path.join(dir, 'config.json');

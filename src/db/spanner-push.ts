@@ -9,7 +9,7 @@
 /**
  * Local-index → Spanner push (docs/design/spanner-backend.md §3.2).
  *
- * The spannercg pipeline is LOCAL INDEX, REMOTE SERVE: extraction and
+ * The symbolspan pipeline is LOCAL INDEX, REMOTE SERVE: extraction and
  * resolution always run against the local SQLite engine, and this module
  * pushes the finished graph to the shared Spanner database through the
  * phase-3 write path. Pushing is therefore a pure data copy of an already
@@ -446,7 +446,7 @@ export interface PushDiff {
  * Derivation-aware fingerprint diff (task #25). A file's REMOTE rows are a
  * function of (source bytes, extractor version, that file's SCIP document),
  * so the remote comparison key composes all three: a regenerated artifact
- * or a spannercg upgrade re-pushes exactly the files whose derived rows can
+ * or a symbolspan upgrade re-pushes exactly the files whose derived rows can
  * differ — with no file-content change and no manual full push. The LOCAL
  * files.content_hash keeps its raw-bytes meaning (sync's change detection
  * depends on it); only the remote stores the composite (a stored composite
@@ -597,7 +597,7 @@ const MAX_STORED_CONTENT_BYTES = Math.max(
  * graph was built from (a mid-edit race) — storing a divergent body would make
  * a stale answer look verbatim. One batched write via `putFileContents`;
  * rows interleave in `files`, so this runs only AFTER the slab's `files` rows
- * exist. Opt-in by default (enabled via `storeSource: true` in `spannercg.json`,
+ * exist. Opt-in by default (enabled via `storeSource: true` in `symbolspan.json`,
  * `--store-source`, or `SPANNERCG_STORE_SOURCE=1`).
  */
 export async function pushFileContents(

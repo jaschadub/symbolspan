@@ -9,7 +9,7 @@
 /**
  * Disk-drift guard on code-slice renders (issue #1474).
  *
- * spannercg_node / spannercg_explore read CURRENT bytes from disk but slice
+ * symbolspan_node / symbolspan_explore read CURRENT bytes from disk but slice
  * them at INDEXED line ranges. When a file changed after its last index sync,
  * that slice is a DIFFERENT symbol's code served under the requested name —
  * `isError: false`, introduced by the "verbatim … do not Read" guarantee. The
@@ -35,7 +35,7 @@ import { ToolHandler, __setLoadCodeGraphForTests } from '../src/mcp/tools';
 
 /** ~1,100-line file: handler0…handler79 plus `orchestrate` at the bottom —
  * mirrors the issue's fixture. Big enough that explore takes the clustered
- * render and spannercg_node's whole-file stale fallback does NOT fit. */
+ * render and symbolspan_node's whole-file stale fallback does NOT fit. */
 function bigFileContent(): string {
   const parts: string[] = [];
   for (let h = 0; h < 80; h++) {
@@ -129,9 +129,9 @@ describe('MCP stale-slice guard (#1474)', () => {
     fs.writeFileSync(p, insertedPrelude() + fs.readFileSync(p, 'utf-8'));
   }
 
-  it('spannercg_node never serves another symbol\'s body from a drifted file (cross-project)', async () => {
+  it('symbolspan_node never serves another symbol\'s body from a drifted file (cross-project)', async () => {
     shiftBigFile();
-    const result = await handler.execute('spannercg_node', {
+    const result = await handler.execute('symbolspan_node', {
       symbol: 'orchestrate',
       includeCode: true,
       projectPath: fixtureDir,
@@ -146,10 +146,10 @@ describe('MCP stale-slice guard (#1474)', () => {
     expect(text).toContain('orchestrate');
   });
 
-  it('spannercg_node serves the full CURRENT source of a small drifted file (Read-parity fallback)', async () => {
+  it('symbolspan_node serves the full CURRENT source of a small drifted file (Read-parity fallback)', async () => {
     const p = path.join(fixtureDir, 'src', 'small.ts');
     fs.writeFileSync(p, '/** new first line */\nexport const shift = 1;\n' + fs.readFileSync(p, 'utf-8'));
-    const result = await handler.execute('spannercg_node', {
+    const result = await handler.execute('symbolspan_node', {
       symbol: 'smallTarget',
       includeCode: true,
       projectPath: fixtureDir,
@@ -165,7 +165,7 @@ describe('MCP stale-slice guard (#1474)', () => {
   it('an identical rewrite (mtime churn, same bytes) does not trip the guard', async () => {
     const p = path.join(fixtureDir, 'src', 'big.ts');
     fs.writeFileSync(p, fs.readFileSync(p, 'utf-8'));
-    const result = await handler.execute('spannercg_node', {
+    const result = await handler.execute('symbolspan_node', {
       symbol: 'orchestrate',
       includeCode: true,
       projectPath: fixtureDir,
@@ -175,9 +175,9 @@ describe('MCP stale-slice guard (#1474)', () => {
     expect(text).toContain('export function orchestrate');
   });
 
-  it('spannercg_explore omits (never mis-slices) a big drifted file and flags line refs', async () => {
+  it('symbolspan_explore omits (never mis-slices) a big drifted file and flags line refs', async () => {
     shiftBigFile();
-    const result = await handler.execute('spannercg_explore', {
+    const result = await handler.execute('symbolspan_explore', {
       query: 'orchestrate handler3',
       projectPath: fixtureDir,
     });
@@ -196,7 +196,7 @@ describe('MCP stale-slice guard (#1474)', () => {
     // Fresh handler: the drift verdict is briefly memoized per handler.
     const freshHandler = new ToolHandler(cgOther);
     try {
-      const result = await freshHandler.execute('spannercg_node', {
+      const result = await freshHandler.execute('symbolspan_node', {
         symbol: 'orchestrate',
         includeCode: true,
         projectPath: fixtureDir,
@@ -215,7 +215,7 @@ describe('MCP stale-slice guard (#1474)', () => {
     shiftBigFile();
     const direct = new ToolHandler(cgFixture);
     try {
-      const result = await direct.execute('spannercg_node', {
+      const result = await direct.execute('symbolspan_node', {
         symbol: 'orchestrate',
         includeCode: true,
       });

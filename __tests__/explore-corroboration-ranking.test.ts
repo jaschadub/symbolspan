@@ -7,7 +7,7 @@
  */
 
 /**
- * spannercg_explore — multi-term corroboration tier (cross-layer monorepo ranking).
+ * symbolspan_explore — multi-term corroboration tier (cross-layer monorepo ranking).
  *
  * BEHAVIOURAL coverage for the `isCorroborated` tier in handleExplore's file sort:
  * a backend file that is BOTH an entry/central file AND matched by >=2 DISTINCT
@@ -47,7 +47,7 @@ function sourcedFiles(text: string): string[] {
   return out;
 }
 
-describe('spannercg_explore — multi-term corroboration tier', () => {
+describe('symbolspan_explore — multi-term corroboration tier', () => {
   let testDir: string;
   let cg: CodeGraph;
   let handler: ToolHandler;
@@ -108,7 +108,7 @@ describe('spannercg_explore — multi-term corroboration tier', () => {
   });
 
   it('sources the corroborated backend file alongside a denser frontend cluster in a multi-layer repo', async () => {
-    const res = await handler.execute('spannercg_explore', { query: 'item service' });
+    const res = await handler.execute('symbolspan_explore', { query: 'item service' });
     const text = res.content[0].text;
     const sourced = sourcedFiles(text);
 
@@ -120,7 +120,7 @@ describe('spannercg_explore — multi-term corroboration tier', () => {
   it('still leads with the backend file when the query names its symbol directly', async () => {
     // A query naming the backend symbol directly: the answer is the DataService
     // file; the frontend mesh stays subordinate (it matches only "item").
-    const res = await handler.execute('spannercg_explore', { query: 'DataService read load' });
+    const res = await handler.execute('symbolspan_explore', { query: 'DataService read load' });
     const text = res.content[0].text;
     const sourced = sourcedFiles(text);
     expect(sourced).toContain('api/item/service.ts');

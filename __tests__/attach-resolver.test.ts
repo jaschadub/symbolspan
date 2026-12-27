@@ -60,14 +60,14 @@ afterEach(() => {
 });
 
 function writeMachineConfig(cfg: object): void {
-  const d = path.join(configHome, 'spannercg');
+  const d = path.join(configHome, 'symbolspan');
   fs.mkdirSync(d, { recursive: true });
   fs.writeFileSync(path.join(d, 'config.json'), JSON.stringify(cfg));
   __clearAttachCachesForTests(); // the coords/result caches must see the new file
 }
 
 function writeRepoConfig(cfg: object): void {
-  fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify(cfg));
+  fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify(cfg));
   __clearAttachCachesForTests();
 }
 
@@ -151,7 +151,7 @@ describe('hasAttachIdentity + isSpannerAttachRoot (sync gate)', () => {
 
   it('a git origin alone does NOT gate the walk — explicit opt-in only', () => {
     // Without this, every cloned repo on a configured machine became a
-    // spannercg root: daemons + .spannercg/ in unrelated repos, and nested
+    // symbolspan root: daemons + .symbolspan/ in unrelated repos, and nested
     // clones shadowing their initialized ancestor.
     writeMachineConfig({ instance: 'i1' });
     writeGitOrigin('https://github.com/acme/app.git');

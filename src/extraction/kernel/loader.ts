@@ -152,7 +152,7 @@ function verifyContract(mod: KernelModule, from: string): boolean {
 export function getKernel(): KernelModule | null {
   if (cached !== undefined) return cached;
   cached = null;
-  // Kernel binaries built before the spannercg rename read the OLD env-var
+  // Kernel binaries built before the symbolspan rename read the OLD env-var
   // names (the Rust side now reads SPANNERCG_* with a CODEGRAPH_* fallback,
   // but a prebuilt .node predating that only knows the old names). Mirror the
   // renamed vars onto their legacy twins so the documented SPANNERCG_* knobs

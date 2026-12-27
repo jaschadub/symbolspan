@@ -13,7 +13,7 @@
  * doesn't pass a `rootUri`/`workspaceFolders` in `initialize`, the server used
  * to fall straight back to `process.cwd()` — which for many IDE clients is the
  * wrong directory. Every tool call without an explicit `projectPath` then
- * failed with a misleading "SpannerCG not initialized. Run 'spannercg init'."
+ * failed with a misleading "SpannerCG not initialized. Run 'symbolspan init'."
  *
  * The fix: when no explicit path is provided, the server asks the client for
  * its workspace root via the spec-blessed `roots/list` request (if the client
@@ -83,7 +83,7 @@ function send(child: ChildProcessWithoutNullStreams, msg: object): void {
 const CLIENT_INFO = { name: 'test', version: '0.0.0' };
 
 describe('MCP project resolution via roots/list (issue #196)', () => {
-  let cwdDir: string;     // where the server is launched — has NO .spannercg
+  let cwdDir: string;     // where the server is launched — has NO .symbolspan
   let projectDir: string; // the real indexed project the client reports
   let child: ChildProcessWithoutNullStreams | null = null;
 
@@ -117,7 +117,7 @@ describe('MCP project resolution via roots/list (issue #196)', () => {
     send(child, { jsonrpc: '2.0', method: 'notifications/initialized' });
 
     // First tool call (no projectPath) drives the server to ask us for roots.
-    send(child, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'spannercg_status', arguments: {} } });
+    send(child, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'symbolspan_status', arguments: {} } });
 
     const rootsReq = await waitForMessage(messages, (m) => m.method === 'roots/list', 15000);
     expect(typeof rootsReq.id).toBe('string'); // server-initiated id
@@ -144,7 +144,7 @@ describe('MCP project resolution via roots/list (issue #196)', () => {
     await waitForMessage(messages, (m) => m.id === 0 && !!m.result, 15000);
     send(child, { jsonrpc: '2.0', method: 'notifications/initialized' });
 
-    send(child, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'spannercg_status', arguments: {} } });
+    send(child, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'symbolspan_status', arguments: {} } });
     const resp = await waitForMessage(messages, (m) => m.id === 1, 15000);
     const text = resp.result.content[0].text as string;
 
@@ -177,7 +177,7 @@ describe('MCP project resolution via roots/list (issue #196)', () => {
     await waitForMessage(messages, (m) => m.id === 0 && !!m.result, 15000);
     send(child, { jsonrpc: '2.0', method: 'notifications/initialized' });
 
-    send(child, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'spannercg_status', arguments: {} } });
+    send(child, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'symbolspan_status', arguments: {} } });
     const resp = await waitForMessage(messages, (m) => m.id === 1, 15000);
     const text = resp.result.content[0].text as string;
 

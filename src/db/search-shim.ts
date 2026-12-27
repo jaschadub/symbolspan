@@ -129,7 +129,7 @@ export class SearchShim {
     let dbPath = ':memory:';
     let tempDir: string | null = null;
     if (useDisk) {
-      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'spannercg-shim-'));
+      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'symbolspan-shim-'));
       dbPath = path.join(tempDir, 'search.db');
     }
     const { db } = createDatabase(dbPath);

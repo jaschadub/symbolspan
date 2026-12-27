@@ -6,7 +6,7 @@ It needs Symbolspan 0.1.23 or later. Older versions ignore the setting and publi
 
 ## Turn it on
 
-Set `privateMode` in the repo's `spannercg.json`, commit it, and publish:
+Set `privateMode` in the repo's `symbolspan.json`, commit it, and publish:
 
 ```json
 { "repoId": "acme/payments-service", "privateMode": true }
@@ -43,7 +43,7 @@ The graph remembers the setting, so a clone or CI job without it can't publish c
 
 To turn it off, set `"privateMode": false` and run `sync`. Removing the line isn't enough.
 
-The environment variable `SPANNERCG_PRIVATE_MODE` (`1`, `0` or `no-comments`) overrides the file for one machine or job. On a reader's machine it applies to every repo.
+The environment variable `SYMBOLSPAN_PRIVATE_MODE` (`1`, `0` or `no-comments`) overrides the file for one machine or job (up to 0.1.25 it is called `SPANNERCG_PRIVATE_MODE`, and the new name does nothing there). On a reader's machine it applies to every repo.
 
 ## Stop the agent from opening the files
 

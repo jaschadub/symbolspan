@@ -28,7 +28,7 @@ describe('watchDisabledReason', () => {
       isWsl: false,
     });
     expect(reason).toBeTruthy();
-    expect(reason).toMatch(/SPANNERCG_NO_WATCH/);
+    expect(reason).toMatch(/SYMBOLSPAN_NO_WATCH/);
   });
 
   it('auto-disables on a WSL2 /mnt drive', () => {

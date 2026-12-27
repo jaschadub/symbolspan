@@ -11,12 +11,12 @@
  *
  * When the live file watcher is disabled (e.g. on WSL2 `/mnt/*` drives,
  * see watch-policy.ts), the SpannerCG index would otherwise go stale until
- * the user runs `spannercg sync` by hand. As an opt-in alternative, we can
+ * the user runs `symbolspan sync` by hand. As an opt-in alternative, we can
  * install git hooks that refresh the index after the operations that change
  * files on disk: commit, merge (covers `git pull`), and checkout.
  *
- * The hooks run `spannercg sync` in the background so they never block git,
- * and are guarded by `command -v spannercg` so they no-op cleanly when the
+ * The hooks run `symbolspan sync` in the background so they never block git,
+ * and are guarded by `command -v symbolspan` so they no-op cleanly when the
  * CLI isn't on PATH. Our snippet is delimited by marker comments so install
  * is idempotent and removal preserves any user-authored hook content.
  */
@@ -25,8 +25,11 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { execFileSync } from 'child_process';
 
-const MARKER_BEGIN = '# >>> spannercg sync hook >>>';
-const MARKER_END = '# <<< spannercg sync hook <<<';
+const MARKER_BEGIN = '# >>> symbolspan sync hook >>>';
+const MARKER_END = '# <<< symbolspan sync hook <<<';
+/** The markers from before the rename, still recognized in existing hooks. */
+const BEGIN_MARKERS = [MARKER_BEGIN, '# >>> spannercg sync hook >>>'];
+const END_MARKERS = [MARKER_END, '# <<< spannercg sync hook <<<'];
 
 export type GitHookName = 'post-commit' | 'post-merge' | 'post-checkout';
 
@@ -85,11 +88,11 @@ function gitHooksDir(projectRoot: string): string | null {
 function markerBlock(): string {
   return [
     MARKER_BEGIN,
-    '# Keeps the SpannerCG index fresh while the live file watcher is off',
+    '# Keeps the Symbolspan index fresh while the live file watcher is off',
     '# (e.g. WSL2 /mnt drives). Runs in the background so it never blocks git.',
-    '# Managed by spannercg; remove with `spannercg uninit` or delete this block.',
-    'if command -v spannercg >/dev/null 2>&1; then',
-    '  ( spannercg sync >/dev/null 2>&1 & ) >/dev/null 2>&1',
+    '# Managed by symbolspan; remove with `symbolspan uninit` or delete this block.',
+    'if command -v symbolspan >/dev/null 2>&1; then',
+    '  ( symbolspan sync >/dev/null 2>&1 & ) >/dev/null 2>&1',
     'fi',
     MARKER_END,
   ].join('\n');
@@ -102,8 +105,8 @@ function stripMarkerBlock(content: string): string {
   let inBlock = false;
   for (const line of lines) {
     const trimmed = line.trim();
-    if (trimmed === MARKER_BEGIN) { inBlock = true; continue; }
-    if (trimmed === MARKER_END) { inBlock = false; continue; }
+    if (BEGIN_MARKERS.includes(trimmed)) { inBlock = true; continue; }
+    if (END_MARKERS.includes(trimmed)) { inBlock = false; continue; }
     if (!inBlock) kept.push(line);
   }
   return kept.join('\n');
@@ -191,7 +194,7 @@ export function removeGitSyncHook(
     if (!fs.existsSync(file)) continue;
 
     const original = fs.readFileSync(file, 'utf8');
-    if (!original.includes(MARKER_BEGIN)) continue;
+    if (!BEGIN_MARKERS.some((m) => original.includes(m))) continue;
 
     const stripped = stripMarkerBlock(original);
     if (isEffectivelyEmpty(stripped)) {
@@ -215,6 +218,8 @@ export function isSyncHookInstalled(
   if (!hooksDir) return false;
   return hooks.some((hook) => {
     const file = path.join(hooksDir, hook);
-    return fs.existsSync(file) && fs.readFileSync(file, 'utf8').includes(MARKER_BEGIN);
+    if (!fs.existsSync(file)) return false;
+    const content = fs.readFileSync(file, 'utf8');
+    return BEGIN_MARKERS.some((m) => content.includes(m));
   });
 }

@@ -86,7 +86,7 @@ export interface RunInstallerOptions {
 }
 
 /**
- * Interactive entry point — preserves the historical UX (`spannercg
+ * Interactive entry point — preserves the historical UX (`symbolspan
  * install` with no args goes through the prompts), but now starts
  * the targets multi-select pre-populated with detected agents.
  */
@@ -113,7 +113,7 @@ export async function runInstallerWithOptions(opts: RunInstallerOptions): Promis
     return;
   }
 
-  // Step 2: install the spannercg npm package on PATH (always offered;
+  // Step 2: install the symbolspan npm package on PATH (always offered;
   // matches existing behavior). With --yes nothing is installed, so warn when
   // the command that the agent configs launch is missing (#41).
   if (!useDefaults) {
@@ -142,9 +142,9 @@ export async function runInstallerWithOptions(opts: RunInstallerOptions): Promis
     }
   } else {
     const { hasCommand } = await import('../upgrade');
-    if (!hasCommand('spannercg', isNodeModulesBin)) {
+    if (!hasCommand('symbolspan', isNodeModulesBin)) {
       clack.log.warn(
-        'The spannercg command is not on your PATH, so agents will not be able to launch the MCP server.\n' +
+        'The symbolspan command is not on your PATH, so agents will not be able to launch the MCP server.\n' +
         `Install it with: npm install -g ${installSource()}`,
       );
     }
@@ -205,7 +205,7 @@ export async function runInstallerWithOptions(opts: RunInstallerOptions): Promis
   // Step 4½: anonymous usage telemetry — a visible default-on toggle, asked
 
   // Step 4¾: front-load prompt hook (Claude Code only). A UserPromptSubmit hook
-  // that runs `spannercg prompt-hook` — it injects spannercg_explore context on
+  // that runs `symbolspan prompt-hook` — it injects symbolspan_explore context on
   // structural ("how / where / trace / impact") prompts so the agent reliably
   // reaches for the graph instead of grepping. Opt-in, default-yes. Only Claude
   // Code has UserPromptSubmit, so it's offered only when Claude is a target;
@@ -254,7 +254,7 @@ export async function runInstallerWithOptions(opts: RunInstallerOptions): Promis
   }
 
   // Step 6: install wires up agents only — it deliberately does NOT index.
-  // Building the per-project graph is the user's explicit `spannercg index`
+  // Building the per-project graph is the user's explicit `symbolspan index`
   // (or `index`), so they choose what gets indexed and when, and we never
   // index a surprise directory (e.g. a shell sitting in $HOME). Same next step
   // regardless of global/local scope.
@@ -296,7 +296,7 @@ export type UninstallStatus = 'removed' | 'not-configured' | 'unsupported';
 
 /**
  * Per-target outcome of an uninstall sweep. `removed` means we deleted
- * at least one thing; `not-configured` means the agent had no spannercg
+ * at least one thing; `not-configured` means the agent had no symbolspan
  * config at this location (nothing to do); `unsupported` means the
  * agent has no config concept for this location (e.g. Codex is
  * global-only, so a `local` uninstall skips it).
@@ -416,7 +416,7 @@ export function refreshTargets(
  * one block per agent so the user sees exactly which providers it hit.
  *
  * Removes only what install wrote (MCP server entry, instructions
- * block, permissions) — never the `.spannercg/` index, which `spannercg
+ * block, permissions) — never the `.symbolspan/` index, which `symbolspan
  * uninit` owns.
  */
 export async function runUninstaller(opts: RunUninstallerOptions): Promise<void> {
@@ -484,13 +484,13 @@ export async function runUninstaller(opts: RunUninstallerOptions): Promise<void>
   // Step 4: for local uninstall, the index dir is separate — point at
   // `uninit` so the user knows it's still there (and how to remove it).
   if (location === 'local' && fs.existsSync(getCodeGraphDir(process.cwd()))) {
-    clack.log.info(`The ${codeGraphDirName()}/ index for this project is still here. Run \`symbolspan uninit\` to delete it.`);
+    clack.log.info(`The ${codeGraphDirName(process.cwd())}/ index for this project is still here. Run \`symbolspan uninit\` to delete it.`);
   }
 
   // Step 4b: the CLI binary itself (global uninstall only — a project-scoped
   // uninstall must not touch the machine-wide install). Before this step,
-  // `spannercg uninstall` removed agent configs but left every installed
-  // binary — bundle AND npm global — so `spannercg` still resolved afterward
+  // `symbolspan uninstall` removed agent configs but left every installed
+  // binary — bundle AND npm global — so `symbolspan` still resolved afterward
   // (the #1071 shadow, uninstall edition). Plan every install present on the
   // machine, confirm, then remove them all. Skippable with --keep-cli.
   let cliRemoved = false;
@@ -528,7 +528,7 @@ export async function runUninstaller(opts: RunUninstallerOptions): Promise<void>
         }
         cliRemoved = result.removed.length > 0 || result.npm === 'removed';
         if (cliRemoved && process.platform === 'win32') {
-          clack.log.info('If your PATH still lists a spannercg bin directory, remove that entry from your user PATH.');
+          clack.log.info('If your PATH still lists a symbolspan bin directory, remove that entry from your user PATH.');
         }
       } else {
         clack.log.info('Kept the CLI. Remove it later with `symbolspan uninstall` or `npm uninstall -g symbolspan`.');
@@ -626,7 +626,7 @@ async function resolveTargets(
  * When the live file watcher will be disabled for this project (e.g. WSL2
  * /mnt drives, or SPANNERCG_NO_WATCH), the index would silently go stale.
  * Explain that, and offer to keep it fresh automatically via git hooks
- * (commit / pull / checkout) instead of manual `spannercg sync`.
+ * (commit / pull / checkout) instead of manual `symbolspan sync`.
  *
  * No-op on environments where the watcher runs normally, so it's safe to
  * call unconditionally after init.

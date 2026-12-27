@@ -9,7 +9,7 @@
 /**
  * One-shot daemon client for CLI commands.
  *
- * Makes `spannercg explore` ride the SAME warm state agent sessions use,
+ * Makes `symbolspan explore` ride the SAME warm state agent sessions use,
  * instead of rebuilding it per invocation: the project's daemon holds the open
  * graph and the built search index, so a CLI call routed through it skips the
  * cold open + full-nodes search-index pump entirely.
@@ -191,7 +191,7 @@ export async function callToolViaDaemon(
       params: {
         protocolVersion: '2024-11-05',
         capabilities: {},
-        clientInfo: { name: 'spannercg-cli', version: CodeGraphPackageVersion },
+        clientInfo: { name: 'symbolspan-cli', version: CodeGraphPackageVersion },
       },
     });
   });

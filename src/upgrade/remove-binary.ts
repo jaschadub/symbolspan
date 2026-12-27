@@ -7,18 +7,18 @@
  */
 
 /**
- * CLI binary removal for `spannercg uninstall` (the #1071 shadow, uninstall
+ * CLI binary removal for `symbolspan uninstall` (the #1071 shadow, uninstall
  * edition).
  *
  * Before this module, three disconnected paths each removed PART of an
- * installation and none removed it all: `spannercg uninstall` swept agent
+ * installation and none removed it all: `symbolspan uninstall` swept agent
  * configs only, `install.sh --uninstall` deleted the bundle only, and npm's
  * `preuninstall` hook cleaned configs when npm removed its own package. A
  * user with more than one install method (the common drift: npm first, the
- * bundle later — or vice versa) ran `spannercg uninstall` and still had a
- * working `spannercg` on PATH.
+ * bundle later — or vice versa) ran `symbolspan uninstall` and still had a
+ * working `symbolspan` on PATH.
  *
- * This module makes `spannercg uninstall` complete: PLAN every binary
+ * This module makes `symbolspan uninstall` complete: PLAN every binary
  * install present on the machine (bundle layout(s), the npm global package,
  * the bin-dir shim), then EXECUTE the removals. Split planner/executor with
  * injected side effects, same convention as the upgrade orchestrator.
@@ -28,14 +28,14 @@
  *     user's working tree, not an "install".
  *   - A project-local npm install is left alone — the project's
  *     package.json owns it, not the machine-level uninstaller.
- *   - On unix the default install dir (`~/.spannercg`) doubles as the
+ *   - On unix the default install dir (`~/.symbolspan`) doubles as the
  *     machine-level state dir (telemetry choice, daemon records, the
  *     update-check cache) — only the install ARTIFACTS (`versions/`,
  *     `current`) are removed there, never the whole dir. A dedicated
- *     install dir (Windows `%LOCALAPPDATA%\spannercg`, or a custom
+ *     install dir (Windows `%LOCALAPPDATA%\symbolspan`, or a custom
  *     `SPANNERCG_INSTALL_DIR`) is removed wholesale.
  *   - The bin-dir shim is removed only when it verifiably points into a
- *     detected install dir — a user's unrelated `spannercg` file survives.
+ *     detected install dir — a user's unrelated `symbolspan` file survives.
  *   - Windows cannot DELETE a running exe but CAN rename it (the same
  *     trick the in-place upgrade uses): a locked `node.exe` is renamed
  *     aside and reported as a leftover for the user to delete after the
@@ -112,9 +112,12 @@ function pathFor(platform: NodeJS.Platform): path.PlatformPath {
   return platform === 'win32' ? path.win32 : path.posix;
 }
 
-/** The machine-level state dir that must survive an artifacts-only removal. */
-function stateDir(p: RemoveBinaryProbes): string {
-  return pathFor(p.platform).join(p.homedir, '.spannercg');
+/** Names an install can have: the current one, and the one from before the rename. */
+const NAMES = ['symbolspan', 'spannercg'];
+
+/** The machine-level state dirs that must survive an artifacts-only removal. */
+function stateDirs(p: RemoveBinaryProbes): string[] {
+  return NAMES.map((name) => pathFor(p.platform).join(p.homedir, `.${name}`));
 }
 
 /** Candidate bundle install dirs: the running binary's own, plus the defaults. */
@@ -132,9 +135,10 @@ function installDirCandidates(p: RemoveBinaryProbes): string[] {
   // Platform defaults — probed even when the RUNNING binary is npm/source,
   // because the whole point is clearing installs the user forgot about.
   if (p.platform === 'win32') {
-    if (p.env.LOCALAPPDATA) dirs.push(P.join(p.env.LOCALAPPDATA, 'spannercg'));
+    const local = p.env.LOCALAPPDATA;
+    if (local) dirs.push(...NAMES.map((name) => P.join(local, name)));
   } else {
-    dirs.push(stateDir(p));
+    dirs.push(...stateDirs(p));
   }
   return [...new Set(dirs.map((d) => P.resolve(d)))];
 }
@@ -168,7 +172,7 @@ export function planBinaryRemoval(p: RemoveBinaryProbes): BinaryRemovalPlan {
       .filter((a) => p.exists(a) || p.readlink(a) !== null); // `current` is a symlink on unix
     if (artifacts.length === 0) continue;
     installDirs.push(dir);
-    if (P.resolve(dir) === P.resolve(stateDir(p))) {
+    if (stateDirs(p).some((state) => P.resolve(dir) === P.resolve(state))) {
       // Shared with machine-level state: remove artifacts only.
       plan.paths.push(...artifacts);
       plan.summary.push(`bundle install at ${dir} (versions/ and current — state files kept)`);
@@ -181,16 +185,16 @@ export function planBinaryRemoval(p: RemoveBinaryProbes): BinaryRemovalPlan {
   // --- Bin-dir shim (unix installer's symlink) --------------------------------
   const binDir = p.env.SPANNERCG_BIN_DIR
     ?? (p.platform === 'win32' ? null : P.join(p.homedir, '.local', 'bin'));
-  if (binDir) {
-    const shim = P.join(binDir, 'spannercg');
+  for (const name of binDir ? NAMES : []) {
+    const shim = P.join(binDir!, name);
     const target = p.readlink(shim);
     // Only when the link demonstrably points into a bundle install dir —
     // resolved against the link's own directory, since install.sh links an
     // absolute target but a hand-made relative link must still verify.
     if (target !== null) {
-      const resolved = P.resolve(binDir, target);
+      const resolved = P.resolve(binDir!, target);
       const ours = installDirs.some((d) => resolved.startsWith(P.resolve(d) + P.sep))
-        || resolved.includes(`${P.sep}.spannercg${P.sep}`);
+        || NAMES.some((n) => resolved.includes(`${P.sep}.${n}${P.sep}`));
       if (ours) {
         plan.paths.push(shim);
         plan.summary.push(`launcher link at ${shim}`);
@@ -259,7 +263,7 @@ function moveLockedExeAside(dir: string, deps: RemoveBinaryDeps): string | null 
   const P = pathFor(deps.platform);
   const resolvedDir = P.resolve(dir) + P.sep;
   if (!P.resolve(deps.execPath).startsWith(resolvedDir)) return null;
-  const leftover = P.join(P.dirname(P.resolve(dir)), `spannercg-old-node-${process.pid}.exe`);
+  const leftover = P.join(P.dirname(P.resolve(dir)), `symbolspan-old-node-${process.pid}.exe`);
   try {
     deps.rename(deps.execPath, leftover);
     return leftover;

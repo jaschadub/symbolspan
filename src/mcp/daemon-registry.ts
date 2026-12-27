@@ -8,12 +8,12 @@
 
 /**
  * Global daemon registry + stop/list control — the discovery layer behind
- * `spannercg list` and `spannercg stop [--all]`.
+ * `symbolspan list` and `symbolspan stop [--all]`.
  *
  * Every per-project daemon already writes an authoritative lockfile at
- * `<root>/.spannercg/daemon.pid`. That's enough to stop ONE daemon you can name,
+ * `<root>/.symbolspan/daemon.pid`. That's enough to stop ONE daemon you can name,
  * but there's no central place to find them ALL — which `list` and `stop --all`
- * need. So each daemon also drops a tiny record under `~/.spannercg/daemons/` on
+ * need. So each daemon also drops a tiny record under `~/.symbolspan/daemons/` on
  * start and removes it on graceful shutdown.
  *
  * The registry is a DISCOVERY index, never a source of truth: the live pid is.
@@ -27,8 +27,8 @@
  * TerminateProcess). Validated live on all three.
  */
 import * as fs from 'fs';
-import * as os from 'os';
 import * as path from 'path';
+import { homeStateDir } from '../file-names';
 import * as crypto from 'crypto';
 import { getDaemonPidPath, getDaemonSocketCandidates, decodeLockInfo } from './daemon-paths';
 
@@ -43,11 +43,11 @@ export interface DaemonRecord {
 }
 
 /**
- * `~/.spannercg/daemons` — GLOBAL, keyed off the home install dir. (The
+ * `~/.symbolspan/daemons` — GLOBAL, keyed off the home install dir. (The
  * `SPANNERCG_DIR` env var only renames the per-project index dir, not this.)
  */
 export function getRegistryDir(): string {
-  return path.join(os.homedir(), '.spannercg', 'daemons');
+  return path.join(homeStateDir(), 'daemons');
 }
 
 function recordPath(root: string): string {

@@ -7,7 +7,7 @@
  */
 
 /**
- * `spannercg.json` `includeIgnored` loader (#970, #976 / #622, #699).
+ * `symbolspan.json` `includeIgnored` loader (#970, #976 / #622, #699).
  *
  * Parsing, validation, and mtime-caching of the opt-in patterns that re-include
  * gitignored directories for embedded-repo discovery. The behavioral end of this
@@ -24,7 +24,7 @@ import * as path from 'node:path';
 import * as os from 'node:os';
 import { loadIncludeIgnoredPatterns, loadExtensionOverrides, clearProjectConfigCache, addIncludeIgnoredPatterns } from '../src/project-config';
 
-describe('includeIgnored loader (spannercg.json)', () => {
+describe('includeIgnored loader (symbolspan.json)', () => {
   let dir: string;
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-includeignored-'));
@@ -36,11 +36,11 @@ describe('includeIgnored loader (spannercg.json)', () => {
   });
   const writeConfig = (obj: unknown) =>
     fs.writeFileSync(
-      path.join(dir, 'spannercg.json'),
+      path.join(dir, 'symbolspan.json'),
       typeof obj === 'string' ? obj : JSON.stringify(obj)
     );
 
-  it('returns an empty list when there is no spannercg.json (the default)', () => {
+  it('returns an empty list when there is no symbolspan.json (the default)', () => {
     expect(loadIncludeIgnoredPatterns(dir)).toEqual([]);
   });
 
@@ -82,7 +82,7 @@ describe('includeIgnored loader (spannercg.json)', () => {
     writeConfig({ includeIgnored: ['services/'] });
     // Force a distinct mtime in case the filesystem clock is coarse.
     const future = new Date(Date.now() + 2000);
-    fs.utimesSync(path.join(dir, 'spannercg.json'), future, future);
+    fs.utimesSync(path.join(dir, 'symbolspan.json'), future, future);
 
     expect(loadIncludeIgnoredPatterns(dir)).toEqual(['services/']);
   });
@@ -91,12 +91,12 @@ describe('includeIgnored loader (spannercg.json)', () => {
     writeConfig({ includeIgnored: ['packages/'] });
     expect(loadIncludeIgnoredPatterns(dir)).toEqual(['packages/']);
 
-    fs.rmSync(path.join(dir, 'spannercg.json'));
+    fs.rmSync(path.join(dir, 'symbolspan.json'));
     expect(loadIncludeIgnoredPatterns(dir)).toEqual([]);
   });
 });
 
-describe('addIncludeIgnoredPatterns (spannercg.json writer, #1156)', () => {
+describe('addIncludeIgnoredPatterns (symbolspan.json writer, #1156)', () => {
   let dir: string;
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-addincludeignored-'));
@@ -106,16 +106,16 @@ describe('addIncludeIgnoredPatterns (spannercg.json writer, #1156)', () => {
     clearProjectConfigCache();
     fs.rmSync(dir, { recursive: true, force: true });
   });
-  const readConfig = () => JSON.parse(fs.readFileSync(path.join(dir, 'spannercg.json'), 'utf-8'));
+  const readConfig = () => JSON.parse(fs.readFileSync(path.join(dir, 'symbolspan.json'), 'utf-8'));
 
-  it('creates spannercg.json when none exists', () => {
+  it('creates symbolspan.json when none exists', () => {
     expect(addIncludeIgnoredPatterns(dir, ['mtc-a/', 'mtc-b/'])).toBe(2);
     expect(loadIncludeIgnoredPatterns(dir)).toEqual(['mtc-a/', 'mtc-b/']);
   });
 
   it('merges into an existing list, preserving other keys and de-duping', () => {
     fs.writeFileSync(
-      path.join(dir, 'spannercg.json'),
+      path.join(dir, 'symbolspan.json'),
       JSON.stringify({ extensions: { '.foo': 'typescript' }, includeIgnored: ['mtc-a/'] }),
     );
     expect(addIncludeIgnoredPatterns(dir, ['mtc-a/', 'mtc-b/'])).toBe(1); // only mtc-b/ is new
@@ -131,21 +131,21 @@ describe('addIncludeIgnoredPatterns (spannercg.json writer, #1156)', () => {
   });
 
   it('replaces a non-array includeIgnored value rather than crashing', () => {
-    fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify({ includeIgnored: 'oops' }));
+    fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify({ includeIgnored: 'oops' }));
     expect(addIncludeIgnoredPatterns(dir, ['mtc-a/'])).toBe(1);
     expect(loadIncludeIgnoredPatterns(dir)).toEqual(['mtc-a/']);
   });
 
-  it('refuses to clobber a malformed existing spannercg.json (throws, leaves file intact)', () => {
+  it('refuses to clobber a malformed existing symbolspan.json (throws, leaves file intact)', () => {
     const bad = '{ not: valid json ';
-    fs.writeFileSync(path.join(dir, 'spannercg.json'), bad);
+    fs.writeFileSync(path.join(dir, 'symbolspan.json'), bad);
     expect(() => addIncludeIgnoredPatterns(dir, ['mtc-a/'])).toThrow();
-    expect(fs.readFileSync(path.join(dir, 'spannercg.json'), 'utf-8')).toBe(bad);
+    expect(fs.readFileSync(path.join(dir, 'symbolspan.json'), 'utf-8')).toBe(bad);
   });
 
   it('writes pretty-printed, newline-terminated JSON', () => {
     addIncludeIgnoredPatterns(dir, ['mtc-a/']);
-    const raw = fs.readFileSync(path.join(dir, 'spannercg.json'), 'utf-8');
+    const raw = fs.readFileSync(path.join(dir, 'symbolspan.json'), 'utf-8');
     expect(raw.endsWith('\n')).toBe(true);
     expect(raw).toContain('\n  "includeIgnored"'); // 2-space indent
   });

@@ -84,7 +84,7 @@ export function buildNodeTooOldBanner(nodeVersion: string): string {
     '  or download from https://nodejs.org/',
     '',
     'To override (NOT recommended - unsupported):',
-    '  SPANNERCG_ALLOW_UNSAFE_NODE=1 spannercg ...',
+    '  SYMBOLSPAN_ALLOW_UNSAFE_NODE=1 symbolspan ...',
     sep,
   ].join('\n');
 }
@@ -178,7 +178,7 @@ export function buildNodeIncompleteBuildBanner(
     '  or download from https://nodejs.org/',
     '',
     'To override (NOT recommended - unsupported):',
-    '  SPANNERCG_ALLOW_UNSAFE_NODE=1 spannercg ...',
+    '  SYMBOLSPAN_ALLOW_UNSAFE_NODE=1 symbolspan ...',
     sep,
   ].join('\n');
 }

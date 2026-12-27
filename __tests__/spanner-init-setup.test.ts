@@ -13,13 +13,13 @@
  *     guidance string (the preflight's whole value is these messages).
  *   - writeRepoId: the ONLY thing the bind step commits — a top-level
  *     `repoId`, merged without clobbering sibling keys. No cloud coordinate
- *     ever lands in spannercg.json.
+ *     ever lands in symbolspan.json.
  *   - defaultSpannerDatabaseId: repoId folding (incl. owner/repo slashes) +
  *     Spanner's 30-char limit.
  *   - envSpannerBackendConfig / envRegistryBackendConfig: the env pins that
  *     replace committed blocks for CI and tests.
  *   - CLI: the retired verbs (`init`, `attach`) and flags (`--spanner-*`)
- *     stay retired, and `index` never writes coordinates to spannercg.json.
+ *     stay retired, and `index` never writes coordinates to symbolspan.json.
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -89,16 +89,16 @@ describe('writeRepoId / defaultSpannerDatabaseId', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
-  it('creates spannercg.json and round-trips through readCommittedRepoId', () => {
+  it('creates symbolspan.json and round-trips through readCommittedRepoId', () => {
     writeRepoId(dir, 'acme/api');
     expect(readCommittedRepoId(dir)).toBe('acme/api');
-    const parsed = JSON.parse(fs.readFileSync(path.join(dir, 'spannercg.json'), 'utf-8'));
+    const parsed = JSON.parse(fs.readFileSync(path.join(dir, 'symbolspan.json'), 'utf-8'));
     // Identity only — never a coordinate key.
     expect(Object.keys(parsed)).toEqual(['repoId']);
   });
 
   it('preserves sibling keys and replaces an existing repoId', () => {
-    const file = path.join(dir, 'spannercg.json');
+    const file = path.join(dir, 'symbolspan.json');
     fs.writeFileSync(file, JSON.stringify({ exclude: ['vendor/'], repoId: 'old-name' }, null, 2));
     writeRepoId(dir, 'new-name');
     const parsed = JSON.parse(fs.readFileSync(file, 'utf-8'));
@@ -124,7 +124,7 @@ describe('writeRepoId / defaultSpannerDatabaseId', () => {
     expect(dashboard.length).toBeLessThanOrEqual(30);
   });
 
-  it('shouldStoreSource defaults to false (opt-in) and respects precedence: explicitOpt > env > spannercg.json', () => {
+  it('shouldStoreSource defaults to false (opt-in) and respects precedence: explicitOpt > env > symbolspan.json', () => {
     expect(readCommittedStoreSource(dir)).toBeUndefined();
     expect(shouldStoreSource(dir, undefined, {})).toBe(false);
 
@@ -132,7 +132,7 @@ describe('writeRepoId / defaultSpannerDatabaseId', () => {
     expect(readCommittedStoreSource(dir)).toBe(true);
     expect(shouldStoreSource(dir, undefined, {})).toBe(true);
 
-    // Env overrides spannercg.json
+    // Env overrides symbolspan.json
     expect(shouldStoreSource(dir, undefined, { SPANNERCG_STORE_SOURCE: '0' })).toBe(false);
     expect(shouldStoreSource(dir, undefined, { SPANNERCG_STORE_SOURCE: 'false' })).toBe(false);
 
@@ -142,7 +142,7 @@ describe('writeRepoId / defaultSpannerDatabaseId', () => {
     expect(shouldStoreSource(dir, undefined, { SPANNERCG_STORE_SOURCE: '1' })).toBe(true);
     expect(shouldStoreSource(dir, undefined, { SPANNERCG_STORE_SOURCE: 'true' })).toBe(true);
 
-    // Explicit CLI flag overrides both env and spannercg.json
+    // Explicit CLI flag overrides both env and symbolspan.json
     expect(shouldStoreSource(dir, true, { SPANNERCG_STORE_SOURCE: '0' })).toBe(true);
     expect(shouldStoreSource(dir, false, { SPANNERCG_STORE_SOURCE: '1' })).toBe(false);
   });
@@ -193,7 +193,7 @@ describe('env pins (the only per-repo coordinate override left)', () => {
   });
 });
 
-describe('CLI: coordinates never touch spannercg.json', () => {
+describe('CLI: coordinates never touch symbolspan.json', () => {
   let dir: string;
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-spanner-cli-'));
@@ -216,15 +216,15 @@ describe('CLI: coordinates never touch spannercg.json', () => {
     }
   };
 
-  it('plain local index writes no spannercg.json at all', () => {
+  it('plain local index writes no symbolspan.json at all', () => {
     const { code } = run(['index', dir]);
     expect(code).toBe(0);
-    expect(fs.existsSync(path.join(dir, '.spannercg'))).toBe(true);
-    expect(fs.existsSync(path.join(dir, 'spannercg.json'))).toBe(false);
+    expect(fs.existsSync(path.join(dir, '.symbolspan'))).toBe(true);
+    expect(fs.existsSync(path.join(dir, 'symbolspan.json'))).toBe(false);
   });
 
   it('env-pinned index defaults to ephemeral (CI signature) and still writes no config file', () => {
-    // Non-TTY + resolvable publish target + no .spannercg/ = stateless CI
+    // Non-TTY + resolvable publish target + no .symbolspan/ = stateless CI
     // default. The push fails against these fake coordinates (exit != 0) —
     // the pin here is what lands on DISK: no committed coordinates, and no
     // leftover workspace.
@@ -232,8 +232,8 @@ describe('CLI: coordinates never touch spannercg.json', () => {
       SPANNERCG_SPANNER_BACKEND: 'omni', SPANNERCG_SPANNER_DATABASE: 'db-1', SPANNERCG_SPANNER_ENDPOINT: 'localhost:1',
     });
     expect(code).not.toBe(0);
-    expect(fs.existsSync(path.join(dir, 'spannercg.json'))).toBe(false);
-    expect(fs.existsSync(path.join(dir, '.spannercg'))).toBe(false);
+    expect(fs.existsSync(path.join(dir, 'symbolspan.json'))).toBe(false);
+    expect(fs.existsSync(path.join(dir, '.symbolspan'))).toBe(false);
   });
 
   it('the retired `--spanner-instance` flag is an unknown option', () => {

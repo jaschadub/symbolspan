@@ -107,7 +107,7 @@ export async function runYugabyteSetup(deps: YugabyteSetupDeps): Promise<Yugabyt
 
   if (deps.installAgents && !deps.nonInteractive) {
     const install = await prompt.confirm({
-      message: 'Add the spannercg server to your coding agents now?',
+      message: 'Add the symbolspan server to your coding agents now?',
       initialValue: true,
     });
     if (install === true) await deps.installAgents();

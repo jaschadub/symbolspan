@@ -13,8 +13,8 @@
  * `@Value` resolution works, but their values are routinely secrets (DB
  * passwords, API keys, JDBC URLs with embedded creds). SpannerCG must surface
  * the KEY and never the value — not in node metadata (docstring/signature),
- * not via `spannercg_explore`'s verbatim source dump, and not via
- * `spannercg_node` `includeCode`. An agent that genuinely needs a value can
+ * not via `symbolspan_explore`'s verbatim source dump, and not via
+ * `symbolspan_node` `includeCode`. An agent that genuinely needs a value can
  * read the file itself (a deliberate pull); SpannerCG must never volunteer it.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -89,8 +89,8 @@ describe('config secret redaction (#383)', () => {
     }
   });
 
-  it('spannercg_explore surfaces the config key but NEVER the secret value', async () => {
-    const res = await handler.execute('spannercg_explore', {
+  it('symbolspan_explore surfaces the config key but NEVER the secret value', async () => {
+    const res = await handler.execute('symbolspan_explore', {
       query: 'DataConfig dbPass apiKey spring.datasource.password app.api.key',
     });
     const text = res.content.map((c) => c.text).join('\n');
@@ -98,8 +98,8 @@ describe('config secret redaction (#383)', () => {
     expect(text).not.toContain(SECRET); // ...but the value is never dumped
   });
 
-  it('spannercg_node includeCode returns the key, not the secret value', async () => {
-    const res = await handler.execute('spannercg_node', {
+  it('symbolspan_node includeCode returns the key, not the secret value', async () => {
+    const res = await handler.execute('symbolspan_node', {
       symbol: 'spring.datasource.password',
       includeCode: true,
     });
@@ -113,18 +113,18 @@ describe('config secret redaction (#383)', () => {
   // strips dots, so the qualified query above hits the java @Value node, not
   // the properties constant) and the trail-follow (symbol + file) the tool's
   // own output recommends. Either bypassing the guard leaks the value.
-  it('spannercg_node by BARE key name never leaks the value', async () => {
+  it('symbolspan_node by BARE key name never leaks the value', async () => {
     for (const symbol of ['password', 'key']) {
-      const res = await handler.execute('spannercg_node', { symbol, includeCode: true });
+      const res = await handler.execute('symbolspan_node', { symbol, includeCode: true });
       const text = res.content.map((c) => c.text).join('\n');
       expect(text, `bare-name node(${symbol})`).not.toContain(SECRET);
     }
   });
 
-  it('spannercg_node with symbol+file (trail-follow) never leaks the value', async () => {
+  it('symbolspan_node with symbol+file (trail-follow) never leaks the value', async () => {
     // The properties config-leaf reached exactly as the @Value node's Trail
     // ("password (application.properties:2)") tells the agent to reach it.
-    const res = await handler.execute('spannercg_node', {
+    const res = await handler.execute('symbolspan_node', {
       symbol: 'password',
       file: 'application.properties',
       includeCode: true,
@@ -133,8 +133,8 @@ describe('config secret redaction (#383)', () => {
     expect(text).not.toContain(SECRET);
   });
 
-  it('spannercg_node file-view of a config file withholds values', async () => {
-    const res = await handler.execute('spannercg_node', {
+  it('symbolspan_node file-view of a config file withholds values', async () => {
+    const res = await handler.execute('symbolspan_node', {
       file: 'application.properties',
     });
     const text = res.content.map((c) => c.text).join('\n');

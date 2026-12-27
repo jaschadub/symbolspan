@@ -71,7 +71,7 @@ const LEGACY_BLOCK = [
   '<!-- SPANNERCG_START -->',
   '## Symbolspan',
   '',
-  'Prefer `spannercg_search` / `spannercg_callers` over grep.',
+  'Prefer `symbolspan_search` / `symbolspan_callers` over grep.',
   '<!-- SPANNERCG_END -->',
 ].join('\n');
 
@@ -151,10 +151,10 @@ describe('Installer targets — contract', () => {
             const after = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
             if (target.id === 'opencode') {
               expect(after.mcp.other).toBeDefined();
-              expect(after.mcp.spannercg).toBeDefined();
+              expect(after.mcp.symbolspan).toBeDefined();
             } else {
               expect(after.mcpServers.other).toBeDefined();
-              expect(after.mcpServers.spannercg).toBeDefined();
+              expect(after.mcpServers.symbolspan).toBeDefined();
             }
           });
 
@@ -200,7 +200,7 @@ describe('Installer targets — partial-state idempotency', () => {
     fs.rmSync(tmpCwd, { recursive: true, force: true });
   });
 
-  it('codex: install writes config.toml AND the AGENTS.md spannercg block (#704)', () => {
+  it('codex: install writes config.toml AND the AGENTS.md symbolspan block (#704)', () => {
     const codex = getTarget('codex')!;
     const first = codex.install('global', { autoAllow: false });
     const agentsMd = path.join(tmpHome, '.codex', 'AGENTS.md');
@@ -216,7 +216,7 @@ describe('Installer targets — partial-state idempotency', () => {
     for (const f of second.files) expect(f.action).toBe('unchanged');
   });
 
-  it('codex: install replaces a legacy AGENTS.md spannercg block with the current one, keeping user content', () => {
+  it('codex: install replaces a legacy AGENTS.md symbolspan block with the current one, keeping user content', () => {
     const codex = getTarget('codex')!;
     const dir = path.join(tmpHome, '.codex');
     fs.mkdirSync(dir, { recursive: true });
@@ -229,7 +229,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(body).toContain('# My codex notes');
     expect(body).toContain('Be terse.');
     // Self-heal: the stale pre-#529 body is gone, the current block is in.
-    expect(body).not.toContain('Prefer `spannercg_search`');
+    expect(body).not.toContain('Prefer `symbolspan_search`');
     expect(body).toContain('symbolspan explore');
     const mdEntry = result.files.find((f) => f.path.endsWith('AGENTS.md'));
     expect(mdEntry?.action).toBe('updated');
@@ -248,7 +248,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(written.action).not.toBe('not-found');
     // The .json file is left alone.
     const jsonText = fs.readFileSync(path.join(dir, 'opencode.json'), 'utf-8');
-    expect(jsonText).not.toContain('spannercg');
+    expect(jsonText).not.toContain('symbolspan');
   });
 
   it('opencode: uses .json when only .json exists (no .jsonc)', () => {
@@ -293,7 +293,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(afterInstall).toContain('// top-level note about my opencode setup');
     expect(afterInstall).toContain('/* multi-line block comment');
     expect(afterInstall).toContain('// pinned');
-    expect(afterInstall).toContain('"spannercg"');
+    expect(afterInstall).toContain('"symbolspan"');
     expect(afterInstall).toContain('"providers"');
 
     // Idempotent re-run reports unchanged, file is byte-identical.
@@ -302,7 +302,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(fs.readFileSync(file, 'utf-8')).toBe(afterInstall);
   });
 
-  it('opencode: install writes the AGENTS.md spannercg block (#704)', () => {
+  it('opencode: install writes the AGENTS.md symbolspan block (#704)', () => {
     const opencode = getTarget('opencode')!;
     const result = opencode.install('global', { autoAllow: true });
     const agentsMd = path.join(tmpHome, '.config', 'opencode', 'AGENTS.md');
@@ -311,7 +311,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(result.files.find((f) => f.path.endsWith('AGENTS.md'))?.action).toBe('created');
   });
 
-  it('opencode: install replaces a legacy AGENTS.md spannercg block, preserving user content', () => {
+  it('opencode: install replaces a legacy AGENTS.md symbolspan block, preserving user content', () => {
     const opencode = getTarget('opencode')!;
     const dir = path.join(tmpHome, '.config', 'opencode');
     fs.mkdirSync(dir, { recursive: true });
@@ -323,12 +323,12 @@ describe('Installer targets — partial-state idempotency', () => {
     const body = fs.readFileSync(agentsMd, 'utf-8');
     expect(body).toContain('# My personal opencode instructions');
     expect(body).toContain('Always respond in pirate.');
-    expect(body).not.toContain('Prefer `spannercg_search`');
+    expect(body).not.toContain('Prefer `symbolspan_search`');
     expect(body).toContain('symbolspan explore');
     expect(result.files.find((f) => f.path.endsWith('AGENTS.md'))?.action).toBe('updated');
   });
 
-  it('opencode: uninstall strips a leftover spannercg block from AGENTS.md, keeping user content', () => {
+  it('opencode: uninstall strips a leftover symbolspan block from AGENTS.md, keeping user content', () => {
     const opencode = getTarget('opencode')!;
     const dir = path.join(tmpHome, '.config', 'opencode');
     fs.mkdirSync(dir, { recursive: true });
@@ -353,7 +353,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(fs.existsSync(path.join(process.cwd(), 'AGENTS.md'))).toBe(true);
   });
 
-  it('gemini: install writes settings.json (mcpServers.spannercg) and the GEMINI.md block (#704)', () => {
+  it('gemini: install writes settings.json (mcpServers.symbolspan) and the GEMINI.md block (#704)', () => {
     const gemini = getTarget('gemini')!;
     const result = gemini.install('global', { autoAllow: true });
     const settings = path.join(tmpHome, '.gemini', 'settings.json');
@@ -364,7 +364,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(fs.readFileSync(geminiMd, 'utf-8')).toContain('symbolspan explore');
 
     const cfg = JSON.parse(fs.readFileSync(settings, 'utf-8'));
-    expect(cfg.mcpServers.spannercg).toEqual({ type: 'stdio', command: 'spannercg', args: ['serve', '--mcp'] });
+    expect(cfg.mcpServers.symbolspan).toEqual({ type: 'stdio', command: 'symbolspan', args: ['serve', '--mcp'] });
   });
 
   it('gemini: install preserves pre-existing settings (security.auth survives)', () => {
@@ -379,10 +379,10 @@ describe('Installer targets — partial-state idempotency', () => {
 
     const after = JSON.parse(fs.readFileSync(settings, 'utf-8'));
     expect(after.security?.auth?.selectedType).toBe('oauth-personal');
-    expect(after.mcpServers?.spannercg).toBeDefined();
+    expect(after.mcpServers?.symbolspan).toBeDefined();
   });
 
-  it('gemini: uninstall strips spannercg but leaves pre-existing settings (security.auth) intact', () => {
+  it('gemini: uninstall strips symbolspan but leaves pre-existing settings (security.auth) intact', () => {
     const gemini = getTarget('gemini')!;
     const settings = path.join(tmpHome, '.gemini', 'settings.json');
     fs.mkdirSync(path.dirname(settings), { recursive: true });
@@ -407,7 +407,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(fs.existsSync(path.join(process.cwd(), 'GEMINI.md'))).toBe(true);
   });
 
-  it('gemini: uninstall strips a leftover GEMINI.md spannercg block, keeping user content', () => {
+  it('gemini: uninstall strips a leftover GEMINI.md symbolspan block, keeping user content', () => {
     const gemini = getTarget('gemini')!;
     const geminiMd = path.join(tmpHome, '.gemini', 'GEMINI.md');
     fs.mkdirSync(path.dirname(geminiMd), { recursive: true });
@@ -430,14 +430,14 @@ describe('Installer targets — partial-state idempotency', () => {
     pi.install('global', { autoAllow: true });
     const after = JSON.parse(fs.readFileSync(mcp, 'utf-8'));
     expect(after.mcpServers.other).toEqual({ command: 'x' });
-    expect(after.mcpServers.spannercg).toMatchObject({ command: 'spannercg', args: ['serve', '--mcp'], exposure: 'direct' });
+    expect(after.mcpServers.symbolspan).toMatchObject({ command: 'symbolspan', args: ['serve', '--mcp'], exposure: 'direct' });
     expect(pi.install('global', { autoAllow: true }).files[0]!.action).toBe('unchanged');
 
     pi.uninstall('global');
     expect(JSON.parse(fs.readFileSync(mcp, 'utf-8')).mcpServers).toEqual({ other: { command: 'x' } });
   });
 
-  it('kiro: install writes settings/mcp.json (mcpServers.spannercg) and no steering doc (#529)', () => {
+  it('kiro: install writes settings/mcp.json (mcpServers.symbolspan) and no steering doc (#529)', () => {
     const kiro = getTarget('kiro')!;
     const result = kiro.install('global', { autoAllow: true });
     const mcp = path.join(tmpHome, '.kiro', 'settings', 'mcp.json');
@@ -447,7 +447,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(fs.existsSync(steering)).toBe(false);
 
     const cfg = JSON.parse(fs.readFileSync(mcp, 'utf-8'));
-    expect(cfg.mcpServers.spannercg).toEqual({ type: 'stdio', command: 'spannercg', args: ['serve', '--mcp'] });
+    expect(cfg.mcpServers.symbolspan).toEqual({ type: 'stdio', command: 'symbolspan', args: ['serve', '--mcp'] });
   });
 
   it('kiro: install deletes a leftover steering spannercg.md (self-heal) (#529)', () => {
@@ -473,10 +473,10 @@ describe('Installer targets — partial-state idempotency', () => {
 
     const after = JSON.parse(fs.readFileSync(mcp, 'utf-8'));
     expect(after.mcpServers.other).toBeDefined();
-    expect(after.mcpServers.spannercg).toBeDefined();
+    expect(after.mcpServers.symbolspan).toBeDefined();
   });
 
-  it('kiro: uninstall strips spannercg but leaves sibling MCP servers intact', () => {
+  it('kiro: uninstall strips symbolspan but leaves sibling MCP servers intact', () => {
     const kiro = getTarget('kiro')!;
     const mcp = path.join(tmpHome, '.kiro', 'settings', 'mcp.json');
     fs.mkdirSync(path.dirname(mcp), { recursive: true });
@@ -489,7 +489,7 @@ describe('Installer targets — partial-state idempotency', () => {
 
     const after = JSON.parse(fs.readFileSync(mcp, 'utf-8'));
     expect(after.mcpServers.other).toBeDefined();
-    expect(after.mcpServers.spannercg).toBeUndefined();
+    expect(after.mcpServers.symbolspan).toBeUndefined();
   });
 
   it('kiro: uninstall removes a leftover steering spannercg.md file outright', () => {
@@ -532,7 +532,7 @@ describe('Installer targets — partial-state idempotency', () => {
     const legacyFile = path.join(tmpHome, '.gemini', 'antigravity', 'mcp_config.json');
     expect(fs.existsSync(legacyFile)).toBe(true);
     const cfg = JSON.parse(fs.readFileSync(legacyFile, 'utf-8'));
-    expect(cfg.mcpServers.spannercg).toBeDefined();
+    expect(cfg.mcpServers.symbolspan).toBeDefined();
     // Crucially: does NOT touch the Gemini CLI's settings.json.
     expect(fs.existsSync(path.join(tmpHome, '.gemini', 'settings.json'))).toBe(false);
   });
@@ -550,7 +550,7 @@ describe('Installer targets — partial-state idempotency', () => {
     const unifiedFile = path.join(unifiedDir, 'mcp_config.json');
     expect(fs.existsSync(unifiedFile)).toBe(true);
     const cfg = JSON.parse(fs.readFileSync(unifiedFile, 'utf-8'));
-    expect(cfg.mcpServers.spannercg).toBeDefined();
+    expect(cfg.mcpServers.symbolspan).toBeDefined();
     // Legacy path is NOT touched when the marker tells us migration happened.
     expect(fs.existsSync(path.join(tmpHome, '.gemini', 'antigravity', 'mcp_config.json'))).toBe(false);
   });
@@ -567,7 +567,7 @@ describe('Installer targets — partial-state idempotency', () => {
     antigravity.install('global', { autoAllow: true });
 
     const cfg = JSON.parse(fs.readFileSync(unifiedFile, 'utf-8'));
-    expect(cfg.mcpServers.spannercg).toBeDefined();
+    expect(cfg.mcpServers.symbolspan).toBeDefined();
   });
 
   it('antigravity: entry has NO `type` field (Antigravity rejects entries with it)', () => {
@@ -581,21 +581,21 @@ describe('Installer targets — partial-state idempotency', () => {
     const cfg = JSON.parse(fs.readFileSync(
       path.join(tmpHome, '.gemini', 'config', 'mcp_config.json'), 'utf-8'
     ));
-    expect(cfg.mcpServers.spannercg.type).toBeUndefined();
-    expect(cfg.mcpServers.spannercg.command).toBeDefined();
-    expect(cfg.mcpServers.spannercg.args).toEqual(['serve', '--mcp']);
+    expect(cfg.mcpServers.symbolspan.type).toBeUndefined();
+    expect(cfg.mcpServers.symbolspan.command).toBeDefined();
+    expect(cfg.mcpServers.symbolspan.args).toEqual(['serve', '--mcp']);
   });
 
-  it('antigravity: install migrates a legacy spannercg entry to the unified path when marker appears', () => {
+  it('antigravity: install migrates a legacy symbolspan entry to the unified path when marker appears', () => {
     const antigravity = getTarget('antigravity')!;
     // Simulate: user installed on the legacy path, then Antigravity
     // migrated their config (dropped the `.migrated` marker + created
-    // the unified file). Re-running spannercg install should land
-    // spannercg in the new file AND strip the stale legacy entry.
+    // the unified file). Re-running symbolspan install should land
+    // symbolspan in the new file AND strip the stale legacy entry.
     const legacyFile = path.join(tmpHome, '.gemini', 'antigravity', 'mcp_config.json');
     fs.mkdirSync(path.dirname(legacyFile), { recursive: true });
     fs.writeFileSync(legacyFile, JSON.stringify({
-      mcpServers: { spannercg: { command: 'spannercg', args: ['serve', '--mcp'] } },
+      mcpServers: { symbolspan: { command: 'symbolspan', args: ['serve', '--mcp'] } },
     }, null, 2) + '\n');
     fs.mkdirSync(path.join(tmpHome, '.gemini', 'config'), { recursive: true });
     fs.writeFileSync(path.join(tmpHome, '.gemini', 'config', '.migrated'), '');
@@ -605,8 +605,8 @@ describe('Installer targets — partial-state idempotency', () => {
     const unified = JSON.parse(fs.readFileSync(
       path.join(tmpHome, '.gemini', 'config', 'mcp_config.json'), 'utf-8'
     ));
-    expect(unified.mcpServers.spannercg).toBeDefined();
-    // Legacy file's spannercg entry got stripped.
+    expect(unified.mcpServers.symbolspan).toBeDefined();
+    // Legacy file's symbolspan entry got stripped.
     const legacy = JSON.parse(fs.readFileSync(legacyFile, 'utf-8'));
     expect(legacy.mcpServers).toBeUndefined();
   });
@@ -623,7 +623,7 @@ describe('Installer targets — partial-state idempotency', () => {
 
     const after = JSON.parse(fs.readFileSync(mcpFile, 'utf-8'));
     expect(after.mcpServers.other).toBeDefined();
-    expect(after.mcpServers.spannercg).toBeDefined();
+    expect(after.mcpServers.symbolspan).toBeDefined();
   });
 
   it('antigravity: install preserves Antigravity-managed fields on sibling servers (e.g. disabled flag)', () => {
@@ -645,10 +645,10 @@ describe('Installer targets — partial-state idempotency', () => {
 
     const after = JSON.parse(fs.readFileSync(unified, 'utf-8'));
     expect(after.mcpServers['code-review-graph'].disabled).toBe(true);
-    expect(after.mcpServers.spannercg).toBeDefined();
+    expect(after.mcpServers.symbolspan).toBeDefined();
   });
 
-  it('antigravity: uninstall removes only spannercg, sibling MCP server survives', () => {
+  it('antigravity: uninstall removes only symbolspan, sibling MCP server survives', () => {
     const antigravity = getTarget('antigravity')!;
     const mcpFile = path.join(tmpHome, '.gemini', 'antigravity', 'mcp_config.json');
     fs.mkdirSync(path.dirname(mcpFile), { recursive: true });
@@ -661,12 +661,12 @@ describe('Installer targets — partial-state idempotency', () => {
 
     const after = JSON.parse(fs.readFileSync(mcpFile, 'utf-8'));
     expect(after.mcpServers.other).toBeDefined();
-    expect(after.mcpServers.spannercg).toBeUndefined();
+    expect(after.mcpServers.symbolspan).toBeUndefined();
   });
 
   it('antigravity: uninstall sweeps BOTH legacy and unified paths (handles migration half-state)', () => {
     const antigravity = getTarget('antigravity')!;
-    // User had spannercg in BOTH files (e.g. legacy install + post-migration
+    // User had symbolspan in BOTH files (e.g. legacy install + post-migration
     // re-install before our migration cleanup landed). Uninstall must clean
     // both so a "fresh slate" really is fresh.
     const legacy = path.join(tmpHome, '.gemini', 'antigravity', 'mcp_config.json');
@@ -674,10 +674,10 @@ describe('Installer targets — partial-state idempotency', () => {
     fs.mkdirSync(path.dirname(legacy), { recursive: true });
     fs.mkdirSync(path.dirname(unified), { recursive: true });
     fs.writeFileSync(legacy, JSON.stringify({
-      mcpServers: { spannercg: { command: 'spannercg', args: ['serve', '--mcp'] } },
+      mcpServers: { symbolspan: { command: 'symbolspan', args: ['serve', '--mcp'] } },
     }, null, 2) + '\n');
     fs.writeFileSync(unified, JSON.stringify({
-      mcpServers: { spannercg: { command: 'spannercg', args: ['serve', '--mcp'] } },
+      mcpServers: { symbolspan: { command: 'symbolspan', args: ['serve', '--mcp'] } },
     }, null, 2) + '\n');
     fs.writeFileSync(path.join(path.dirname(unified), '.migrated'), '');
 
@@ -714,16 +714,16 @@ describe('Installer targets — partial-state idempotency', () => {
     // Antigravity lands on the LEGACY path here since no .migrated marker
     // was planted — same end-to-end check either way.
     const ideCfg = JSON.parse(fs.readFileSync(path.join(tmpHome, '.gemini', 'antigravity', 'mcp_config.json'), 'utf-8'));
-    expect(cliCfg.mcpServers.spannercg).toBeDefined();
-    expect(ideCfg.mcpServers.spannercg).toBeDefined();
+    expect(cliCfg.mcpServers.symbolspan).toBeDefined();
+    expect(ideCfg.mcpServers.symbolspan).toBeDefined();
 
     // Uninstall one — the other's MCP entry must survive.
     antigravity.uninstall('global');
     const cliAfter = JSON.parse(fs.readFileSync(path.join(tmpHome, '.gemini', 'settings.json'), 'utf-8'));
-    expect(cliAfter.mcpServers.spannercg).toBeDefined();
+    expect(cliAfter.mcpServers.symbolspan).toBeDefined();
   });
 
-  it('hermes: install adds spannercg MCP server and cli toolset, preserving existing yaml', () => {
+  it('hermes: install adds symbolspan MCP server and cli toolset, preserving existing yaml', () => {
     const hermes = getTarget('hermes')!;
     const config = path.join(tmpHome, '.hermes', 'config.yaml');
     fs.mkdirSync(path.dirname(config), { recursive: true });
@@ -746,16 +746,16 @@ describe('Installer targets — partial-state idempotency', () => {
     const body = fs.readFileSync(config, 'utf-8');
     expect(body).toContain('model:\n  default: qwen-3.7');
     expect(body).toContain('mcp_servers:\n  other:\n    command: other');
-    expect(body).toContain('  spannercg:\n    command: spannercg');
+    expect(body).toContain('  symbolspan:\n    command: symbolspan');
     expect(body).toContain('    - hermes-cli');
-    expect(body).toContain('    - mcp-spannercg');
+    expect(body).toContain('    - mcp-symbolspan');
     expect(body).toContain('  discord:\n    - hermes-discord');
 
     const second = hermes.install('global', { autoAllow: true });
     expect(second.files[0].action).toBe('unchanged');
   });
 
-  it('hermes: uninstall removes only spannercg MCP server and toolset entry', () => {
+  it('hermes: uninstall removes only symbolspan MCP server and toolset entry', () => {
     const hermes = getTarget('hermes')!;
     const config = path.join(tmpHome, '.hermes', 'config.yaml');
     fs.mkdirSync(path.dirname(config), { recursive: true });
@@ -765,15 +765,15 @@ describe('Installer targets — partial-state idempotency', () => {
 
     hermes.uninstall('global');
     const body = fs.readFileSync(config, 'utf-8');
-    expect(body).not.toContain('spannercg:');
-    expect(body).not.toContain('mcp-spannercg');
+    expect(body).not.toContain('symbolspan:');
+    expect(body).not.toContain('mcp-symbolspan');
     expect(body).toContain('custom:\n  keep: true');
   });
 
   // Regression for #456: PyYAML's default block style writes list items at the
   // SAME indent as the parent key (`cli:` and its `- hermes-cli` are both at
   // indent 2). The pre-fix line-based patcher mistook that first list item for
-  // the next sibling key, truncated the cli block, and spliced `- mcp-spannercg`
+  // the next sibling key, truncated the cli block, and spliced `- mcp-symbolspan`
   // at indent 4 BEFORE the existing items — producing unparseable YAML.
   it('hermes: install preserves PyYAML-default list-at-same-indent style (issue #456)', () => {
     const hermes = getTarget('hermes')!;
@@ -800,8 +800,8 @@ describe('Installer targets — partial-state idempotency', () => {
     hermes.install('global', { autoAllow: true });
     const body = fs.readFileSync(config, 'utf-8');
 
-    // mcp-spannercg appended at the same 2-space indent as existing items
-    expect(body).toContain('\n  - mcp-spannercg\n');
+    // mcp-symbolspan appended at the same 2-space indent as existing items
+    expect(body).toContain('\n  - mcp-symbolspan\n');
     // hermes-cli preserved
     expect(body).toContain('\n  - hermes-cli\n');
     // Sibling sections kept their indent — `telegram:` is still a key under
@@ -813,7 +813,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(body).not.toMatch(/^- hermes-telegram/m);
 
     // The whole platform_toolsets block extracted by line search should
-    // start with `cli:` and not contain a stray 4-space `mcp-spannercg`
+    // start with `cli:` and not contain a stray 4-space `mcp-symbolspan`
     // appearing before the rest of the existing items.
     expect(body).toContain('  cli:\n  - hermes-cli\n  - browser');
 
@@ -839,18 +839,18 @@ describe('Installer targets — partial-state idempotency', () => {
 
     hermes.install('global', { autoAllow: true });
     const installed = fs.readFileSync(config, 'utf-8');
-    expect(installed).toContain('- mcp-spannercg');
-    expect(installed).toContain('spannercg:');
+    expect(installed).toContain('- mcp-symbolspan');
+    expect(installed).toContain('symbolspan:');
 
     hermes.uninstall('global');
     const body = fs.readFileSync(config, 'utf-8');
-    expect(body).not.toContain('mcp-spannercg');
-    expect(body).not.toContain('command: spannercg');
+    expect(body).not.toContain('mcp-symbolspan');
+    expect(body).not.toContain('command: symbolspan');
     expect(body).toContain('  cli:\n  - hermes-cli\n  - browser');
     expect(body).toContain('  telegram:\n  - hermes-telegram');
   });
 
-  it('opencode: uninstall removes only mcp.spannercg, preserves comments and siblings', () => {
+  it('opencode: uninstall removes only mcp.symbolspan, preserves comments and siblings', () => {
     const opencode = getTarget('opencode')!;
     const dir = path.join(tmpHome, '.config', 'opencode');
     fs.mkdirSync(dir, { recursive: true });
@@ -868,17 +868,17 @@ describe('Installer targets — partial-state idempotency', () => {
 
     opencode.install('global', { autoAllow: true });
     const afterInstall = fs.readFileSync(file, 'utf-8');
-    expect(afterInstall).toContain('"spannercg"');
+    expect(afterInstall).toContain('"symbolspan"');
     expect(afterInstall).toContain('"other"');
 
     opencode.uninstall('global');
     const afterUninstall = fs.readFileSync(file, 'utf-8');
-    expect(afterUninstall).not.toContain('spannercg');
+    expect(afterUninstall).not.toContain('symbolspan');
     expect(afterUninstall).toContain('// important comment');
     expect(afterUninstall).toContain('"other"');
   });
 
-  it('codex: user-added key inside [mcp_servers.spannercg] survives idempotent re-install', () => {
+  it('codex: user-added key inside [mcp_servers.symbolspan] survives idempotent re-install', () => {
     const codex = getTarget('codex')!;
     codex.install('global', { autoAllow: false });
     const tomlPath = path.join(tmpHome, '.codex', 'config.toml');
@@ -892,7 +892,7 @@ describe('Installer targets — partial-state idempotency', () => {
     // Re-install: our serializer doesn't know `enabled = true`, so
     // the block no longer matches the canonical form — we'll
     // overwrite it. This is the documented contract: we own the
-    // spannercg block exclusively.
+    // symbolspan block exclusively.
     const second = codex.install('global', { autoAllow: false });
     const tomlEntry = second.files.find((f) => f.path.endsWith('config.toml'))!;
     expect(tomlEntry.action).toBe('updated');
@@ -915,8 +915,8 @@ describe('Installer targets — partial-state idempotency', () => {
       '',
     ].join('\n');
     fs.writeFileSync(tomlPath, [
-      '[mcp_servers.spannercg]',
-      'command = "old-spannercg"',
+      '[mcp_servers.symbolspan]',
+      'command = "old-symbolspan"',
       'args = ["old"]',
       'description = """',
       'header-shaped text inside a multiline string:',
@@ -930,7 +930,7 @@ describe('Installer targets — partial-state idempotency', () => {
     const first = codex.install('global', { autoAllow: false });
     expect(first.files.find((f) => f.path === tomlPath)?.action).toBe('updated');
     const afterInstall = fs.readFileSync(tomlPath, 'utf-8');
-    expect(afterInstall).toContain('command = "spannercg"');
+    expect(afterInstall).toContain('command = "symbolspan"');
     expect(afterInstall).not.toContain('[[not-a-table]]');
     expect(afterInstall.endsWith(historyTables)).toBe(true);
 
@@ -950,10 +950,10 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(fs.existsSync(path.join(tmpCwd, '.mcp.json'))).toBe(true);
     expect(fs.existsSync(path.join(tmpCwd, '.claude.json'))).toBe(false);
     const cfg = JSON.parse(fs.readFileSync(path.join(tmpCwd, '.mcp.json'), 'utf-8'));
-    expect(cfg.mcpServers.spannercg).toBeDefined();
+    expect(cfg.mcpServers.symbolspan).toBeDefined();
   });
 
-  it('claude: install creates the CLAUDE.md spannercg block (#704)', () => {
+  it('claude: install creates the CLAUDE.md symbolspan block (#704)', () => {
     const claude = getTarget('claude')!;
     const result = claude.install('local', { autoAllow: false });
     const claudeMd = path.join(tmpCwd, '.claude', 'CLAUDE.md');
@@ -964,7 +964,7 @@ describe('Installer targets — partial-state idempotency', () => {
     expect(result.files.find((f) => f.path.endsWith('CLAUDE.md'))?.action).toBe('created');
   });
 
-  it('claude: install replaces a legacy CLAUDE.md spannercg block, keeping user content', () => {
+  it('claude: install replaces a legacy CLAUDE.md symbolspan block, keeping user content', () => {
     const claude = getTarget('claude')!;
     const claudeMd = path.join(tmpCwd, '.claude', 'CLAUDE.md');
     fs.mkdirSync(path.dirname(claudeMd), { recursive: true });
@@ -975,7 +975,7 @@ describe('Installer targets — partial-state idempotency', () => {
     const body = fs.readFileSync(claudeMd, 'utf-8');
     expect(body).toContain('# My project rules');
     expect(body).toContain('Use tabs.');
-    expect(body).not.toContain('Prefer `spannercg_search`');
+    expect(body).not.toContain('Prefer `symbolspan_search`');
     expect(body).toContain('symbolspan explore');
     expect(result.files.find((f) => f.path.endsWith('CLAUDE.md'))?.action).toBe('updated');
   });
@@ -984,23 +984,23 @@ describe('Installer targets — partial-state idempotency', () => {
     const claude = getTarget('claude')!;
     claude.install('global', { autoAllow: false });
     const cfg = JSON.parse(fs.readFileSync(path.join(tmpHome, '.claude.json'), 'utf-8'));
-    expect(cfg.mcpServers.spannercg).toBeDefined();
+    expect(cfg.mcpServers.symbolspan).toBeDefined();
   });
 
-  it('claude: local install migrates a legacy ./.claude.json spannercg entry into ./.mcp.json', () => {
+  it('claude: local install migrates a legacy ./.claude.json symbolspan entry into ./.mcp.json', () => {
     const claude = getTarget('claude')!;
     const legacy = path.join(tmpCwd, '.claude.json');
     fs.writeFileSync(
       legacy,
-      JSON.stringify({ mcpServers: { spannercg: { type: 'stdio', command: 'spannercg', args: ['serve', '--mcp'] } } }, null, 2),
+      JSON.stringify({ mcpServers: { symbolspan: { type: 'stdio', command: 'symbolspan', args: ['serve', '--mcp'] } } }, null, 2),
     );
 
     claude.install('local', { autoAllow: false });
 
-    // spannercg now lives in .mcp.json; the legacy file (which held only
-    // spannercg) is gone.
+    // symbolspan now lives in .mcp.json; the legacy file (which held only
+    // symbolspan) is gone.
     const mcp = JSON.parse(fs.readFileSync(path.join(tmpCwd, '.mcp.json'), 'utf-8'));
-    expect(mcp.mcpServers.spannercg).toBeDefined();
+    expect(mcp.mcpServers.symbolspan).toBeDefined();
     expect(fs.existsSync(legacy)).toBe(false);
   });
 
@@ -1011,7 +1011,7 @@ describe('Installer targets — partial-state idempotency', () => {
       legacy,
       JSON.stringify({
         mcpServers: {
-          spannercg: { type: 'stdio', command: 'spannercg', args: ['serve', '--mcp'] },
+          symbolspan: { type: 'stdio', command: 'symbolspan', args: ['serve', '--mcp'] },
           other: { command: 'x' },
         },
         somethingElse: true,
@@ -1020,25 +1020,25 @@ describe('Installer targets — partial-state idempotency', () => {
 
     claude.install('local', { autoAllow: false });
 
-    // Only spannercg is stripped from the legacy file; siblings survive.
+    // Only symbolspan is stripped from the legacy file; siblings survive.
     const after = JSON.parse(fs.readFileSync(legacy, 'utf-8'));
-    expect(after.mcpServers.spannercg).toBeUndefined();
+    expect(after.mcpServers.symbolspan).toBeUndefined();
     expect(after.mcpServers.other).toBeDefined();
     expect(after.somethingElse).toBe(true);
     const mcp = JSON.parse(fs.readFileSync(path.join(tmpCwd, '.mcp.json'), 'utf-8'));
-    expect(mcp.mcpServers.spannercg).toBeDefined();
+    expect(mcp.mcpServers.symbolspan).toBeDefined();
   });
 
-  it('claude: uninstall strips spannercg from ./.mcp.json and a legacy ./.claude.json', () => {
+  it('claude: uninstall strips symbolspan from ./.mcp.json and a legacy ./.claude.json', () => {
     const claude = getTarget('claude')!;
     // A user left with both the working .mcp.json and a stale .claude.json.
     fs.writeFileSync(
       path.join(tmpCwd, '.mcp.json'),
-      JSON.stringify({ mcpServers: { spannercg: { command: 'spannercg' } } }, null, 2),
+      JSON.stringify({ mcpServers: { symbolspan: { command: 'symbolspan' } } }, null, 2),
     );
     fs.writeFileSync(
       path.join(tmpCwd, '.claude.json'),
-      JSON.stringify({ mcpServers: { spannercg: { command: 'spannercg' }, other: { command: 'x' } } }, null, 2),
+      JSON.stringify({ mcpServers: { symbolspan: { command: 'symbolspan' }, other: { command: 'x' } } }, null, 2),
     );
 
     claude.uninstall('local');
@@ -1046,7 +1046,7 @@ describe('Installer targets — partial-state idempotency', () => {
     const mcp = JSON.parse(fs.readFileSync(path.join(tmpCwd, '.mcp.json'), 'utf-8'));
     expect(mcp.mcpServers).toBeUndefined();
     const legacy = JSON.parse(fs.readFileSync(path.join(tmpCwd, '.claude.json'), 'utf-8'));
-    expect(legacy.mcpServers.spannercg).toBeUndefined();
+    expect(legacy.mcpServers.symbolspan).toBeUndefined();
     expect(legacy.mcpServers.other).toBeDefined();
   });
 
@@ -1081,7 +1081,7 @@ describe('Installer targets — partial-state idempotency', () => {
     };
   }
 
-  it('claude: install strips stale spannercg auto-sync hooks but keeps the user\'s GitKraken hook', () => {
+  it('claude: install strips stale symbolspan auto-sync hooks but keeps the user\'s GitKraken hook', () => {
     const claude = getTarget('claude')!;
     const file = seedSettings('global', legacyHookSettings());
 
@@ -1097,7 +1097,7 @@ describe('Installer targets — partial-state idempotency', () => {
     // The unrelated GitKraken hook survives untouched.
     expect(stopCommands.some((c: string) => c.includes('gk') && c.includes('ai hook run'))).toBe(true);
     // Permissions still written as normal alongside the cleanup.
-    expect(after.permissions?.allow).toContain('mcp__spannercg__*');
+    expect(after.permissions?.allow).toContain('mcp__symbolspan__*');
   });
 
   it('claude: cleanupLegacyHooks preserves a sibling hook sharing our matcher group', () => {
@@ -1122,7 +1122,7 @@ describe('Installer targets — partial-state idempotency', () => {
     ]);
   });
 
-  it('claude: cleanupLegacyHooks is a byte-for-byte no-op without spannercg hooks', () => {
+  it('claude: cleanupLegacyHooks is a byte-for-byte no-op without symbolspan hooks', () => {
     const original =
       JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'gk ai hook run' }] }] } }, null, 2) + '\n';
     const file = seedSettings('global', JSON.parse(original));
@@ -1166,13 +1166,13 @@ describe('Installer targets — partial-state idempotency', () => {
 
   // ---- Front-load prompt hook (UserPromptSubmit) — #841 follow-up ----
   // Opt-in (default-yes in the installer) UserPromptSubmit hook that runs
-  // `spannercg prompt-hook`. Must write/remove surgically, be idempotent, and
+  // `symbolspan prompt-hook`. Must write/remove surgically, be idempotent, and
   // round-trip an opt-out — without disturbing the user's own hooks.
   // Platform-aware since #1466: Windows writes `codegraph.cmd prompt-hook`
   // (Git Bash applies no PATHEXT, so the bare form is exit 127 there), and
   // install self-heals the other platform's spelling in place.
-  const HOOK_CMD = process.platform === 'win32' ? 'spannercg.cmd prompt-hook' : 'spannercg prompt-hook';
-  const OTHER_PLATFORM_HOOK_CMD = process.platform === 'win32' ? 'spannercg prompt-hook' : 'spannercg.cmd prompt-hook';
+  const HOOK_CMD = process.platform === 'win32' ? 'symbolspan.cmd prompt-hook' : 'symbolspan prompt-hook';
+  const OTHER_PLATFORM_HOOK_CMD = process.platform === 'win32' ? 'symbolspan prompt-hook' : 'symbolspan.cmd prompt-hook';
   const promptCommands = (s: any): string[] =>
     (s.hooks?.UserPromptSubmit ?? []).flatMap((g: any) => (g.hooks ?? []).map((h: any) => h.command));
 
@@ -1181,7 +1181,7 @@ describe('Installer targets — partial-state idempotency', () => {
     claude.install('global', { autoAllow: true, promptHook: true });
     const s = JSON.parse(fs.readFileSync(path.join(tmpHome, '.claude', 'settings.json'), 'utf-8'));
     expect(promptCommands(s)).toContain(HOOK_CMD);
-    expect(s.permissions?.allow).toContain('mcp__spannercg__*');
+    expect(s.permissions?.allow).toContain('mcp__symbolspan__*');
   });
 
   it('claude: install without promptHook does NOT add the hook', () => {
@@ -1233,7 +1233,7 @@ describe('Installer targets — partial-state idempotency', () => {
   });
 
   it('claude: writePromptHookEntry leaves an npx-form hook untouched (no duplicate, no rewrite)', () => {
-    const npxCmd = 'npx spannercg prompt-hook';
+    const npxCmd = 'npx symbolspan prompt-hook';
     const file = seedSettings('global', {
       hooks: { UserPromptSubmit: [{ hooks: [{ type: 'command', command: npxCmd }] }] },
     });
@@ -1309,27 +1309,27 @@ describe('Installer targets — registry', () => {
 });
 
 describe('Installer targets — TOML serializer (Codex backbone)', () => {
-  it('builds a [mcp_servers.spannercg] block with command + args', () => {
-    const block = buildTomlTable('mcp_servers.spannercg', {
-      command: 'spannercg',
+  it('builds a [mcp_servers.symbolspan] block with command + args', () => {
+    const block = buildTomlTable('mcp_servers.symbolspan', {
+      command: 'symbolspan',
       args: ['serve', '--mcp'],
     });
-    expect(block).toContain('[mcp_servers.spannercg]');
-    expect(block).toContain('command = "spannercg"');
+    expect(block).toContain('[mcp_servers.symbolspan]');
+    expect(block).toContain('command = "symbolspan"');
     expect(block).toContain('args = ["serve", "--mcp"]');
   });
 
   it('upsert inserts into empty content', () => {
-    const block = buildTomlTable('mcp_servers.spannercg', { command: 'spannercg', args: ['serve'] });
-    const { content, action } = upsertTomlTable('', 'mcp_servers.spannercg', block);
+    const block = buildTomlTable('mcp_servers.symbolspan', { command: 'symbolspan', args: ['serve'] });
+    const { content, action } = upsertTomlTable('', 'mcp_servers.symbolspan', block);
     expect(action).toBe('inserted');
-    expect(content.startsWith('[mcp_servers.spannercg]')).toBe(true);
+    expect(content.startsWith('[mcp_servers.symbolspan]')).toBe(true);
   });
 
   it('upsert is idempotent — second call returns unchanged', () => {
-    const block = buildTomlTable('mcp_servers.spannercg', { command: 'spannercg', args: ['serve'] });
-    const first = upsertTomlTable('', 'mcp_servers.spannercg', block);
-    const second = upsertTomlTable(first.content, 'mcp_servers.spannercg', block);
+    const block = buildTomlTable('mcp_servers.symbolspan', { command: 'symbolspan', args: ['serve'] });
+    const first = upsertTomlTable('', 'mcp_servers.symbolspan', block);
+    const second = upsertTomlTable(first.content, 'mcp_servers.symbolspan', block);
     expect(second.action).toBe('unchanged');
     expect(second.content).toBe(first.content);
   });
@@ -1339,26 +1339,26 @@ describe('Installer targets — TOML serializer (Codex backbone)', () => {
       '[other_table]',
       'foo = "bar"',
       '',
-      '[mcp_servers.spannercg]',
-      'command = "old-spannercg"',
+      '[mcp_servers.symbolspan]',
+      'command = "old-symbolspan"',
       'args = ["old"]',
       '',
       '[zzz]',
       'baz = "qux"',
       '',
     ].join('\n');
-    const newBlock = buildTomlTable('mcp_servers.spannercg', {
-      command: 'spannercg',
+    const newBlock = buildTomlTable('mcp_servers.symbolspan', {
+      command: 'symbolspan',
       args: ['serve', '--mcp'],
     });
-    const { content, action } = upsertTomlTable(existing, 'mcp_servers.spannercg', newBlock);
+    const { content, action } = upsertTomlTable(existing, 'mcp_servers.symbolspan', newBlock);
     expect(action).toBe('replaced');
     expect(content).toContain('[other_table]');
     expect(content).toContain('foo = "bar"');
     expect(content).toContain('[zzz]');
     expect(content).toContain('baz = "qux"');
-    expect(content).toContain('command = "spannercg"');
-    expect(content).not.toContain('old-spannercg');
+    expect(content).toContain('command = "symbolspan"');
+    expect(content).not.toContain('old-symbolspan');
   });
 
   it('removeTomlTable strips the block and preserves siblings', () => {
@@ -1366,20 +1366,20 @@ describe('Installer targets — TOML serializer (Codex backbone)', () => {
       '[other_table]',
       'foo = "bar"',
       '',
-      '[mcp_servers.spannercg]',
-      'command = "spannercg"',
+      '[mcp_servers.symbolspan]',
+      'command = "symbolspan"',
       'args = ["serve"]',
     ].join('\n');
-    const { content, action } = removeTomlTable(existing, 'mcp_servers.spannercg');
+    const { content, action } = removeTomlTable(existing, 'mcp_servers.symbolspan');
     expect(action).toBe('removed');
     expect(content).toContain('[other_table]');
     expect(content).toContain('foo = "bar"');
-    expect(content).not.toContain('mcp_servers.spannercg');
+    expect(content).not.toContain('mcp_servers.symbolspan');
   });
 
   it('removeTomlTable on missing table returns not-found, no content change', () => {
     const existing = '[other]\nfoo = "bar"\n';
-    const { content, action } = removeTomlTable(existing, 'mcp_servers.spannercg');
+    const { content, action } = removeTomlTable(existing, 'mcp_servers.symbolspan');
     expect(action).toBe('not-found');
     expect(content).toBe(existing);
   });
@@ -1393,10 +1393,10 @@ describe('Installer targets — TOML serializer (Codex backbone)', () => {
       'name = "b"',
       '',
     ].join('\n');
-    const block = buildTomlTable('mcp_servers.spannercg', { command: 'spannercg', args: ['serve'] });
-    const { content } = upsertTomlTable(existing, 'mcp_servers.spannercg', block);
+    const block = buildTomlTable('mcp_servers.symbolspan', { command: 'symbolspan', args: ['serve'] });
+    const { content } = upsertTomlTable(existing, 'mcp_servers.symbolspan', block);
     expect(content.match(/\[\[foo\]\]/g)?.length).toBe(2);
-    expect(content).toContain('[mcp_servers.spannercg]');
+    expect(content).toContain('[mcp_servers.symbolspan]');
   });
 
   it('upsert replaces the managed table without consuming trailing array-of-tables siblings', () => {
@@ -1411,18 +1411,18 @@ describe('Installer targets — TOML serializer (Codex backbone)', () => {
       '',
     ].join('\n');
     const existing = [
-      '[mcp_servers.spannercg]',
-      'command = "old-spannercg"',
+      '[mcp_servers.symbolspan]',
+      'command = "old-symbolspan"',
       'args = ["old"]',
       '',
       historyTables,
     ].join('\n');
-    const block = buildTomlTable('mcp_servers.spannercg', {
-      command: 'spannercg',
+    const block = buildTomlTable('mcp_servers.symbolspan', {
+      command: 'symbolspan',
       args: ['serve', '--mcp'],
     });
 
-    const { content, action } = upsertTomlTable(existing, 'mcp_servers.spannercg', block);
+    const { content, action } = upsertTomlTable(existing, 'mcp_servers.symbolspan', block);
 
     expect(action).toBe('replaced');
     expect(content).toBe(`${block}\n\n${historyTables}`);
@@ -1440,14 +1440,14 @@ describe('Installer targets — TOML serializer (Codex backbone)', () => {
       '',
     ].join('\n');
     const existing = [
-      '[mcp_servers.spannercg]',
-      'command = "spannercg"',
+      '[mcp_servers.symbolspan]',
+      'command = "symbolspan"',
       'args = ["serve", "--mcp"]',
       '',
       historyTables,
     ].join('\n');
 
-    const { content, action } = removeTomlTable(existing, 'mcp_servers.spannercg');
+    const { content, action } = removeTomlTable(existing, 'mcp_servers.symbolspan');
 
     expect(action).toBe('removed');
     expect(content).toBe(historyTables);
@@ -1459,19 +1459,19 @@ describe('Installer targets — TOML serializer (Codex backbone)', () => {
   ])('preserves a trailing %s header with inner whitespace', (_kind, siblingHeader) => {
     const siblingTable = `${siblingHeader}\nvalue = "keep"\n`;
     const existing = [
-      '[mcp_servers.spannercg]',
-      'command = "old-spannercg"',
+      '[mcp_servers.symbolspan]',
+      'command = "old-symbolspan"',
       'args = ["old"]',
       '',
       siblingTable,
     ].join('\n');
-    const block = buildTomlTable('mcp_servers.spannercg', {
-      command: 'spannercg',
+    const block = buildTomlTable('mcp_servers.symbolspan', {
+      command: 'symbolspan',
       args: ['serve', '--mcp'],
     });
 
-    const upserted = upsertTomlTable(existing, 'mcp_servers.spannercg', block);
-    const removed = removeTomlTable(existing, 'mcp_servers.spannercg');
+    const upserted = upsertTomlTable(existing, 'mcp_servers.symbolspan', block);
+    const removed = removeTomlTable(existing, 'mcp_servers.symbolspan');
 
     expect(upserted.content).toBe(`${block}\n\n${siblingTable}`);
     expect(removed.content).toBe(siblingTable);
@@ -1483,8 +1483,8 @@ describe('Installer targets — TOML serializer (Codex backbone)', () => {
   ])('ignores header-shaped text inside a multiline %s string', (_kind, delimiter) => {
     const historyTable = '[[history]]\nid = 1\n';
     const existing = [
-      '[mcp_servers.spannercg]',
-      'command = "old-spannercg"',
+      '[mcp_servers.symbolspan]',
+      'command = "old-symbolspan"',
       'args = [',
       `  ${delimiter}first line`,
       '[[not-a-table]]',
@@ -1494,13 +1494,13 @@ describe('Installer targets — TOML serializer (Codex backbone)', () => {
       '',
       historyTable,
     ].join('\n');
-    const block = buildTomlTable('mcp_servers.spannercg', {
-      command: 'spannercg',
+    const block = buildTomlTable('mcp_servers.symbolspan', {
+      command: 'symbolspan',
       args: ['serve', '--mcp'],
     });
 
-    const upserted = upsertTomlTable(existing, 'mcp_servers.spannercg', block);
-    const removed = removeTomlTable(existing, 'mcp_servers.spannercg');
+    const upserted = upsertTomlTable(existing, 'mcp_servers.symbolspan', block);
+    const removed = removeTomlTable(existing, 'mcp_servers.symbolspan');
 
     expect(upserted.content).toBe(`${block}\n\n${historyTable}`);
     expect(removed.content).toBe(historyTable);
@@ -1644,8 +1644,8 @@ describe('Installer — refreshTargets sweep (symbolspan install --refresh)', ()
     expect(reports[0].changedPaths).toContain(claudeMd);
 
     const md = fs.readFileSync(claudeMd, 'utf-8');
-    expect(md).not.toContain('spannercg_search');
-    expect(md).toContain('spannercg_explore');
+    expect(md).not.toContain('symbolspan_search');
+    expect(md).toContain('symbolspan_explore');
   });
 
   it('never performs a first install — unconfigured agents stay untouched', () => {
@@ -1749,7 +1749,7 @@ describe('Installer — Cursor rules file cleanup on uninstall', () => {
     expect(result.files.some((f) => f.path.endsWith('spannercg.mdc') && f.action === 'removed')).toBe(true);
   });
 
-  it('uninstall preserves user content added outside the spannercg markers (strips only our block)', () => {
+  it('uninstall preserves user content added outside the symbolspan markers (strips only our block)', () => {
     plantLegacyRulesFile('## My own rule\nkeep me\n');
 
     cursor.uninstall('local');
@@ -1758,7 +1758,7 @@ describe('Installer — Cursor rules file cleanup on uninstall', () => {
     const after = fs.readFileSync(rulesFile(), 'utf-8');
     expect(after).toContain('keep me');
     // Our tool-usage block is gone.
-    expect(after).not.toContain('spannercg_search');
+    expect(after).not.toContain('symbolspan_search');
     expect(after).not.toContain('SPANNERCG_START');
   });
 });
@@ -1831,7 +1831,7 @@ describe('Installer targets — opencode XDG config path (#535)', () => {
   it('greenfield: targets ~/.config/opencode even when the dir does not exist yet (#535)', () => {
     // The rejected fallback design (#670) would send this install to
     // %APPDATA% — where opencode would never find it. opencode creates
-    // ~/.config/opencode itself on first run; installing spannercg FIRST
+    // ~/.config/opencode itself on first run; installing symbolspan FIRST
     // must land where opencode will look.
     expect(fs.existsSync(path.join(tmpHome, '.config', 'opencode'))).toBe(false);
     const opencode = getTarget('opencode')!;
@@ -1851,7 +1851,7 @@ describe('Installer targets — opencode XDG config path (#535)', () => {
   });
 
   it('install self-heals a pre-#535 %APPDATA% entry, preserving siblings and comments', () => {
-    // A previous spannercg version wrote into %APPDATA%/opencode. The user
+    // A previous symbolspan version wrote into %APPDATA%/opencode. The user
     // also has another MCP server and a comment there — those must survive.
     fs.mkdirSync(legacyDir(), { recursive: true });
     fs.writeFileSync(path.join(legacyDir(), 'opencode.jsonc'), [
@@ -1859,7 +1859,7 @@ describe('Installer targets — opencode XDG config path (#535)', () => {
       '  // my servers',
       '  "$schema": "https://opencode.ai/config.json",',
       '  "mcp": {',
-      '    "spannercg": { "type": "local", "command": ["spannercg", "serve", "--mcp"], "enabled": true },',
+      '    "symbolspan": { "type": "local", "command": ["symbolspan", "serve", "--mcp"], "enabled": true },',
       '    "other": { "type": "local", "command": ["other"], "enabled": true }',
       '  }',
       '}',
@@ -1874,7 +1874,7 @@ describe('Installer targets — opencode XDG config path (#535)', () => {
     expect(fs.existsSync(xdgConfigFile())).toBe(true);
     // …stale entry swept out of the legacy file, siblings + comment intact.
     const legacyText = fs.readFileSync(path.join(legacyDir(), 'opencode.jsonc'), 'utf-8');
-    expect(legacyText).not.toContain('spannercg');
+    expect(legacyText).not.toContain('symbolspan');
     expect(legacyText).toContain('"other"');
     expect(legacyText).toContain('// my servers');
     // …and the legacy AGENTS.md — block-only, so emptied — removed outright
@@ -1887,23 +1887,23 @@ describe('Installer targets — opencode XDG config path (#535)', () => {
   });
 
   it('uninstall sweeps the legacy %APPDATA% entry too (no prior re-install needed)', () => {
-    // A user on the broken version goes straight to `spannercg uninstall`:
+    // A user on the broken version goes straight to `symbolspan uninstall`:
     // the only entry that exists is the stale %APPDATA% one.
     fs.mkdirSync(legacyDir(), { recursive: true });
     fs.writeFileSync(path.join(legacyDir(), 'opencode.json'),
-      '{\n  "mcp": {\n    "spannercg": { "type": "local", "command": ["spannercg", "serve", "--mcp"], "enabled": true }\n  }\n}\n');
+      '{\n  "mcp": {\n    "symbolspan": { "type": "local", "command": ["symbolspan", "serve", "--mcp"], "enabled": true }\n  }\n}\n');
 
     const opencode = getTarget('opencode')!;
     const result = opencode.uninstall('global');
 
-    expect(fs.readFileSync(path.join(legacyDir(), 'opencode.json'), 'utf-8')).not.toContain('spannercg');
+    expect(fs.readFileSync(path.join(legacyDir(), 'opencode.json'), 'utf-8')).not.toContain('symbolspan');
     expect(result.files.some((f) => f.action === 'removed' && inLegacyDir(f.path))).toBe(true);
   });
 
   it('install after install sweeps only once — second run reports no legacy changes', () => {
     fs.mkdirSync(legacyDir(), { recursive: true });
     fs.writeFileSync(path.join(legacyDir(), 'opencode.json'),
-      '{\n  "mcp": {\n    "spannercg": { "type": "local", "command": ["spannercg", "serve", "--mcp"], "enabled": true }\n  }\n}\n');
+      '{\n  "mcp": {\n    "symbolspan": { "type": "local", "command": ["symbolspan", "serve", "--mcp"], "enabled": true }\n  }\n}\n');
 
     const opencode = getTarget('opencode')!;
     const first = opencode.install('global', { autoAllow: true });
@@ -1924,7 +1924,7 @@ describe('Installer targets — opencode XDG config path (#535)', () => {
 });
 
 // ── Antigravity GUI-PATH resolution (field bug: Linux GUI agents get the
-// desktop session PATH, which lacks npm globals — a bare `spannercg`
+// desktop session PATH, which lacks npm globals — a bare `symbolspan`
 // command fails to spawn with "executable file not found in $PATH"). The
 // installer must record the ABSOLUTE path on every POSIX platform, and
 // fall back to the bare name only when nothing resolves. POSIX-gated:
@@ -1947,11 +1947,11 @@ describe.runIf(process.platform !== 'win32')('antigravity: absolute command reso
     fs.rmSync(tmpHome, { recursive: true, force: true });
   });
 
-  it('records the absolute path when spannercg is on the (install-time) PATH', () => {
+  it('records the absolute path when symbolspan is on the (install-time) PATH', () => {
     // A fake executable in a controlled PATH — deterministic on macOS & Linux.
     const fakeBin = path.join(tmpHome, 'fakebin');
     fs.mkdirSync(fakeBin, { recursive: true });
-    const fakeCg = path.join(fakeBin, 'spannercg');
+    const fakeCg = path.join(fakeBin, 'symbolspan');
     fs.writeFileSync(fakeCg, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     process.env.PATH = `${fakeBin}:/usr/bin:/bin`;
 
@@ -1959,8 +1959,8 @@ describe.runIf(process.platform !== 'win32')('antigravity: absolute command reso
 
     const cfg = JSON.parse(fs.readFileSync(
       path.join(tmpHome, '.gemini', 'antigravity', 'mcp_config.json'), 'utf-8'));
-    expect(cfg.mcpServers.spannercg.command).toBe(fakeCg); // absolute, not bare
-    expect(cfg.mcpServers.spannercg.args).toEqual(['serve', '--mcp']);
+    expect(cfg.mcpServers.symbolspan.command).toBe(fakeCg); // absolute, not bare
+    expect(cfg.mcpServers.symbolspan.args).toEqual(['serve', '--mcp']);
   });
 
   it('falls back to the bare name when nothing resolves on PATH', () => {
@@ -1970,6 +1970,6 @@ describe.runIf(process.platform !== 'win32')('antigravity: absolute command reso
 
     const cfg = JSON.parse(fs.readFileSync(
       path.join(tmpHome, '.gemini', 'antigravity', 'mcp_config.json'), 'utf-8'));
-    expect(cfg.mcpServers.spannercg.command).toBe('spannercg');
+    expect(cfg.mcpServers.symbolspan.command).toBe('symbolspan');
   });
 });

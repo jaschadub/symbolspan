@@ -8,7 +8,7 @@
 
 /**
  * Vitest globalSetup / globalTeardown:
- *  1. Canary (`R4-1c`): snapshots the real `~/.config/spannercg/config.json`
+ *  1. Canary (`R4-1c`): snapshots the real `~/.config/symbolspan/config.json`
  *     (sha256, mtimeMs, mode, raw bytes) before any test runs. In teardown,
  *     verifies neither sha256 nor mtimeMs changed; if mutated or deleted,
  *     restores the file byte-for-byte from the in-memory copy and fails the run.
@@ -133,7 +133,7 @@ export default async function setup(): Promise<() => Promise<void>> {
   // Capture the real user config path via globalConfigPath(process.env) BEFORE overriding XDG_CONFIG_HOME / APPDATA:
   const realConfigPath = resolveRealUserConfigPath(process.env);
   const snapshot = takeConfigCanarySnapshot(realConfigPath);
-  const runXdgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'spannercg-vitest-xdg-'));
+  const runXdgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'symbolspan-vitest-xdg-'));
   process.env.XDG_CONFIG_HOME = runXdgDir;
   process.env.APPDATA = runXdgDir;
 

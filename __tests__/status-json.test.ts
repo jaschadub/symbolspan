@@ -7,7 +7,7 @@
  */
 
 /**
- * Tests for the CI/scripting fields `spannercg status --json` exposes (issue
+ * Tests for the CI/scripting fields `symbolspan status --json` exposes (issue
  * #329): the `version`, `indexPath`, and `lastIndexed` fields, plus the
  * matching `CodeGraph.getLastIndexedAt()` library method.
  *
@@ -83,7 +83,7 @@ describe('symbolspan status --json — CI fields (#329)', () => {
     expect(out.initialized).toBe(false);
     expect(out.version).toBe(PKG_VERSION);
     expect(typeof out.indexPath).toBe('string');
-    expect(out.indexPath as string).toContain('.spannercg');
+    expect(out.indexPath as string).toContain('.symbolspan');
     expect(out.lastIndexed).toBeNull();
   });
 
@@ -98,7 +98,7 @@ describe('symbolspan status --json — CI fields (#329)', () => {
     const out = runStatusJson(tempDir);
     expect(out.initialized).toBe(true);
     expect(out.version).toBe(PKG_VERSION);
-    expect(out.indexPath as string).toContain('.spannercg');
+    expect(out.indexPath as string).toContain('.symbolspan');
     expect(typeof out.lastIndexed).toBe('string');
     // ISO string that round-trips back into the index window.
     const ms = Date.parse(out.lastIndexed as string);
@@ -149,7 +149,7 @@ describe('index completeness marker (index_state)', () => {
     // (require, not import: vite tries to bundle a dynamic import specifier.)
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { DatabaseSync } = require('node:sqlite');
-    const db = new DatabaseSync(path.join(tempDir, '.spannercg', 'spannercg.db'));
+    const db = new DatabaseSync(path.join(tempDir, '.symbolspan', 'symbolspan.db'));
     db.prepare(
       "INSERT INTO project_metadata (key, value, updated_at) VALUES ('index_state', 'indexing', 0) " +
         "ON CONFLICT(key) DO UPDATE SET value = 'indexing'"

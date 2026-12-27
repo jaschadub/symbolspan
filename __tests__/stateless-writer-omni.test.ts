@@ -17,7 +17,7 @@
  *  2. `index --no-local-state`: the CLI indexes into a disposable workspace,
  *     pushes, and leaves zero local state; a remote reader sees the graph.
  *
- * Config model: the repo commits NO cloud coordinates (spannercg.json may
+ * Config model: the repo commits NO cloud coordinates (symbolspan.json may
  * carry only `repoId`/`exclude`; these fixtures need neither). The writer
  * target is pinned via SPANNERCG_SPANNER_* env in the spawned CLI's env —
  * the explicit single-database CI mode.
@@ -146,7 +146,7 @@ describeOmni('stateless writer against local Omni (integration)', () => {
     try {
       fs.writeFileSync(path.join(dir, 'a.ts'), A_TS);
       fs.writeFileSync(path.join(dir, 'b.ts'), B_TS);
-      // No spannercg.json: coordinates never live in the repo. The CI writer
+      // No symbolspan.json: coordinates never live in the repo. The CI writer
       // is pinned to its target database purely via SPANNERCG_SPANNER_* env.
 
       const cli = path.join(__dirname, '..', 'dist', 'bin', 'codegraph.js');
@@ -160,7 +160,7 @@ describeOmni('stateless writer against local Omni (integration)', () => {
         timeout: 90_000,
       });
 
-      // zero local state: no .spannercg* workspace survives AND no config
+      // zero local state: no .symbolspan* workspace survives AND no config
       // file was materialized (coordinates are never written to the repo) —
       // the tree is byte-for-byte the two sources we started with.
       expect(fs.readdirSync(dir).sort()).toEqual(['a.ts', 'b.ts']);
@@ -190,7 +190,7 @@ describeOmni('level 2: stateless incremental sync (integration)', () => {
       fs.writeFileSync(path.join(dir, 'b.ts'),
         "import { greet } from './a';\nexport function hello(): string {\n  futureFn();\n  return greet();\n}\n");
       fs.writeFileSync(path.join(dir, 'c.ts'), 'export function gone(): number { return 1; }\n');
-      // No spannercg.json — under the machine-config model the repo commits
+      // No symbolspan.json — under the machine-config model the repo commits
       // no coordinates; the CI runner's target arrives via env (below).
       const seed = await CodeGraph.init(dir, { index: false });
       await seed.indexAll({});
@@ -201,7 +201,7 @@ describeOmni('level 2: stateless incremental sync (integration)', () => {
       seed.destroy();
 
       // The CI-runner premise: NO local state survives.
-      fs.rmSync(path.join(dir, '.spannercg'), { recursive: true, force: true });
+      fs.rmSync(path.join(dir, '.symbolspan'), { recursive: true, force: true });
 
       // The week's commits: a.ts shifts (its nodes get new identities —
       // b.ts's edge must reattach), d.ts appears defining futureFn (b.ts's
@@ -212,7 +212,7 @@ describeOmni('level 2: stateless incremental sync (integration)', () => {
 
       const cli = path.join(__dirname, '..', 'dist', 'bin', 'codegraph.js');
       // NO --no-local-state flag: the stateless default must engage on its own
-      // (SPANNERCG_SPANNER_* env pin + no local .spannercg = CI-runner
+      // (SPANNERCG_SPANNER_* env pin + no local .symbolspan = CI-runner
       // signature under the machine-config model).
       execFileSync(process.execPath, [cli, 'sync', '--quiet', dir], {
         env: childEnv({
@@ -223,7 +223,7 @@ describeOmni('level 2: stateless incremental sync (integration)', () => {
         stdio: 'pipe',
         timeout: 90_000,
       });
-      // Zero local state: no workspace left behind, and no spannercg.json
+      // Zero local state: no workspace left behind, and no symbolspan.json
       // materialized (coordinates never get written to the repo).
       expect(fs.readdirSync(dir).sort()).toEqual(['a.ts', 'b.ts', 'd.ts']);
 
@@ -274,7 +274,7 @@ describeOmni('level 2: stateless incremental sync (integration)', () => {
         "import type { Handler } from './iface';\nimport { base } from './iface';\nexport class SvcOne implements Handler {\n  handle(x: number): number { return base(x) + 1; }\n}\n");
       fs.writeFileSync(path.join(dir, 'impl2.ts'),
         "import type { Handler } from './iface';\nimport { base } from './iface';\nexport class SvcTwo implements Handler {\n  handle(x: number): number { return base(x) + 2; }\n}\n");
-      // No spannercg.json — coordinates never live in the repo; the spawned
+      // No symbolspan.json — coordinates never live in the repo; the spawned
       // sync below is pinned via SPANNERCG_SPANNER_* env (childEnv), same as
       // the level-2 scenario above.
       const seed = await CodeGraph.init(dir, { index: false });
@@ -285,7 +285,7 @@ describeOmni('level 2: stateless incremental sync (integration)', () => {
       await pushGraphToSpanner({ raw: raw0, queries: q0, store, projectRoot: dir, full: true });
       seed.destroy();
 
-      fs.rmSync(path.join(dir, '.spannercg'), { recursive: true, force: true });
+      fs.rmSync(path.join(dir, '.symbolspan'), { recursive: true, force: true });
 
       // Touch ONLY the supertype's file — the implementers stay unchanged, so
       // every family row must come from the hydrate pulls, not re-extraction.
@@ -302,7 +302,7 @@ describeOmni('level 2: stateless incremental sync (integration)', () => {
         stdio: 'pipe',
         timeout: 90_000,
       });
-      expect(fs.readdirSync(dir).filter((n) => n.startsWith('.spannercg'))).toEqual([]);
+      expect(fs.readdirSync(dir).filter((n) => n.startsWith('.symbolspan'))).toEqual([]);
 
       // Golden oracle: a from-scratch index of the SAME final tree.
       const ref = fs.mkdtempSync(path.join(os.tmpdir(), 'codegraph-l2fam-ref-'));
@@ -427,7 +427,7 @@ describeOmni('level 2: stateless incremental sync (integration)', () => {
       store = await SpannerStore.create(omniGraphConfig(dbName));
       await pushGraphToSpanner({ raw: raw0, queries: q0, store, projectRoot: dir, full: true });
       seed.destroy();
-      fs.rmSync(path.join(dir, '.spannercg'), { recursive: true, force: true });
+      fs.rmSync(path.join(dir, '.symbolspan'), { recursive: true, force: true });
       await o.beforeSync?.(store);
 
       write(o.edit, o.scip?.after);

@@ -12,9 +12,9 @@
  * targeted queries work for an engineer who has NOT checked out any repo.
  *
  * Regression: the engine's doInitialize returned early when
- * findNearestCodeGraphRoot found no `.spannercg/`, so configureRepoRouter was
+ * findNearestCodeGraphRoot found no `.symbolspan/`, so configureRepoRouter was
  * never called and every `repo` query answered "isn't bound to a shared
- * instance" — even though `spannercg setup` had written the instance and the
+ * instance" — even though `symbolspan setup` had written the instance and the
  * in-process path resolved it fine.
  *
  * No backend needed: a dead local endpoint makes the (now-bound) router fail at
@@ -39,7 +39,7 @@ describe('instance-mode cross-repo router (task #62)', () => {
 
   beforeEach(() => {
     saved = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
-    // A machine-level Spanner profile (what `spannercg setup` writes), but
+    // A machine-level Spanner profile (what `symbolspan setup` writes), but
     // pointed at a dead LOCAL endpoint so a registry read fails fast — no
     // cloud, no ADC, deterministic.
     process.env.SPANNERCG_SPANNER_BACKEND = 'omni';
@@ -56,13 +56,13 @@ describe('instance-mode cross-repo router (task #62)', () => {
     __clearAttachCachesForTests();
   });
 
-  it('binds the router with NO local .spannercg/, so `repo` queries are not "not bound"', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-instmode-')); // empty: no .spannercg/
+  it('binds the router with NO local .symbolspan/, so `repo` queries are not "not bound"', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-instmode-')); // empty: no .symbolspan/
     const engine = new MCPEngine();
     try {
       await engine.ensureInitialized(dir);
       const handler = engine.getToolHandler();
-      const res = await handler.execute('spannercg_explore', { query: 'x', repo: 'valkey' });
+      const res = await handler.execute('symbolspan_explore', { query: 'x', repo: 'valkey' });
       const text = res.content[0]?.text ?? '';
 
       // THE fix: the router is bound, so we never see the null-router message…

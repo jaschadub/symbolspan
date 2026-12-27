@@ -58,7 +58,7 @@ Only partly. The second test compared three ways: without Symbolspan, release 0.
 - **Why there is no saving:** lookups add to the agent's work and do not replace it. The extra time is about the time spent waiting for lookups. In at least 13 of 18 runs on projects that were not cloned, the agent downloaded source code as well.
 - **Quality:** the differences in key facts are too small to mean anything.
 
-Shorter lookups became the default after 0.1.20. `SPANNERCG_EXPLORE_DETAIL=full` brings the old output back.
+Shorter lookups became the default after 0.1.20. `SYMBOLSPAN_EXPLORE_DETAIL=full` brings the old output back.
 
 The test also found that, outside a project folder, every `explore --repo` call reopened the repo. That took 8 to 17 seconds on Kafka and Kubernetes. It is fixed: a repeated Kafka lookup went from about 10 seconds to 1.
 

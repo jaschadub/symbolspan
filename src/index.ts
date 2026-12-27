@@ -13,6 +13,9 @@
  * knowledge graph from any codebase.
  */
 
+// First: accept the SYMBOLSPAN_* names before any module reads a setting.
+import './env-names';
+import { lockFile } from './file-names';
 import * as path from 'path';
 import {
   Node,
@@ -191,7 +194,7 @@ export class CodeGraph {
   private contextBuilder!: ContextBuilder;
 
   /**
-   * Attach mode (spannercg, docs/design/spanner-backend.md §3.2): this
+   * Attach mode (symbolspan, docs/design/spanner-backend.md §3.2): this
    * instance serves READS from a shared Spanner database and has NO local
    * SQLite index. `db`/`queries`/`orchestrator`/`resolver` are throwing
    * stubs — any code path that reaches them is a local-index operation that
@@ -224,7 +227,7 @@ export class CodeGraph {
     this.queries = queries;
     this.projectRoot = projectRoot;
     this.fileLock = new FileLock(
-      path.join(getCodeGraphDir(projectRoot), 'spannercg.lock')
+      lockFile(getCodeGraphDir(projectRoot))
     );
     if (attach) {
       this.spannerStore = attach.store;
@@ -242,8 +245,8 @@ export class CodeGraph {
         throw new Error(
           `This project is ATTACHED to the remote codebase knowledge (read-only). ` +
             `"${what}" needs a local index — run indexing from a writer clone ` +
-            `(one with a .spannercg/ directory) or remove the "spanner" block ` +
-            `from spannercg.json to index locally.`
+            `(one with a .symbolspan/ directory) or remove the "spanner" block ` +
+            `from symbolspan.json to index locally.`
         );
       },
     });
@@ -298,9 +301,9 @@ export class CodeGraph {
   }
 
   /**
-   * Heal a stale database handle in place. If `.spannercg/` was removed and
+   * Heal a stale database handle in place. If `.symbolspan/` was removed and
    * recreated at the SAME path while this instance held the DB open — a git
-   * worktree removed and re-added, or `rm -rf .spannercg` + `spannercg index` —
+   * worktree removed and re-added, or `rm -rf .symbolspan` + `symbolspan index` —
    * our open fd points at the now-unlinked inode and can never see the new
    * index, so every query returns the pre-removal snapshot until the process
    * restarts (#925). When that's detected, open the live file at the same path,
@@ -336,7 +339,7 @@ export class CodeGraph {
   /**
    * Initialize a new CodeGraph project
    *
-   * Creates the .spannercg directory, database, and configuration.
+   * Creates the .symbolspan directory, database, and configuration.
    *
    * @param projectRoot - Path to the project root directory
    * @param options - Initialization options
@@ -430,11 +433,11 @@ export class CodeGraph {
 
   /**
    * Rebuild the project's database from scratch and return a fresh, empty
-   * instance — the "same result as a fresh init" semantics that `spannercg
+   * instance — the "same result as a fresh init" semantics that `symbolspan
    * index` documents.
    *
    * Unlike `open()` followed by `clear()`, this DISCARDS the existing
-   * `.spannercg/spannercg.db` (and its `-wal`/`-shm` sidecars) before
+   * `.symbolspan/symbolspan.db` (and its `-wal`/`-shm` sidecars) before
    * re-initializing, instead of opening the old database and DELETE-ing every
    * row. On a large or pre-fix poisoned index — e.g. an old graph that scanned
    * an ignored gitlink corpus (#1065) into ~1.6M nodes with a multi-GB WAL —
@@ -529,7 +532,7 @@ export class CodeGraph {
     if (!res.ok) {
       if (res.reason === 'no-identity' || res.reason === 'no-coords') {
         throw new Error(
-          `No Spanner backend configured in ${resolvedRoot} — commit a "repoId" in spannercg.json ` +
+          `No Spanner backend configured in ${resolvedRoot} — commit a "repoId" in symbolspan.json ` +
             `and run \`symbolspan setup\` (or \`symbolspan connect\`) on this machine.`
         );
       }
@@ -540,7 +543,7 @@ export class CodeGraph {
 
   /**
    * Attach read-only to a Spanner graph from an explicit backend config — no
-   * spannercg.json required (E3 / task #54: the instance-level MCP router opens
+   * symbolspan.json required (E3 / task #54: the instance-level MCP router opens
    * an arbitrary repo's database directly, with no checkout on disk). The
    * `displayRoot` is a label used only for path relativization and search
    * ranking; it may point at a non-existent directory. Bodies come from the
@@ -638,7 +641,7 @@ export class CodeGraph {
       return {
         success: false, filesIndexed: 0, filesSkipped: 0, filesErrored: 0,
         nodesCreated: 0, edgesCreated: 0, durationMs: 0,
-        errors: [{ message: 'This project is ATTACHED to the remote codebase knowledge (read-only). Indexing runs from a writer clone (one with a .spannercg/ directory); this clone only serves reads.', severity: 'error' as const }],
+        errors: [{ message: 'This project is ATTACHED to the remote codebase knowledge (read-only). Indexing runs from a writer clone (one with a .symbolspan/ directory); this clone only serves reads.', severity: 'error' as const }],
       };
     }
     return this.indexMutex.withLock(async () => {
@@ -698,7 +701,7 @@ export class CodeGraph {
         const before = this.queries.getNodeAndEdgeCount();
         // Mark the index as in-flight BEFORE any writes: a run killed
         // mid-index (OOM, SIGKILL, the #850 liveness watchdog) leaves this
-        // marker behind, so `spannercg status` can tell a truncated index
+        // marker behind, so `symbolspan status` can tell a truncated index
         // from a completed one instead of silently serving partial results.
         try { this.queries.setMetadata('index_state', 'indexing'); } catch { /* metadata is advisory */ }
         // Same marker-first discipline for the SCIP corpus memo: a full index
@@ -888,8 +891,8 @@ export class CodeGraph {
           result.edgesCreated = after.edges - before.edges;
         }
 
-        // Stamp the index with the engine that built it, so `spannercg status`
-        // and `spannercg upgrade` can recommend a re-index when the running
+        // Stamp the index with the engine that built it, so `symbolspan status`
+        // and `symbolspan upgrade` can recommend a re-index when the running
         // engine produces richer extraction than the one on disk. Only on a
         // real full index — a sync touches a subset, so it must NOT advance the
         // extraction stamp (the bulk would still be stale). See extraction-version.ts.
@@ -982,7 +985,7 @@ export class CodeGraph {
    */
   async sync(options: IndexOptions = {}): Promise<SyncResult> {
     if (this.attachMode) {
-      throw new Error('This project is ATTACHED to the remote codebase knowledge (read-only). Indexing runs from a writer clone (one with a .spannercg/ directory); this clone only serves reads.');
+      throw new Error('This project is ATTACHED to the remote codebase knowledge (read-only). Indexing runs from a writer clone (one with a .symbolspan/ directory); this clone only serves reads.');
     }
     return this.indexMutex.withLock(async () => {
       // Reset BEFORE acquiring the lock: a lock-contended sync returns early
@@ -1195,7 +1198,7 @@ export class CodeGraph {
         // status='failed' for the #1240 retry above), so any pending row now
         // is such an orphan — or a row from an older engine's scoped pass.
         // Grind them down with the batched resolver; this also makes a bare
-        // `spannercg sync` the recovery command for a wedged index. On a
+        // `symbolspan sync` the recovery command for a wedged index. On a
         // healthy index this is one COUNT query.
         // Re-binding invalidation (the multi-snapshot oracle finding, #26):
         // names the changed files provide can change the WINNER for an
@@ -1480,7 +1483,7 @@ export class CodeGraph {
   /**
    * Most recent index timestamp (ms since epoch) across all tracked files, or
    * null when nothing is indexed yet. Lets library consumers check index
-   * freshness without shelling out to `spannercg status --json`. (#329)
+   * freshness without shelling out to `symbolspan status --json`. (#329)
    */
   async getLastIndexedAt(): Promise<number | null> {
     return this.store.getLastIndexedAt();
@@ -1493,7 +1496,7 @@ export class CodeGraph {
    * `'partial'` means the run finished but silently dropped files
    * (discovered > indexed+skipped+errored); `'failed'` means it reported
    * failure. `null` = index predates this marker. Surfaced by
-   * `spannercg status`.
+   * `symbolspan status`.
    */
   async getIndexState(): Promise<'indexing' | 'complete' | 'partial' | 'failed' | null> {
     const raw = await this.store.getMetadata('index_state');
@@ -1519,8 +1522,8 @@ export class CodeGraph {
    * True when the on-disk index was built by an engine whose extraction is
    * older than the one now running — i.e. a re-index would add data a migration
    * can't backfill. False when there's no index yet (nothing to refresh) or the
-   * stamp is current. This is the signal behind `spannercg status`'s re-index
-   * hint and `spannercg upgrade`'s reminder.
+   * stamp is current. This is the signal behind `symbolspan status`'s re-index
+   * hint and `symbolspan upgrade`'s reminder.
    */
   async isIndexStale(): Promise<boolean> {
     if ((await this.store.getLastIndexedAt()) == null) return false;
@@ -1630,8 +1633,8 @@ export class CodeGraph {
 
   /**
    * Active SQLite backend for this project's connection (`node-sqlite` — Node's
-   * built-in real-SQLite module). Surfaced via `spannercg status` and the
-   * `spannercg_status` MCP tool alongside the effective journal mode.
+   * built-in real-SQLite module). Surfaced via `symbolspan status` and the
+   * `symbolspan_status` MCP tool alongside the effective journal mode.
    */
   getBackend(): import('./db').SqliteBackend | 'spanner' {
     return this.attachMode ? 'spanner' : this.db.getBackend();
@@ -1641,7 +1644,7 @@ export class CodeGraph {
    * The journal mode actually in effect ('wal', 'delete', …). 'wal' means
    * readers never block on a concurrent writer; anything else means they can,
    * which is the precondition for the "database is locked" failures in issue
-   * #238. Surfaced via `spannercg status` and the `spannercg_status` MCP tool.
+   * #238. Surfaced via `symbolspan status` and the `symbolspan_status` MCP tool.
    */
   getJournalMode(): string {
     return this.attachMode ? 'n/a' : this.db.getJournalMode();
@@ -1890,9 +1893,9 @@ export class CodeGraph {
    * Find the project's "primary route file" — the file with the densest
    * concentration of framework-emitted `route` nodes (≥3 routes, ≥30%
    * of all non-test routes). Used to inline the routing config in
-   * `spannercg_explore` responses on small realworld template repos
+   * `symbolspan_explore` responses on small realworld template repos
    * (rails-realworld, laravel-realworld, drupal-admintoolbar, …) where
-   * Glob+Read of `routes.rb`/`urls.py`/etc. otherwise beats spannercg.
+   * Glob+Read of `routes.rb`/`urls.py`/etc. otherwise beats symbolspan.
    */
   async getTopRouteFile(): Promise<{ filePath: string; routeCount: number; totalRoutes: number } | null> {
     return this.store.getTopRouteFile();
@@ -2322,7 +2325,7 @@ export class CodeGraph {
 
   /**
    * Push the LOCAL graph to the shared Spanner database this repo publishes
-   * to: env pin, else machine coordinates (`spannercg setup`) + the repo's
+   * to: env pin, else machine coordinates (`symbolspan setup`) + the repo's
    * `repoId`, with the database name from the registry (derived `cg-<repoId>`
    * on first onboarding). Incremental by content hash; the first push creates
    * the database (schema included). Writer-mode only — an attached clone has
@@ -2335,7 +2338,7 @@ export class CodeGraph {
     const target = await resolveWriterTarget(this.projectRoot);
     if (!target) {
       throw new Error(
-        'No Spanner backend configured — run `symbolspan setup` on this machine (or set SPANNERCG_SPANNER_INSTANCE + SPANNERCG_SPANNER_DATABASE, or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres), and bind the repo with `symbolspan index`.'
+        'No Spanner backend configured — run `symbolspan setup` on this machine (or set SYMBOLSPAN_SPANNER_INSTANCE + SYMBOLSPAN_SPANNER_DATABASE, or SYMBOLSPAN_SPANNER_BACKEND=omni|yugabyte|postgres), and bind the repo with `symbolspan index`.'
       );
     }
     const cfg = target.cfg;
@@ -2672,7 +2675,7 @@ export class CodeGraph {
 
   /**
    * Completely remove SpannerCG from the project.
-   * This closes the database and deletes the .spannercg directory.
+   * This closes the database and deletes the .symbolspan directory.
    *
    * WARNING: This permanently deletes all SpannerCG data for the project.
    */

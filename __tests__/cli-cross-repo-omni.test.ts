@@ -63,7 +63,7 @@ function makeRepo(gdb: string, repoId: string, files: Record<string, string>): s
   for (const [f, c] of Object.entries(files)) fs.writeFileSync(path.join(dir, f), c);
   // Identity only — coordinates ride the writer child's env (the env-pin
   // ephemeral CI default); the push's registry row maps repoId → gdb.
-  fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify({ repoId }));
+  fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify({ repoId }));
   const git = (...a: string[]) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' });
   git('init', '-q'); git('add', '-A');
   git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'init');
@@ -90,7 +90,7 @@ function cli(cwd: string, args: string[], extraEnv?: NodeJS.ProcessEnv): string 
     });
   } catch (err) {
     const e = err as { stdout?: string | Buffer; stderr?: string | Buffer; status?: number };
-    throw new Error(`spannercg ${args.join(' ')} exited ${e.status}\nstdout:\n${e.stdout}\nstderr:\n${e.stderr}`);
+    throw new Error(`symbolspan ${args.join(' ')} exited ${e.status}\nstdout:\n${e.stdout}\nstderr:\n${e.stderr}`);
   }
 }
 
@@ -111,7 +111,7 @@ describeOmni('cross-repo --repo over Omni (CLI)', () => {
     // service-a also needs a LOCAL index for the no---repo test: a
     // coordinate-free run (Spanner/registry env stripped AND machine config
     // isolated to an empty scratch home — otherwise the child falls through to
-    // this machine's real setup config) builds .spannercg/ without touching
+    // this machine's real setup config) builds .symbolspan/ without touching
     // any instance — the env-pinned onboarding above was ephemeral.
     const localEnv = { ...CLI_ENV };
     for (const k of Object.keys(localEnv)) {
@@ -122,7 +122,7 @@ describeOmni('cross-repo --repo over Omni (CLI)', () => {
     localEnv.XDG_CONFIG_HOME = scratchHome;
     localEnv.APPDATA = scratchHome;
     execFileSync(process.execPath, [CLI, 'index'], { cwd: dirA, env: localEnv, stdio: 'pipe' });
-    bareDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-xrcli-bare-')); // no checkout, no spannercg.json
+    bareDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-xrcli-bare-')); // no checkout, no symbolspan.json
     dirs.push(dirA, dirB, bareDir);
   }, 180_000);
 

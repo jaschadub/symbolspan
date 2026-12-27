@@ -29,9 +29,9 @@ Your agent gets three tools:
 
 | Tool | What it does |
 |---|---|
-| `spannercg_explore` | Takes a question or a few symbol names, and returns the most relevant source code, the call paths between the symbols, and what depends on them. Long functions are cut to the relevant lines, with every cut marked. |
-| `spannercg_uses` | Finds every use of up to 10 names or texts across all repos on the instance, in one call. |
-| `spannercg_list_repos` | Lists every repo on the instance. |
+| `symbolspan_explore` | Takes a question or a few symbol names, and returns the most relevant source code, the call paths between the symbols, and what depends on them. Long functions are cut to the relevant lines, with every cut marked. |
+| `symbolspan_uses` | Finds every use of up to 10 names or texts across all repos on the instance, in one call. |
+| `symbolspan_list_repos` | Lists every repo on the instance. |
 
 You don't call these tools yourself. The agent picks them up automatically after you configure it.
 
@@ -41,7 +41,7 @@ Install the **Symbolspan plugin** (recommended for Antigravity, Claude Code, Cod
 
 ### Install as an agent plugin (recommended)
 
-The plugin bundles the MCP server and two skills (`symbolspan` and `symbolspan-setup`), plus short agent rules for Antigravity. The tools keep the names `spannercg_explore`, `spannercg_uses` and `spannercg_list_repos`.
+The plugin bundles the MCP server and two skills (`symbolspan` and `symbolspan-setup`), plus short agent rules for Antigravity. The tools are `symbolspan_explore`, `symbolspan_uses` and `symbolspan_list_repos` (up to version 0.1.25: `spannercg_explore` and so on).
 
 - **Antigravity:**
 
@@ -56,7 +56,7 @@ The plugin bundles the MCP server and two skills (`symbolspan` and `symbolspan-s
   claude plugin install symbolspan@symbolspan
   ```
 
-  To avoid first-use approval prompts, add `"mcp__plugin_symbolspan_spannercg__*"` to `permissions.allow` in `~/.claude/settings.json` (or `.claude/settings.json`).
+  To avoid first-use approval prompts, add `"mcp__plugin_symbolspan_symbolspan__*"` to `permissions.allow` in `~/.claude/settings.json` (or `.claude/settings.json`).
 
 - **Codex:**
 
@@ -102,7 +102,7 @@ The MCP server picks up the saved connection by itself; no restart is needed.
 
 #### Roll out automatically across a team repo (Claude Code)
 
-Platform teams that commit `spannercg.json` can also commit a `.claude/settings.json` snippet so every engineer who opens and trusts the repository gets the plugin wired up automatically:
+Platform teams that commit `symbolspan.json` can also commit a `.claude/settings.json` snippet so every engineer who opens and trusts the repository gets the plugin wired up automatically:
 
 ```json
 {
@@ -160,9 +160,9 @@ The output is similar to the following:
 
 {
   "mcpServers": {
-    "spannercg": {
+    "symbolspan": {
       "type": "stdio",
-      "command": "spannercg",
+      "command": "symbolspan",
       "args": ["serve", "--mcp"]
     }
   }
@@ -243,7 +243,7 @@ To get better answers:
 
 The first file shown is a right one for 76% of the questions in [our test](benchmarks/right-file-first/summary.md), and for 23% of a harder set that avoids the words used in the code. So if the first answer looks wrong, look at the next files or ask again in other words.
 
-The first question on a repo builds a small index, which takes up to 4 seconds on very large repos. For a repo on your machine it is kept in `.spannercg/question-index.db`, which you can delete at any time. For the settings that change the ranking, see [`SPANNERCG_PLAIN_LANGUAGE` and `SPANNERCG_SEARCH_MODEL`](#reference).
+The first question on a repo builds a small index, which takes up to 4 seconds on very large repos. For a repo on your machine it is kept in `.symbolspan/question-index.db`, which you can delete at any time. For the settings that change the ranking, see [`SYMBOLSPAN_PLAIN_LANGUAGE` and `SYMBOLSPAN_SEARCH_MODEL`](#reference).
 
 ## Ask questions across repos
 
@@ -311,7 +311,7 @@ Every repo on the instance is queryable from anywhere, including repos you never
 
 ## Keep source code away from the model
 
-If a repo's source must not reach the model, turn on private mode: add `"privateMode": true` to its `spannercg.json` and run `symbolspan sync`. Agents then get names, types, locations and links, but no function bodies or values. See [Private mode](docs/private-mode.md) for what still reaches the model, and how to stop the agent from opening the files itself.
+If a repo's source must not reach the model, turn on private mode: add `"privateMode": true` to its `symbolspan.json` and run `symbolspan sync`. Agents then get names, types, locations and links, but no function bodies or values. See [Private mode](docs/private-mode.md) for what still reaches the model, and how to stop the agent from opening the files itself.
 
 ## Search code in the dashboard
 
@@ -351,16 +351,16 @@ Run these checks in order. Each one isolates a different part of the chain.
 
    Source blocks in the output mean the graph side works end to end. Any remaining problem is agent wiring.
 
-3. Confirm that the agent uses it. Ask a flow question in your agent and watch the tool calls for `spannercg_explore`. In Claude Code, the `/mcp` command also lists the server as connected.
+3. Confirm that the agent uses it. Ask a flow question in your agent and watch the tool calls for `symbolspan_explore`. In Claude Code, the `/mcp` command also lists the server as connected.
 
 ## Troubleshoot
 
-### The agent never calls `spannercg_explore`
+### The agent never calls `symbolspan_explore`
 
 In order of likelihood:
 
 1. The session is older than the install. Restart the agent.
-2. The agent needs a nudge. Say "use spannercg" once; it sticks for the session.
+2. The agent needs a nudge. Say "use symbolspan" once; it sticks for the session.
 3. The agent isn't configured. Run `symbolspan install` and check that the agent is listed as configured.
 
 ### Tool calls fail with a credentials error
@@ -377,13 +377,13 @@ You're missing the reader role. Ask your platform team for `roles/spanner.databa
 
 ### The agent reads files one by one in a repo that should be indexed
 
-Run `symbolspan repos` and check that the repo is listed. If it's missing, ask your platform team to onboard it. If it's listed, check that your checkout carries the repo's identity: a committed `repoId` in `spannercg.json`, or a git origin that matches the indexed name. The database address comes from your machine's `symbolspan setup` or `symbolspan connect` settings, never from the repo.
+Run `symbolspan repos` and check that the repo is listed. If it's missing, ask your platform team to onboard it. If it's listed, check that your checkout carries the repo's identity: a committed `repoId` in `symbolspan.json`, or a git origin that matches the indexed name. The database address comes from your machine's `symbolspan setup` or `symbolspan connect` settings, never from the repo.
 
 ### A question in plain words finds the wrong files
 
 - Ask again with words the code might use, or name the folder. See [Ask in your own words](#ask-in-your-own-words).
 - For a repo you haven't cloned, check that it was published with `--store-source`. Without the source, search sees only names, signatures and comments. In private mode that is on purpose.
-- Check that `SPANNERCG_NO_SEARCH_SHIM` isn't set. It turns this ranking off for shared repos.
+- Check that `SYMBOLSPAN_NO_SEARCH_SHIM` isn't set. It turns this ranking off for shared repos.
 
 ### Answers describe code that has changed
 
@@ -403,8 +403,8 @@ The same messages exist for PostgreSQL. Check that the server is running and tha
 
 | Database | Default port | Password variable | Setup |
 |---|---|---|---|
-| YugabyteDB | 5433 (YSQL) | `SPANNERCG_YUGABYTE_PASSWORD` | [Run YugabyteDB for your team](docs/yugabytedb.md#run-yugabytedb-for-your-team) |
-| PostgreSQL | 5432 | `SPANNERCG_POSTGRES_PASSWORD` | [Run PostgreSQL for your team](docs/postgresql.md#run-postgresql-for-your-team) |
+| YugabyteDB | 5433 (YSQL) | `SYMBOLSPAN_YUGABYTE_PASSWORD` | [Run YugabyteDB for your team](docs/yugabytedb.md#run-yugabytedb-for-your-team) |
+| PostgreSQL | 5432 | `SYMBOLSPAN_POSTGRES_PASSWORD` | [Run PostgreSQL for your team](docs/postgresql.md#run-postgresql-for-your-team) |
 
 ### `YugabyteDB … has no free connections`
 
@@ -428,13 +428,31 @@ symbolspan daemon
 | `--repo NAME` | `explore`, `uses`, `status`, `query`, `node`, `callers`, `callees`, `impact`, `files`, `affected` | Query another repo on the instance, no checkout needed. |
 | `--tests` | `uses` | List uses in test and example files too, instead of only counting them. |
 | `--json` | `repos`, `status`, `query` | Machine-readable output. |
-| `SPANNERCG_EXPLORE_DETAIL` | environment | Set to `full` for longer lookups with more of the surrounding code. In [our tests](benchmarks/README.md#do-shorter-lookups-fix-that), agents used 24% to 30% more tokens with it. |
-| `SPANNERCG_PLAIN_LANGUAGE` | environment | Set to `0` to rank [questions in plain words](#ask-in-your-own-words) as versions before 0.1.25 did. |
-| `SPANNERCG_SEARCH_MODEL` | environment | Experimental: a folder with `model_int8.onnx` and `tokenizer.json` of [LateOn-Code-edge](https://huggingface.co/lightonai/LateOn-Code-edge), a 17 MB search model that also finds code that uses other words. It needs `npm install -g onnxruntime-node` (about 300 MB), runs on the CPU and sends nothing anywhere. The gain is [small](benchmarks/right-file-first/summary.md), and each question takes about 0.4 s longer. It is not used in private mode. Version 0.1.25 takes another model, named in its own guide. |
-| `SPANNERCG_MCP_TOOLS` | environment | Expose more MCP tools to agents, such as `explore,node,search,callers`. The default is `explore`, plus `uses` and `list_repos` on a machine connected to a shared database. Setting this replaces the default, so name every tool you want. |
-| `SPANNERCG_NO_SEARCH_SHIM` | environment | Set to `1` to search in the database instead of downloading all symbols first. Faster to start on very large repos, but [questions in plain words](#ask-in-your-own-words) then find the right file less often. |
+| `SYMBOLSPAN_EXPLORE_DETAIL` | environment | Set to `full` for longer lookups with more of the surrounding code. In [our tests](benchmarks/README.md#do-shorter-lookups-fix-that), agents used 24% to 30% more tokens with it. |
+| `SYMBOLSPAN_PLAIN_LANGUAGE` | environment | Set to `0` to rank [questions in plain words](#ask-in-your-own-words) as versions before 0.1.25 did. |
+| `SYMBOLSPAN_SEARCH_MODEL` | environment | Experimental: a folder with `model_int8.onnx` and `tokenizer.json` of [LateOn-Code-edge](https://huggingface.co/lightonai/LateOn-Code-edge), a 17 MB search model that also finds code that uses other words. It needs `npm install -g onnxruntime-node` (about 300 MB), runs on the CPU and sends nothing anywhere. The gain is [small](benchmarks/right-file-first/summary.md), and each question takes about 0.4 s longer. It is not used in private mode. Version 0.1.25 takes another model, named in its own guide. |
+| `SYMBOLSPAN_MCP_TOOLS` | environment | Expose more MCP tools to agents, such as `explore,node,search,callers`. The default is `explore`, plus `uses` and `list_repos` on a machine connected to a shared database. Setting this replaces the default, so name every tool you want. |
+| `SYMBOLSPAN_NO_SEARCH_SHIM` | environment | Set to `1` to search in the database instead of downloading all symbols first. Faster to start on very large repos, but [questions in plain words](#ask-in-your-own-words) then find the right file less often. |
 
-Your connection settings live in `~/.config/spannercg/config.json` (`%APPDATA%\spannercg` on Windows). The file holds the address only, never credentials: those stay with gcloud, or for YugabyteDB and PostgreSQL in `~/.pgpass` or your environment.
+### Names from before the rename
+
+Up to version 0.1.25, settings, files and tools still carried the name of SpannerCG, the project Symbolspan is built on. Newer versions use these names:
+
+| Up to 0.1.25 | Now | What happens to the old one |
+|---|---|---|
+| `SPANNERCG_…` environment variables | `SYMBOLSPAN_…` | Still read. If both are set, the new name wins. |
+| `spannercg_explore` and the other agent tools | `symbolspan_explore` | Calls by the old name still work. |
+| `spannercg` server in agent settings | `symbolspan` | `symbolspan install` replaces it, and moves your permission rules for it. |
+| `spannercg.json` | `symbolspan.json` | An existing file stays in use. |
+| `.spannercg/` in a repo | `.symbolspan/` | An existing folder stays in use, so nothing is indexed again. |
+| `~/.config/spannercg/`, `~/.spannercg/` | `~/.config/symbolspan/`, `~/.symbolspan/` | An existing folder stays in use. |
+| `spannercg` command | `symbolspan` | Still works. |
+
+Versions up to 0.1.25 know only the old names and ignore the new ones without a message. While some machines or CI jobs still run such a version, keep the old names there, and keep `spannercg.json` in the repo. To switch a repo or a machine later, rename the file or folder. If both exist, only the new one is used.
+
+### Where settings are kept
+
+Your connection settings live in `~/.config/symbolspan/config.json` (`%APPDATA%\symbolspan` on Windows). The file holds the address only, never credentials: those stay with gcloud, or for YugabyteDB and PostgreSQL in `~/.pgpass` or your environment.
 
 ## What's next
 

@@ -7,7 +7,7 @@
  */
 
 /**
- * `spannercg setup` engineer mode — the once-per-machine connect flow (CUJ J3).
+ * `symbolspan setup` engineer mode — the once-per-machine connect flow (CUJ J3).
  * Fully fake-driven: scripted prompter, injected config read/write, fake auth
  * and probe. Pins the idempotence gate, the coordinate prompts, the
  * local-endpoint auth skip, the probe failure remediations, and that the
@@ -66,7 +66,7 @@ describe('runEngineerSetup', () => {
   it('fresh machine: asks coords, probes, writes coordinates only', async () => {
     // project → instance → registryDb ; install? no (endpoint prompt is
     // internal-only — see the dedicated test below)
-    const { prompt, log } = makePrompter(['acme-prod', 'cg-omni-1', 'spannercg-reg', false]);
+    const { prompt, log } = makePrompter(['acme-prod', 'cg-omni-1', 'symbolspan-reg', false]);
     const d = deps({ prompt, installAgents: async () => { throw new Error('must not run — declined'); } });
     const res = await runEngineerSetup(d);
     expect(res.status).toBe('complete');
@@ -75,7 +75,7 @@ describe('runEngineerSetup', () => {
       backend: 'cloud',
       project: 'acme-prod',
       instance: 'cg-omni-1',
-      registryDatabase: 'spannercg-reg',
+      registryDatabase: 'symbolspan-reg',
       endpoint: undefined,
     });
     // Nothing credential-shaped ever lands in the machine config.
@@ -87,7 +87,7 @@ describe('runEngineerSetup', () => {
     const { prompt, log } = makePrompter([false]);
     const d = deps({
       prompt,
-      readConfig: () => ({ backend: 'omni', endpoint: 'localhost:15000', registryDatabase: 'spannercg-registry' }),
+      readConfig: () => ({ backend: 'omni', endpoint: 'localhost:15000', registryDatabase: 'symbolspan-registry' }),
       activeAccounts: async () => { throw new Error('must not run when switch is declined'); },
     });
     const res = await runEngineerSetup(d);
@@ -99,10 +99,10 @@ describe('runEngineerSetup', () => {
 
   it('when currently configured for local Spanner Omni: switches to Cloud Spanner and clears endpoint when confirmed', async () => {
     // Switch? yes → project → instance → registryDb → install? no
-    const { prompt, log } = makePrompter([true, 'acme-prod', 'cg-shared-1', 'spannercg-reg', false]);
+    const { prompt, log } = makePrompter([true, 'acme-prod', 'cg-shared-1', 'symbolspan-reg', false]);
     const d = deps({
       prompt,
-      readConfig: () => ({ backend: 'omni', endpoint: 'localhost:15000', registryDatabase: 'spannercg-registry' }),
+      readConfig: () => ({ backend: 'omni', endpoint: 'localhost:15000', registryDatabase: 'symbolspan-registry' }),
     });
     const res = await runEngineerSetup(d);
     expect(res.status).toBe('complete');
@@ -111,7 +111,7 @@ describe('runEngineerSetup', () => {
       backend: 'cloud',
       project: 'acme-prod',
       instance: 'cg-shared-1',
-      registryDatabase: 'spannercg-reg',
+      registryDatabase: 'symbolspan-reg',
       endpoint: undefined,
     });
     expect(log.filter((l) => l.startsWith('text:')).some((l) => /endpoint/i.test(l))).toBe(false);
@@ -196,7 +196,7 @@ describe('non-interactive connect without coordinates (#41)', () => {
   });
 
   it('exits 1 from the CLI', () => {
-    const xdg = fs.mkdtempSync(path.join(os.tmpdir(), 'spannercg-connect-'));
+    const xdg = fs.mkdtempSync(path.join(os.tmpdir(), 'symbolspan-connect-'));
     try {
       const env = { ...process.env, XDG_CONFIG_HOME: xdg, APPDATA: xdg };
       const res = spawnSync(process.execPath, [BIN, 'connect'], { env, input: '', encoding: 'utf8' });
@@ -210,7 +210,7 @@ describe('non-interactive connect without coordinates (#41)', () => {
 });
 
 describe('probeRemedy', () => {
-  const coords = { backend: 'cloud' as const, instance: 'cg-omni-1', database: 'spannercg-reg' };
+  const coords = { backend: 'cloud' as const, instance: 'cg-omni-1', database: 'symbolspan-reg' };
   const cases: Array<[ProbeResult & { ok: false }, string]> = [
     [{ ok: false, code: 'UNAUTHENTICATED', message: 'x' }, 'gcloud auth application-default login'],
     [{ ok: false, code: 'PERMISSION_DENIED', message: 'x' }, 'reader role'],

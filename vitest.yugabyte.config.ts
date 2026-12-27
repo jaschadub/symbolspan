@@ -8,8 +8,8 @@
  * Integration tests against a live YugabyteDB or PostgreSQL:
  *
  *   npm run build
- *   SPANNERCG_YUGABYTE_ENDPOINT=localhost:5433 npx vitest run -c vitest.yugabyte.config.ts
- *   SPANNERCG_POSTGRES_ENDPOINT=localhost:5432 npx vitest run -c vitest.yugabyte.config.ts
+ *   SYMBOLSPAN_YUGABYTE_ENDPOINT=localhost:5433 npx vitest run -c vitest.yugabyte.config.ts
+ *   SYMBOLSPAN_POSTGRES_ENDPOINT=localhost:5432 npx vitest run -c vitest.yugabyte.config.ts
  *
  * Runs __tests__/yugabyte/ plus the upstream Spanner Omni suites, retargeted
  * as they load: they get the test environment in __tests__/helpers/yugabyte-test-env.ts,
@@ -18,6 +18,7 @@
  */
 
 import { configDefaults, defineConfig } from 'vitest/config';
+import './src/env-names';
 
 const backend = process.env.SPANNERCG_POSTGRES_ENDPOINT?.trim() ? 'postgres' : 'yugabyte';
 
@@ -48,7 +49,7 @@ export default defineConfig({
       '__tests__/full-journey-omni.test.ts',
       // Stops a node, so it must not run beside the others.
       ...(process.env.SPANNERCG_YUGABYTE_STOPPABLE_NODE ? [] : ['__tests__/yugabyte/failover.test.ts']),
-      // Long soak; opt in with SPANNERCG_CHAOS_RUNS.
+      // Long soak; opt in with SYMBOLSPAN_CHAOS_RUNS.
       ...(process.env.SPANNERCG_CHAOS_RUNS ? [] : ['__tests__/registry-chaos-omni.test.ts']),
     ],
     testTimeout: 180_000,

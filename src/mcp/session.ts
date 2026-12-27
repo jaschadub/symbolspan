@@ -23,7 +23,7 @@
 import * as path from 'path';
 import { JsonRpcRequest, JsonRpcNotification, JsonRpcTransport, ErrorCodes } from './transport';
 import { MCPEngine } from './engine';
-import { tools } from './tools';
+import { currentToolName, tools } from './tools';
 import { SERVER_INSTRUCTIONS, SERVER_INSTRUCTIONS_NO_ROOT_INDEX } from './server-instructions';
 import { CodeGraphPackageVersion } from './version';
 import { findNearestCodeGraphRoot } from '../directory';
@@ -34,18 +34,18 @@ import { getUpdateNotice } from '../upgrade/update-check';
 /** Synchronous cross-repo capability note (E3 / task #54): when the initialize
  *  root carries a registry binding but the router isn't warm yet, announce that
  *  cross-repo queries are available and how to discover the repos — without a
- *  Spanner read (respond-fast, #172). Names arrive via spannercg_list_repos or
+ *  Spanner read (respond-fast, #172). Names arrive via symbolspan_list_repos or
  *  the self-healing unknown-repo response. */
 function crossRepoCapabilityNote(explicitPath: string | null): string | null {
   if (!explicitPath) return null;
   try {
     // This machine's own shared-instance coordinates (env or the machine
-    // config `spannercg setup` writes) — repos disclose nothing (CUJ J3).
+    // config `symbolspan setup` writes) — repos disclose nothing (CUJ J3).
     const reg = resolveRegistryCoords();
     if (!reg) return null;
-    return `This spannercg server is bound to a shared instance (${formatSpannerBackendLabel(reg)}). Besides the local ` +
+    return `This symbolspan server is bound to a shared instance (${formatSpannerBackendLabel(reg)}). Besides the local ` +
       `project you can query OTHER repos indexed there: pass their name as \`repo\` to any tool, or call ` +
-      `spannercg_list_repos to see what is available (an unknown name returns the list).`;
+      `symbolspan_list_repos to see what is available (an unknown name returns the list).`;
   } catch {
     return null;
   }
@@ -58,7 +58,7 @@ function crossRepoCapabilityNote(explicitPath: string | null): string | null {
 // Exported so the proxy can answer `initialize` locally with the IDENTICAL
 // payload the daemon would send — no drift between the two handshake paths.
 export const SERVER_INFO = {
-  name: 'spannercg',
+  name: 'symbolspan',
   version: CodeGraphPackageVersion,
 };
 
@@ -70,7 +70,7 @@ export const SERVER_INFO = {
  * respond-fast contract holds; when no notice exists the instructions are
  * byte-identical to the bare constants.
  *
- * Test-authoring note: on a machine whose real `~/.spannercg` cache knows a
+ * Test-authoring note: on a machine whose real `~/.symbolspan` cache knows a
  * newer release, spawned servers append the notice — a test asserting exact
  * instructions equality must set `SPANNERCG_NO_UPDATE_CHECK=1` in the spawn
  * env or it will fail only in the weeks after a release ships.
@@ -237,9 +237,9 @@ export class MCPSession {
     // single-project playbook. When it ISN'T, send the per-project variant
     // (tools are still exposed — see handleToolsList): it tells the agent there
     // is no default project and to pass `projectPath` to any project that has a
-    // `.spannercg/`. Gating tool AVAILABILITY on whether `./` is indexed was the
+    // `.symbolspan/`. Gating tool AVAILABILITY on whether `./` is indexed was the
     // #964 bug — it broke monorepos (only sub-projects indexed) and never
-    // surfaced the tools after a mid-session `spannercg init`. When no explicit
+    // surfaced the tools after a mid-session `symbolspan init`. When no explicit
     // path is known yet (roots/list dance pending), cwd is the best predictor of
     // where the default project will resolve.
     const indexed = findNearestCodeGraphRoot(explicitPath ?? process.cwd()) !== null;
@@ -247,7 +247,7 @@ export class MCPSession {
     // Cross-repo awareness (E3 / task #54, ★ served-repo list): if the engine's
     // router is already warm (daemon reuse), name the served repos; else, if
     // this machine has shared-instance coords, at least announce the capability + point
-    // to spannercg_list_repos. All synchronous — never blocks the handshake
+    // to symbolspan_list_repos. All synchronous — never blocks the handshake
     // (an unknown `repo` also self-heals with the full list on first use).
     const reposNote = this.engine.servedReposNote() ?? crossRepoCapabilityNote(explicitPath);
     let instructions = initializeInstructions(indexed ? SERVER_INSTRUCTIONS : SERVER_INSTRUCTIONS_NO_ROOT_INDEX);
@@ -273,14 +273,14 @@ export class MCPSession {
     await this.retryInitIfNeeded();
     // Always expose the tools — even when the server root has no index. Gating
     // availability on whether `./` is indexed (the old behavior) breaks the
-    // monorepo case where only sub-projects carry a `.spannercg/` (the agent
+    // monorepo case where only sub-projects carry a `.symbolspan/` (the agent
     // saw zero tools and couldn't even reach an indexed sub-project by
     // `projectPath`), and it hides the tools from a session that started before
-    // the user ran `spannercg init` (most hosts request the list once, so the
+    // the user ran `symbolspan init` (most hosts request the list once, so the
     // freshly-built index never surfaces). #964. The not-indexed case is still
     // safe: a call against an un-indexed path returns SUCCESS-shaped guidance
-    // ("pass projectPath / run spannercg init"), never `isError`, so it can't
-    // teach the agent to abandon spannercg. `getTools()` returns the default
+    // ("pass projectPath / run symbolspan init"), never `isError`, so it can't
+    // teach the agent to abandon symbolspan. `getTools()` returns the default
     // surface even before a project is open.
     this.transport.sendResult(request.id, {
       tools: await this.engine.getToolHandler().getTools(),
@@ -298,7 +298,7 @@ export class MCPSession {
       return;
     }
 
-    const toolName = params.name;
+    const toolName = currentToolName(params.name);
     const toolArgs = params.arguments || {};
 
     const tool = tools.find((t) => t.name === toolName);
@@ -326,7 +326,7 @@ export class MCPSession {
    *   2. if still uninitialized and we never asked the client for its roots,
    *      do so now (one-shot); fall back to cwd if the client lacks roots;
    *   3. last-resort: re-walk from the best candidate — picks up projects
-   *      that were `spannercg init`'d *after* the server started.
+   *      that were `symbolspan init`'d *after* the server started.
    */
   private async retryInitIfNeeded(): Promise<void> {
     if (this.resolvePromise) {

@@ -74,12 +74,12 @@ export interface RepoScope {
   /** Folded directory tree of indexed paths (see PathNode). Top of the tree; a
    *  fully-indexed subtree collapses to one node rather than listing files. */
   indexedTree: PathNode[];
-  /** Effective `exclude` globs from spannercg.json (what the operator chose to
+  /** Effective `exclude` globs from symbolspan.json (what the operator chose to
    *  keep out — test fixtures, vendored code, generated trees). */
   excludePatterns: string[];
   /** Effective `include` / `includeIgnored` overrides, if any. */
   includePatterns: string[];
-  /** Built-in always-excluded dirs (node_modules, dist, .git, .spannercg …),
+  /** Built-in always-excluded dirs (node_modules, dist, .git, .symbolspan …),
    *  surfaced so "why isn't X indexed" is answerable without reading source. */
   builtinExclusions: string[];
 }

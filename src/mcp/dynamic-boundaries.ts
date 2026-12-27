@@ -7,7 +7,7 @@
  */
 
 /**
- * Dynamic-dispatch boundary detection for spannercg_explore (#687).
+ * Dynamic-dispatch boundary detection for symbolspan_explore (#687).
  *
  * When the flow an agent asked about does NOT connect statically, the cause is
  * almost always a dynamic-dispatch site: a computed member call, getattr,

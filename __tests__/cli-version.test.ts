@@ -7,7 +7,7 @@
  */
 
 /**
- * Tests for the `spannercg version` affordances.
+ * Tests for the `symbolspan version` affordances.
  *
  * The version should be reachable however a user reaches for it — the bare
  * `version` subcommand, lowercase `-v`, single-dash `-version`, plus
@@ -41,7 +41,7 @@ function run(args: string[]): string {
 
 describe('symbolspan version affordances', () => {
   for (const spelling of ['version', '-v', '-version', '--version', '-V']) {
-    it(`\`spannercg ${spelling}\` prints exactly the package version`, () => {
+    it(`\`symbolspan ${spelling}\` prints exactly the package version`, () => {
       expect(run([spelling])).toBe(PKG_VERSION);
     });
   }
@@ -84,6 +84,6 @@ describe('symbolspan version affordances', () => {
       fs.rmSync(tempDir, { recursive: true, force: true });
     }
     expect(combined.trim()).not.toBe(PKG_VERSION);
-    expect(combined).toContain('Initialized .spannercg');
+    expect(combined).toContain('Initialized .symbolspan');
   });
 });

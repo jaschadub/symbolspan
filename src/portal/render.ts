@@ -16,7 +16,7 @@
  * codebase knowledge", `scip` edges are "compiler-verified", and the section
  * questions ("Is this current?", "How much can I trust the answers?") are the
  * ones a user actually asks. Brand is Symbolspan throughout;
- * the command is still `spannercg`.
+ * the command is still `symbolspan`.
  */
 
 import { formatSpannerBackendLabel, isEndpointConfig, type SpannerBackendKind } from '../db/connection-profile';

@@ -215,7 +215,7 @@ describe('indexAll WAL deferral end-to-end', () => {
     const counts1 = { nodes: r1.nodesCreated, edges: r1.edgesCreated };
     await cg1.close();
 
-    fs.rmSync(path.join(tmpDir, '.spannercg'), { recursive: true, force: true });
+    fs.rmSync(path.join(tmpDir, '.symbolspan'), { recursive: true, force: true });
 
     process.env.SPANNERCG_NO_WAL_DEFER = '1';
     try {
@@ -288,7 +288,7 @@ describe('sync WAL deferral end-to-end (#1248)', () => {
     const counts1 = { modified: r1.filesModified, nodes: r1.nodesUpdated };
     await cg1.close();
 
-    fs.rmSync(path.join(tmpDir, '.spannercg'), { recursive: true, force: true });
+    fs.rmSync(path.join(tmpDir, '.symbolspan'), { recursive: true, force: true });
 
     process.env.SPANNERCG_NO_WAL_DEFER = '1';
     try {

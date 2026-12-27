@@ -335,7 +335,7 @@ describe('Database Layer Improvements', () => {
     const { DatabaseConnection } = await import('../src/db');
     const { QueryBuilder } = await import('../src/db/queries');
 
-    const dbPath = path.join(testDir, 'spannercg.db');
+    const dbPath = path.join(testDir, 'symbolspan.db');
     const db = DatabaseConnection.initialize(dbPath);
     const queries = new QueryBuilder(db.getDb());
 
@@ -391,7 +391,7 @@ describe('Database Layer Improvements', () => {
     const { DatabaseConnection } = await import('../src/db');
     const { QueryBuilder } = await import('../src/db/queries');
 
-    const dbPath = path.join(testDir, 'spannercg.db');
+    const dbPath = path.join(testDir, 'symbolspan.db');
     const db = DatabaseConnection.initialize(dbPath);
     const queries = new QueryBuilder(db.getDb());
 
@@ -422,7 +422,7 @@ describe('Database Layer Improvements', () => {
   it.skipIf(!HAS_SQLITE)('should set performance pragmas on initialization', async () => {
     const { DatabaseConnection } = await import('../src/db');
 
-    const dbPath = path.join(testDir, 'spannercg.db');
+    const dbPath = path.join(testDir, 'symbolspan.db');
     const db = DatabaseConnection.initialize(dbPath);
     const rawDb = db.getDb();
 
@@ -446,7 +446,7 @@ describe('Database Layer Improvements', () => {
     const { DatabaseConnection } = await import('../src/db');
     const { QueryBuilder } = await import('../src/db/queries');
 
-    const dbPath = path.join(testDir, 'spannercg.db');
+    const dbPath = path.join(testDir, 'symbolspan.db');
     const db = DatabaseConnection.initialize(dbPath);
     const queries = new QueryBuilder(db.getDb());
 
@@ -612,7 +612,7 @@ export function handle(): void {}
       const findSymbolMatches = (handler as any).findSymbolMatches.bind(handler);
 
       // Both same-named definitions are returned (no longer one + a dead-end
-      // note) so spannercg_node can hand back every overload and the agent never
+      // note) so symbolspan_node can hand back every overload and the agent never
       // Reads to find the one it wanted.
       const matches = await findSymbolMatches(cg, 'handle');
       expect(matches.length).toBe(2);
@@ -675,7 +675,7 @@ describe('CLI uninit', () => {
     // Uninitialize
     cg.uninitialize();
 
-    // .spannercg directory should be removed
+    // .symbolspan directory should be removed
     expect(CodeGraph.isInitialized(testDir)).toBe(false);
   });
 });

@@ -50,7 +50,7 @@ function baseEnv(extra: Record<string, string | undefined> = {}): NodeJS.Process
   return {
     ...process.env,
     // Cloud coordinates live OFF-repo (machine-config-only model): the
-    // committed spannercg.json carries only { repoId }; children get the
+    // committed symbolspan.json carries only { repoId }; children get the
     // graph target and the registry stage pinned via env. Every value is set
     // explicitly so nothing leaks in from the outer shell; per-scenario
     // overrides (e.g. F10's bogus endpoint) win via `extra`.
@@ -126,7 +126,7 @@ async function convergedOracle(): Promise<void> {
     expect(counts.nodes).toBeGreaterThan(0);
     const remoteUnresolved = await g.getUnresolvedReferencesCount();
     const { createDatabase } = await import('../src/db/sqlite-adapter');
-    const { db: localDb } = createDatabase(path.join(dir, '.spannercg', 'spannercg.db'), { readOnly: true });
+    const { db: localDb } = createDatabase(path.join(dir, '.symbolspan', 'symbolspan.db'), { readOnly: true });
     try {
       const localCnt = (t: string) =>
         Number((localDb.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n);
@@ -157,7 +157,7 @@ async function convergedOracle(): Promise<void> {
       const q = (db: any) => async (sql: string, params?: Record<string, unknown>) =>
         (await db.run({ sql, params, json: true }))[0] as never;
       await sampledRowOracle({
-        localDbPath: path.join(dir, '.spannercg', 'spannercg.db'),
+        localDbPath: path.join(dir, '.symbolspan', 'symbolspan.db'),
         gq: q(gdb),
         rq: q(rdb),
         repoId: REPO,
@@ -215,9 +215,9 @@ async function formatMatrixDiagnostics(label: string): Promise<string> {
 
 /** Post-drop invariant of the machine-config-only model: `drop-repo` KEEPS
  *  the committed identity + corpus settings, and cloud-coordinate keys never
- *  (re)appear in spannercg.json — re-onboarding needs no rebind step. */
+ *  (re)appear in symbolspan.json — re-onboarding needs no rebind step. */
 function expectCleanBinding(): void {
-  const parsed = JSON.parse(fs.readFileSync(path.join(dir, 'spannercg.json'), 'utf-8')) as Record<string, unknown>;
+  const parsed = JSON.parse(fs.readFileSync(path.join(dir, 'symbolspan.json'), 'utf-8')) as Record<string, unknown>;
   expect(parsed.repoId).toBe(REPO);
   expect(parsed).not.toHaveProperty('spanner');
   expect(parsed).not.toHaveProperty('registry');
@@ -238,13 +238,13 @@ describeOmni('failure-domain matrix (real process kills, local Omni)', () => {
     }
     // The committed binding is IDENTITY ONLY — coordinates ride the env pins
     // in baseEnv().
-    fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify({ repoId: REPO }));
+    fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify({ repoId: REPO }));
     const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, stdio: 'pipe' });
     git('init', '-q');
     git('add', '-A');
     git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'init');
-    // Pre-create .spannercg/ (the same call the CLI's own self-bootstrap makes):
-    // with the SPANNERCG_SPANNER_* pin set and no .spannercg/ yet, `index`
+    // Pre-create .symbolspan/ (the same call the CLI's own self-bootstrap makes):
+    // with the SPANNERCG_SPANNER_* pin set and no .symbolspan/ yet, `index`
     // defaults to --ephemeral (the stateless CI shape) — this matrix is about
     // the persistent local-workbench writer, so pin the mode by initializing.
     const boot = await CodeGraph.init(dir, { index: false });
@@ -459,7 +459,7 @@ describeOmni('failure-domain matrix (real process kills, local Omni)', () => {
     const gdb = client.instance('default').database(graphDb);
     const { createDatabase } = await import('../src/db/sqlite-adapter');
     const setLocalStamp = (filePath: string, hash: string | null) => {
-      const { db } = createDatabase(path.join(dir, '.spannercg', 'spannercg.db'));
+      const { db } = createDatabase(path.join(dir, '.symbolspan', 'symbolspan.db'));
       try {
         db.prepare('UPDATE files SET scip_doc_hash = ? WHERE path = ?').run(hash, filePath);
       } finally {

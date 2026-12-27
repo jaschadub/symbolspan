@@ -7,12 +7,12 @@
  */
 
 /**
- * Regression test for adaptive `spannercg_explore` sizing — sibling
+ * Regression test for adaptive `symbolspan_explore` sizing — sibling
  * skeletonization (branch `feat/adaptive-explore-sizing`, commit d6d059f).
  *
  * Feature: when a file is BOTH (1) off the synthesized flow spine AND (2) a
  * polymorphic sibling — its class implements/extends a supertype shared by
- * >= MIN_SIBLINGS (3) implementers — `spannercg_explore` renders it as a
+ * >= MIN_SIBLINGS (3) implementers — `symbolspan_explore` renders it as a
  * class + member *signature* skeleton (bodies elided) instead of full source,
  * keeping the on-spine exemplar and the mechanism full. This sizes the
  * response to the answer rather than the budget cap on sibling-heavy flows
@@ -64,7 +64,7 @@ function sectionFor(text: string, basename: string): string {
 beforeAll(() => { process.env.SPANNERCG_EXPLORE_DETAIL = 'full'; });
 afterAll(() => { delete process.env.SPANNERCG_EXPLORE_DETAIL; });
 
-describe('adaptive spannercg_explore sizing — sibling skeletonization', () => {
+describe('adaptive symbolspan_explore sizing — sibling skeletonization', () => {
   let testDir: string;
   let cg: CodeGraph;
   let handler: ToolHandler;
@@ -293,7 +293,7 @@ export class YamlCodec extends Codec {
   });
 
   it('skeletonizes off-spine polymorphic siblings (bodies elided, signatures kept)', async () => {
-    const result = await handler.execute('spannercg_explore', { query: QUERY, maxFiles: 12 });
+    const result = await handler.execute('symbolspan_explore', { query: QUERY, maxFiles: 12 });
     const text = result.content?.[0]?.text ?? '';
 
     // Precondition: the spine must have formed, or nothing skeletonizes.
@@ -314,7 +314,7 @@ export class YamlCodec extends Codec {
   });
 
   it('keeps the on-spine exemplar full even though it is a sibling', async () => {
-    const result = await handler.execute('spannercg_explore', { query: QUERY, maxFiles: 12 });
+    const result = await handler.execute('symbolspan_explore', { query: QUERY, maxFiles: 12 });
     const text = result.content?.[0]?.text ?? '';
 
     const section = sectionFor(text, 'logging-interceptor.ts');
@@ -325,7 +325,7 @@ export class YamlCodec extends Codec {
   });
 
   it('keeps a distinct step full (off-spine but supertype has < 3 implementers)', async () => {
-    const result = await handler.execute('spannercg_explore', { query: QUERY, maxFiles: 12 });
+    const result = await handler.execute('symbolspan_explore', { query: QUERY, maxFiles: 12 });
     const text = result.content?.[0]?.text ?? '';
 
     const section = sectionFor(text, 'response-formatter.ts');
@@ -337,7 +337,7 @@ export class YamlCodec extends Codec {
   it('SPANNERCG_ADAPTIVE_EXPLORE=0 disables skeletonization (siblings render full)', async () => {
     process.env.SPANNERCG_ADAPTIVE_EXPLORE = '0';
     try {
-      const result = await handler.execute('spannercg_explore', { query: QUERY, maxFiles: 12 });
+      const result = await handler.execute('symbolspan_explore', { query: QUERY, maxFiles: 12 });
       const text = result.content?.[0]?.text ?? '';
 
       expect(text, 'no file should be skeletonized with the flag off').not.toContain(SKELETON_MARK);
@@ -356,7 +356,7 @@ export class YamlCodec extends Codec {
   const SPARE_QUERY = `${QUERY} authenticate encode AuthInterceptor Codec JsonCodec`;
 
   it('spares an off-spine sibling when the agent NAMED a callable in it (RealCall fix)', async () => {
-    const result = await handler.execute('spannercg_explore', { query: SPARE_QUERY, maxFiles: 15 });
+    const result = await handler.execute('symbolspan_explore', { query: SPARE_QUERY, maxFiles: 15 });
     const text = result.content?.[0]?.text ?? '';
     expect(text).toContain('**Flow (call path among the symbols you queried)');
 
@@ -374,7 +374,7 @@ export class YamlCodec extends Codec {
   });
 
   it('collapses a base+subclasses family file to a FOCUSED view — base method body kept, non-named subclasses signature-only (compiler.py)', async () => {
-    const result = await handler.execute('spannercg_explore', { query: SPARE_QUERY, maxFiles: 15 });
+    const result = await handler.execute('symbolspan_explore', { query: SPARE_QUERY, maxFiles: 15 });
     const text = result.content?.[0]?.text ?? '';
 
     // codec.ts defines the base Codec (>=3 subclasses extend it) and co-locates the
@@ -396,7 +396,7 @@ export class YamlCodec extends Codec {
     // not a unique one. Naming it must NOT keep all five full (that floods the budget
     // — Django's `as_sql`×110). The off-spine siblings still collapse, and since none
     // defines the supertype, `intercept` doesn't even earn a body — pure skeleton.
-    const result = await handler.execute('spannercg_explore', { query: `${QUERY} intercept`, maxFiles: 12 });
+    const result = await handler.execute('symbolspan_explore', { query: `${QUERY} intercept`, maxFiles: 12 });
     const text = result.content?.[0]?.text ?? '';
 
     const bridge = sectionFor(text, 'bridge-interceptor.ts');

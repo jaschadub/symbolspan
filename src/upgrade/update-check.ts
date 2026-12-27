@@ -9,13 +9,13 @@
 /**
  * Background update-availability check for long-lived servers (#1243).
  *
- * The recommended MCP config launches the LOCAL `spannercg` binary, so the
+ * The recommended MCP config launches the LOCAL `symbolspan` binary, so the
  * server (and the prompt hook alongside it) silently stays on whatever version
  * was last manually upgraded — users discover the drift only when something
  * breaks. This module gives the running server *visibility* without changing
  * behavior: a non-blocking check against the latest GitHub release, surfaced
  * as a one-line notice (stderr log, MCP initialize instructions, and
- * `spannercg_status`) telling the user to run `spannercg upgrade`.
+ * `symbolspan_status`) telling the user to run `symbolspan upgrade`.
  *
  * Invariants (mirrors the telemetry module's contract):
  *   - Never stdout — stdio is the MCP protocol channel.
@@ -30,7 +30,7 @@
  *
  * The check itself reuses `resolveLatestVersion` — the GitHub release-redirect
  * trick with the API fallback — so version resolution can't drift from what
- * `spannercg upgrade` installs. Results are cached in `~/.spannercg/` (the
+ * `symbolspan upgrade` installs. Results are cached in `~/.symbolspan/` (the
  * same global state dir telemetry and the daemon registry use) with a 24h TTL
  * on success and a 1h backoff after failure, shared across every proxy /
  * daemon process on the machine.
@@ -38,7 +38,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import * as os from 'os';
+import { homeStateDir } from '../file-names';
 import { resolveLatestVersion, isUpdateAvailable, parseSemver } from './index';
 import { CodeGraphPackageVersion } from '../mcp/version';
 
@@ -59,7 +59,7 @@ export interface UpdateCheckCacheFile {
 }
 
 export interface UpdateCheckDeps {
-  /** Global state dir; defaults to ~/.spannercg. Tests inject a temp dir. */
+  /** Global state dir; defaults to ~/.symbolspan. Tests inject a temp dir. */
   dir?: string;
   env?: NodeJS.ProcessEnv;
   now?: () => number;
@@ -77,7 +77,7 @@ interface ResolvedDeps {
 
 function resolveDeps(deps: UpdateCheckDeps = {}): ResolvedDeps {
   return {
-    dir: deps.dir ?? path.join(os.homedir(), '.spannercg'),
+    dir: deps.dir ?? homeStateDir(),
     env: deps.env ?? process.env,
     now: deps.now ?? Date.now,
     resolveLatest:
@@ -202,7 +202,7 @@ export async function refreshUpdateCheck(deps: UpdateCheckDeps = {}): Promise<st
   }
 }
 
-// Per-process memo so the sync read path (MCP initialize, spannercg_status)
+// Per-process memo so the sync read path (MCP initialize, symbolspan_status)
 // touches the disk at most once a minute, not once per handshake.
 const NOTICE_MEMO_TTL_MS = 60 * 1000;
 let noticeMemo: { at: number; value: string | null } | null = null;

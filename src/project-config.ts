@@ -7,7 +7,7 @@
  */
 
 /**
- * Project-scoped configuration: a committed `spannercg.json` at the project
+ * Project-scoped configuration: a committed `symbolspan.json` at the project
  * root that a team shares through version control.
  *
  * Today it carries one thing — `extensions`, an opt-in map from a custom file
@@ -35,9 +35,7 @@ import * as path from 'path';
 import { Language } from './types';
 import { isLanguageSupported } from './extraction/grammars';
 import { logWarn } from './errors';
-
-/** Filename of the project-scoped config, resolved relative to the project root. */
-export const PROJECT_CONFIG_FILENAME = 'spannercg.json';
+import { projectConfigFile } from './file-names';
 
 export interface ProjectConfig {
   /** Map of custom file extension (`.foo`) to a supported language id. */
@@ -90,7 +88,7 @@ export interface ProjectConfig {
   privateMode?: boolean | 'no-comments';
 }
 
-/** Parsed, validated view of a project's `spannercg.json`. */
+/** Parsed, validated view of a project's `symbolspan.json`. */
 interface ParsedConfig {
   extensions: Record<string, Language>;
   includeIgnored: string[];
@@ -106,7 +104,7 @@ interface CacheEntry {
 /**
  * Cache keyed by project root. The loader is called once per indexing/scan/sync
  * operation (and per watch event), so the mtime guard keeps repeat calls to one
- * `stat` while a single `spannercg.json` is in force. Keying by root keeps two
+ * `stat` while a single `symbolspan.json` is in force. Keying by root keeps two
  * projects in the same process (the daemon / multi-project MCP server) isolated.
  */
 const cache = new Map<string, CacheEntry>();
@@ -141,7 +139,7 @@ function normalizeExtKey(raw: string): string | null {
 }
 
 /**
- * Read + JSON-parse a `spannercg.json` once and return its validated view.
+ * Read + JSON-parse a `symbolspan.json` once and return its validated view.
  * Every failure mode degrades to the zero-config default — a missing file, bad
  * JSON, or a typo'd value never throws.
  */
@@ -157,7 +155,7 @@ function parseConfig(file: string): ParsedConfig {
   try {
     parsed = JSON.parse(raw);
   } catch (err) {
-    logWarn(`Ignoring ${PROJECT_CONFIG_FILENAME}: not valid JSON`, {
+    logWarn(`Ignoring ${path.basename(file)}: not valid JSON`, {
       file,
       error: err instanceof Error ? err.message : String(err),
     });
@@ -193,11 +191,11 @@ function extractExtensions(parsed: object, file: string): Record<string, Languag
   for (const [rawKey, rawVal] of Object.entries(exts)) {
     const key = normalizeExtKey(rawKey);
     if (!key) {
-      logWarn(`Ignoring extension mapping in ${PROJECT_CONFIG_FILENAME}: "${rawKey}" is not a valid file extension`, { file });
+      logWarn(`Ignoring extension mapping in ${path.basename(file)}: "${rawKey}" is not a valid file extension`, { file });
       continue;
     }
     if (typeof rawVal !== 'string' || !isLanguageSupported(rawVal as Language)) {
-      logWarn(`Ignoring extension "${rawKey}" in ${PROJECT_CONFIG_FILENAME}: "${String(rawVal)}" is not a supported language`, { file });
+      logWarn(`Ignoring extension "${rawKey}" in ${path.basename(file)}: "${String(rawVal)}" is not a supported language`, { file });
       continue;
     }
     out[key] = rawVal as Language;
@@ -216,14 +214,14 @@ function extractIncludeIgnored(parsed: object, file: string): string[] {
   const raw = (parsed as ProjectConfig).includeIgnored;
   if (raw === undefined) return [];
   if (!Array.isArray(raw)) {
-    logWarn(`Ignoring "includeIgnored" in ${PROJECT_CONFIG_FILENAME}: must be an array of gitignore-style patterns`, { file });
+    logWarn(`Ignoring "includeIgnored" in ${path.basename(file)}: must be an array of gitignore-style patterns`, { file });
     return [];
   }
 
   const out: string[] = [];
   for (const entry of raw) {
     if (typeof entry !== 'string' || !entry.trim()) {
-      logWarn(`Ignoring an "includeIgnored" entry in ${PROJECT_CONFIG_FILENAME}: every pattern must be a non-empty string`, { file });
+      logWarn(`Ignoring an "includeIgnored" entry in ${path.basename(file)}: every pattern must be a non-empty string`, { file });
       continue;
     }
     out.push(entry.trim());
@@ -242,14 +240,14 @@ function extractExclude(parsed: object, file: string): string[] {
   const raw = (parsed as ProjectConfig).exclude;
   if (raw === undefined) return [];
   if (!Array.isArray(raw)) {
-    logWarn(`Ignoring "exclude" in ${PROJECT_CONFIG_FILENAME}: must be an array of gitignore-style patterns`, { file });
+    logWarn(`Ignoring "exclude" in ${path.basename(file)}: must be an array of gitignore-style patterns`, { file });
     return [];
   }
 
   const out: string[] = [];
   for (const entry of raw) {
     if (typeof entry !== 'string' || !entry.trim()) {
-      logWarn(`Ignoring an "exclude" entry in ${PROJECT_CONFIG_FILENAME}: every pattern must be a non-empty string`, { file });
+      logWarn(`Ignoring an "exclude" entry in ${path.basename(file)}: every pattern must be a non-empty string`, { file });
       continue;
     }
     out.push(entry.trim());
@@ -270,14 +268,14 @@ function extractInclude(parsed: object, file: string): string[] {
   const raw = (parsed as ProjectConfig).include;
   if (raw === undefined) return [];
   if (!Array.isArray(raw)) {
-    logWarn(`Ignoring "include" in ${PROJECT_CONFIG_FILENAME}: must be an array of gitignore-style patterns`, { file });
+    logWarn(`Ignoring "include" in ${path.basename(file)}: must be an array of gitignore-style patterns`, { file });
     return [];
   }
 
   const out: string[] = [];
   for (const entry of raw) {
     if (typeof entry !== 'string' || !entry.trim()) {
-      logWarn(`Ignoring an "include" entry in ${PROJECT_CONFIG_FILENAME}: every pattern must be a non-empty string`, { file });
+      logWarn(`Ignoring an "include" entry in ${path.basename(file)}: every pattern must be a non-empty string`, { file });
       continue;
     }
     out.push(entry.trim());
@@ -286,12 +284,12 @@ function extractInclude(parsed: object, file: string): string[] {
 }
 
 /**
- * Load the parsed `spannercg.json` for a project, mtime-cached. A missing or
+ * Load the parsed `symbolspan.json` for a project, mtime-cached. A missing or
  * malformed file yields the zero-config default. One `stat` (and at most one
  * read/parse) while a single config file is in force, shared across every field.
  */
 function loadParsedConfig(rootDir: string): ParsedConfig {
-  const file = path.join(rootDir, PROJECT_CONFIG_FILENAME);
+  const file = projectConfigFile(rootDir);
 
   let mtimeMs: number;
   try {
@@ -316,7 +314,7 @@ function loadParsedConfig(rootDir: string): ParsedConfig {
  * Returns a map of `.ext` → supported language id. The result merges on top of
  * the built-in extension map at the point of use (see `detectLanguage` /
  * `isSourceFile`), with these user mappings taking precedence. Returns an empty
- * map when there is no `spannercg.json` (the zero-config default).
+ * map when there is no `symbolspan.json` (the zero-config default).
  */
 export function loadExtensionOverrides(rootDir: string): Record<string, Language> {
   return loadParsedConfig(rootDir).extensions;
@@ -365,13 +363,13 @@ export function clearProjectConfigCache(): void {
 }
 
 /**
- * Add gitignore-style patterns to a project's `spannercg.json` `includeIgnored`
+ * Add gitignore-style patterns to a project's `symbolspan.json` `includeIgnored`
  * list, creating the file if absent and preserving every other key. Used by the
  * CLI to opt a "super-repo of gitignored child repos" (#1156) into the index on
  * the user's say-so. Returns the count of patterns actually ADDED (ones already
  * present are skipped, so a re-run is idempotent).
  *
- * A plain-JSON round-trip: a `spannercg.json` carrying comments (not valid JSON)
+ * A plain-JSON round-trip: a `symbolspan.json` carrying comments (not valid JSON)
  * already fails to load with a warning, so rather than silently clobber such a
  * file this throws when an existing config won't parse — the caller falls back
  * to printing the manual snippet. Invalidates the config cache so a subsequent
@@ -381,20 +379,20 @@ export function addIncludeIgnoredPatterns(rootDir: string, patterns: string[]): 
   return mergeArrayKey(rootDir, 'includeIgnored', patterns);
 }
 
-/** Union new `exclude` globs into spannercg.json, preserving every other key
+/** Union new `exclude` globs into symbolspan.json, preserving every other key
  *  (the corpus-doubling lesson: `census --write` and any config edit MERGE,
  *  never overwrite). Returns how many patterns were newly added. */
 export function addExcludePatterns(rootDir: string, patterns: string[]): number {
   return mergeArrayKey(rootDir, 'exclude', patterns);
 }
 
-/** Remove top-level keys from spannercg.json, PRESERVING everything else —
+/** Remove top-level keys from symbolspan.json, PRESERVING everything else —
  *  the drop-repo legacy unbind: stale spanner/registry blocks go, but `exclude` /
  *  `extensions` (the census-curated corpus policy) survive so a later
  *  re-index uses the same corpus. Returns the keys actually removed; a
  *  missing or invalid file is a no-op (nothing to unbind). */
 export function removeConfigKeys(rootDir: string, keys: string[]): string[] {
-  const file = path.join(rootDir, PROJECT_CONFIG_FILENAME);
+  const file = projectConfigFile(rootDir);
   let raw: string;
   try {
     raw = fs.readFileSync(file, 'utf-8');
@@ -425,7 +423,7 @@ export function removeConfigKeys(rootDir: string, keys: string[]): string[] {
 /** Shared read → union-into-string-array-key → write, preserving all other
  *  keys; creates the file when absent. */
 function mergeArrayKey(rootDir: string, key: string, patterns: string[]): number {
-  const file = path.join(rootDir, PROJECT_CONFIG_FILENAME);
+  const file = projectConfigFile(rootDir);
   let config: Record<string, unknown> = {};
   let raw: string | null = null;
   try {
@@ -438,7 +436,7 @@ function mergeArrayKey(rootDir: string, key: string, patterns: string[]): number
     try {
       parsed = JSON.parse(raw);
     } catch {
-      throw new Error(`${PROJECT_CONFIG_FILENAME} is not valid JSON — fix it by hand, then re-run.`);
+      throw new Error(`${path.basename(file)} is not valid JSON — fix it by hand, then re-run.`);
     }
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
       config = parsed as Record<string, unknown>;

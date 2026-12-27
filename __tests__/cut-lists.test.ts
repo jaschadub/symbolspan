@@ -66,14 +66,14 @@ afterAll(() => {
 
 describe.each([['callers', 'leaf'], ['callees', 'hub']])('%s', (command, symbol) => {
   it('agent tool gives the total and marks a cut list', async () => {
-    const cut = await tool(`spannercg_${command}`, { symbol });
+    const cut = await tool(`symbolspan_${command}`, { symbol });
     expect(cut).toContain(`(${COUNT} found)`);
     expect(cut).toContain(`showing 20 of ${COUNT}`);
     expect(listed(cut)).toBe(20);
   });
 
   it('agent tool adds no notice to a whole list', async () => {
-    const whole = await tool(`spannercg_${command}`, { symbol, limit: COUNT });
+    const whole = await tool(`symbolspan_${command}`, { symbol, limit: COUNT });
     expect(whole).toContain(`(${COUNT} found)`);
     expect(whole).not.toContain('Incomplete list');
     expect(listed(whole)).toBe(COUNT);
@@ -96,7 +96,7 @@ describe.each([['callers', 'leaf'], ['callees', 'hub']])('%s', (command, symbol)
 });
 
 it('marks only the cut section when a name has several definitions', async () => {
-  const out = await tool('spannercg_callers', { symbol: 'twin' });
+  const out = await tool('symbolspan_callers', { symbol: 'twin' });
   expect(out).toContain('2 distinct definitions');
   expect(out.match(/Incomplete list/g)).toHaveLength(1);
   expect(out).toContain(`showing 20 of ${COUNT}`);

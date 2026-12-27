@@ -154,7 +154,7 @@ describe('Language Detection', () => {
 
   it('should detect Nix files', () => {
     expect(detectLanguage('default.nix')).toBe('nix');
-    expect(detectLanguage('pkgs/development/tools/misc/spannercg/default.nix')).toBe('nix');
+    expect(detectLanguage('pkgs/development/tools/misc/symbolspan/default.nix')).toBe('nix');
     expect(isSourceFile('default.nix')).toBe(true);
   });
 
@@ -7138,7 +7138,7 @@ describe('Nested gitlink repos (#1031, #1033)', () => {
   // gitlink-discovery pass must honor that `.gitignore` the same way — otherwise a
   // gitignored reference/benchmark corpus full of `git add`ed clones gets pulled
   // into the index (the 138k-file blow-up the reporter hit). Respect it by default;
-  // re-include only via `spannercg.json` `includeIgnored`.
+  // re-include only via `symbolspan.json` `includeIgnored`.
   it('does not index a gitlink under a gitignored directory by default (#1065)', async () => {
     const { execFileSync } = await import('child_process');
     const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, stdio: 'pipe' });
@@ -7163,7 +7163,7 @@ describe('Nested gitlink repos (#1031, #1033)', () => {
     expect(buildScopeIgnore(root).ignores('benchmark/repos/ref/ref.ts')).toBe(true);
   });
 
-  it('re-includes a gitignored gitlink when spannercg.json includeIgnored opts in (#1065)', async () => {
+  it('re-includes a gitignored gitlink when symbolspan.json includeIgnored opts in (#1065)', async () => {
     const { execFileSync } = await import('child_process');
     const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, stdio: 'pipe' });
 
@@ -7172,8 +7172,8 @@ describe('Nested gitlink repos (#1031, #1033)', () => {
     await makeRepo(path.join(root, 'benchmark', 'repos', 'ref'), 'ref');
     git(root, 'add', 'benchmark/repos/ref');
     fs.writeFileSync(path.join(root, '.gitignore'), 'benchmark/repos/\n');
-    fs.writeFileSync(path.join(root, 'spannercg.json'), JSON.stringify({ includeIgnored: ['benchmark/repos/'] }));
-    git(root, 'add', '.gitignore', 'spannercg.json');
+    fs.writeFileSync(path.join(root, 'symbolspan.json'), JSON.stringify({ includeIgnored: ['benchmark/repos/'] }));
+    git(root, 'add', '.gitignore', 'symbolspan.json');
     git(root, 'commit', '-q', '-m', 'opt the gitignored gitlink back in');
 
     const files = scanDirectory(root);

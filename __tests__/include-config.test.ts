@@ -7,7 +7,7 @@
  */
 
 /**
- * `spannercg.json` `include` — force first-party source INTO the index even when
+ * `symbolspan.json` `include` — force first-party source INTO the index even when
  * `.gitignore` would drop it.
  *
  * The allowlist `includeIgnored` never was: that one only revives *embedded git
@@ -38,7 +38,7 @@ import {
 } from '../src/project-config';
 import { scanDirectory, buildScopeIgnore } from '../src/extraction';
 
-describe('include loader (spannercg.json)', () => {
+describe('include loader (symbolspan.json)', () => {
   let dir: string;
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-include-'));
@@ -50,11 +50,11 @@ describe('include loader (spannercg.json)', () => {
   });
   const writeConfig = (obj: unknown) =>
     fs.writeFileSync(
-      path.join(dir, 'spannercg.json'),
+      path.join(dir, 'symbolspan.json'),
       typeof obj === 'string' ? obj : JSON.stringify(obj)
     );
 
-  it('returns an empty list when there is no spannercg.json (the default)', () => {
+  it('returns an empty list when there is no symbolspan.json (the default)', () => {
     expect(loadIncludePatterns(dir)).toEqual([]);
   });
 
@@ -97,7 +97,7 @@ describe('include loader (spannercg.json)', () => {
 
     writeConfig({ include: ['Local/'] });
     const future = new Date(Date.now() + 2000);
-    fs.utimesSync(path.join(dir, 'spannercg.json'), future, future);
+    fs.utimesSync(path.join(dir, 'symbolspan.json'), future, future);
 
     expect(loadIncludePatterns(dir)).toEqual(['Local/']);
   });
@@ -105,7 +105,7 @@ describe('include loader (spannercg.json)', () => {
   it('drops the patterns again when the config file is removed', () => {
     writeConfig({ include: ['Tools/'] });
     expect(loadIncludePatterns(dir)).toEqual(['Tools/']);
-    fs.rmSync(path.join(dir, 'spannercg.json'));
+    fs.rmSync(path.join(dir, 'symbolspan.json'));
     expect(loadIncludePatterns(dir)).toEqual([]);
   });
 });
@@ -118,7 +118,7 @@ describe('include behavior — scanDirectory force-indexes gitignored source', (
     fs.writeFileSync(p, content);
   };
   const writeConfig = (obj: unknown) =>
-    fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify(obj));
+    fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify(obj));
   const scan = () => scanDirectory(dir).map((f) => f.replace(/\\/g, '/'));
 
   beforeEach(() => {
@@ -243,7 +243,7 @@ describe('include scope — buildScopeIgnore keeps included paths watchable', ()
     clearProjectConfigCache();
     execFileSync('git', ['init', '-q'], { cwd: dir });
     fs.writeFileSync(path.join(dir, '.gitignore'), 'Tools/\nOther/\n');
-    fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify({ include: ['Tools/'] }));
+    fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify({ include: ['Tools/'] }));
   });
   afterEach(() => {
     clearProjectConfigCache();
@@ -261,7 +261,7 @@ describe('include scope — buildScopeIgnore keeps included paths watchable', ()
   });
 
   it('still ignores everything when no include is configured', () => {
-    fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify({}));
+    fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify({}));
     clearProjectConfigCache();
     const scope = buildScopeIgnore(dir);
     expect(scope.ignores('Tools/gen.py')).toBe(true);

@@ -224,7 +224,7 @@ const DEFAULT_IGNORE_DIRS: ReadonlySet<string> = new Set([
  * version-qualified (`values-es`, `drawable-hdpi`, `layout-v21`, …). None of it
  * yields an extractable code symbol, yet on an Android app it DOMINATES the tree
  * (one report: 26k XML files = 97% of the project, 0 symbols), bloating the DB,
- * slowing indexing, and skewing both the file count and `spannercg_explore`
+ * slowing indexing, and skewing both the file count and `symbolspan_explore`
  * results (#1047). So these are excluded by default. The structure is
  * self-identifying — a non-Android project has no `res/layout/` etc., so it's
  * untouched — and the only XML that DOES produce symbols (MyBatis mappers) lives
@@ -296,7 +296,7 @@ function readGitignorePatterns(giPath: string): string {
   // Fast path: one `.ignores()` call forces the library to compile EVERY rule,
   // so if it doesn't throw, the whole file is safe to use verbatim.
   try {
-    ignore().add(content).ignores('.spannercg-probe');
+    ignore().add(content).ignores('.symbolspan-probe');
     return content;
   } catch {
     // Fall through: a line is uncompilable — keep the good ones, drop the bad.
@@ -305,7 +305,7 @@ function readGitignorePatterns(giPath: string): string {
   let dropped = 0;
   for (const line of content.split(/\r?\n/)) {
     try {
-      ignore().add(line).ignores('.spannercg-probe');
+      ignore().add(line).ignores('.symbolspan-probe');
       kept.push(line);
     } catch {
       dropped++;
@@ -344,7 +344,7 @@ function defaultsOnlyIgnore(): Ignore {
 }
 
 /**
- * Matcher for the project's `spannercg.json` `includeIgnored` patterns — the
+ * Matcher for the project's `symbolspan.json` `includeIgnored` patterns — the
  * explicit opt-in to index embedded git repos living inside gitignored
  * directories (#622, #699). Returns `null` when the project opted in nothing,
  * which is the zero-config DEFAULT: `.gitignore` is then fully respected and a
@@ -358,7 +358,7 @@ function loadIncludeIgnoredMatcher(rootDir: string): Ignore | null {
 }
 
 /**
- * Matcher for the project's `spannercg.json` `exclude` patterns — paths to keep
+ * Matcher for the project's `symbolspan.json` `exclude` patterns — paths to keep
  * OUT of the index even when git-tracked, which `.gitignore` cannot do (#999).
  * The escape hatch for a committed vendor/theme/SDK directory. Returns `null`
  * when nothing is excluded (the zero-config default → no overhead). Matched
@@ -372,7 +372,7 @@ function loadExcludeMatcher(rootDir: string): Ignore | null {
 }
 
 /**
- * Matcher for the project's `spannercg.json` `include` patterns — first-party
+ * Matcher for the project's `symbolspan.json` `include` patterns — first-party
  * source to force INTO the index even when `.gitignore` drops it (the general
  * allowlist `includeIgnored` never was — that one only revives *embedded git
  * repos*). The case it exists for: a project under a second VCS (SVN/Perforce)
@@ -511,7 +511,7 @@ function collectIncludedFiles(
 }
 
 /**
- * The included source files (`spannercg.json` `include`) for a scan root, or an
+ * The included source files (`symbolspan.json` `include`) for a scan root, or an
  * empty set when nothing is force-included. Centralizes loading the matcher,
  * roots, exclude, and overrides so both enumeration paths (git and filesystem
  * walk) add the same files.
@@ -665,13 +665,13 @@ export class ScopeIgnore {
     private rootMatcher: Ignore,
     embedded: Array<{ root: string; matcher: Ignore }>,
     /**
-     * Project `spannercg.json` `exclude` patterns (#999), matched against the
+     * Project `symbolspan.json` `exclude` patterns (#999), matched against the
      * full root-relative path. Wins over everything else — an explicit user
      * exclude applies even to tracked files and even inside embedded repos.
      */
     private exclude: Ignore | null = null,
     /**
-     * Project `spannercg.json` `include` patterns — first-party source forced
+     * Project `symbolspan.json` `include` patterns — first-party source forced
      * INTO the index despite `.gitignore`. When a path matches, it is NOT
      * ignored (so the watcher watches it), overriding `.gitignore`/`rootMatcher`
      * — but never `exclude` (checked first) and never a built-in default-ignored
@@ -749,7 +749,7 @@ export function buildScopeIgnore(rootDir: string, embeddedRoots?: Iterable<strin
  *      under `node_modules` is never project code; not even an explicit opt-in
  *      revives it (matches `findIgnoredEmbeddedRepos`).
  *   2. The parent repo's own `.gitignore` covers its path and the project did
- *      NOT opt that path in via `spannercg.json` `includeIgnored`. The gitignore
+ *      NOT opt that path in via `symbolspan.json` `includeIgnored`. The gitignore
  *      rule is the user's stated intent to keep that path out of scope, exactly
  *      as for an UNtracked embedded repo — respect it by default, opt back in
  *      with `includeIgnored` (#514, #970, #976).
@@ -775,7 +775,7 @@ function gitlinkEmbeddedRepoSkipped(
 /**
  * Standalone discovery of every embedded repo root under `rootDir` (relative,
  * trailing-slashed) — the untracked kind (#193) always, and the gitignored kind
- * (#514) only for directories the project opted in via `spannercg.json`
+ * (#514) only for directories the project opted in via `symbolspan.json`
  * `includeIgnored` (#622, #699); otherwise `.gitignore` is respected and they
  * are not discovered (#970, #976). Recursive (an embedded repo can embed further
  * repos). Returns [] for non-git roots: the filesystem walk handles nested repos
@@ -849,7 +849,7 @@ const UNINDEXED_IGNORED_REPO_HINT_CAP = 100;
 /**
  * The INVERSE of the gitignored side of {@link discoverEmbeddedRepoRoots}:
  * nested git repositories under a gitignored directory that the project has NOT
- * opted into via `spannercg.json` `includeIgnored`. These are real repos the
+ * opted into via `symbolspan.json` `includeIgnored`. These are real repos the
  * default `init`/`index` deliberately skips because `.gitignore` excludes them
  * (#970, #976) — most visibly the "super-repo `.gitignore`s its child repos"
  * layout (#1156), where `init` at the parent correctly indexes ~nothing while
@@ -893,7 +893,7 @@ export function findUnindexedIgnoredRepos(rootDir: string): string[] {
  * OPT-IN ONLY. Walking into a gitignored directory contradicts what every other
  * tool (and SpannerCG's own `git ls-files` foundation) does — `.gitignore`
  * excludes. So this returns `[]` unless the project opted the directory in via
- * `spannercg.json` `includeIgnored`; without that, a gitignored dir — including
+ * `symbolspan.json` `includeIgnored`; without that, a gitignored dir — including
  * a huge reference/data dir full of nested clones — is left untouched (#970,
  * #976). When opted in, it restores the super-repo-of-clones behavior (#622,
  * #699). `prefix` is the scan-root-relative path of `repoDir`, so a pattern like
@@ -938,7 +938,7 @@ function findIgnoredEmbeddedRepos(repoDir: string, includeIgnored: Ignore | null
  * embedded repo is its own git boundary, so we re-run `git ls-files` inside it.
  * (See issue #193.) GITIGNORED embedded repos are invisible even to that; they
  * are discovered separately via `findIgnoredEmbeddedRepos` (#514) but ONLY for
- * directories the project opted in through `spannercg.json` `includeIgnored`
+ * directories the project opted in through `symbolspan.json` `includeIgnored`
  * (`includeIgnored` here, threaded from the scan root) — by default `.gitignore`
  * is respected and they stay out (#970, #976). Every embedded repo root (however
  * found) is recorded in `embeddedRoots` so callers can exempt its files from the
@@ -1035,7 +1035,7 @@ function collectGitFiles(repoDir: string, prefix: string, files: Set<string>, em
   // Embedded repos hidden by THIS repo's ignore rules (`/packages/` in a
   // super-repo .gitignore) never appear in any listing above. By default they
   // stay hidden — `.gitignore` is respected (#970, #976). They are recursed into
-  // only when the project opted the directory in via `spannercg.json`
+  // only when the project opted the directory in via `symbolspan.json`
   // `includeIgnored` (#622, #699), which `findIgnoredEmbeddedRepos` enforces.
   for (const rel of findIgnoredEmbeddedRepos(repoDir, includeIgnored, prefix)) {
     embeddedRoots?.add(normalizePath(prefix + rel));
@@ -1087,7 +1087,7 @@ function getGitVisibleFiles(rootDir: string): Set<string> | null {
     const ig = buildScopeIgnore(rootDir, embeddedRoots);
     const visible = new Set([...files].filter((f) => !ig.ignores(f)));
     // Force-include first-party source the project allowlisted in
-    // `spannercg.json` `include`. These are gitignored, so `git ls-files` never
+    // `symbolspan.json` `include`. These are gitignored, so `git ls-files` never
     // listed them above — discover them directly off disk and add them. (The
     // common SVN+Git dual-VCS case: source committed to SVN, gitignored out of
     // Git, but still wanted in the graph.)
@@ -1116,17 +1116,17 @@ interface GitChanges {
  * Recurses into embedded repos — the untracked kind (#193: the parent's status
  * collapses them to an opaque `?? subdir/` entry) always, and the gitignored
  * kind (#514: they never appear in the parent's status at all) only for
- * directories opted in via `spannercg.json` `includeIgnored` (#622, #699) —
+ * directories opted in via `symbolspan.json` `includeIgnored` (#622, #699) —
  * running `git status` inside each, so changes in a multi-repo workspace sync
  * without a full rescan. By default a gitignored dir is left alone, matching the
  * full-index scan (#970, #976). Deleting an ENTIRE embedded repo dir is the one
  * case this cannot see (the child status that would report the deletions is gone
- * with it); a full `spannercg index` reconciles that.
+ * with it); a full `symbolspan index` reconciles that.
  */
 function getGitChangedFiles(rootDir: string): GitChanges | null {
   try {
     const changes: GitChanges = { modified: [], added: [], deleted: [] };
-    // Custom extension → language overrides from the project's spannercg.json,
+    // Custom extension → language overrides from the project's symbolspan.json,
     // so change detection sees the same custom-extension files the full index does.
     const overrides = loadExtensionOverrides(rootDir);
     collectGitStatus(rootDir, '', changes, overrides, loadIncludeIgnoredMatcher(rootDir), loadExcludeMatcher(rootDir));
@@ -1148,7 +1148,7 @@ function collectGitStatus(repoDir: string, prefix: string, out: GitChanges, over
   // status hides neither: it ignores nothing for *tracked* paths, and the
   // built-in defaults aren't gitignore at all. Without this filter a committed
   // vendor/ dir, or a tracked file under a .gitignored dir, surfaces here as a
-  // change — so `spannercg status` (which reads getChangedFiles) reports a
+  // change — so `symbolspan status` (which reads getChangedFiles) reports a
   // pending edit the full index never tracks and `sync` never clears. Matching
   // repo-relative `rel` at each recursion level mirrors getGitVisibleFiles'
   // ScopeIgnore: every embedded repo is judged by ITS OWN rules, never the
@@ -1183,7 +1183,7 @@ function collectGitStatus(repoDir: string, prefix: string, out: GitChanges, over
     // Added (`??`) / modified files inside an excluded dir must not enter the
     // index — match against the repo-relative path, same as the full scan. (#766)
     if (ig.ignores(rel)) continue;
-    // User `spannercg.json` `exclude` (#999) is project-root-relative, so it's
+    // User `symbolspan.json` `exclude` (#999) is project-root-relative, so it's
     // matched against the full path — sync must not re-add a tracked file the
     // full index now keeps out. Deletions above stay unfiltered so a file that
     // WAS indexed before an exclude was added still cleans itself out.
@@ -1222,7 +1222,7 @@ export function scanDirectory(
   rootDir: string,
   onProgress?: (current: number, file: string) => void
 ): string[] {
-  // Custom extension → language overrides from the project's spannercg.json.
+  // Custom extension → language overrides from the project's symbolspan.json.
   const overrides = loadExtensionOverrides(rootDir);
 
   // Fast path: use git to get all visible files (respects .gitignore everywhere)
@@ -1252,7 +1252,7 @@ export async function scanDirectoryAsync(
   rootDir: string,
   onProgress?: (current: number, file: string) => void
 ): Promise<string[]> {
-  // Custom extension → language overrides from the project's spannercg.json.
+  // Custom extension → language overrides from the project's symbolspan.json.
   const overrides = loadExtensionOverrides(rootDir);
 
   const gitFiles = getGitVisibleFiles(rootDir);
@@ -1286,7 +1286,7 @@ function scanDirectoryWalk(
   const files: string[] = [];
   let count = 0;
   const visitedDirs = new Set<string>();
-  // Custom extension → language overrides from the project's spannercg.json.
+  // Custom extension → language overrides from the project's symbolspan.json.
   const overrides = loadExtensionOverrides(rootDir);
 
   // A .gitignore matcher scoped to the directory that declared it. Patterns in
@@ -1393,14 +1393,14 @@ function scanDirectoryWalk(
   // Seed a base matcher with the built-in default ignores (merged with the root
   // .gitignore so a negation can override). Nested .gitignores still layer per-dir.
   const baseMatchers: ScopedIgnore[] = [{ dir: rootDir, ig: buildDefaultIgnore(rootDir) }];
-  // Project `spannercg.json` `exclude` patterns (#999), rooted at the project so
+  // Project `symbolspan.json` `exclude` patterns (#999), rooted at the project so
   // `isIgnored` matches them against root-relative paths — same coverage the
   // git path gets via ScopeIgnore, for non-git projects.
   const exclude = loadExcludeMatcher(rootDir);
   if (exclude) baseMatchers.push({ dir: rootDir, ig: exclude });
   walk(rootDir, baseMatchers);
 
-  // Force-include first-party source allowlisted in `spannercg.json` `include`
+  // Force-include first-party source allowlisted in `symbolspan.json` `include`
   // — the walk above honours `.gitignore`, so anything gitignored was dropped;
   // add it back here (deduped). Mirrors the git path's union.
   const included = collectIncludedFilesForRoot(rootDir);
@@ -1566,7 +1566,7 @@ export class ExtractionOrchestrator {
     let totalNodes = 0;
     let totalEdges = 0;
 
-    // Custom extension → language overrides from the project's spannercg.json.
+    // Custom extension → language overrides from the project's symbolspan.json.
     // Threaded into language detection so custom-extension files load the right
     // grammar and store under the mapped language.
     const overrides = loadExtensionOverrides(this.rootDir);
@@ -1708,7 +1708,7 @@ export class ExtractionOrchestrator {
      * Parse one file: on the pool when available (the promise REJECTS on a worker
      * crash/timeout — the caller records it and the retry pass re-attempts), or
      * in-process synchronously as the no-worker fallback. The language is resolved
-     * here on the main thread, where the spannercg.json overrides are loaded.
+     * here on the main thread, where the symbolspan.json overrides are loaded.
      */
     const parseFile = (filePath: string, content: string): Promise<ExtractionResult> => {
       const language = detectLanguage(filePath, content, overrides);
@@ -2301,7 +2301,7 @@ export class ExtractionOrchestrator {
       };
     }
 
-    // Detect language (honoring the project's spannercg.json extension overrides)
+    // Detect language (honoring the project's symbolspan.json extension overrides)
     const language = detectLanguage(relativePath, content, loadExtensionOverrides(this.rootDir));
     if (!isLanguageSupported(language)) {
       this.trackUnindexedFile(relativePath, content, stats, []);

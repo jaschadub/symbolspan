@@ -7,7 +7,7 @@
  */
 
 /**
- * `spannercg setup` — the L0 platform onboarding wizard. Guides a from-zero
+ * `symbolspan setup` — the L0 platform onboarding wizard. Guides a from-zero
  * operator to an Enterprise Spanner instance and caches the coordinates.
  *
  * Orchestration only: it talks to `gcloud` (via Gcloud), to the operator (via
@@ -174,8 +174,8 @@ export async function runSetup(deps: SetupDeps): Promise<SetupResult> {
   prompt.note(
     `Saved to ${configPath}\n\n` +
     `For headless CI runners (do not set in your local interactive shell if you switch between Cloud and Omni):\n` +
-    `  export SPANNERCG_SPANNER_PROJECT=${project}\n` +
-    `  export SPANNERCG_SPANNER_INSTANCE=${instance}\n\n` +
+    `  export SYMBOLSPAN_SPANNER_PROJECT=${project}\n` +
+    `  export SYMBOLSPAN_SPANNER_INSTANCE=${instance}\n\n` +
     `Repos commit only their name (repoId) — this machine config decides which instance every command talks to.`,
     'Configuration complete'
   );
@@ -260,7 +260,7 @@ async function verifyNamedInstance(
   }
   if (!isEnterpriseEdition(edition)) {
     prompt.error(
-      `Instance "${instance}" is ${edition} edition. spannercg requires Enterprise ` +
+      `Instance "${instance}" is ${edition} edition. symbolspan requires Enterprise ` +
       `— the codebase knowledge serves through Spanner's property-graph engine, an Enterprise feature. ` +
       `Pick or create an Enterprise instance to continue.`
     );
@@ -292,7 +292,7 @@ async function createInstance(deps: SetupDeps, project: string): Promise<string 
   const result = await prompt.task(`Creating "${DEFAULT_INSTANCE_NAME}"…`, () =>
     gcloud.createEnterpriseInstance({
       projectId: project, instance: DEFAULT_INSTANCE_NAME, regionConfig,
-      minNodes: 1, maxNodes: 3, description: 'spannercg code knowledge',
+      minNodes: 1, maxNodes: 3, description: 'symbolspan code knowledge',
     })
   );
   if (!result.ok) {

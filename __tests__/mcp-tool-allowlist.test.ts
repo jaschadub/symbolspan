@@ -25,47 +25,47 @@ describe('SPANNERCG_MCP_TOOLS allowlist', () => {
 
   const listed = async () => (await new ToolHandler(null).getTools()).map(t => t.name).sort();
 
-  it('exposes ONLY spannercg_explore by default when unset', async () => {
+  it('exposes ONLY symbolspan_explore by default when unset', async () => {
     delete process.env[ENV];
     // The default set (see DEFAULT_MCP_TOOLS) is pared to explore alone — the one
     // tool that earns its place (verbatim source grouped by file).
     // node/search/callers/callees/impact/files/status stay defined and executable
     // but unlisted; SPANNERCG_MCP_TOOLS re-enables them.
-    expect(await listed()).toEqual(['spannercg_explore']);
+    expect(await listed()).toEqual(['symbolspan_explore']);
   });
 
   it('re-enables an unlisted tool via the allowlist (impact)', async () => {
     process.env[ENV] = 'explore,impact';
-    expect(await listed()).toEqual(['spannercg_explore', 'spannercg_impact']);
+    expect(await listed()).toEqual(['symbolspan_explore', 'symbolspan_impact']);
   });
 
   it('filters ListTools to the allowlisted short names', async () => {
     process.env[ENV] = 'explore,search,node';
-    expect(await listed()).toEqual(['spannercg_explore', 'spannercg_node', 'spannercg_search']);
+    expect(await listed()).toEqual(['symbolspan_explore', 'symbolspan_node', 'symbolspan_search']);
   });
 
   it('accepts fully-qualified codegraph_ names and ignores whitespace', async () => {
-    process.env[ENV] = ' spannercg_explore , search ';
-    expect(await listed()).toEqual(['spannercg_explore', 'spannercg_search']);
+    process.env[ENV] = ' symbolspan_explore , search ';
+    expect(await listed()).toEqual(['symbolspan_explore', 'symbolspan_search']);
   });
 
   it('treats an empty/whitespace value as unset (default surface)', async () => {
     process.env[ENV] = '   ';
-    expect(await listed()).toEqual(['spannercg_explore']);
+    expect(await listed()).toEqual(['symbolspan_explore']);
   });
 
   it('rejects a disabled tool on execute (defense in depth)', async () => {
     process.env[ENV] = 'node';
-    const res = await new ToolHandler(null).execute('spannercg_explore', {});
+    const res = await new ToolHandler(null).execute('symbolspan_explore', {});
     expect(res.isError).toBe(true);
-    expect(res.content[0].text).toMatch(/disabled via SPANNERCG_MCP_TOOLS/);
+    expect(res.content[0].text).toMatch(/disabled via SYMBOLSPAN_MCP_TOOLS/);
   });
 
   it('lets an allowlisted tool past the guard', async () => {
     process.env[ENV] = 'search';
     // No SpannerCG attached, so it fails *after* the allowlist guard — the
     // "disabled" message must NOT appear, proving the guard passed it through.
-    const res = await new ToolHandler(null).execute('spannercg_search', { query: 'x' });
-    expect(res.content[0].text).not.toMatch(/disabled via SPANNERCG_MCP_TOOLS/);
+    const res = await new ToolHandler(null).execute('symbolspan_search', { query: 'x' });
+    expect(res.content[0].text).not.toMatch(/disabled via SYMBOLSPAN_MCP_TOOLS/);
   });
 });

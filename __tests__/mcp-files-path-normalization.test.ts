@@ -7,7 +7,7 @@
  */
 
 /**
- * spannercg_files path-filter normalization (#426)
+ * symbolspan_files path-filter normalization (#426)
  *
  * Stored file paths are project-relative POSIX (e.g. "src/foo.ts"). Some
  * agents pass project-root variants like "/", ".", "./" or "" when they want
@@ -25,7 +25,7 @@ import * as os from 'os';
 import CodeGraph from '../src/index';
 import { ToolHandler } from '../src/mcp/tools';
 
-describe('spannercg_files path normalization', () => {
+describe('symbolspan_files path normalization', () => {
   let tempDir: string;
   let cg: CodeGraph;
   let handler: ToolHandler;
@@ -55,7 +55,7 @@ describe('spannercg_files path normalization', () => {
   });
 
   async function listed(pathFilter: string | undefined): Promise<string> {
-    const result = await handler.execute('spannercg_files', {
+    const result = await handler.execute('symbolspan_files', {
       ...(pathFilter !== undefined ? { path: pathFilter } : {}),
       format: 'flat',
       includeMetadata: false,

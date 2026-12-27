@@ -1,15 +1,15 @@
 # SCIP build recipes — reference examples for build owners
 
-**The contract:** spannercg's input begins at the SCIP artifact. You (the repo/platform
+**The contract:** symbolspan's input begins at the SCIP artifact. You (the repo/platform
 team that owns the build) produce a `.scip` index — a single file or a targetroot
 directory of per-file documents — using whatever build system the repo already uses.
-spannercg consumes it:
+symbolspan consumes it:
 
 ```
 symbolspan index --scip <path/to/index.scip | path/to/scip-targetroot>
 ```
 
-spannercg never runs, wraps, or configures your build. The recipes in this directory are
+symbolspan never runs, wraps, or configures your build. The recipes in this directory are
 **examples, not product code** — copy one into your CI, adapt it, and own it there.
 
 - `gradle-java.init.gradle` — Java via the scip-javac compiler plugin. Hardened against

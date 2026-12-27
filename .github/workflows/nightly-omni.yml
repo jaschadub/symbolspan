@@ -41,11 +41,11 @@ jobs:
       - name: Verify linux/amd64 runner architecture, start Spanner Omni (2026.r5), & wait for readiness (180s cap)
         run: bash scripts/ci/omni-start.sh 2026.r5
 
-      - name: Run registry-chaos-omni soak (SPANNERCG_CHAOS_RUNS=10)
+      - name: Run registry-chaos-omni soak (SYMBOLSPAN_CHAOS_RUNS=10)
         env:
-          SPANNERCG_OMNI_ENDPOINT: 127.0.0.1:15000
-          SPANNERCG_OMNI_REQUIRED: '1'
-          SPANNERCG_CHAOS_RUNS: '10'
+          SYMBOLSPAN_OMNI_ENDPOINT: 127.0.0.1:15000
+          SYMBOLSPAN_OMNI_REQUIRED: '1'
+          SYMBOLSPAN_CHAOS_RUNS: '10'
         run: |
           npx vitest run __tests__/registry-chaos-omni.test.ts \
             --fileParallelism=false \
@@ -105,8 +105,8 @@ jobs:
 
       - name: Run 19 deterministic Omni suites against @google-cloud/spanner@latest
         env:
-          SPANNERCG_OMNI_ENDPOINT: 127.0.0.1:15000
-          SPANNERCG_OMNI_REQUIRED: '1'
+          SYMBOLSPAN_OMNI_ENDPOINT: 127.0.0.1:15000
+          SYMBOLSPAN_OMNI_REQUIRED: '1'
         run: |
           npx vitest run __tests__/*-omni.test.ts \
             --exclude __tests__/registry-chaos-omni.test.ts \

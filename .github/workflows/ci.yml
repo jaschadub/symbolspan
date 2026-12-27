@@ -74,8 +74,8 @@ jobs:
 
       - name: Run 19 deterministic Omni integration suites sequentially
         env:
-          SPANNERCG_OMNI_ENDPOINT: 127.0.0.1:15000
-          SPANNERCG_OMNI_REQUIRED: '1'
+          SYMBOLSPAN_OMNI_ENDPOINT: 127.0.0.1:15000
+          SYMBOLSPAN_OMNI_REQUIRED: '1'
         run: |
           npx vitest run __tests__/*-omni.test.ts \
             --exclude __tests__/registry-chaos-omni.test.ts \

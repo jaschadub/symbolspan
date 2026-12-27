@@ -50,41 +50,41 @@ describe('MCP input size limits', () => {
   });
 
   it('accepts a normal-sized query', async () => {
-    const result = await handler.execute('spannercg_search', { query: 'alpha' });
+    const result = await handler.execute('symbolspan_search', { query: 'alpha' });
     expect(result.isError).toBeFalsy();
   });
 
-  it('rejects an oversize query on spannercg_search', async () => {
+  it('rejects an oversize query on symbolspan_search', async () => {
     const huge = 'a'.repeat(20_000);
-    const result = await handler.execute('spannercg_search', { query: huge });
+    const result = await handler.execute('symbolspan_search', { query: huge });
     expect(result.isError).toBe(true);
     expect(result.content[0]!.text).toMatch(/maximum length/i);
   });
 
-  it('rejects an oversize query on spannercg_explore', async () => {
+  it('rejects an oversize query on symbolspan_explore', async () => {
     const huge = 'b'.repeat(50_000);
-    const result = await handler.execute('spannercg_explore', { query: huge });
+    const result = await handler.execute('symbolspan_explore', { query: huge });
     expect(result.isError).toBe(true);
     expect(result.content[0]!.text).toMatch(/maximum length/i);
   });
 
-  it('rejects an oversize symbol on spannercg_callers', async () => {
+  it('rejects an oversize symbol on symbolspan_callers', async () => {
     const huge = 'c'.repeat(15_000);
-    const result = await handler.execute('spannercg_callers', { symbol: huge });
+    const result = await handler.execute('symbolspan_callers', { symbol: huge });
     expect(result.isError).toBe(true);
     expect(result.content[0]!.text).toMatch(/maximum length/i);
   });
 
-  it('rejects an oversize symbol on spannercg_impact', async () => {
+  it('rejects an oversize symbol on symbolspan_impact', async () => {
     const huge = 'd'.repeat(11_000);
-    const result = await handler.execute('spannercg_impact', { symbol: huge });
+    const result = await handler.execute('symbolspan_impact', { symbol: huge });
     expect(result.isError).toBe(true);
     expect(result.content[0]!.text).toMatch(/maximum length/i);
   });
 
   it('rejects an oversize projectPath', async () => {
     const hugePath = '/tmp/' + 'x'.repeat(5_000);
-    const result = await handler.execute('spannercg_search', {
+    const result = await handler.execute('symbolspan_search', {
       query: 'alpha',
       projectPath: hugePath,
     });
@@ -92,22 +92,22 @@ describe('MCP input size limits', () => {
     expect(result.content[0]!.text).toMatch(/projectPath/);
   });
 
-  it('rejects an oversize path filter on spannercg_files', async () => {
+  it('rejects an oversize path filter on symbolspan_files', async () => {
     const hugePath = 'src/' + 'y'.repeat(5_000);
-    const result = await handler.execute('spannercg_files', { path: hugePath });
+    const result = await handler.execute('symbolspan_files', { path: hugePath });
     expect(result.isError).toBe(true);
     expect(result.content[0]!.text).toMatch(/path/);
   });
 
-  it('rejects an oversize glob pattern on spannercg_files', async () => {
+  it('rejects an oversize glob pattern on symbolspan_files', async () => {
     const hugePattern = '*'.repeat(5_000);
-    const result = await handler.execute('spannercg_files', { pattern: hugePattern });
+    const result = await handler.execute('symbolspan_files', { pattern: hugePattern });
     expect(result.isError).toBe(true);
     expect(result.content[0]!.text).toMatch(/pattern/);
   });
 
   it('rejects a non-string projectPath', async () => {
-    const result = await handler.execute('spannercg_search', {
+    const result = await handler.execute('symbolspan_search', {
       query: 'alpha',
       projectPath: 12345 as unknown as string,
     });

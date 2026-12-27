@@ -5,7 +5,7 @@
  */
 
 /**
- * Compact rendering for `spannercg_explore` (the default).
+ * Compact rendering for `symbolspan_explore` (the default).
  *
  * The full rendering fills up to ~24K characters with everything near the
  * query. Measured on large repos, that cost agents more context than it saved:

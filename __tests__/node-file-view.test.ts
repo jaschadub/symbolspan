@@ -7,7 +7,7 @@
  */
 
 /**
- * spannercg_node FILE READ mode: a `file` with no `symbol` reads that file like
+ * symbolspan_node FILE READ mode: a `file` with no `symbol` reads that file like
  * the Read tool — current source with `<n>\t<line>` numbering (byte-for-byte
  * Read's shape), narrowable with offset/limit — plus a one-line blast-radius
  * header. `symbolsOnly` returns the structural map instead. Config/data files
@@ -20,7 +20,7 @@ import * as os from 'os';
 import CodeGraph from '../src/index';
 import { ToolHandler } from '../src/mcp/tools';
 
-describe('spannercg_node file-view (Read replacement)', () => {
+describe('symbolspan_node file-view (Read replacement)', () => {
   let dir: string;
   let cg: CodeGraph;
   let h: ToolHandler;
@@ -61,7 +61,7 @@ describe('spannercg_node file-view (Read replacement)', () => {
   });
 
   const text = async (args: Record<string, unknown>): Promise<string> =>
-    (await h.execute('spannercg_node', args)).content.map((c) => c.text).join('\n');
+    (await h.execute('symbolspan_node', args)).content.map((c) => c.text).join('\n');
 
   it('reads a whole file like Read by default — `<n>\\t<line>` lines (no pad), imports + gaps included', async () => {
     const out = await text({ file: 'b.ts' }); // no includeCode needed — content is the default

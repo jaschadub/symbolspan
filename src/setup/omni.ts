@@ -7,7 +7,7 @@
  */
 
 /**
- * `spannercg setup` — Local Spanner Omni mode.
+ * `symbolspan setup` — Local Spanner Omni mode.
  *
  * Configures THIS MACHINE for local single-machine Spanner Omni (loopback
  * gRPC on `localhost:15000` by default). Makes zero `gcloud` calls and
@@ -66,7 +66,7 @@ export type SetupFlagValidation =
   | { ok: false; error: string };
 
 /**
- * Validate CLI flag combinations for `spannercg setup`.
+ * Validate CLI flag combinations for `symbolspan setup`.
  * Rejects conflicting Cloud + Omni flag combinations before prompting.
  */
 export function validateSetupFlags(flags: SetupCliFlags): SetupFlagValidation {
@@ -399,7 +399,7 @@ export async function runOmniSetup(deps: OmniSetupDeps): Promise<OmniSetupResult
   // 5 · Optional coding-agent MCP installation.
   if (deps.installAgents && !deps.nonInteractive) {
     const doInstall = await prompt.confirm({
-      message: 'Add the spannercg server to your coding agents now?',
+      message: 'Add the symbolspan server to your coding agents now?',
       initialValue: true,
     });
     if (doInstall === true) await deps.installAgents();

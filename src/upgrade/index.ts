@@ -7,7 +7,7 @@
  */
 
 /**
- * `spannercg upgrade`
+ * `symbolspan upgrade`
  *
  * Self-update for the CLI, whatever way it was installed:
  *
@@ -22,7 +22,7 @@
  *   - **source** — a git checkout running its own `dist/`; `git pull` + rebuild.
  *
  * Detection is structural (see `detectInstallMethod`): a bundle carries a
- * vendored `node` binary and a `bin/spannercg` launcher next to its `lib/`, so
+ * vendored `node` binary and a `bin/symbolspan` launcher next to its `lib/`, so
  * we can recognize it from the running file's path without a marker file.
  *
  * Windows wrinkle: a running `node.exe` is locked and can't be deleted, so the
@@ -111,16 +111,16 @@ export function detectInstallMethod(input: DetectInput): InstallMethod {
   const norm = toPosix(input.filename);
 
   // Path-based checks come FIRST. The npm thin-installer's per-platform
-  // package (spannercg-<platform>-<arch>) is itself a complete
+  // package (symbolspan-<platform>-<arch>) is itself a complete
   // bundle — vendored node + bin/ launcher — living inside node_modules, so
   // the layout sniff below would misread every npm install as a standalone
-  // bundle. `upgrade` would then curl install.sh into ~/.spannercg: a SECOND
+  // bundle. `upgrade` would then curl install.sh into ~/.symbolspan: a SECOND
   // install that never wins the PATH race against npm's shim, leaving
-  // `spannercg -v` permanently on the old version (the #1071 shadow,
+  // `symbolspan -v` permanently on the old version (the #1071 shadow,
   // self-inflicted). A path under node_modules is authoritative about HOW the
   // user installed, whatever the artifact inside looks like.
 
-  // npx cache: <…>/_npx/<hash>/node_modules/spannercg/…
+  // npx cache: <…>/_npx/<hash>/node_modules/symbolspan/…
   // (checked before npm — the npx cache path also contains /node_modules/).
   if (norm.includes('/_npx/')) {
     return { kind: 'npx' };
@@ -136,8 +136,9 @@ export function detectInstallMethod(input: DetectInput): InstallMethod {
   // A bundle has a vendored node + a launcher script as siblings of lib/.
   const bundleRoot = P.resolve(binDir, '..', '..', '..');
   const vendoredNode = P.join(bundleRoot, isWin ? 'node.exe' : 'node');
-  const launcher = P.join(bundleRoot, 'bin', isWin ? 'spannercg.cmd' : 'spannercg');
-  if (exists(vendoredNode) && exists(launcher)) {
+  const hasLauncher = ['symbolspan', 'spannercg'].some((name) =>
+    exists(P.join(bundleRoot, 'bin', isWin ? `${name}.cmd` : name)));
+  if (exists(vendoredNode) && hasLauncher) {
     const os = isWin ? 'windows' : 'unix';
     return { kind: 'bundle', os, bundleRoot, installDir: deriveInstallDir(bundleRoot, os, exists) };
   }
@@ -253,7 +254,7 @@ export async function resolveLatestVersion(repo = REPO, timeoutMs = 12000): Prom
   try {
     const res = await httpsGet(
       `https://github.com/${repo}/releases/latest`,
-      { 'User-Agent': 'spannercg-upgrade' },
+      { 'User-Agent': 'symbolspan-upgrade' },
       timeoutMs
     );
     const loc = res.headers.location;
@@ -265,7 +266,7 @@ export async function resolveLatestVersion(repo = REPO, timeoutMs = 12000): Prom
   try {
     const res = await httpsGet(
       `https://api.github.com/repos/${repo}/releases/latest`,
-      { 'User-Agent': 'spannercg-upgrade', Accept: 'application/vnd.github+json' },
+      { 'User-Agent': 'symbolspan-upgrade', Accept: 'application/vnd.github+json' },
       timeoutMs
     );
     const tag = JSON.parse(res.body)?.tag_name;
@@ -416,7 +417,7 @@ export async function runUpgrade(opts: UpgradeOptions, deps: UpgradeDeps): Promi
     } catch {
       /* a hook-wiring hiccup must not fail the upgrade */
     }
-    // The refresh executes whatever `spannercg` PATH resolves. If the probe
+    // The refresh executes whatever `symbolspan` PATH resolves. If the probe
     // just proved that's a stale shadowed install, spawning it would rewrite
     // the agent surfaces with the very templates the refresh exists to heal —
     // skip, and point at the manual command for after the PATH is fixed.
@@ -436,22 +437,22 @@ export async function runUpgrade(opts: UpgradeOptions, deps: UpgradeDeps): Promi
 type VersionProbe = 'match' | 'mismatch' | 'inconclusive';
 
 /**
- * Prove the upgrade actually took: spawn the `spannercg` this terminal's PATH
+ * Prove the upgrade actually took: spawn the `symbolspan` this terminal's PATH
  * resolves and compare its reported version to the target. Catches the silent
  * failure mode where ANOTHER install shadows the one we just upgraded (issue
  * #1071 — e.g. a stale `npm i -g` copy earlier on PATH than the bundle
- * launcher): the upgrade "succeeds" but `spannercg -v` — in this terminal and
+ * launcher): the upgrade "succeeds" but `symbolspan -v` — in this terminal and
  * every future one — keeps serving the old version. Exported for unit tests.
  */
 export function verifyResolvedVersion(latest: string, deps: UpgradeDeps): VersionProbe {
-  if (!deps.hasCommand('spannercg')) return 'inconclusive';
-  // Windows installs expose spannercg through a .cmd launcher; Node can't
+  if (!deps.hasCommand('symbolspan')) return 'inconclusive';
+  // Windows installs expose symbolspan through a .cmd launcher; Node can't
   // spawn .cmd files without a shell, so route through cmd.exe there.
   const probe = deps.platform === 'win32'
-    ? deps.capture('cmd.exe', ['/d', '/s', '/c', 'spannercg --version'])
-    : deps.capture('spannercg', ['--version']);
+    ? deps.capture('cmd.exe', ['/d', '/s', '/c', 'symbolspan --version'])
+    : deps.capture('symbolspan', ['--version']);
   if (!probe || probe.code !== 0) return 'inconclusive';
-  // `spannercg --version` prints the bare version; take the last non-empty
+  // `symbolspan --version` prints the bare version; take the last non-empty
   // line so a stray runtime warning above it can't spoil the parse.
   const reported = probe.stdout.trim().split(/\r?\n/).pop()?.trim() ?? '';
   if (!parseSemver(reported)) return 'inconclusive';
@@ -462,26 +463,26 @@ export function verifyResolvedVersion(latest: string, deps: UpgradeDeps): Versio
  * Log the outcome of the post-upgrade version probe. On a match the user
  * knows the current terminal is already serving the new version; on a
  * mismatch they get told exactly which stale install is hijacking their PATH
- * instead of discovering it via a mysteriously unchanged `spannercg -v`.
+ * instead of discovering it via a mysteriously unchanged `symbolspan -v`.
  * Inconclusive probes fall back to the old soft hint — never a scare on
- * setups we can't inspect (no `spannercg` on PATH yet, exotic wrappers).
+ * setups we can't inspect (no `symbolspan` on PATH yet, exotic wrappers).
  * Returns the probe result so the caller can gate the post-upgrade refresh
  * (which spawns the PATH-resolved binary) on it.
  */
 function reportResolvedVersion(latest: string, deps: UpgradeDeps): VersionProbe {
   const { method } = deps;
-  // A project-local npm install isn't served by PATH's `spannercg` (that
+  // A project-local npm install isn't served by PATH's `symbolspan` (that
   // would be some other install) — a probe could only false-alarm.
   if (method.kind === 'npm' && method.scope === 'local') return 'inconclusive';
   const probe = verifyResolvedVersion(latest, deps);
   switch (probe) {
     case 'match':
-      deps.log(c.green(`✓ \`spannercg\` on your PATH now reports ${latest} — this terminal is already using it.`));
+      deps.log(c.green(`✓ \`symbolspan\` on your PATH now reports ${latest} — this terminal is already using it.`));
       break;
     case 'mismatch':
-      deps.warn(`Installed ${latest}, but the \`spannercg\` this terminal resolves still reports an older version.`);
+      deps.warn(`Installed ${latest}, but the \`symbolspan\` this terminal resolves still reports an older version.`);
       deps.log(c.dim('Another Symbolspan install earlier on your PATH is shadowing the one just upgraded.'));
-      deps.log(c.dim('Find every copy with `which -a spannercg` (Windows: `where spannercg`) and remove or upgrade the stale one.'));
+      deps.log(c.dim('Find every copy with `which -a symbolspan` (Windows: `where symbolspan`) and remove or upgrade the stale one.'));
       break;
     case 'inconclusive':
       deps.log(c.dim('Open a new terminal if `symbolspan --version` looks unchanged (PATH cache).'));
@@ -497,22 +498,22 @@ function reportResolvedVersion(latest: string, deps: UpgradeDeps): VersionProbe 
  * Unlike the prompt hook above, this content is NOT version-agnostic: the
  * templates are baked into the binary, so the still-running old process
  * would only rewrite its own stale copy — the exact staleness this heals.
- * We therefore spawn the freshly-installed binary (`spannercg install
+ * We therefore spawn the freshly-installed binary (`symbolspan install
  * --refresh`), which is refresh-only: agents never configured stay
  * untouched, and permission / prompt-hook choices are preserved. Gated on
- * `spannercg` being resolvable on PATH (an npm-local install isn't) and on
+ * `symbolspan` being resolvable on PATH (an npm-local install isn't) and on
  * the kill-switch; never fatal to the upgrade.
  */
 function selfHealInstalledSurfaces(deps: UpgradeDeps): void {
   if (process.env.SPANNERCG_NO_INSTALL_REFRESH === '1') return;
-  if (!deps.hasCommand('spannercg')) return;
+  if (!deps.hasCommand('symbolspan')) return;
   deps.log(c.dim('Refreshing agent instruction sections and config written by previous versions…'));
-  // Windows installs expose spannercg through a .cmd launcher. Node cannot
+  // Windows installs expose symbolspan through a .cmd launcher. Node cannot
   // spawn .cmd files directly without a shell, so route the constant command
   // through cmd.exe there (the same launcher a terminal would resolve).
   const code = deps.platform === 'win32'
-    ? deps.run('cmd.exe', ['/d', '/s', '/c', 'spannercg install --refresh'])
-    : deps.run('spannercg', ['install', '--refresh']);
+    ? deps.run('cmd.exe', ['/d', '/s', '/c', 'symbolspan install --refresh'])
+    : deps.run('symbolspan', ['install', '--refresh']);
   if (code !== 0) {
     deps.warn('Could not refresh the installed agent surfaces — run `symbolspan install --refresh` manually.');
   }
@@ -530,7 +531,7 @@ async function selfHealPromptHook(deps: UpgradeDeps): Promise<void> {
   const res = writePromptHookEntry('global');
   if (res.action === 'created' || res.action === 'updated') {
     deps.log(
-      c.dim('Enabled the Symbolspan front-load hook for Claude Code (structural prompts). Disable any time: SPANNERCG_NO_PROMPT_HOOK=1'),
+      c.dim('Enabled the Symbolspan front-load hook for Claude Code (structural prompts). Disable any time: SYMBOLSPAN_NO_PROMPT_HOOK=1'),
     );
   }
 }
@@ -563,7 +564,7 @@ function upgradeUnixBundle(
   }
   deps.log('');
   // No "open a new terminal" hedge here — after the swap, runUpgrade probes
-  // the PATH-resolved `spannercg --version` and reports the real outcome.
+  // the PATH-resolved `symbolspan --version` and reports the real outcome.
   deps.log(c.green('✓ Upgrade complete.'));
   deps.log(reindexAdvisory());
   return 0;
@@ -572,12 +573,12 @@ function upgradeUnixBundle(
 /** Build the in-place Windows upgrade script (exported for unit-testing). */
 export function buildWindowsUpgradeScript(bundleRoot: string, version: string, arch: string): string {
   const target = `win32-${arch}`;
-  const url = `https://github.com/${REPO}/releases/download/${version}/spannercg-${target}.zip`;
+  const url = `https://github.com/${REPO}/releases/download/${version}/symbolspan-${target}.zip`;
   // Windows can't DELETE a running exe but CAN rename it, so we upgrade IN
   // PLACE: download → rename the locked node.exe aside → extract the new bundle
   // over current\. Synchronous, no detached helper (which dies under SSH/job
   // objects and has worse UX). The running process keeps its renamed node.exe
-  // mapped; the NEXT `spannercg` invocation uses the new one. We can't reuse
+  // mapped; the NEXT `symbolspan` invocation uses the new one. We can't reuse
   // install.ps1 here — it `Remove-Item`s current\, which fails on the locked exe.
   return [
     `$ErrorActionPreference='Stop'`,
@@ -590,7 +591,7 @@ export function buildWindowsUpgradeScript(bundleRoot: string, version: string, a
     `Invoke-WebRequest -Uri $url -OutFile $zip`,
     `$stage=Join-Path $tmp 'stage'`,
     `Expand-Archive -Path $zip -DestinationPath $stage -Force`,
-    `$inner=Join-Path $stage 'spannercg-${target}'`,
+    `$inner=Join-Path $stage 'symbolspan-${target}'`,
     `$src=if(Test-Path $inner){$inner}else{$stage}`,
     `$node=Join-Path $dest 'node.exe'`,
     `if(Test-Path $node){Rename-Item -Path $node -NewName ('node.exe.old-'+[guid]::NewGuid().ToString('N')) -Force}`,

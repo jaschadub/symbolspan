@@ -9,7 +9,7 @@
 /**
  * Git worktree index-mismatch detection (issue #155).
  *
- * A SpannerCG index is resolved by walking up to the nearest `.spannercg/`.
+ * A SpannerCG index is resolved by walking up to the nearest `.symbolspan/`.
  * When a worktree is nested inside the main checkout, that walk reaches the
  * MAIN checkout's index and a query silently returns the main branch's code
  * instead of the worktree's. `detectWorktreeIndexMismatch` spots exactly this
@@ -43,7 +43,7 @@ function real(p: string): string {
 }
 
 describe('detectWorktreeIndexMismatch (issue #155)', () => {
-  let mainRepo: string;   // main checkout — owns the .spannercg index
+  let mainRepo: string;   // main checkout — owns the .symbolspan index
   let worktree: string;   // a linked worktree nested inside the main checkout
   let nonGit: string;     // a directory outside any git repo
 
@@ -154,9 +154,9 @@ describe('worktree mismatch surfaces on hot read tools (issue #155)', () => {
     fs.rmSync(mainRepo, { recursive: true, force: true });
   });
 
-  it('prefixes a compact notice on spannercg_search run from a nested worktree', async () => {
+  it('prefixes a compact notice on symbolspan_search run from a nested worktree', async () => {
     handler.setDefaultProjectHint(worktree);
-    const res = await handler.execute('spannercg_search', { query: 'mainOnly' });
+    const res = await handler.execute('symbolspan_search', { query: 'mainOnly' });
     const text = res.content[0].text;
     expect(res.isError).toBeFalsy();
     expect(text).toContain('different git worktree');
@@ -166,13 +166,13 @@ describe('worktree mismatch surfaces on hot read tools (issue #155)', () => {
 
   it('does NOT prefix when the default project is the main checkout itself', async () => {
     handler.setDefaultProjectHint(mainRepo);
-    const res = await handler.execute('spannercg_search', { query: 'mainOnly' });
+    const res = await handler.execute('symbolspan_search', { query: 'mainOnly' });
     expect(res.content[0].text).not.toContain('different git worktree');
   });
 
-  it('still shows the verbose warning on spannercg_status', async () => {
+  it('still shows the verbose warning on symbolspan_status', async () => {
     handler.setDefaultProjectHint(worktree);
-    const res = await handler.execute('spannercg_status', {});
+    const res = await handler.execute('symbolspan_status', {});
     const text = res.content[0].text;
     expect(text).toContain('different git working tree');
     expect(text).toContain(real(worktree));
@@ -181,7 +181,7 @@ describe('worktree mismatch surfaces on hot read tools (issue #155)', () => {
   it('caches detection — a later tool call needs no further git spawn', async () => {
     handler.setDefaultProjectHint(worktree);
     // First call computes + caches the mismatch (this is the only git spawn).
-    const first = await handler.execute('spannercg_search', { query: 'mainOnly' });
+    const first = await handler.execute('symbolspan_search', { query: 'mainOnly' });
     expect(first.content[0].text).toContain('different git worktree');
 
     // Make git unreachable. A fresh detection would now return null (no notice);
@@ -189,7 +189,7 @@ describe('worktree mismatch surfaces on hot read tools (issue #155)', () => {
     const savedPath = process.env.PATH;
     process.env.PATH = '';
     try {
-      const second = await handler.execute('spannercg_explore', { query: 'mainOnly' });
+      const second = await handler.execute('symbolspan_explore', { query: 'mainOnly' });
       expect(second.content[0].text).toContain('different git worktree');
     } finally {
       process.env.PATH = savedPath;
@@ -201,7 +201,7 @@ describe('worktree mismatch surfaces on hot read tools (issue #155)', () => {
  * A long-lived MCP server (the shared daemon) cached its worktree-mismatch
  * verdict keyed only by the start path, and that cache was cleared only on
  * shutdown. So once the server decided "this worktree borrows the main
- * checkout's index" — true while the worktree had no `.spannercg/` of its own —
+ * checkout's index" — true while the worktree had no `.symbolspan/` of its own —
  * the verdict was pinned for the daemon's whole life. After the worktree got
  * its own index (the resolved index root flipped from the main checkout to the
  * worktree itself), the CLI saw the worktree's index but the MCP server kept
@@ -257,7 +257,7 @@ describe('worktree mismatch verdict re-resolves when the index root changes (iss
 
     // Phase 1: the index genuinely belongs to a different working tree (the main
     // checkout) → warn, and cache that verdict.
-    const before = await handler.execute('spannercg_status', {});
+    const before = await handler.execute('symbolspan_status', {});
     expect(before.content[0].text).toContain('different git working tree');
     expect(before.content[0].text).toContain(real(mainRepo));
 
@@ -267,7 +267,7 @@ describe('worktree mismatch verdict re-resolves when the index root changes (iss
     // recomputed to "no mismatch" — not served stale from before.
     handler.setDefaultCodeGraph(worktreeCg);
 
-    const after = await handler.execute('spannercg_status', {});
+    const after = await handler.execute('symbolspan_status', {});
     expect(after.content[0].text).not.toContain('different git working tree');
   });
 });
@@ -278,10 +278,10 @@ describe('worktree mismatch verdict re-resolves when the index root changes (iss
  * super-repo descends into its submodules and gitlinked clones, so a query run
  * from inside one resolves up to the parent index — which genuinely contains
  * that nested repo's symbols. The warning's premise is false there, and its
- * "run spannercg init -i" advice would fragment the unified index. (#1031, #1033)
+ * "run symbolspan init -i" advice would fragment the unified index. (#1031, #1033)
  */
 describe('detectWorktreeIndexMismatch — nested repos covered by the parent index (#1031, #1033)', () => {
-  let parent: string;     // super-repo that owns the .spannercg index
+  let parent: string;     // super-repo that owns the .symbolspan index
   let subSource: string;  // separate repo used as the submodule source
 
   beforeEach(() => {

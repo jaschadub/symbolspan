@@ -7,17 +7,17 @@
  */
 
 /**
- * Read-only MCP ToolAnnotations on every spannercg tool (issue #1018).
+ * Read-only MCP ToolAnnotations on every symbolspan tool (issue #1018).
  *
- * Every spannercg tool is query-only — it reads the pre-built index and never
+ * Every symbolspan tool is query-only — it reads the pre-built index and never
  * mutates the workspace. Clients gate on this: Cursor's Ask mode refuses any MCP
  * tool that doesn't advertise `readOnlyHint: true`, so without annotations the
- * spannercg tools were blocked there even though they only read.
+ * symbolspan tools were blocked there even though they only read.
  *
  * These tests pin that the read-only contract is present on the master tool
  * array AND survives every transform that builds a `tools/list` response — the
  * static proxy surface (`getStaticTools`), the live surface (`getTools`, which
- * rewrites spannercg_explore's description via spread), and the no-default-
+ * rewrites symbolspan_explore's description via spread), and the no-default-
  * project surface (`withRequiredProjectPath`, which clones the schema). A drop in
  * any of those would silently re-block the tools in Ask mode.
  */
@@ -43,7 +43,7 @@ function expectReadOnly(tool: ToolDefinition): void {
   expect(tool.annotations!.openWorldHint).toBe(false);
 }
 
-describe('Read-only annotations on the spannercg MCP tools (#1018)', () => {
+describe('Read-only annotations on the symbolspan MCP tools (#1018)', () => {
   const original = process.env[ENV];
   afterEach(() => {
     if (original === undefined) delete process.env[ENV];
@@ -71,10 +71,10 @@ describe('Read-only annotations on the spannercg MCP tools (#1018)', () => {
     try {
       delete process.env.SPANNERCG_SPANNER_BACKEND;
       clearAttachCaches();
-      expect(names()).toEqual(['spannercg_explore']);
+      expect(names()).toEqual(['symbolspan_explore']);
       process.env.SPANNERCG_SPANNER_BACKEND = 'yugabyte';
       clearAttachCaches();
-      expect(names()).toEqual(['spannercg_explore', 'spannercg_list_repos', 'spannercg_uses']);
+      expect(names()).toEqual(['symbolspan_explore', 'symbolspan_list_repos', 'symbolspan_uses']);
     } finally {
       if (backend === undefined) delete process.env.SPANNERCG_SPANNER_BACKEND;
       else process.env.SPANNERCG_SPANNER_BACKEND = backend;
@@ -91,9 +91,9 @@ describe('Read-only annotations on the spannercg MCP tools (#1018)', () => {
     for (const tool of got) {
       expectReadOnly(tool);
       // Sanity: this IS the clone path (projectPath got marked required).
-      // spannercg_list_repos and spannercg_uses are instance-level and take no
+      // symbolspan_list_repos and symbolspan_uses are instance-level and take no
       // projectPath, so they are exempt from the required-projectPath marking (E3).
-      if (tool.name === 'spannercg_list_repos' || tool.name === 'spannercg_uses') continue;
+      if (tool.name === 'symbolspan_list_repos' || tool.name === 'symbolspan_uses') continue;
       expect(tool.inputSchema.required ?? []).toContain('projectPath');
     }
   });
@@ -120,7 +120,7 @@ describe('Live tool surface keeps annotations with a project open (#1018)', () =
     else process.env[ENV] = original;
   });
 
-  it('getTools() keeps annotations, incl. spannercg_explore whose description is rebuilt', async () => {
+  it('getTools() keeps annotations, incl. symbolspan_explore whose description is rebuilt', async () => {
     process.env[ENV] = ALL_TOOLS;
     const got = await new ToolHandler(cg).getTools();
     expect(got.length).toBeGreaterThan(0);
@@ -128,7 +128,7 @@ describe('Live tool surface keeps annotations with a project open (#1018)', () =
 
     // explore's description is regenerated with a per-repo budget suffix via
     // object spread; the annotation must survive that rewrite.
-    const explore = got.find((t) => t.name === 'spannercg_explore');
+    const explore = got.find((t) => t.name === 'symbolspan_explore');
     expect(explore).toBeDefined();
     expect(explore!.description).toMatch(/Budget: make at most/);
     expectReadOnly(explore!);

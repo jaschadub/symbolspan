@@ -7,6 +7,7 @@
  */
 
 import { defineConfig } from 'vitest/config';
+import './src/env-names';
 
 export default defineConfig({
   test: {

@@ -39,9 +39,9 @@ describeOmni('fused job lifecycle (claimed pushes) against local Omni', () => {
     const regDb = `cg-it-lifereg-${suffix}`;
     const REPO = 'acme/lifecycle';
     fs.writeFileSync(path.join(dir, 'a.ts'), "export function alpha(): number {\n  return 1;\n}\n");
-    // The committed spannercg.json carries ONLY the repo's identity — cloud
+    // The committed symbolspan.json carries ONLY the repo's identity — cloud
     // coordinates never live in the repo (machine-config-only model).
-    fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify({ repoId: REPO }));
+    fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify({ repoId: REPO }));
     const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, stdio: 'pipe' });
     git('init', '-q');
     git('add', '-A');
@@ -116,7 +116,7 @@ describeOmni('fused job lifecycle (claimed pushes) against local Omni', () => {
       // rollback (registry purged, graph kept) is exactly the half-state the
       // graph-side writer fence rejects ("superseded at claim time"), so the
       // rebuild pushes through a fresh instance against a fresh database,
-      // as a new `spannercg index` process would.
+      // as a new `symbolspan index` process would.
       git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '--amend', '-m', 'rewritten');
       await expect(cg.pushToSpanner()).rejects.toThrow(/not a descendant/);
       const { planDropRepo, executeDropRepo } = await import('../src/registry/drop-repo');

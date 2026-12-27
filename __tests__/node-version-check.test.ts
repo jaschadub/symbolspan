@@ -72,7 +72,7 @@ describe('buildNodeTooOldBanner', () => {
   });
 
   it('documents the SPANNERCG_ALLOW_UNSAFE_NODE override', () => {
-    expect(buildNodeTooOldBanner('18.0.0')).toContain('SPANNERCG_ALLOW_UNSAFE_NODE=1');
+    expect(buildNodeTooOldBanner('18.0.0')).toContain('SYMBOLSPAN_ALLOW_UNSAFE_NODE=1');
   });
 });
 
@@ -111,7 +111,7 @@ describe('buildNodeIncompleteBuildBanner', () => {
   });
 
   it('documents the SPANNERCG_ALLOW_UNSAFE_NODE override', () => {
-    expect(buildNodeIncompleteBuildBanner('23.11.0', 'x')).toContain('SPANNERCG_ALLOW_UNSAFE_NODE=1');
+    expect(buildNodeIncompleteBuildBanner('23.11.0', 'x')).toContain('SYMBOLSPAN_ALLOW_UNSAFE_NODE=1');
   });
 });
 

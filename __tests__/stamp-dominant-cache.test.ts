@@ -36,7 +36,7 @@ type Raw = { prepare(sql: string): { run(...a: unknown[]): unknown; all(...a: un
 
 function graphFixture() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codegraph-stats-'));
-  const conn = DatabaseConnection.initialize(path.join(dir, 'spannercg.db'));
+  const conn = DatabaseConnection.initialize(path.join(dir, 'symbolspan.db'));
   cleanups.push(() => { conn.close(); fs.rmSync(dir, { recursive: true, force: true }); });
   const raw = (conn as unknown as { db: Raw }).db;
   const q = new QueryBuilder((conn as unknown as { db: ConstructorParameters<typeof QueryBuilder>[0] }).db);

@@ -7,7 +7,7 @@
  */
 
 /**
- * spannercg_explore — NL-stopword collision guard (named-symbol seeding).
+ * symbolspan_explore — NL-stopword collision guard (named-symbol seeding).
  *
  * handleExplore's named-symbol seeding treats every identifier-shaped query
  * token as "a symbol the agent named" and grants its definition the
@@ -42,7 +42,7 @@ function sourcedFiles(text: string): string[] {
   return out;
 }
 
-describe('spannercg_explore — NL-stopword collision guard', () => {
+describe('symbolspan_explore — NL-stopword collision guard', () => {
   let testDir: string;
   let cg: CodeGraph;
   let handler: ToolHandler;
@@ -101,7 +101,7 @@ describe('spannercg_explore — NL-stopword collision guard', () => {
   });
 
   async function explore(query: string): Promise<string> {
-    const res = await handler.execute('spannercg_explore', { query });
+    const res = await handler.execute('symbolspan_explore', { query });
     expect(res.isError).toBeFalsy();
     return res.content[0]!.text;
   }

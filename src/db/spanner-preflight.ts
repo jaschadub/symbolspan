@@ -7,7 +7,7 @@
  */
 
 /**
- * Spanner access preflight for `spannercg init` — answers, BEFORE any config
+ * Spanner access preflight for `symbolspan init` — answers, BEFORE any config
  * is written or any indexing runs, the three questions that decide the init
  * flow:
  *

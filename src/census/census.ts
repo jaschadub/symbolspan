@@ -7,7 +7,7 @@
  */
 
 /**
- * `spannercg census` — the look-before-you-index command (CUJ P2).
+ * `symbolspan census` — the look-before-you-index command (CUJ P2).
  *
  * Read-only, no cloud: it scans the repo, groups files by language,
  * distinguishes real code from test FIXTURES and generated files, recommends
@@ -117,7 +117,7 @@ export interface CensusReport {
   languages: LanguageBreakdown[];
   recommendedExcludes: RecommendedExclude[];
   scipAdvice: ScipAdvice[];
-  /** Excludes already present in spannercg.json, echoed so the user sees them. */
+  /** Excludes already present in symbolspan.json, echoed so the user sees them. */
   existingExcludes: string[];
   /** Top directories by files that WILL be indexed (post-exclude: fixtures the
    *  report recommends removing are already dropped). The final-peek summary. */
@@ -277,7 +277,7 @@ export function renderCensus(r: CensusReport, opts?: { wrote?: boolean; palette?
   const lines: string[] = [`Census — ${r.root}`, renderSummary(r, opts?.palette)];
 
   if (r.recommendedExcludes.length) {
-    lines.push('', 'Recommended excludes' + (opts?.wrote ? ' (written to spannercg.json)' : ' — apply with `census --yes`, or run `census` interactively'));
+    lines.push('', 'Recommended excludes' + (opts?.wrote ? ' (written to symbolspan.json)' : ' — apply with `census --yes`, or run `census` interactively'));
     for (const e of r.recommendedExcludes) {
       lines.push(`  ${pad(e.pattern, 22)}${padL('−' + n(e.files), 9)}   ${e.reason}`);
     }

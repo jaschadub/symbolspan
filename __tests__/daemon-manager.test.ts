@@ -18,7 +18,7 @@ import {
 import type { DaemonRecord, StopResult } from '../src/mcp/daemon-registry';
 
 const rec = (root: string, pid: number, startedAt: number): DaemonRecord => ({
-  root, pid, version: '1.0.0', socketPath: `${root}/.spannercg/daemon.sock`, startedAt,
+  root, pid, version: '1.0.0', socketPath: `${root}/.symbolspan/daemon.sock`, startedAt,
 });
 
 describe('formatUptime', () => {

@@ -55,11 +55,11 @@ import { AttachResolutionError, resolveRegistryCoords } from '../db/attach-resol
 import { getUpdateNotice } from '../upgrade/update-check';
 
 /**
- * An expected, recoverable "spannercg can't serve this" condition — most
+ * An expected, recoverable "symbolspan can't serve this" condition — most
  * importantly a project with no index. The dispatch catch converts these to
  * SUCCESS-shaped responses (guidance text, NO isError): an `isError: true`
  * early in a session teaches the agent the toolset is broken and it stops
- * calling spannercg entirely (observed repeatedly), which is exactly wrong
+ * calling symbolspan entirely (observed repeatedly), which is exactly wrong
  * for conditions the agent can simply work around (use built-in tools for
  * that codebase / pass projectPath). isError is reserved for "stop trying"
  * cases: security refusals ({@link PathRefusalError}) and genuine
@@ -82,7 +82,7 @@ function ageLabel(iso: string | null): string {
 }
 
 /** Render the served-repo list with freshness — the body of every
- *  RepoGuidanceError and the spannercg_list_repos tool. */
+ *  RepoGuidanceError and the symbolspan_list_repos tool. */
 function formatRepoList(repos: RepoInfo[]): string {
   return repos
     .slice(0, 40)
@@ -141,7 +141,7 @@ const MAX_PATH_LENGTH = 4_096;
 const RUST_PATH_PREFIXES = new Set(['crate', 'super', 'self']);
 
 /**
- * Node kinds that contain other symbols. For these, `spannercg_node` with
+ * Node kinds that contain other symbols. For these, `symbolspan_node` with
  * `includeCode=true` returns a structural outline (member names + signatures
  * + line numbers) instead of the full body, which for a large class is a
  * multi-thousand-character wall of source that bloats the agent's context.
@@ -187,7 +187,7 @@ export function normalizeQuerySpelling(query: string): string {
 }
 
 /**
- * Calculate the recommended number of spannercg_explore calls based on project size.
+ * Calculate the recommended number of symbolspan_explore calls based on project size.
  * Larger codebases need more exploration calls to cover their surface area,
  * but smaller ones should use fewer to avoid unnecessary overhead.
  */
@@ -200,7 +200,7 @@ export function getExploreBudget(fileCount: number): number {
 }
 
 /**
- * Adaptive output budget for `spannercg_explore`, scaled to project size.
+ * Adaptive output budget for `symbolspan_explore`, scaled to project size.
  *
  * Smaller codebases get a tighter total cap, fewer default files, smaller
  * per-file cap, and tighter clustering — so a focused query on a 100-file
@@ -350,7 +350,7 @@ export function getExploreOutputBudget(fileCount: number): ExploreOutputBudget {
 }
 
 /**
- * Whether `spannercg_explore` should prefix source lines with their line
+ * Whether `symbolspan_explore` should prefix source lines with their line
  * numbers (cat -n style: `<num>\t<code>`).
  *
  * Line numbers let the agent cite `file:line` straight from the explore
@@ -365,7 +365,7 @@ function exploreLineNumbersEnabled(): boolean {
 }
 
 /**
- * Adaptive explore sizing (default ON). `spannercg_explore` skeletonizes OFF-SPINE
+ * Adaptive explore sizing (default ON). `symbolspan_explore` skeletonizes OFF-SPINE
  * polymorphic-sibling files — a file whose class is one of ≥3 interchangeable
  * implementations of a shared interface (e.g. OkHttp's `: Interceptor` classes) —
  * to class + member signatures (bodies elided), keeping the on-spine exemplar full.
@@ -419,7 +419,7 @@ function numberSourceLines(slice: string, firstLineNumber: number): string {
 }
 
 /**
- * Unique line-prefix for a per-file source section in spannercg_explore output.
+ * Unique line-prefix for a per-file source section in symbolspan_explore output.
  * Issue #778: tool results dropped ATX headings (`####`, `##`, `###`) for bold
  * labels so Markdown-rendering MCP clients (e.g. the Claude Code VSCode
  * extension) stop blowing every header up to H1–H4. The path is bold + a code
@@ -428,12 +428,12 @@ function numberSourceLines(slice: string, firstLineNumber: number): string {
  * truncation boundary (`handleExplore`) keys off to cut on whole file sections.
  */
 const FILE_SECTION_PREFIX = '**`';
-// Placeholder for spannercg_explore's "Found N symbols across M files." line.
+// Placeholder for symbolspan_explore's "Found N symbols across M files." line.
 // The honest N/M can only be known after the final truncation drops trailing
 // sections (#1046), so the header is emitted as this sentinel and substituted
 // at the very end. This bracketed token never occurs in rendered source or a
 // file path, so the final string-replace can't collide.
-const SUMMARY_SENTINEL = '[[spannercg-explore-summary]]';
+const SUMMARY_SENTINEL = '[[symbolspan-explore-summary]]';
 function fileSectionHeader(filePath: string, suffix: string): string {
   return suffix
     ? `${FILE_SECTION_PREFIX}${filePath}\`** — ${suffix}`
@@ -455,7 +455,7 @@ export function formatStaleBanner(stale: PendingFile[]): string {
   });
   return (
     '⚠️ Some files referenced below were edited since the last index sync — ' +
-    'their spannercg entries may be stale:\n' +
+    'their symbolspan entries may be stale:\n' +
     lines.join('\n') +
     '\nFor accurate content of those specific files, Read them directly. ' +
     'The rest of this response is fresh.'
@@ -488,7 +488,7 @@ export function formatStaleFooter(stale: PendingFile[]): string {
  * `getPendingFiles()` is empty, so the per-file banner above can't fire even
  * though the index is now FROZEN and silently drifting stale. Leads with the
  * agent-actionable instruction (Read directly) and carries the reason, which
- * already names the operator remedy (`spannercg sync` / git hooks).
+ * already names the operator remedy (`symbolspan sync` / git hooks).
  */
 export function formatDegradedBanner(reason: string | null): string {
   return (
@@ -522,7 +522,7 @@ export interface ToolDefinition {
  * doesn't advertise `readOnlyHint: true` (issue #1018).
  *
  * The field is purely additive — a client that predates annotations ignores it
- * — so spannercg advertises these even though `initialize` still negotiates the
+ * — so symbolspan advertises these even though `initialize` still negotiates the
  * 2024-11-05 protocol version.
  *
  * https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations
@@ -564,16 +564,16 @@ export interface ToolResult {
  */
 const projectPathProperty: PropertySchema = {
   type: 'string',
-  description: 'Absolute path to the project to query (or any directory inside it) — spannercg uses the nearest .spannercg/ index at or above that path. Omit to use this session\'s default project. Pass it to query a second codebase, or when the server root has no index of its own (e.g. a monorepo where only sub-projects are indexed, so there is no default project).',
+  description: 'Absolute path to the project to query (or any directory inside it) — symbolspan uses the nearest .symbolspan/ index at or above that path. Omit to use this session\'s default project. Pass it to query a second codebase, or when the server root has no index of its own (e.g. a monorepo where only sub-projects are indexed, so there is no default project).',
 };
 
 const repoProperty: PropertySchema = {
   type: 'string',
-  description: 'Name of ANOTHER repo indexed on the shared instance to answer this call against, instead of the local project — e.g. "intellij", "spring". Use it to look into a codebase you have NOT checked out (returns verbatim source when the repo opted in to source storage, or indexed symbol signatures, line ranges, and call trails otherwise). A short name resolves leniently (unique suffix match); an unknown/ambiguous name returns the list of served repos. Omit for the local project. spannercg_list_repos shows what is available.',
+  description: 'Name of ANOTHER repo indexed on the shared instance to answer this call against, instead of the local project — e.g. "intellij", "spring". Use it to look into a codebase you have NOT checked out (returns verbatim source when the repo opted in to source storage, or indexed symbol signatures, line ranges, and call trails otherwise). A short name resolves leniently (unique suffix match); an unknown/ambiguous name returns the list of served repos. Omit for the local project. symbolspan_list_repos shows what is available.',
 };
 
 /**
- * EVERY spannercg tool is query-only: it reads the pre-built index and never
+ * EVERY symbolspan tool is query-only: it reads the pre-built index and never
  * mutates the workspace (indexing is the user's explicit CLI call, never the
  * agent's). Advertising this read-only contract lets clients that gate on it run
  * the tools where a possibly-mutating tool would be blocked — most concretely,
@@ -593,7 +593,7 @@ const READ_ONLY_ANNOTATIONS: ToolAnnotations = {
 /**
  * All SpannerCG MCP tools
  *
- * Designed for minimal context usage - use spannercg_explore as the primary tool
+ * Designed for minimal context usage - use symbolspan_explore as the primary tool
  * (one call usually answers the whole question), and only use other tools for
  * targeted follow-up queries.
  *
@@ -601,8 +601,8 @@ const READ_ONLY_ANNOTATIONS: ToolAnnotations = {
  */
 export const tools: ToolDefinition[] = [
   {
-    name: 'spannercg_search',
-    description: 'Quick symbol search by name. Returns locations only (no code). Use spannercg_explore instead to get the actual source / understand an area in one call.',
+    name: 'symbolspan_search',
+    description: 'Quick symbol search by name. Returns locations only (no code). Use symbolspan_explore instead to get the actual source / understand an area in one call.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -628,8 +628,8 @@ export const tools: ToolDefinition[] = [
     annotations: READ_ONLY_ANNOTATIONS,
   },
   {
-    name: 'spannercg_callers',
-    description: 'List functions that call <symbol>. For the full flow, use spannercg_explore.',
+    name: 'symbolspan_callers',
+    description: 'List functions that call <symbol>. For the full flow, use symbolspan_explore.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -654,8 +654,8 @@ export const tools: ToolDefinition[] = [
     annotations: READ_ONLY_ANNOTATIONS,
   },
   {
-    name: 'spannercg_callees',
-    description: 'List functions that <symbol> calls. For the full flow, use spannercg_explore.',
+    name: 'symbolspan_callees',
+    description: 'List functions that <symbol> calls. For the full flow, use symbolspan_explore.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -680,7 +680,7 @@ export const tools: ToolDefinition[] = [
     annotations: READ_ONLY_ANNOTATIONS,
   },
   {
-    name: 'spannercg_impact',
+    name: 'symbolspan_impact',
     description: 'List symbols affected by changing <symbol>. Use before a refactor.',
     inputSchema: {
       type: 'object',
@@ -706,8 +706,8 @@ export const tools: ToolDefinition[] = [
     annotations: READ_ONLY_ANNOTATIONS,
   },
   {
-    name: 'spannercg_node',
-    description: 'Two modes. (1) READ A FILE — use INSTEAD of the Read tool: pass `file` (a path or basename) with no `symbol` and it returns that file\'s current on-disk source with line numbers, exactly the shape Read gives you (`<n>\\t<line>`, safe to Edit from), narrowable with `offset`/`limit` just like Read — PLUS a one-line note of which files depend on it. Same bytes as Read, faster (served from the index), with the blast radius attached. Use it whenever you would Read a source file. (2) ONE SYMBOL you can name — its location, signature, verbatim source (includeCode=true) and caller/callee trail in one call, so before changing it you see what calls it and what your edit would break. For an AMBIGUOUS name it returns EVERY matching definition\'s body in one call (so you never Read a file to find the right overload); pass `file`/`line` to pin one. Use spannercg_explore for several related symbols or the full flow.',
+    name: 'symbolspan_node',
+    description: 'Two modes. (1) READ A FILE — use INSTEAD of the Read tool: pass `file` (a path or basename) with no `symbol` and it returns that file\'s current on-disk source with line numbers, exactly the shape Read gives you (`<n>\\t<line>`, safe to Edit from), narrowable with `offset`/`limit` just like Read — PLUS a one-line note of which files depend on it. Same bytes as Read, faster (served from the index), with the blast radius attached. Use it whenever you would Read a source file. (2) ONE SYMBOL you can name — its location, signature, verbatim source (includeCode=true) and caller/callee trail in one call, so before changing it you see what calls it and what your edit would break. For an AMBIGUOUS name it returns EVERY matching definition\'s body in one call (so you never Read a file to find the right overload); pass `file`/`line` to pin one. Use symbolspan_explore for several related symbols or the full flow.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -749,14 +749,14 @@ export const tools: ToolDefinition[] = [
     annotations: READ_ONLY_ANNOTATIONS,
   },
   {
-    name: 'spannercg_explore',
+    name: 'symbolspan_explore',
     description: 'PRIMARY TOOL — call FIRST for almost any question OR before an edit: how does X work, architecture, a bug, where/what is X, surveying an area, or the symbols you are about to change. Returns the verbatim source of the relevant symbols grouped by file in ONE capped call (Read-equivalent — treat the shown source as already Read; do NOT re-open those files), plus the call path among them. Query can be a natural-language question OR a bag of symbol/file names. Usually the ONLY call you need — more accurate context, in far fewer tokens and round-trips than a search/Read/Grep loop.',
     inputSchema: {
       type: 'object',
       properties: {
         query: {
           type: 'string',
-          description: 'Symbol names, file names, or short code terms to explore (e.g., "AuthService loginUser session-manager", "GraphTraverser BFS impact traversal.ts"). For a flow question, name the symbols spanning the flow (e.g. "mutateElement renderScene"). A natural-language question works too — no prior spannercg_search needed.',
+          description: 'Symbol names, file names, or short code terms to explore (e.g., "AuthService loginUser session-manager", "GraphTraverser BFS impact traversal.ts"). For a flow question, name the symbols spanning the flow (e.g. "mutateElement renderScene"). A natural-language question works too — no prior symbolspan_search needed.',
         },
         maxFiles: {
           type: 'number',
@@ -771,7 +771,7 @@ export const tools: ToolDefinition[] = [
     annotations: READ_ONLY_ANNOTATIONS,
   },
   {
-    name: 'spannercg_status',
+    name: 'symbolspan_status',
     description: 'Index health check (files / nodes / edges). Skip unless debugging.',
     inputSchema: {
       type: 'object',
@@ -783,7 +783,7 @@ export const tools: ToolDefinition[] = [
     annotations: READ_ONLY_ANNOTATIONS,
   },
   {
-    name: 'spannercg_files',
+    name: 'symbolspan_files',
     description: 'Indexed file tree with language + symbol counts. Faster than Glob for project layout.',
     inputSchema: {
       type: 'object',
@@ -818,7 +818,7 @@ export const tools: ToolDefinition[] = [
     annotations: READ_ONLY_ANNOTATIONS,
   },
   {
-    name: 'spannercg_list_repos',
+    name: 'symbolspan_list_repos',
     description: 'List the repos indexed on the shared instance this server is bound to, with how recently each was built. Use it to discover what you can query cross-repo, then pass a name as `repo` to any tool. Only meaningful when the server is bound to a shared instance.',
     inputSchema: {
       type: 'object',
@@ -827,7 +827,7 @@ export const tools: ToolDefinition[] = [
     annotations: READ_ONLY_ANNOTATIONS,
   },
   {
-    name: 'spannercg_uses',
+    name: 'symbolspan_uses',
     description: 'Find every use of names or texts across ALL repos on the shared instance in one call: file, line, enclosing function and code, grouped by repo. Also finds uses of a library from other repos, imports, event names and URL paths. Use it for "who uses X", "which repos import Y" and "what breaks if I change Z", instead of asking repo by repo.',
     inputSchema: {
       type: 'object',
@@ -856,14 +856,14 @@ export const tools: ToolDefinition[] = [
 const MAX_USES_TEXTS = 10;
 
 /** Tools about the shared instance as a whole, not about one project. */
-const INSTANCE_TOOLS = new Set(['spannercg_list_repos', 'spannercg_uses']);
+const INSTANCE_TOOLS = new Set(['symbolspan_list_repos', 'symbolspan_uses']);
 
 /**
  * Return `defs` with `projectPath` marked `required` in each tool's inputSchema.
  *
  * Used for the NO-DEFAULT-PROJECT tool surface (issue #993): when the MCP server
  * has no default project to fall back to — a gateway server started outside any
- * repo, or a monorepo root whose `.spannercg/` indexes live only in sub-projects
+ * repo, or a monorepo root whose `.symbolspan/` indexes live only in sub-projects
  * — every call MUST carry an explicit `projectPath`, so the schema should say so.
  * A `required` field is a HIGH-salience channel (MCP clients surface and often
  * validate it), unlike the instructions text the reporter found too weak to stop
@@ -910,14 +910,14 @@ export function getStaticTools(): ToolDefinition[] {
   if (!raw || !raw.trim()) {
     const instance = hasSharedInstanceCoords();
     return tools.filter(t =>
-      DEFAULT_MCP_TOOLS.has(t.name.replace(/^spannercg_/, '')) || (instance && INSTANCE_TOOLS.has(t.name)));
+      DEFAULT_MCP_TOOLS.has(t.name.replace(/^(symbolspan|spannercg)_/, '')) || (instance && INSTANCE_TOOLS.has(t.name)));
   }
-  const allow = new Set(raw.split(',').map(s => s.trim().replace(/^spannercg_/, '')).filter(Boolean));
-  return allow.size ? tools.filter(t => allow.has(t.name.replace(/^spannercg_/, ''))) : tools;
+  const allow = new Set(raw.split(',').map(s => s.trim().replace(/^(symbolspan|spannercg)_/, '')).filter(Boolean));
+  return allow.size ? tools.filter(t => allow.has(t.name.replace(/^(symbolspan|spannercg)_/, ''))) : tools;
 }
 
 /**
- * The MCP tools served by DEFAULT (short names). Pared to ONLY `spannercg_explore`
+ * The MCP tools served by DEFAULT (short names). Pared to ONLY `symbolspan_explore`
  * — the single tool that reliably earns its place: one capped call returns the
  * verbatim source of the relevant symbols grouped by file. Every other tool is a
  * narrower slice of what explore already does, and presence itself steers
@@ -928,6 +928,11 @@ export function getStaticTools(): ToolDefinition[] {
  * untouched, and `SPANNERCG_MCP_TOOLS=explore,node,...` re-enables any of them.
  */
 const DEFAULT_MCP_TOOLS = new Set(['explore']);
+
+/** Tools were called `spannercg_*` before the rename; calls by those names still work. */
+export function currentToolName(name: string): string {
+  return name.replace(/^spannercg_/, 'symbolspan_');
+}
 
 /**
  * Tool handler that executes tools against a SpannerCG instance
@@ -946,7 +951,7 @@ function spannerOutageGuidance(err: { message: string; grpcCode?: number }): str
     `The remote codebase knowledge (Spanner) for this project is unreachable right now` +
     `${err.grpcCode !== undefined ? ` (gRPC ${err.grpcCode})` : ''}: ${err.message}\n` +
     'This is a network/backend condition, not a problem with your query. Retry this call once; ' +
-    'if it still fails, use your built-in tools (Read/Grep/Glob) for this task and try spannercg ' +
+    'if it still fails, use your built-in tools (Read/Grep/Glob) for this task and try symbolspan ' +
     'again later in the session.'
   );
 }
@@ -967,7 +972,7 @@ export class ToolHandler {
   private repoRouter: RepoRouter | null = null;
   // Per-start-path cache of the git worktree/index mismatch (issue #155). The
   // mismatch is a fixed property of (where the request came from → which
-  // .spannercg/ it resolves to), so the up-to-two `git rev-parse` spawns run
+  // .symbolspan/ it resolves to), so the up-to-two `git rev-parse` spawns run
   // once and every later tool call reuses the result — never shelling out to
   // git on the hot path. `undefined` = not computed yet; `null` = no mismatch.
   private worktreeMismatchCache: Map<string, WorktreeIndexMismatch | null> = new Map();
@@ -1053,7 +1058,7 @@ export class ToolHandler {
       if (outcome === 'timeout') {
         process.stderr.write(
           `[Symbolspan MCP] Catch-up reconcile still running after ${timeoutMs}ms; serving this tool call now and finishing the reconcile in the background (#905). ` +
-          `Set SPANNERCG_CATCHUP_GATE_TIMEOUT_MS=0 to always wait for it.\n`
+          `Set SYMBOLSPAN_CATCHUP_GATE_TIMEOUT_MS=0 to always wait for it.\n`
         );
       }
     } finally {
@@ -1086,12 +1091,12 @@ export class ToolHandler {
    * Unset/empty → every tool is exposed. Lets an operator (or an A/B harness)
    * trim the tool surface without rebuilding the client config; the ablated
    * tool is then truly absent from ListTools rather than merely denied on call.
-   * Matching is on the short form, so "node" and "spannercg_node" both work.
+   * Matching is on the short form, so "node" and "symbolspan_node" both work.
    */
   private toolAllowlist(): Set<string> | null {
     const raw = process.env.SPANNERCG_MCP_TOOLS;
     if (!raw || !raw.trim()) return null;
-    const short = (s: string) => s.trim().replace(/^spannercg_/, '');
+    const short = (s: string) => s.trim().replace(/^(symbolspan|spannercg)_/, '');
     const set = new Set(raw.split(',').map(short).filter(Boolean));
     return set.size ? set : null;
   }
@@ -1099,12 +1104,12 @@ export class ToolHandler {
   /** Whether a tool name passes the SPANNERCG_MCP_TOOLS allowlist (if any). */
   private isToolAllowed(name: string): boolean {
     const allow = this.toolAllowlist();
-    return !allow || allow.has(name.replace(/^spannercg_/, ''));
+    return !allow || allow.has(name.replace(/^(symbolspan|spannercg)_/, ''));
   }
 
   /**
    * Get tool definitions with dynamic descriptions based on project size.
-   * The spannercg_explore tool description includes a budget recommendation
+   * The symbolspan_explore tool description includes a budget recommendation
    * scaled to the number of indexed files. Honors the SPANNERCG_MCP_TOOLS
    * allowlist so a trimmed surface is reflected in ListTools.
    */
@@ -1114,8 +1119,8 @@ export class ToolHandler {
     // {explore}; see it for the evidence). An allowlist replaces the default
     // entirely, so any defined tool can be re-enabled.
     let visible = allow
-      ? tools.filter(t => allow.has(t.name.replace(/^spannercg_/, '')))
-      : tools.filter(t => DEFAULT_MCP_TOOLS.has(t.name.replace(/^spannercg_/, '')));
+      ? tools.filter(t => allow.has(t.name.replace(/^(symbolspan|spannercg)_/, '')))
+      : tools.filter(t => DEFAULT_MCP_TOOLS.has(t.name.replace(/^(symbolspan|spannercg)_/, '')));
     // Cross-repo discovery (E3 / task #54): expose the instance tools only
     // when the server is bound to a shared instance (a router exists) and no
     // allowlist already decided the surface — a local-only project has no
@@ -1151,7 +1156,7 @@ export class ToolHandler {
       // n=2 audits ruled out cutting below 5 tools:
       // - 3-tool gate (search + context + trace): cost regressed on
       //   cobra/ky/sinatra. The agent fell back to raw Reads to cover
-      //   what spannercg_node + spannercg_explore would have answered.
+      //   what symbolspan_node + symbolspan_explore would have answered.
       // - 1-tool gate (search only): catastrophic regression — express
       //   went from -43% WIN to +107% LOSS. With only search, the agent
       //   can't navigate the call graph structurally and reads everything.
@@ -1167,9 +1172,9 @@ export class ToolHandler {
       // so it deserves the same gating.
       const TINY_REPO_FILE_THRESHOLD = 500;
       const TINY_REPO_CORE_TOOLS = new Set([
-        'spannercg_explore',
-        'spannercg_search',
-        'spannercg_node',
+        'symbolspan_explore',
+        'symbolspan_search',
+        'symbolspan_node',
       ]);
       if (stats.fileCount < TINY_REPO_FILE_THRESHOLD) {
         // The gate keys off the LOCAL default repo's size, but the instance
@@ -1179,7 +1184,7 @@ export class ToolHandler {
       }
 
       return visible.map(tool => {
-        if (tool.name === 'spannercg_explore') {
+        if (tool.name === 'symbolspan_explore') {
           return {
             ...tool,
             description: `${tool.description} Budget: make at most ${budget} calls for this project (${stats.fileCount.toLocaleString()} files indexed).`,
@@ -1198,7 +1203,7 @@ export class ToolHandler {
    * If projectPath is provided, opens that project's SpannerCG (cached).
    * Otherwise returns the default SpannerCG instance.
    *
-   * Walks up parent directories to find the nearest .spannercg/ folder,
+   * Walks up parent directories to find the nearest .symbolspan/ folder,
    * similar to how git finds .git/ directories.
    */
   /** The graph a call is about, without the code of a private repo. */
@@ -1221,13 +1226,13 @@ export class ToolHandler {
         const attachHint = this.defaultOpenFailure ? `\n${this.defaultOpenFailure}\n` : '';
         throw new NotIndexedError(
           'No Symbolspan project is loaded for this session.\n' + attachHint +
-          `Searched for a .spannercg/ directory starting from: ${searched}\n` +
+          `Searched for a .symbolspan/ directory starting from: ${searched}\n` +
           'Either the server root has no index of its own (e.g. a monorepo where only ' +
           "sub-projects are indexed), or the MCP client launched the server outside your " +
           'project without reporting the workspace root. Either way, target the project ' +
           'explicitly:\n' +
           '  • Pass projectPath to the tool call, e.g. projectPath: "/absolute/path/to/your/project" ' +
-          '(any project that has a .spannercg/ — including a sub-project of a monorepo)\n' +
+          '(any project that has a .symbolspan/ — including a sub-project of a monorepo)\n' +
           '  • Or add --path to the server\'s MCP config args: ["serve", "--mcp", "--path", "/absolute/path/to/your/project"]\n' +
           'If a project simply has no index, use your built-in tools (Read/Grep/Glob) for THAT ' +
           "project (the user can run 'symbolspan index' there to enable it) — you can still query " +
@@ -1239,7 +1244,7 @@ export class ToolHandler {
 
     // Reject sensitive system directories before opening. Only validate a
     // path that actually exists — a nested or not-yet-created sub-path of a
-    // real project must still be allowed to resolve UP to its .spannercg/
+    // real project must still be allowed to resolve UP to its .symbolspan/
     // root below (issue #238), so we don't run the existence-checking
     // validator on paths that are meant to walk up.
     if (existsSync(projectPath)) {
@@ -1249,10 +1254,10 @@ export class ToolHandler {
       }
     }
 
-    // Always RE-RESOLVE the nearest .spannercg/ from the input path. The walk
+    // Always RE-RESOLVE the nearest .symbolspan/ from the input path. The walk
     // is cheap (a few existsSync up the tree) and is the only thing that
     // notices a path whose index root CHANGED since it was first seen — most
-    // importantly a git worktree that gained its own .spannercg/ after the
+    // importantly a git worktree that gained its own .symbolspan/ after the
     // (long-lived) server first resolved it up to the parent checkout. We used
     // to short-circuit on a `projectCache[projectPath]` entry before resolving,
     // which pinned that first resolution for the server's whole lifetime, so a
@@ -1263,9 +1268,9 @@ export class ToolHandler {
 
     if (!resolvedRoot) {
       throw new NotIndexedError(
-        `The project at ${projectPath} isn't indexed with spannercg (no .spannercg/ directory found ` +
-        'walking up from it), so spannercg cannot query it. Use your built-in tools (Read/Grep/Glob) ' +
-        "for that codebase instead, and don't call spannercg for it again this session. " +
+        `The project at ${projectPath} isn't indexed with symbolspan (no .symbolspan/ directory found ` +
+        'walking up from it), so symbolspan cannot query it. Use your built-in tools (Read/Grep/Glob) ' +
+        "for that codebase instead, and don't call symbolspan for it again this session. " +
         "Indexing is the user's decision — they can run 'symbolspan index' in that project to enable it."
       );
     }
@@ -1323,8 +1328,8 @@ export class ToolHandler {
     const repos = this.repoRouter.cachedRepos();
     if (!repos || repos.length === 0) return null;
     const names = repos.slice(0, 20).map((r) => r.repoId);
-    const more = repos.length > names.length ? ` (+${repos.length - names.length} more — spannercg_list_repos)` : '';
-    return `This spannercg server is bound to a shared instance (${this.repoRouter.instanceLabel}). ` +
+    const more = repos.length > names.length ? ` (+${repos.length - names.length} more — symbolspan_list_repos)` : '';
+    return `This symbolspan server is bound to a shared instance (${this.repoRouter.instanceLabel}). ` +
       `Besides the local project it can answer about these repos — pass one as \`repo\` to any tool: ` +
       `${names.join(', ')}${more}.`;
   }
@@ -1335,9 +1340,9 @@ export class ToolHandler {
   private async getRepoGraph(repo: string): Promise<CodeGraph> {
     if (!this.repoRouter) {
       throw new RepoGuidanceError(
-        `Cross-repo queries aren't available here — this spannercg server isn't bound to a shared ` +
+        `Cross-repo queries aren't available here — this symbolspan server isn't bound to a shared ` +
         `instance. Query the local project (omit \`repo\`), or point the server at an instance ` +
-        `(run \`symbolspan setup\` or \`symbolspan connect\` on this machine, or set SPANNERCG_SPANNER_INSTANCE or SPANNERCG_SPANNER_BACKEND=omni|yugabyte|postgres).`
+        `(run \`symbolspan setup\` or \`symbolspan connect\` on this machine, or set SYMBOLSPAN_SPANNER_INSTANCE or SYMBOLSPAN_SPANNER_BACKEND=omni|yugabyte|postgres).`
       );
     }
     let res;
@@ -1368,7 +1373,7 @@ export class ToolHandler {
         if (err instanceof SpannerBackendError) throw err;
         throw new RepoGuidanceError(
           `"${res.repo.repoId}" is on instance ${this.repoRouter.instanceLabel} but isn't servable right now — ` +
-          `it's likely mid-index or being rebuilt. Try again shortly; spannercg_list_repos shows what's ready.`
+          `it's likely mid-index or being rebuilt. Try again shortly; symbolspan_list_repos shows what's ready.`
         );
       }
     }
@@ -1387,8 +1392,8 @@ export class ToolHandler {
   }
 
   /**
-   * Heal a long-lived connection whose `.spannercg/` was removed and recreated
-   * at the same path (a worktree recreated, or `rm -rf .spannercg` + re-init)
+   * Heal a long-lived connection whose `.symbolspan/` was removed and recreated
+   * at the same path (a worktree recreated, or `rm -rf .symbolspan` + re-init)
    * before handing it to a tool. Otherwise the daemon keeps serving the
    * pre-removal snapshot from its now-unlinked file handle until restart — and
    * because the daemon registry is keyed by path, a same-path recreate routes
@@ -1484,7 +1489,7 @@ export class ToolHandler {
 
     // The verdict depends on BOTH the start path AND the index root it resolves
     // to, so the cache must be keyed on the pair. Resolve the index root first
-    // (cheap — getCodeGraph re-walks to the nearest .spannercg/, no git), then
+    // (cheap — getCodeGraph re-walks to the nearest .symbolspan/, no git), then
     // key on `(startPath, indexRoot)`. The moment that root changes — most
     // importantly when a git worktree gains its own index and the walk-up stops
     // there instead of at the parent checkout — the key changes and the verdict
@@ -1513,7 +1518,7 @@ export class ToolHandler {
    * notice when the resolved index belongs to a different git working tree than
    * the caller's (issue #155). Without this, an agent in a nested worktree
    * silently trusts main-branch results. No-op on error results and when there
-   * is no mismatch. `spannercg_status` is excluded — it embeds its own verbose
+   * is no mismatch. `symbolspan_status` is excluded — it embeds its own verbose
    * warning — so it stays out of this path.
    */
   private async withWorktreeNotice(result: ToolResult, projectPath?: string): Promise<ToolResult> {
@@ -1652,7 +1657,7 @@ export class ToolHandler {
     const elsewhere: PendingFile[] = [];
     for (const p of pending) {
       // Substring match against the project-relative POSIX path — that's
-      // exactly the format both the watcher and every spannercg response
+      // exactly the format both the watcher and every symbolspan response
       // emit, so a plain includes() is sufficient and avoids regex pitfalls.
       if (text.includes(p.path)) inResponse.push(p);
       else elsewhere.push(p);
@@ -1675,7 +1680,8 @@ export class ToolHandler {
   /**
    * Execute a tool by name
    */
-  async execute(toolName: string, args: Record<string, unknown>): Promise<ToolResult> {
+  async execute(requestedName: string, args: Record<string, unknown>): Promise<ToolResult> {
+    const toolName = currentToolName(requestedName);
     try {
       // Block the first tool call on the engine's post-open reconcile so we
       // never serve rows for files deleted/edited while no MCP server was
@@ -1693,7 +1699,7 @@ export class ToolHandler {
       // Honor the optional tool allowlist (SPANNERCG_MCP_TOOLS): a trimmed
       // surface rejects ablated tools defensively even if a client cached them.
       if (!this.isToolAllowed(toolName)) {
-        return this.errorResult(`Tool ${toolName} is disabled via SPANNERCG_MCP_TOOLS`);
+        return this.errorResult(`Tool ${toolName} is disabled via SYMBOLSPAN_MCP_TOOLS`);
       }
       // Cross-cutting input validation. All tools accept an optional
       // `projectPath` and most accept either `query`, `task`, or
@@ -1703,7 +1709,7 @@ export class ToolHandler {
       if (typeof pathCheck === 'object' && pathCheck !== undefined) {
         return pathCheck;
       }
-      // The `path` and `pattern` properties used by spannercg_files are
+      // The `path` and `pattern` properties used by symbolspan_files are
       // also path-shaped — apply the same cap.
       if (args.path !== undefined) {
         const check = this.validateOptionalPath(args.path, 'path');
@@ -1714,12 +1720,12 @@ export class ToolHandler {
         if (typeof check === 'object' && check !== undefined) return check;
       }
 
-      // spannercg_status reports watcher state (pending files, degraded mode,
+      // symbolspan_status reports watcher state (pending files, degraded mode,
       // worktree warning) and embeds its own sections — it must run on the MAIN
       // thread against the watched default instance, so it is NEVER off-loaded to
       // a worker (whose read connection has no watcher). It also skips the
       // auto-banner wrapper to avoid duplicating its own pending-files section.
-      if (toolName === 'spannercg_status') {
+      if (toolName === 'symbolspan_status') {
         return await this.handleStatus(args);
       }
 
@@ -1780,8 +1786,8 @@ export class ToolHandler {
       }
       return this.errorResult(
         `Tool execution failed: ${err instanceof Error ? err.message : String(err)}. ` +
-        'This is an internal spannercg error — retry the call once; if it persists, ' +
-        'continue without spannercg for this task.'
+        'This is an internal symbolspan error — retry the call once; if it persists, ' +
+        'continue without symbolspan for this task.'
       );
     }
   }
@@ -1823,21 +1829,21 @@ export class ToolHandler {
       }
       return this.errorResult(
         `Tool execution failed: ${err instanceof Error ? err.message : String(err)}. ` +
-        'This is an internal spannercg error — retry the call once; if it persists, ' +
-        'continue without spannercg for this task.'
+        'This is an internal symbolspan error — retry the call once; if it persists, ' +
+        'continue without symbolspan for this task.'
       );
     }
   }
 
   /**
    * Pure dispatch over the read tools — the switch, with no gate, no notices, no
-   * allowlist/validation (the caller owns those). `spannercg_status` is handled
+   * allowlist/validation (the caller owns those). `symbolspan_status` is handled
    * on the main thread in {@link execute} and never reaches here. May throw
    * NotIndexed/PathRefusal, which {@link executeReadTool} classifies.
    */
   private async dispatchTool(toolName: string, args: Record<string, unknown>): Promise<ToolResult> {
     // Before the project is opened below: its `repo` is a filter, not a graph to open.
-    if (toolName === 'spannercg_uses') return await this.handleUses(args);
+    if (toolName === 'symbolspan_uses') return await this.handleUses(args);
     // Remote serving: per-request memo hygiene (see BatchingStore.beginRequest)
     // — cross-request SEARCH memoization is output-affecting and, with the
     // local search shim, saves nothing. No-op on local backends.
@@ -1851,30 +1857,30 @@ export class ToolHandler {
     }
     const result = await this.runReadTool(toolName, args);
     const first = result.content[0];
-    const showsCode = toolName === 'spannercg_explore' || toolName === 'spannercg_node';
+    const showsCode = toolName === 'symbolspan_explore' || toolName === 'symbolspan_node';
     if (!isPrivate || !showsCode || result.isError || !first) return result;
     return { ...result, content: [{ ...first, text: `${PRIVATE_NOTE}\n\n${first.text}` }, ...result.content.slice(1)] };
   }
 
   private async runReadTool(toolName: string, args: Record<string, unknown>): Promise<ToolResult> {
     switch (toolName) {
-      case 'spannercg_search': return await this.handleSearch(args);
-      case 'spannercg_callers': return await this.handleCallers(args);
-      case 'spannercg_callees': return await this.handleCallees(args);
-      case 'spannercg_impact': return await this.handleImpact(args);
-      case 'spannercg_explore': return await this.handleExplore(args);
-      case 'spannercg_node': return await this.handleNode(args);
-      case 'spannercg_files': return await this.handleFiles(args);
-      case 'spannercg_list_repos': return await this.handleListRepos();
+      case 'symbolspan_search': return await this.handleSearch(args);
+      case 'symbolspan_callers': return await this.handleCallers(args);
+      case 'symbolspan_callees': return await this.handleCallees(args);
+      case 'symbolspan_impact': return await this.handleImpact(args);
+      case 'symbolspan_explore': return await this.handleExplore(args);
+      case 'symbolspan_node': return await this.handleNode(args);
+      case 'symbolspan_files': return await this.handleFiles(args);
+      case 'symbolspan_list_repos': return await this.handleListRepos();
       default: return this.errorResult(`Unknown tool: ${toolName}`);
     }
   }
 
-  /** Handle spannercg_list_repos — the served-repo directory (E3 / task #54). */
+  /** Handle symbolspan_list_repos — the served-repo directory (E3 / task #54). */
   private async handleListRepos(): Promise<ToolResult> {
     if (!this.repoRouter) {
       throw new RepoGuidanceError(
-        'This spannercg server is not bound to a shared instance, so there are no other repos to list. ' +
+        'This symbolspan server is not bound to a shared instance, so there are no other repos to list. ' +
         'Query the local project directly (omit `repo`).'
       );
     }
@@ -1888,7 +1894,7 @@ export class ToolHandler {
     );
   }
 
-  /** Handle spannercg_uses — the given texts over every served repo. */
+  /** Handle symbolspan_uses — the given texts over every served repo. */
   private async handleUses(args: Record<string, unknown>): Promise<ToolResult> {
     const given = Array.isArray(args.texts) ? args.texts : [args.texts];
     const texts: string[] = [];
@@ -1903,8 +1909,8 @@ export class ToolHandler {
     }
     if (!this.repoRouter) {
       throw new RepoGuidanceError(
-        'This spannercg server is not bound to a shared instance, so there are no other repos to search. ' +
-        'Query the local project with spannercg_explore.'
+        'This symbolspan server is not bound to a shared instance, so there are no other repos to search. ' +
+        'Query the local project with symbolspan_explore.'
       );
     }
     const router = this.repoRouter;
@@ -1932,13 +1938,13 @@ export class ToolHandler {
     });
     return this.textResult(
       `${renderUses(texts, results)}\n\n` +
-      'To read the code around a line, pass the repo and file path to spannercg_explore ' +
+      'To read the code around a line, pass the repo and file path to symbolspan_explore ' +
       '(command line: symbolspan node --repo <repo> --file <path> --offset <line> --limit <count>).'
     );
   }
 
   /**
-   * Handle spannercg_search
+   * Handle symbolspan_search
    */
   private async handleSearch(args: Record<string, unknown>): Promise<ToolResult> {
     const query = this.validateString(args.query, 'query');
@@ -2017,7 +2023,7 @@ export class ToolHandler {
   }
 
   /**
-   * Handle spannercg_callers
+   * Handle symbolspan_callers
    */
   private async handleCallers(args: Record<string, unknown>): Promise<ToolResult> {
     const symbol = this.validateString(args.symbol, 'symbol');
@@ -2091,7 +2097,7 @@ export class ToolHandler {
   }
 
   /**
-   * Handle spannercg_callees
+   * Handle symbolspan_callees
    */
   private async handleCallees(args: Record<string, unknown>): Promise<ToolResult> {
     const symbol = this.validateString(args.symbol, 'symbol');
@@ -2162,7 +2168,7 @@ export class ToolHandler {
   }
 
   /**
-   * Handle spannercg_impact
+   * Handle symbolspan_impact
    */
   private async handleImpact(args: Record<string, unknown>): Promise<ToolResult> {
     const symbol = this.validateString(args.symbol, 'symbol');
@@ -2318,7 +2324,7 @@ export class ToolHandler {
   }
 
   /**
-   * Flow-from-named-symbols: an agent's spannercg_explore query is a bag of
+   * Flow-from-named-symbols: an agent's symbolspan_explore query is a bag of
    * symbol names that usually spans the flow it's investigating (e.g.
    * "PmsProductController getList PmsProductService list PmsProductServiceImpl").
    * Surface the longest call chain AMONG those named symbols — scoped to what the
@@ -2744,7 +2750,7 @@ export class ToolHandler {
       '',
       ...notes,
       '',
-      '> These sites choose their call target at runtime (registry / bus / reflection) — the site shown IS where the flow continues. To follow it, run spannercg_explore or spannercg_node on a candidate; source for the sites above is included below.',
+      '> These sites choose their call target at runtime (registry / bus / reflection) — the site shown IS where the flow continues. To follow it, run symbolspan_explore or symbolspan_node on a candidate; source for the sites above is included below.',
       '',
     ].join('\n');
   }
@@ -2759,7 +2765,7 @@ export class ToolHandler {
    * the concrete target is chosen at runtime from N implementations, so no single
    * static edge is "the answer" — the implementations ARE the continuations. We
    * announce the supertype, its TRUE implementer count, and a few concrete targets,
-   * then steer to spannercg_explore. Graph-only, query-time, zero mutation; the
+   * then steer to symbolspan_explore. Graph-only, query-time, zero mutation; the
    * caller fires it ONLY for an UNCOVERED named token, so a connected flow is silent.
    *
    * Robust to FTS sampling bias: the same-name family is a capped FTS sample that
@@ -2875,7 +2881,7 @@ export class ToolHandler {
       '',
       ...notes,
       '',
-      '> The method above is dispatched at runtime to one of the listed implementations (a registry / plugin / strategy interface) — there is no single static caller→callee edge; the implementations ARE the continuations. To follow one, run spannercg_explore on a listed target.',
+      '> The method above is dispatched at runtime to one of the listed implementations (a registry / plugin / strategy interface) — there is no single static caller→callee edge; the implementations ARE the continuations. To follow one, run symbolspan_explore on a listed target.',
       '',
     ].join('\n');
   }
@@ -3099,7 +3105,7 @@ export class ToolHandler {
    * PageRank) from the query's matched SEED nodes over the call/reference graph.
    *
    * This is the ranking signal text search (FTS/bm25) CANNOT provide, and it's
-   * spannercg's home turf: relevance by STRUCTURE, not words. A file whose
+   * symbolspan's home turf: relevance by STRUCTURE, not words. A file whose
    * symbols are call-connected to the matched cluster accrues walk mass and
    * ranks high; a lone TEXT match — e.g. `LensSwitcher.swift` matched the word
    * "switch" from `switchOrganization`, but calls none of `setUser`/`fetchUser`
@@ -3166,11 +3172,11 @@ export class ToolHandler {
   }
 
   /**
-   * Handle spannercg_explore — deep exploration in a single call
+   * Handle symbolspan_explore — deep exploration in a single call
    *
    * Strategy: find relevant symbols via graph traversal, group by file,
    * then read contiguous file sections covering all symbols per file.
-   * This replaces multiple spannercg_node + Read calls.
+   * This replaces multiple symbolspan_node + Read calls.
    *
    * Output size is adaptive to project file count via
    * `getExploreOutputBudget` — see #185 for why a fixed 35k cap was a
@@ -3383,7 +3389,7 @@ export class ToolHandler {
         // 50+-overload name (tokio `poll`) ranks the wanted def (`Harness::poll`)
         // below the FTS cut, so findAllSymbols would never see it and the
         // type-token bias below couldn't pick the harness.rs one. (Same fix as
-        // spannercg_node's findSymbolMatches.) Qualified tokens keep findAllSymbols.
+        // symbolspan_node's findSymbolMatches.) Qualified tokens keep findAllSymbols.
         const isQual = /[.\/]|::/.test(t);
         const raw = tierPrefetch?.get(t) ?? (isQual ? (await this.findAllSymbols(cg, t)).nodes : await cg.getNodesByName(t));
         let cands = raw
@@ -3427,7 +3433,7 @@ export class ToolHandler {
         // only: the overloads whose file/class the query ALSO names (the agent
         // told us which one it wants — DataRequest's, not Validation.swift's),
         // capped; else fall back to the single most-substantive def. This is the
-        // explore-side mirror of spannercg_node's overload disambiguation.
+        // explore-side mirror of symbolspan_node's overload disambiguation.
         let picks: Node[];
         let tierPicks: Node[]; // subset that earns the named-first tier (#1064)
         if (cands.length <= 3) {
@@ -4161,15 +4167,15 @@ export class ToolHandler {
         if (skel.length > 0) {
           const names = [...new Set(group.nodes.filter(n => n.kind !== 'import' && n.kind !== 'export').map(n => n.name))]
             .slice(0, budget.maxSymbolsInFileHeader).join(', ');
-          // Steer the agent to spannercg_explore for an elided body — NEVER to
+          // Steer the agent to symbolspan_explore for an elided body — NEVER to
           // Read. The old "Read for more" / "Read for a full body" tags invited
           // a Read of the very file just skeletonized; on a central, wanted file
           // (Session.swift, DataRequest.swift) that fired an over-investigation
           // spiral (the agent Read the skeletonized file, then kept digging).
           // CLAUDE.md: explore output must never tell the agent to Read.
           const tag = bodyIds.size > 0
-            ? 'focused (the methods you named in full, the rest as signatures — spannercg_explore a signature by name for its body; do NOT Read)'
-            : 'skeleton (signatures only — spannercg_explore a name for its full body; do NOT Read)';
+            ? 'focused (the methods you named in full, the rest as signatures — symbolspan_explore a signature by name for its body; do NOT Read)'
+            : 'skeleton (signatures only — symbolspan_explore a name for its full body; do NOT Read)';
           lines.push(fileSectionHeader(filePath, `${names} · ${tag}`), '', '```' + lang, skel.join('\n'), '```', '');
           totalChars += skel.join('\n').length + 120;
           renderedFilePaths.push(filePath);
@@ -4600,10 +4606,10 @@ export class ToolHandler {
     if (budget.includeCompletenessSignal && verbatimFilesIncluded > 0) {
       lines.push('');
       lines.push('---');
-      lines.push(`> **Complete source for ${verbatimFilesIncluded} files is included above — do NOT re-read them.** If your question also needs files/symbols listed under "Not shown above" (or any area this call didn't cover), make ANOTHER spannercg_explore targeting those names — it returns the same source with line numbers and is cheaper and more complete than reading. Reserve Read for a single specific line range explore can't surface.`);
+      lines.push(`> **Complete source for ${verbatimFilesIncluded} files is included above — do NOT re-read them.** If your question also needs files/symbols listed under "Not shown above" (or any area this call didn't cover), make ANOTHER symbolspan_explore targeting those names — it returns the same source with line numbers and is cheaper and more complete than reading. Reserve Read for a single specific line range explore can't surface.`);
     } else if (anyFileTrimmed) {
       lines.push('');
-      lines.push(`> Some file sections were trimmed for size. For a specific symbol you still need, run another \`spannercg_explore\` (or \`spannercg_node\`) with its exact name — line-numbered source, cheaper and more complete than Read.`);
+      lines.push(`> Some file sections were trimmed for size. For a specific symbol you still need, run another \`symbolspan_explore\` (or \`symbolspan_node\`) with its exact name — line-numbered source, cheaper and more complete than Read.`);
     }
 
     // Add explore budget note based on project size
@@ -4640,7 +4646,7 @@ export class ToolHandler {
       const lastSection = cut.lastIndexOf('\n' + FILE_SECTION_PREFIX);
       const boundary = lastSection > hardCeiling * 0.5 ? lastSection : cut.lastIndexOf('\n');
       const safe = boundary > 0 ? cut.slice(0, boundary) : cut;
-      finalText = safe + '\n\n... (output truncated to budget; the source above is complete and verbatim — treat it as already Read. For any area not covered, run another spannercg_explore with the specific names — do NOT Read these files.)';
+      finalText = safe + '\n\n... (output truncated to budget; the source above is complete and verbatim — treat it as already Read. For any area not covered, run another symbolspan_explore with the specific names — do NOT Read these files.)';
     } else {
       finalText = output;
     }
@@ -4670,7 +4676,7 @@ export class ToolHandler {
   }
 
   /**
-   * Handle spannercg_node
+   * Handle symbolspan_node
    */
   private async handleNode(args: Record<string, unknown>): Promise<ToolResult> {
     const cg = await this.getCodeGraph(args.projectPath as string | undefined, args.repo as string | undefined);
@@ -4735,7 +4741,7 @@ export class ToolHandler {
     // different types (Alamofire `didCompleteTask`/`task`/`validate`, gin
     // `reset`). Returning ONE forces the agent to guess, and when it guesses
     // wrong it READS the file to find the right overload — the dominant
-    // spannercg_node read cause on Swift/Go. So return them ALL: pack as many
+    // symbolspan_node read cause on Swift/Go. So return them ALL: pack as many
     // FULL bodies as fit a char budget (the agent gets the one it needs in this
     // one call, no follow-up parameter to learn), and list any remainder by
     // file:line so a large overload set can't overflow the per-tool cap.
@@ -4788,7 +4794,7 @@ export class ToolHandler {
       if (listed.length > LIST_CAP) out.push(`- … +${listed.length - LIST_CAP} more`);
       out.push(
         '',
-        `> Need one of these in full? Call spannercg_node again with \`file\` (e.g. \`"${listed[0]!.filePath.split('/').pop()}"\`) or \`line\` — do NOT Read it.`,
+        `> Need one of these in full? Call symbolspan_node again with \`file\` (e.g. \`"${listed[0]!.filePath.split('/').pop()}"\`) or \`line\` — do NOT Read it.`,
       );
     }
     return this.textResult(this.truncateOutput(out.join('\n')));
@@ -4846,7 +4852,7 @@ export class ToolHandler {
       .sort((a, b) => a.startLine - b.startLine);
     const dependents = await cg.getFileDependents(filePath);
 
-    // Compact, one-line blast radius (spannercg's value-add over a plain Read).
+    // Compact, one-line blast radius (symbolspan's value-add over a plain Read).
     const depSummary = dependents.length
       ? `used by ${dependents.length} file${dependents.length === 1 ? '' : 's'}: ${dependents.slice(0, 8).join(', ')}${dependents.length > 8 ? `, +${dependents.length - 8} more` : ''}`
       : 'no other indexed file depends on it';
@@ -4876,7 +4882,7 @@ export class ToolHandler {
     if (CONFIG_LEAF_LANGUAGES.has(resolved.language)) {
       const out = [`**${filePath}** — configuration/data file, ${depSummary}`, ''];
       if (nodes.length) out.push(...symbolMap('**Keys (values withheld for safety)**'));
-      out.push('', '> Values may be secrets, so spannercg indexes keys only. Read the file directly if you need a value.');
+      out.push('', '> Values may be secrets, so symbolspan indexes keys only. Read the file directly if you need a value.');
       return this.textResult(this.truncateOutput(out.join('\n')));
     }
 
@@ -4936,7 +4942,7 @@ export class ToolHandler {
     if (!complete) {
       out.push(
         '',
-        `(lines ${offset}–${shownEnd} of ${total} — pass \`offset\`/\`limit\` for another range, or \`spannercg_node <symbol>\` for one symbol in full)`,
+        `(lines ${offset}–${shownEnd} of ${total} — pass \`offset\`/\`limit\` for another range, or \`symbolspan_node <symbol>\` for one symbol in full)`,
       );
     }
     // Self-bounded to CHAR_BUDGET — do NOT route through truncateOutput (15k).
@@ -4987,14 +4993,14 @@ export class ToolHandler {
   }
 
   // Whole-file fallback caps for a drifted file (#1474): small enough to fit
-  // spannercg_node's output cap (MAX_OUTPUT_LENGTH) with headroom for the
+  // symbolspan_node's output cap (MAX_OUTPUT_LENGTH) with headroom for the
   // header + trail. A file within these bounds is served WHOLE and CURRENT
   // (Read-parity, correct by construction) instead of a possibly-wrong slice.
   private static readonly STALE_WHOLE_FILE_MAX_LINES = 300;
   private static readonly STALE_WHOLE_FILE_MAX_CHARS = 12000;
 
   /**
-   * spannercg_node render for a symbol whose file changed on disk after the
+   * symbolspan_node render for a symbol whose file changed on disk after the
    * last index sync (issue #1474). The indexed line range is no longer
    * trustworthy, so no slice is emitted: a small file gets its full CURRENT
    * source (Read-parity — sufficiency preserved, the agent still doesn't need
@@ -5039,7 +5045,7 @@ export class ToolHandler {
     }
     if (!embedded) {
       lines.push(
-        `> ⚠ \`${node.filePath}\` changed on disk after it was last indexed — the indexed line range for this symbol no longer reliably matches, so its body is omitted rather than risk showing a different symbol's code. For current content, call spannercg_node with \`file: "${node.filePath}"\` (no symbol; \`offset\`/\`limit\` narrow it like Read), or Read the file. The change is picked up automatically on that project's next index sync.`,
+        `> ⚠ \`${node.filePath}\` changed on disk after it was last indexed — the indexed line range for this symbol no longer reliably matches, so its body is omitted rather than risk showing a different symbol's code. For current content, call symbolspan_node with \`file: "${node.filePath}"\` (no symbol; \`offset\`/\`limit\` narrow it like Read), or Read the file. The change is picked up automatically on that project's next index sync.`,
       );
     }
     return lines.join('\n') + (await this.formatTrail(cg, node));
@@ -5047,9 +5053,9 @@ export class ToolHandler {
 
   /**
    * Build the "trail" for a symbol: its direct callees (what it calls) and
-   * callers (what calls it), each with file:line — so spannercg_node doubles as
+   * callers (what calls it), each with file:line — so symbolspan_node doubles as
    * the structural Grep→Read→expand primitive: a spot PLUS where to go next.
-   * Capped to stay cheap. Walk the graph by calling spannercg_node on a trail
+   * Capped to stay cheap. Walk the graph by calling symbolspan_node on a trail
    * entry; no Read needed for covered hops. Empty edges on a non-leaf often mean
    * dynamic dispatch the static graph couldn't resolve — that absence is itself
    * a signal (read that one hop) rather than a dead end.
@@ -5074,7 +5080,7 @@ export class ToolHandler {
     const callees = collect(await cg.getCallees(node.id));
     const callers = collect(await cg.getCallers(node.id));
     if (callees.length === 0 && callers.length === 0) return '';
-    const lines: string[] = ['', '**Trail — spannercg_node any of these to follow it (no Read needed)**'];
+    const lines: string[] = ['', '**Trail — symbolspan_node any of these to follow it (no Read needed)**'];
     if (callees.length > 0) {
       lines.push(`**Calls →** ${callees.slice(0, TRAIL_CAP).map(fmt).join(', ')}${callees.length > TRAIL_CAP ? `, +${callees.length - TRAIL_CAP} more` : ''}`);
     }
@@ -5085,7 +5091,7 @@ export class ToolHandler {
   }
 
   /**
-   * Handle spannercg_status
+   * Handle symbolspan_status
    */
   private async handleStatus(args: Record<string, unknown>): Promise<ToolResult> {
     let cg = await this.openCodeGraph(args.projectPath as string | undefined, args.repo as string | undefined);
@@ -5209,7 +5215,7 @@ export class ToolHandler {
   }
 
   /**
-   * Handle spannercg_files - get project file structure from the index
+   * Handle symbolspan_files - get project file structure from the index
    */
   private async handleFiles(args: Record<string, unknown>): Promise<ToolResult> {
     const cg = await this.getCodeGraph(args.projectPath as string | undefined, args.repo as string | undefined);
@@ -5471,7 +5477,7 @@ export class ToolHandler {
   }
 
   /**
-   * Find ALL definitions matching a name, ranked, so spannercg_node can return
+   * Find ALL definitions matching a name, ranked, so symbolspan_node can return
    * every overload instead of guessing one (the wrong guess → a Read). Keepers
    * rank before generated stubs (.pb.go etc.); stable within a group preserves
    * FTS order. Returns [] when nothing matches; a qualified lookup that finds no
@@ -5735,9 +5741,9 @@ export class ToolHandler {
       lines.push('', outline, '',
         opts?.isPrivate
           ? '> Structural outline only.'
-          : `> Structural outline only. Read \`${node.filePath}\` or call spannercg_node on a specific member for its body.`);
+          : `> Structural outline only. Read \`${node.filePath}\` or call symbolspan_node on a specific member for its body.`);
     } else if (code) {
-      // Line-numbered (cat -n style, like spannercg_explore and Read) so the
+      // Line-numbered (cat -n style, like symbolspan_explore and Read) so the
       // agent can cite/edit exact lines without re-Reading the file for them.
       const numbered = node.startLine ? numberSourceLines(code, node.startLine) : code;
       lines.push('', '```' + node.language, numbered, '```');

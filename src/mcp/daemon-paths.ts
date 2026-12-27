@@ -9,7 +9,7 @@
 /**
  * Daemon socket + lockfile path helpers — issue #411.
  *
- * One shared `spannercg serve --mcp` daemon per project root means we need a
+ * One shared `symbolspan serve --mcp` daemon per project root means we need a
  * stable, project-keyed rendezvous between cooperating processes. The IPC
  * surface area is just two file paths:
  *
@@ -17,7 +17,7 @@
  *   - `daemon.pid` — atomic-create lockfile holding the daemon's pid + version.
  *   - `daemon.log` — detached daemon stderr/stdout log.
  *
- * All three live outside the project root under `~/.spannercg/run/<hash>/` so
+ * All three live outside the project root under `~/.symbolspan/run/<hash>/` so
  * MCP serving never creates or dirties files inside the user's git repository.
  *
  * Special-case: Unix domain socket paths have a hard length limit (~104 on
@@ -41,6 +41,7 @@ import * as crypto from 'crypto';
 import * as os from 'os';
 import * as path from 'path';
 import { codeGraphDirName } from '../directory';
+import { DATA_DIR, OLD_DATA_DIR, homeStateDir } from '../file-names';
 
 /** Soft upper bound for Unix domain socket paths (~104 macOS, ~108 Linux). */
 const POSIX_SOCKET_PATH_LIMIT = 100;
@@ -49,19 +50,19 @@ const POSIX_SOCKET_PATH_LIMIT = 100;
 function projectHash(projectRoot: string): string {
   const dirName = codeGraphDirName();
   const resolved = path.resolve(projectRoot);
-  const key = dirName === '.spannercg' ? resolved : `${resolved}\0${dirName}`;
+  const key = dirName === DATA_DIR || dirName === OLD_DATA_DIR ? resolved : `${resolved}\0${dirName}`;
   return crypto.createHash('sha256').update(key).digest('hex').slice(0, 16);
 }
 
 /**
  * Per-project daemon runtime directory under the user's home directory
- * (`~/.spannercg/run/<hash>`). Keeping `daemon.pid`, `daemon.sock`, and
+ * (`~/.symbolspan/run/<hash>`). Keeping `daemon.pid`, `daemon.sock`, and
  * `daemon.log` outside the project root guarantees MCP serving never creates
  * or dirties files inside the user's git repository (especially in attach-only
- * checkouts that have no local `.spannercg/`).
+ * checkouts that have no local `.symbolspan/`).
  */
 export function getDaemonRuntimeDir(projectRoot: string): string {
-  return path.join(os.homedir(), '.spannercg', 'run', projectHash(projectRoot));
+  return path.join(homeStateDir(), 'run', projectHash(projectRoot));
 }
 
 /**
@@ -72,7 +73,7 @@ export function getDaemonRuntimeDir(projectRoot: string): string {
  * path without talking to each other.
  */
 function tmpdirSocketPath(projectRoot: string): string {
-  return path.join(os.tmpdir(), `spannercg-${projectHash(projectRoot)}.sock`);
+  return path.join(os.tmpdir(), `symbolspan-${projectHash(projectRoot)}.sock`);
 }
 
 /**
@@ -83,13 +84,13 @@ function tmpdirSocketPath(projectRoot: string): string {
  * through to the same fallback.
  *
  *   - Windows: a single named pipe (lives in the kernel pipe namespace).
- *   - Short runtime-dir path: `[ ~/.spannercg/run/<hash>/daemon.sock , <tmpdir> ]`.
+ *   - Short runtime-dir path: `[ ~/.symbolspan/run/<hash>/daemon.sock , <tmpdir> ]`.
  *   - Long runtime-dir path (long $HOME): `[ <tmpdir> ]` only — bind would throw
  *     ENAMETOOLONG, so we skip straight to tmpdir.
  */
 export function getDaemonSocketCandidates(projectRoot: string): string[] {
   if (process.platform === 'win32') {
-    return [`\\\\.\\pipe\\spannercg-${projectHash(projectRoot)}`];
+    return [`\\\\.\\pipe\\symbolspan-${projectHash(projectRoot)}`];
   }
   const runtimeSock = path.join(getDaemonRuntimeDir(projectRoot), 'daemon.sock');
   const tmp = tmpdirSocketPath(projectRoot);

@@ -19,17 +19,19 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **PostgreSQL** as a third choice of database (`symbolspan setup --backend postgres`): version 14 or later, your own server or a managed one. Every command and the MCP server work as on YugabyteDB. See the [PostgreSQL quick start](docs/postgresql.md#quick-start-with-postgresql).
 
-- Explore lookups (`spannercg_explore`, `symbolspan explore`) return much less text: the bodies of the symbols you name and the call path between them, where each one is used by function and line, and only names for the rest. Long bodies are cut to the relevant lines, with every cut marked. Set `SPANNERCG_EXPLORE_DETAIL=full` for the previous output.
+- Explore lookups (`spannercg_explore`, `symbolspan explore`) return much less text: the bodies of the symbols you name and the call path between them, where each one is used by function and line, and only names for the rest. Long bodies are cut to the relevant lines, with every cut marked. Set `SYMBOLSPAN_EXPLORE_DETAIL=full` for the previous output.
 
 - **Find every use across all repos in one call:** `symbolspan uses <names...>` and the agent tool `spannercg_uses` list each use of up to 10 names or texts in every repo on the instance, including code that uses another repo's library, event names and URL paths. Existing indexes work as they are.
 
 - **Private mode** (`"privateMode": true` in `spannercg.json`): lookups never return function bodies, constant values or default values, also in a repo that is checked out, and the shared graph doesn't hold them. `"no-comments"` leaves out comments too. Names, types, file paths and links still reach the model. See [Private mode](docs/private-mode.md).
 
-- **Better answers to questions in plain words:** `query`, `explore` and the agent tools now match other forms of a word and words inside names, so "how are routes registered" finds `registerRoute`. They also read the function bodies of the likeliest files, where the repo is checked out or its source is stored, and never in private mode. In [our test](benchmarks/right-file-first/summary.md) with 1,013 questions, the first file `explore` shows was right for 76% instead of 47%. Existing indexes work as they are. `SPANNERCG_PLAIN_LANGUAGE=0` restores the old ranking. A small search model (`SPANNERCG_SEARCH_MODEL`) is optional and experimental.
+- **Better answers to questions in plain words:** `query`, `explore` and the agent tools now match other forms of a word and words inside names, so "how are routes registered" finds `registerRoute`. They also read the function bodies of the likeliest files, where the repo is checked out or its source is stored, and never in private mode. In [our test](benchmarks/right-file-first/summary.md) with 1,013 questions, the first file `explore` shows was right for 76% instead of 47%. Existing indexes work as they are. `SYMBOLSPAN_PLAIN_LANGUAGE=0` restores the old ranking. A small search model (`SYMBOLSPAN_SEARCH_MODEL`) is optional and experimental.
 
 - `explore` is much faster on large repos: 2 to 3 seconds instead of 10 to 14 on Kubernetes, and 3 to 7 instead of 20 to 26 on VS Code, in an open session.
 
-- This fork is now called **Symbolspan** (npm package `symbolspan`). The command is now `symbolspan`; `spannercg` still works as an alias, and settings, config files and agent tool names are unchanged. `symbolspan upgrade` and the installer no longer replace it with upstream's package.
+- **Everything is now named after Symbolspan:** environment variables (`SYMBOLSPAN_SEARCH_MODEL`), agent tools (`symbolspan_explore`), the server in agent settings, `symbolspan.json`, `.symbolspan/` and `~/.config/symbolspan/`. The old `spannercg` names keep working, and existing files and folders stay in use. Agents may ask once more for permission to use the renamed tools of the plugin. Versions up to 0.1.25 know only the old names, so upgrade before you rename anything. See [names from before the rename](using-symbolspan.md#names-from-before-the-rename).
+
+- This fork is now called **Symbolspan** (npm package `symbolspan`). The command is now `symbolspan`; `spannercg` still works as an alias. `symbolspan upgrade` and the installer no longer replace it with upstream's package.
 
 ### Fixes
 

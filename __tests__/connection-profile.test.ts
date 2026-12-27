@@ -169,7 +169,7 @@ describe('resolveConnectionProfile (2-layer backend resolution)', () => {
             SPANNERCG_SPANNER_ENDPOINT: 'localhost:15000',
           })
         )
-      ).toThrow(/requires SPANNERCG_SPANNER_BACKEND=omni/);
+      ).toThrow(/requires SYMBOLSPAN_SPANNER_BACKEND=omni/);
     });
 
     it('rejects SPANNERCG_SPANNER_BACKEND=cloud (orSPANNERCG_SPANNER_PROJECT alone) without SPANNERCG_SPANNER_INSTANCE', () => {
@@ -179,7 +179,7 @@ describe('resolveConnectionProfile (2-layer backend resolution)', () => {
             SPANNERCG_SPANNER_BACKEND: 'cloud',
           })
         )
-      ).toThrow(/SPANNERCG_SPANNER_INSTANCE is required/);
+      ).toThrow(/SYMBOLSPAN_SPANNER_INSTANCE is required/);
 
       expect(() =>
         resolveConnectionProfile(
@@ -187,7 +187,7 @@ describe('resolveConnectionProfile (2-layer backend resolution)', () => {
             SPANNERCG_SPANNER_PROJECT: 'proj-only',
           })
         )
-      ).toThrow(/SPANNERCG_SPANNER_INSTANCE is required/);
+      ).toThrow(/SYMBOLSPAN_SPANNER_INSTANCE is required/);
     });
 
     it('rejects SPANNERCG_SPANNER_BACKEND=omni with non-default project or instance', () => {
@@ -217,7 +217,7 @@ describe('resolveConnectionProfile (2-layer backend resolution)', () => {
             SPANNERCG_SPANNER_BACKEND: 'emulator',
           })
         )
-      ).toThrow(/Invalid SPANNERCG_SPANNER_BACKEND="emulator"/);
+      ).toThrow(/Invalid SYMBOLSPAN_SPANNER_BACKEND="emulator"/);
     });
 
     it('rejects removed SPANNERCG_REGISTRY_{PROJECT,INSTANCE,ENDPOINT} variables', () => {
@@ -239,7 +239,7 @@ describe('resolveConnectionProfile (2-layer backend resolution)', () => {
 
   describe('fail-closed malformed config.json combinations', () => {
     const writeRaw = (obj: object) => {
-      const d = path.join(configHome, 'spannercg');
+      const d = path.join(configHome, 'symbolspan');
       fs.mkdirSync(d, { recursive: true });
       fs.writeFileSync(path.join(d, 'config.json'), JSON.stringify(obj));
     };
@@ -268,7 +268,7 @@ describe('resolveConnectionProfile (2-layer backend resolution)', () => {
     });
 
     it('emits a warning on stderr and returns null when config.json contains corrupt JSON', () => {
-      const d = path.join(configHome, 'spannercg');
+      const d = path.join(configHome, 'symbolspan');
       fs.mkdirSync(d, { recursive: true });
       fs.writeFileSync(path.join(d, 'config.json'), '{not-valid-json');
       const chunks: string[] = [];

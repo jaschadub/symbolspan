@@ -17,7 +17,7 @@
  * OFF-repo (here: an explicit RepoRouter over the registry).
  *
  * Two repos on one instance; a ToolHandler bound to a RepoRouter must:
- *  - answer spannercg_explore with `repo: "<other>"` from the OTHER repo's
+ *  - answer symbolspan_explore with `repo: "<other>"` from the OTHER repo's
  *    graph, including its stored source bodies (no checkout of that repo);
  *  - keep the local (no-`repo`) path working;
  *  - list both repos;
@@ -58,7 +58,7 @@ let dirA: string;
 
 /** Writer env — the CI-writer signature: graph target pinned to this repo's
  *  database, registry stage pointed at the shared REG_DB. With no local
- *  .spannercg/, `index` defaults to the ephemeral stateless writer (push is
+ *  .symbolspan/, `index` defaults to the ephemeral stateless writer (push is
  *  the deliverable; nothing persists locally). */
 function writerEnv(gdb: string, repoId: string): NodeJS.ProcessEnv {
   return {
@@ -75,7 +75,7 @@ function writerEnv(gdb: string, repoId: string): NodeJS.ProcessEnv {
 
 /** Local env — NO cloud coordinates anywhere (process.env is stripped and the
  *  config home is an empty hermetic dir), so `index` builds the local
- *  .spannercg/ workbench only: no ephemeral default, no push. */
+ *  .symbolspan/ workbench only: no ephemeral default, no push. */
 function localEnv(): NodeJS.ProcessEnv {
   return {
     ...process.env,
@@ -87,7 +87,7 @@ function makeRepo(gdb: string, repoId: string, files: Record<string, string>): s
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-xrmcp-'));
   for (const [f, c] of Object.entries(files)) fs.writeFileSync(path.join(dir, f), c);
   // The committed config carries ONLY the repo's identity — never coordinates.
-  fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify({ repoId }));
+  fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify({ repoId }));
   const git = (...a: string[]) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' });
   git('init', '-q'); git('add', '-A');
   git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'init');
@@ -124,7 +124,7 @@ describeOmni('cross-repo MCP routing over Omni', () => {
     dirA = makeRepo(A.gdb, A.repoId, {
       'main.ts': `export function handleOrder(id: string): string {\n  return id.toUpperCase();\n}\n`,
     });
-    // service-a doubles as the LOCAL project: build its .spannercg/ workbench
+    // service-a doubles as the LOCAL project: build its .symbolspan/ workbench
     // with no coordinates in the env (purely local, no push).
     execFileSync(process.execPath, [CLI, 'index'], { cwd: dirA, env: localEnv(), stdio: 'pipe' });
     dirs.push(dirA, dirB);
@@ -153,7 +153,7 @@ describeOmni('cross-repo MCP routing over Omni', () => {
   const text = (r: { content: { text: string }[] }) => r.content.map((c) => c.text).join('\n');
 
   it('explore repo:"library-b" returns library-b\'s flow + stored body (service-a is local)', async () => {
-    const r = await handler.execute('spannercg_explore', { query: 'buildRequest retryHook', repo: 'library-b' });
+    const r = await handler.execute('symbolspan_explore', { query: 'buildRequest retryHook', repo: 'library-b' });
     const out = text(r);
     expect(r.isError).not.toBe(true);
     expect(out).toContain('buildRequest');
@@ -162,27 +162,27 @@ describeOmni('cross-repo MCP routing over Omni', () => {
   }, 60_000);
 
   it('the local path (no repo) still answers about service-a', async () => {
-    const r = await handler.execute('spannercg_node', { symbol: 'handleOrder', includeCode: true });
+    const r = await handler.execute('symbolspan_node', { symbol: 'handleOrder', includeCode: true });
     const out = text(r);
     expect(out).toContain('handleOrder');
     expect(out).toContain('toUpperCase');
   });
 
-  it('spannercg_list_repos lists both repos', async () => {
-    const r = await handler.execute('spannercg_list_repos', {});
+  it('symbolspan_list_repos lists both repos', async () => {
+    const r = await handler.execute('symbolspan_list_repos', {});
     const out = text(r);
     expect(out).toContain('acme/service-a');
     expect(out).toContain('acme/library-b');
   });
 
   it('an unknown repo self-heals with a success-shaped list (never isError)', async () => {
-    const r = await handler.execute('spannercg_explore', { query: 'x', repo: 'nonesuch' });
+    const r = await handler.execute('symbolspan_explore', { query: 'x', repo: 'nonesuch' });
     expect(r.isError).not.toBe(true);
     expect(text(r)).toContain('acme/library-b');
   });
 
   it('a unique short name resolves (library-b via "library-b")', async () => {
-    const r = await handler.execute('spannercg_search', { query: 'buildRequest', repo: 'library-b' });
+    const r = await handler.execute('symbolspan_search', { query: 'buildRequest', repo: 'library-b' });
     expect(text(r)).toContain('buildRequest');
   });
 });

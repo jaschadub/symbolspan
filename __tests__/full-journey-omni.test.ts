@@ -9,20 +9,20 @@
 /**
  * CLEAN-ROOM FULL JOURNEY over live Spanner Omni (§5.3.2):
  *
- *   1. `spannercg setup --backend omni`: real CLI + `runOmniSetup` against a
+ *   1. `symbolspan setup --backend omni`: real CLI + `runOmniSetup` against a
  *      brand-new catalog DB (`RegistryStore.openOrCreate`), plus idempotent re-run.
  *   2. `census` -> `index` (using ONLY the machine config written by `setup`,
  *      with `egress-guard.cjs` preloaded and `GOOGLE_APPLICATION_CREDENTIALS`
  *      pointing at a nonexistent file to prove zero Cloud/ADC egress).
  *   3. `status` (text + `--json`), `CodeGraph.openForQueries` attached reader,
- *      and `RepoRouter` / `ToolHandler` `spannercg_explore`.
- *   4. Live `spannercg sync` freshness: adding a new symbol (`refundCard`) and
+ *      and `RepoRouter` / `ToolHandler` `symbolspan_explore`.
+ *   4. Live `symbolspan sync` freshness: adding a new symbol (`refundCard`) and
  *      running `sync` immediately invalidates the active `RepoRouter` handle via
  *      `repos.updated_at` without restarting the router.
  *   5. Container stop/restart recovery via `startLoopbackProxy`: pausing the
  *      loopback proxy yields fast `ECONNREFUSED` / Docker remediation; resuming
  *      it recovers on the next query without restarting the process.
- *   6. `spannercg drop-repo --yes` + same-name re-`index`.
+ *   6. `symbolspan drop-repo --yes` + same-name re-`index`.
  */
 
 import { it, expect, beforeAll, afterAll } from 'vitest';
@@ -208,7 +208,7 @@ describeOmni('clean-room full journey (Omni): setup → census → index → syn
     expect(unreachOut).toContain('docker run -d --name spannercg-omni --network host');
     expect(fs.existsSync(globalConfigPath())).toBe(false);
 
-    // 1b. Run real CLI `spannercg setup --backend omni` with egress guard + poisoned ADC:
+    // 1b. Run real CLI `symbolspan setup --backend omni` with egress guard + poisoned ADC:
     const out = await runCli(
       ['setup', '--backend', 'omni', '--endpoint', proxy.endpoint, '--registry-db', REG_DB],
       { timeout: 90_000 }
@@ -272,13 +272,13 @@ describeOmni('clean-room full journey (Omni): setup → census → index → syn
     });
 
     await runCli(['census', writerDir, '--yes'], { timeout: 60_000 });
-    const afterCensus = JSON.parse(fs.readFileSync(path.join(writerDir, 'spannercg.json'), 'utf8')) as {
+    const afterCensus = JSON.parse(fs.readFileSync(path.join(writerDir, 'symbolspan.json'), 'utf8')) as {
       exclude?: string[];
     };
     expect(afterCensus.exclude).toContain('**/__fixtures__/');
 
     writeRepoId(writerDir, REPO_ID);
-    const committed = JSON.parse(fs.readFileSync(path.join(writerDir, 'spannercg.json'), 'utf8')) as Record<
+    const committed = JSON.parse(fs.readFileSync(path.join(writerDir, 'symbolspan.json'), 'utf8')) as Record<
       string,
       unknown
     >;
@@ -286,8 +286,8 @@ describeOmni('clean-room full journey (Omni): setup → census → index → syn
     expect(committed).not.toHaveProperty('spanner');
     expect(committed).not.toHaveProperty('registry');
 
-    // Run `spannercg index` with NO SPANNERCG_SPANNER_* env vars — resolves entirely
-    // from `~/.config/spannercg/config.json` + committed `repoId`:
+    // Run `symbolspan index` with NO SPANNERCG_SPANNER_* env vars — resolves entirely
+    // from `~/.config/symbolspan/config.json` + committed `repoId`:
     await runCli(['index', writerDir, '--store-source'], { timeout: 180_000 });
   }, 180_000);
 
@@ -311,7 +311,7 @@ describeOmni('clean-room full journey (Omni): setup → census → index → syn
     expect(statusJson.instance.project).toBeNull();
 
     // Attached reader with ONLY { repoId }:
-    fs.writeFileSync(path.join(readerDir, 'spannercg.json'), JSON.stringify({ repoId: REPO_ID }));
+    fs.writeFileSync(path.join(readerDir, 'symbolspan.json'), JSON.stringify({ repoId: REPO_ID }));
     __clearAttachCachesForTests();
 
     const cg = await CodeGraph.openForQueries(readerDir);
@@ -334,7 +334,7 @@ describeOmni('clean-room full journey (Omni): setup → census → index → syn
     defaultTtlToolHandler = new ToolHandler(null);
     defaultTtlToolHandler.setRepoRouter(defaultTtlRouter);
 
-    const exploreRes = await toolHandler.execute('spannercg_explore', {
+    const exploreRes = await toolHandler.execute('symbolspan_explore', {
       query: 'chargeCard',
       repo: REPO_ID,
     });
@@ -359,7 +359,7 @@ describeOmni('clean-room full journey (Omni): setup → census → index → syn
 
     // Query through the ALREADY-OPEN RepoRouter + ToolHandler without restarting it:
     expect(toolHandler).not.toBeNull();
-    const exploreAfterSync = await toolHandler!.execute('spannercg_explore', {
+    const exploreAfterSync = await toolHandler!.execute('symbolspan_explore', {
       query: 'refundCard',
       repo: REPO_ID,
     });
@@ -370,7 +370,7 @@ describeOmni('clean-room full journey (Omni): setup → census → index → syn
   it('5/6 — pausing the loopback proxy fails fast (< 6s) on both in-process ToolHandler (registry + warm graph paths) and CLI with ECONNREFUSED/Docker guidance, and resuming recovers on the next query', async () => {
     // Warm the default-5s-TTL router right before pausing so its listCache + handle
     // are warm inside the 5_000ms freshness window when the proxy stops (R2-3):
-    const warmDefault = await defaultTtlToolHandler!.execute('spannercg_explore', {
+    const warmDefault = await defaultTtlToolHandler!.execute('symbolspan_explore', {
       query: 'refundCard',
       repo: REPO_ID,
     });
@@ -381,7 +381,7 @@ describeOmni('clean-room full journey (Omni): setup → census → index → syn
     try {
       // 5a-i. Long-lived in-process ToolHandler/RepoRouter (resolveFreshnessTtlMs: 0 -> registry outage path) fails fast (< 6s) (B4):
       const t0Explore = Date.now();
-      const exploreOutage = await toolHandler!.execute('spannercg_explore', {
+      const exploreOutage = await toolHandler!.execute('symbolspan_explore', {
         query: 'refundCard',
         repo: REPO_ID,
       });
@@ -393,7 +393,7 @@ describeOmni('clean-room full journey (Omni): setup → census → index → syn
 
       // 5a-ii. Warm default-5s-TTL ToolHandler/RepoRouter (skips listRepos, hits SpannerStore.q / withOmniHealthWatch -> HybridSource) fails fast (< 6s) (R2-3):
       const t0WarmExplore = Date.now();
-      const warmExploreOutage = await defaultTtlToolHandler!.execute('spannercg_explore', {
+      const warmExploreOutage = await defaultTtlToolHandler!.execute('symbolspan_explore', {
         query: 'refundCard',
         repo: REPO_ID,
       });
@@ -422,14 +422,14 @@ describeOmni('clean-room full journey (Omni): setup → census → index → syn
     }
 
     // Immediately after container/proxy resume, both ToolHandler/RepoRouter instances recover:
-    const recovered = await toolHandler!.execute('spannercg_explore', {
+    const recovered = await toolHandler!.execute('symbolspan_explore', {
       query: 'refundCard',
       repo: REPO_ID,
     });
     expect(recovered.isError).toBeFalsy();
     expect(recovered.content[0]?.text).toContain('refundCard');
 
-    const recoveredDefaultTtl = await defaultTtlToolHandler!.execute('spannercg_explore', {
+    const recoveredDefaultTtl = await defaultTtlToolHandler!.execute('symbolspan_explore', {
       query: 'refundCard',
       repo: REPO_ID,
     });

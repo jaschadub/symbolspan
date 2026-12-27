@@ -17,7 +17,7 @@ describe('TypeScript this.<prop>.method() receiver type resolution (#52)', () =>
   let cg: CodeGraph | null = null;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'spannercg-ts-prop-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'symbolspan-ts-prop-'));
   });
 
   afterEach(() => {

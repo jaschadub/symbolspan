@@ -100,7 +100,7 @@ describeOmni('weeks-drift chain: graph + registry stay aligned (local Omni)', ()
     fs.writeFileSync(path.join(dir, 'b.ts'), "import { alpha } from './a';\nexport function beta(): number {\n  return alpha();\n}\n");
     // The committed config is identity-only (machine-config-only model);
     // coordinates ride the env pins below.
-    fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify({ repoId: REPO }));
+    fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify({ repoId: REPO }));
     git('init', '-q');
     commit('week 0');
 
@@ -192,7 +192,7 @@ describeOmni('weeks-drift chain: graph + registry stay aligned (local Omni)', ()
       for (const f of fs.readdirSync(dir)) {
         if (f.endsWith('.ts') || f === 'index.scip') fs.copyFileSync(path.join(dir, f), path.join(refDir, f));
       }
-      fs.writeFileSync(path.join(refDir, 'spannercg.json'), JSON.stringify({ repoId: REPO }));
+      fs.writeFileSync(path.join(refDir, 'symbolspan.json'), JSON.stringify({ repoId: REPO }));
       // Re-point the env pins at the reference databases for the fresh push
       // (same instance/endpoint, same repoId — different graph + registry DBs).
       process.env.SPANNERCG_SPANNER_DATABASE = refGraphDb;
@@ -266,7 +266,7 @@ describeOmni('weeks-drift chain: graph + registry stay aligned (local Omni)', ()
 
       // Sampled row-level equality across all six data-plane tables.
       await sampledRowOracle({
-        localDbPath: path.join(dir, '.spannercg', 'spannercg.db'),
+        localDbPath: path.join(dir, '.symbolspan', 'symbolspan.db'),
         gq: q(gdb),
         rq: q(rdb),
         repoId: REPO,

@@ -7,7 +7,7 @@
  */
 
 /**
- * `spannercg setup` wizard — driven entirely by fakes (no gcloud, no cloud, no
+ * `symbolspan setup` wizard — driven entirely by fakes (no gcloud, no cloud, no
  * clack). Verifies the load-bearing branches: the auth preflight, the
  * Enterprise-edition gate (the hard block), the create-instance path, and that
  * a completed run caches the coordinates.
@@ -64,7 +64,7 @@ function deps(runner: GcloudRunner, answers: Array<string | boolean | typeof CAN
       gcloud: new Gcloud(runner),
       prompt: prompter,
       readDefault: () => ({}),
-      writeConfig: (c) => { written.push(c); return '/tmp/spannercg/config.json'; },
+      writeConfig: (c) => { written.push(c); return '/tmp/symbolspan/config.json'; },
     },
   };
 }

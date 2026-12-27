@@ -17,7 +17,7 @@ You need Docker, or a server you already have, and the [CLI](install.md).
 2. Connect this machine to it. `setup` also creates the catalog database, `codegraph-registry`, if it is missing:
 
    ```bash
-   export SPANNERCG_POSTGRES_PASSWORD=change-me
+   export SYMBOLSPAN_POSTGRES_PASSWORD=change-me
    symbolspan setup --backend postgres
    ```
 
@@ -28,7 +28,7 @@ You need Docker, or a server you already have, and the [CLI](install.md).
    │
    ●  Connected to postgres @ localhost:5432 — catalog "codegraph-registry" is ready (0 repositories).
    │
-   ●  Saved to ~/.config/spannercg/config.json.
+   ●  Saved to ~/.config/symbolspan/config.json.
    │
    └  Ready. Index a repo:  cd <repo> && symbolspan index
    ```
@@ -58,7 +58,7 @@ GRANT pg_read_all_data TO cg_reader;
 **Platform team.** Connect with the writing user first, because `setup` creates the catalog. Then [index your repos](yugabytedb.md#quick-start-with-yugabytedb) from step 3:
 
 ```bash
-export SPANNERCG_POSTGRES_PASSWORD='...'
+export SYMBOLSPAN_POSTGRES_PASSWORD='...'
 symbolspan setup --backend postgres \
   --endpoint 'postgresql://cg_writer@db.example.com:5432?sslrootcert=/etc/ssl/db-ca.crt'
 ```
@@ -67,20 +67,20 @@ symbolspan setup --backend postgres \
 
 **Address.** List one host. Standby servers refuse writes, so with replication use the address that follows the primary. Connect to PostgreSQL directly: connection poolers such as PgBouncer have not been tested.
 
-**Passwords** are never accepted in the endpoint or saved. Set `SPANNERCG_POSTGRES_PASSWORD` or `PGPASSWORD`, or use `~/.pgpass`.
+**Passwords** are never accepted in the endpoint or saved. Set `SYMBOLSPAN_POSTGRES_PASSWORD` or `PGPASSWORD`, or use `~/.pgpass`. Versions up to 0.1.25 need the variables on this page with `SPANNERCG_` in front instead of `SYMBOLSPAN_`; see [old and new names](../using-symbolspan.md#names-from-before-the-rename).
 
 **TLS** is off for loopback addresses and `sslmode=verify-full` everywhere else. Managed services often use their own certificate authority: download its certificate and name it with `sslrootcert`, as above. `sslmode=disable`, `require` and `verify-ca` work too.
 
-**CI.** Set these instead of running `setup`, then run `symbolspan sync --no-local-state --store-source` after each merge. The repo needs its committed `spannercg.json`:
+**CI.** Set these instead of running `setup`, then run `symbolspan sync --no-local-state --store-source` after each merge. The repo needs its committed `symbolspan.json`:
 
 ```bash
-export SPANNERCG_SPANNER_BACKEND=postgres
-export SPANNERCG_SPANNER_ENDPOINT='postgresql://cg_writer@db.example.com:5432'
-export SPANNERCG_POSTGRES_PASSWORD=...   # from your CI's secret store
+export SYMBOLSPAN_SPANNER_BACKEND=postgres
+export SYMBOLSPAN_SPANNER_ENDPOINT='postgresql://cg_writer@db.example.com:5432'
+export SYMBOLSPAN_POSTGRES_PASSWORD=...   # from your CI's secret store
 ```
 
-**Connections.** A process opens up to 8 per database it works with, and PostgreSQL allows 100 in total by default. For a busy team raise `max_connections`, or lower `SPANNERCG_POSTGRES_POOL_SIZE`. A client that finds the server full waits up to 30 seconds for a free connection.
+**Connections.** A process opens up to 8 per database it works with, and PostgreSQL allows 100 in total by default. For a busy team raise `max_connections`, or lower `SYMBOLSPAN_POSTGRES_POOL_SIZE`. A client that finds the server full waits up to 30 seconds for a free connection.
 
-**Large repositories.** The largest one tested is Kubernetes (20,662 files, 277,263 symbols): 77 seconds for the first upload and 1.2 GB on disk, on one 4-core machine. By default every new process downloads all symbols to build an exact search index. With `SPANNERCG_NO_SEARCH_SHIM=1` it searches in the database instead, which cut one question in a new process from 6 seconds to 1.3; [questions in plain words](../using-symbolspan.md#ask-in-your-own-words) then find the right file less often.
+**Large repositories.** The largest one tested is Kubernetes (20,662 files, 277,263 symbols): 77 seconds for the first upload and 1.2 GB on disk, on one 4-core machine. By default every new process downloads all symbols to build an exact search index. With `SYMBOLSPAN_NO_SEARCH_SHIM=1` it searches in the database instead, which cut one question in a new process from 6 seconds to 1.3; [questions in plain words](../using-symbolspan.md#ask-in-your-own-words) then find the right file less often.
 
 The [differences from Google Cloud Spanner](yugabytedb.md#run-yugabytedb-for-your-team) listed for YugabyteDB apply here too. Managed services, failover to a standby and hundreds of repos on one server have not been tested. [How the backend is tested](yugabytedb-testing.md#postgresql) has the results.

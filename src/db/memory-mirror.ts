@@ -12,7 +12,7 @@
  *
  * Why this exists (measured, express/147 files, real Spanner instance):
  * per-tool round trips are fine for the simple tools (search 89ms, callers
- * 121ms) but `spannercg_explore`'s internals — flow BFS, blast-radius and
+ * 121ms) but `symbolspan_explore`'s internals — flow BFS, blast-radius and
  * test-coverage notes, caller-count ranking — make HUNDREDS of sequential
  * per-node store calls, which at network latency turned one explore into
  * 14.7s vs 36ms on SQLite. No agent budget survives that. The mirror loads

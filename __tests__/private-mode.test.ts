@@ -113,9 +113,9 @@ describe('the setting', () => {
   let dir: string;
   beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-private-')); });
   afterEach(() => { fs.rmSync(dir, { recursive: true, force: true }); });
-  const config = (text: string) => fs.writeFileSync(path.join(dir, 'spannercg.json'), text);
+  const config = (text: string) => fs.writeFileSync(path.join(dir, 'symbolspan.json'), text);
 
-  it('comes from the environment, then spannercg.json', () => {
+  it('comes from the environment, then symbolspan.json', () => {
     expect(configuredPrivateLevel(dir, {})).toBeUndefined();
     config('{"privateMode": true}');
     expect(configuredPrivateLevel(dir, {})).toBe('on');
@@ -129,7 +129,7 @@ describe('the setting', () => {
     expect(() => configuredPrivateLevel(dir, {})).toThrow(/privateMode/);
     config('{"privateMode": true,}');
     expect(() => configuredPrivateLevel(dir, {})).toThrow(/not valid JSON/);
-    expect(() => configuredPrivateLevel(dir, { SPANNERCG_PRIVATE_MODE: 'maybe' })).toThrow(/SPANNERCG_PRIVATE_MODE/);
+    expect(() => configuredPrivateLevel(dir, { SPANNERCG_PRIVATE_MODE: 'maybe' })).toThrow(/SYMBOLSPAN_PRIVATE_MODE/);
   });
 
   it('stays on for a machine that does not set it', () => {
@@ -180,17 +180,17 @@ describe('lookups in a local index', () => {
   });
 
   const lookups: Array<[string, Record<string, unknown>]> = [
-    ['spannercg_explore', { query: 'connect Client open API_KEY' }],
-    ['spannercg_node', { symbol: 'connect', includeCode: true }],
-    ['spannercg_node', { symbol: 'API_KEY', includeCode: true }],
-    ['spannercg_node', { symbol: 'Client', includeCode: true }],
-    ['spannercg_node', { file: 'client.ts' }],
-    ['spannercg_search', { query: 'API_KEY' }],
-    ['spannercg_search', { query: 'connect' }],
-    ['spannercg_callers', { symbol: 'connect' }],
-    ['spannercg_callees', { symbol: 'open' }],
-    ['spannercg_impact', { symbol: 'connect' }],
-    ['spannercg_files', {}],
+    ['symbolspan_explore', { query: 'connect Client open API_KEY' }],
+    ['symbolspan_node', { symbol: 'connect', includeCode: true }],
+    ['symbolspan_node', { symbol: 'API_KEY', includeCode: true }],
+    ['symbolspan_node', { symbol: 'Client', includeCode: true }],
+    ['symbolspan_node', { file: 'client.ts' }],
+    ['symbolspan_search', { query: 'API_KEY' }],
+    ['symbolspan_search', { query: 'connect' }],
+    ['symbolspan_callers', { symbol: 'connect' }],
+    ['symbolspan_callees', { symbol: 'open' }],
+    ['symbolspan_impact', { symbol: 'connect' }],
+    ['symbolspan_files', {}],
   ];
   const answers = async (): Promise<string> => {
     const handler = new ToolHandler(cg);
@@ -209,7 +209,7 @@ describe('lookups in a local index', () => {
   });
 
   it('show no body, value or default with it, and still name the symbols', async () => {
-    fs.writeFileSync(path.join(dir, 'spannercg.json'), '{"privateMode": true}');
+    fs.writeFileSync(path.join(dir, 'symbolspan.json'), '{"privateMode": true}');
     const text = await answers();
     expect(text).not.toMatch(/BODY_|VALUE_|77123/);
     expect(text).toContain('(host: string, key=…): string');
@@ -218,13 +218,13 @@ describe('lookups in a local index', () => {
   });
 
   it('show no comment with "no-comments"', async () => {
-    fs.writeFileSync(path.join(dir, 'spannercg.json'), '{"privateMode": "no-comments"}');
+    fs.writeFileSync(path.join(dir, 'symbolspan.json'), '{"privateMode": "no-comments"}');
     expect(await answers()).not.toMatch(/BODY_|VALUE_|COMMENT_|77123/);
   });
 
   it('fail when the setting is not understood', async () => {
-    fs.writeFileSync(path.join(dir, 'spannercg.json'), '{"privateMode": "yes"}');
-    const result = await new ToolHandler(cg).execute('spannercg_node', { symbol: 'connect', includeCode: true });
+    fs.writeFileSync(path.join(dir, 'symbolspan.json'), '{"privateMode": "yes"}');
+    const result = await new ToolHandler(cg).execute('symbolspan_node', { symbol: 'connect', includeCode: true });
     expect(result.content[0]!.text).not.toMatch(/BODY_|VALUE_/);
     expect(result.content[0]!.text).toMatch(/privateMode/);
   });

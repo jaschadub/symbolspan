@@ -7,12 +7,12 @@
  */
 
 /**
- * `spannercg uninstall` — CLI binary removal (the #1071 shadow, uninstall
+ * `symbolspan uninstall` — CLI binary removal (the #1071 shadow, uninstall
  * edition).
  *
- * Before this feature, `spannercg uninstall` removed agent configs only:
+ * Before this feature, `symbolspan uninstall` removed agent configs only:
  * a user with both a bundle install and an npm global install (the shadow
- * scenario) still had a working `spannercg` on PATH afterward. The planner
+ * scenario) still had a working `symbolspan` on PATH afterward. The planner
  * must find EVERY install present on the machine — not just the one the
  * running binary belongs to — and the executor must remove them all, with
  * the Windows locked-exe rename dance instead of a hard failure.
@@ -29,7 +29,7 @@ import {
 import { NPM_PACKAGE, npmInvocation } from '../src/upgrade';
 
 const HOME = '/home/u';
-const STATE = `${HOME}/.spannercg`;
+const STATE = `${HOME}/.symbolspan`;
 
 function probes(over: Partial<RemoveBinaryProbes> & { present?: Set<string>; links?: Map<string, string> }): RemoveBinaryProbes {
   const present = over.present ?? new Set<string>();
@@ -47,27 +47,27 @@ function probes(over: Partial<RemoveBinaryProbes> & { present?: Set<string>; lin
   };
 }
 
-/** A standard unix bundle install under ~/.spannercg, running from it. */
+/** A standard unix bundle install under ~/.symbolspan, running from it. */
 function bundlePresent(): Set<string> {
   const root = `${STATE}/versions/v1.4.0`;
   return new Set([
     STATE,
     `${STATE}/versions`,
     `${root}/node`,
-    `${root}/bin/spannercg`,
+    `${root}/bin/symbolspan`,
   ]);
 }
 
 describe('planBinaryRemoval', () => {
-  it('unix bundle at ~/.spannercg: removes artifacts only, never the state dir itself', () => {
+  it('unix bundle at ~/.symbolspan: removes artifacts only, never the state dir itself', () => {
     const links = new Map([
       [`${STATE}/current`, `${STATE}/versions/v1.4.0`],
-      [`${HOME}/.local/bin/spannercg`, `${STATE}/versions/v1.4.0/bin/spannercg`],
+      [`${HOME}/.local/bin/symbolspan`, `${STATE}/versions/v1.4.0/bin/symbolspan`],
     ]);
     const plan = planBinaryRemoval(probes({ present: bundlePresent(), links }));
     expect(plan.paths).toContain(`${STATE}/versions`);
     expect(plan.paths).toContain(`${STATE}/current`);
-    expect(plan.paths).toContain(`${HOME}/.local/bin/spannercg`);
+    expect(plan.paths).toContain(`${HOME}/.local/bin/symbolspan`);
     // The state dir (telemetry choice, daemon records) must survive.
     expect(plan.paths).not.toContain(STATE);
     expect(plan.npmGlobal).toBe(false);
@@ -76,7 +76,7 @@ describe('planBinaryRemoval', () => {
 
   it('a custom SPANNERCG_INSTALL_DIR is removed wholesale (it is not the state dir)', () => {
     const dir = '/opt/cg';
-    const present = new Set([dir, `${dir}/versions`, `${dir}/versions/v1.4.0/node`, `${dir}/versions/v1.4.0/bin/spannercg`]);
+    const present = new Set([dir, `${dir}/versions`, `${dir}/versions/v1.4.0/node`, `${dir}/versions/v1.4.0/bin/symbolspan`]);
     const plan = planBinaryRemoval(probes({
       filename: `${dir}/versions/v1.4.0/lib/dist/bin/codegraph.js`,
       env: { SPANNERCG_INSTALL_DIR: dir },
@@ -110,7 +110,7 @@ describe('planBinaryRemoval', () => {
   });
 
   it('a source checkout is reported and never listed for deletion', () => {
-    const repo = `${HOME}/dev/spannercg`;
+    const repo = `${HOME}/dev/symbolspan`;
     const present = new Set([`${repo}/package.json`, `${repo}/.git`]);
     const plan = planBinaryRemoval(probes({
       filename: `${repo}/dist/bin/codegraph.js`,
@@ -123,23 +123,23 @@ describe('planBinaryRemoval', () => {
   it('a bin-dir shim pointing somewhere ELSE is left alone', () => {
     const links = new Map([
       [`${STATE}/current`, `${STATE}/versions/v1.4.0`],
-      [`${HOME}/.local/bin/spannercg`, '/usr/local/other-tool/bin/spannercg'],
+      [`${HOME}/.local/bin/symbolspan`, '/usr/local/other-tool/bin/symbolspan'],
     ]);
     const plan = planBinaryRemoval(probes({ present: bundlePresent(), links }));
-    expect(plan.paths).not.toContain(`${HOME}/.local/bin/spannercg`);
+    expect(plan.paths).not.toContain(`${HOME}/.local/bin/symbolspan`);
   });
 
   it('SPANNERCG_BIN_DIR override is honored for the shim', () => {
     const links = new Map([
       [`${STATE}/current`, `${STATE}/versions/v1.4.0`],
-      ['/opt/bin/spannercg', `${STATE}/versions/v1.4.0/bin/spannercg`],
+      ['/opt/bin/symbolspan', `${STATE}/versions/v1.4.0/bin/symbolspan`],
     ]);
     const plan = planBinaryRemoval(probes({
       env: { SPANNERCG_BIN_DIR: '/opt/bin' },
       present: bundlePresent(),
       links,
     }));
-    expect(plan.paths).toContain('/opt/bin/spannercg');
+    expect(plan.paths).toContain('/opt/bin/symbolspan');
   });
 
   it('nothing installed → empty plan', () => {
@@ -196,14 +196,14 @@ describe('executeBinaryRemoval', () => {
   });
 
   it('windows: a locked exe inside the tree is renamed aside, then the tree deletes', () => {
-    const dir = 'C:\\Users\\u\\AppData\\Local\\spannercg';
+    const dir = 'C:\\Users\\u\\AppData\\Local\\symbolspan';
     const exe = path.join(dir, 'current', 'node.exe');
     const d = deps({ platform: 'win32', execPath: exe, rmFails: new Set([dir]) });
     const result = executeBinaryRemoval(plan({ paths: [dir] }), d);
     expect(result.removed).toEqual([dir]);
     // The renamed exe is surfaced as a leftover for the user to delete.
     expect(result.leftovers).toHaveLength(1);
-    expect(result.leftovers[0]).toContain('spannercg-old-node-');
+    expect(result.leftovers[0]).toContain('symbolspan-old-node-');
     expect(d.calls.some((c) => c.startsWith(`mv ${exe} `))).toBe(true);
   });
 

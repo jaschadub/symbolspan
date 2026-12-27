@@ -16,7 +16,7 @@
  *    purge path;
  *  - the graph database is gone (NOT_FOUND on reopen);
  *  - a NEIGHBOR repo on the same instance is untouched;
- *  - the local spannercg.json (repoId + exclude — the committed shape, which
+ *  - the local symbolspan.json (repoId + exclude — the committed shape, which
  *    never carries coordinates) survives the drop untouched, while a LEGACY
  *    file's stale spanner/registry blocks are stripped with repoId + exclude
  *    kept;
@@ -117,14 +117,14 @@ describeOmni('drop-repo against real Omni', () => {
     // The committed shape under the machine-config model: identity + corpus
     // policy ONLY — coordinates never live in the repo.
     repoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-drop-'));
-    fs.writeFileSync(path.join(repoDir, 'spannercg.json'), JSON.stringify({
+    fs.writeFileSync(path.join(repoDir, 'symbolspan.json'), JSON.stringify({
       repoId: REPO_A,
       exclude: ['**/testData/'],
     }, null, 2));
     // A LEGACY checkout (pre-machine-config): stale spanner/registry blocks
     // still on disk — the drop must strip them and keep repoId + exclude.
     legacyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-drop-legacy-'));
-    fs.writeFileSync(path.join(legacyDir, 'spannercg.json'), JSON.stringify({
+    fs.writeFileSync(path.join(legacyDir, 'symbolspan.json'), JSON.stringify({
       repoId: REPO_B,
       exclude: ['**/testData/'],
       spanner: { instance: 'default', database: GRAPH_B, gcpProjectId: 'default', endpoint: OMNI_ENDPOINT },
@@ -196,7 +196,7 @@ describeOmni('drop-repo against real Omni', () => {
     await gb.close();
     // Local config: identity + corpus policy survive UNTOUCHED — the file
     // holds exactly repoId + exclude, and coordinate keys never existed.
-    const cfgAfter = JSON.parse(fs.readFileSync(path.join(repoDir!, 'spannercg.json'), 'utf8'));
+    const cfgAfter = JSON.parse(fs.readFileSync(path.join(repoDir!, 'symbolspan.json'), 'utf8'));
     expect(cfgAfter).toEqual({ repoId: REPO_A, exclude: ['**/testData/'] });
   }, 180_000);
 
@@ -228,7 +228,7 @@ describeOmni('drop-repo against real Omni', () => {
     await stillGone.close().catch(() => undefined);
     expect(result.unboundKeys).toEqual([]);      // still nothing to unbind — no coordinate keys, ever
     // The re-run leaves the committed identity/corpus file exactly as-is.
-    const cfgAfter = JSON.parse(fs.readFileSync(path.join(repoDir!, 'spannercg.json'), 'utf8'));
+    const cfgAfter = JSON.parse(fs.readFileSync(path.join(repoDir!, 'symbolspan.json'), 'utf8'));
     expect(cfgAfter).toEqual({ repoId: REPO_A, exclude: ['**/testData/'] });
   }, 60_000);
 
@@ -247,7 +247,7 @@ describeOmni('drop-repo against real Omni', () => {
     // Neighbor untouched by the refused attempt — including the local file:
     // a refusal must not strip anything.
     expect((await repoRowCounts(reg!, REPO_B)).repos).toBe(1);
-    const refused = JSON.parse(fs.readFileSync(path.join(legacyDir!, 'spannercg.json'), 'utf8'));
+    const refused = JSON.parse(fs.readFileSync(path.join(legacyDir!, 'symbolspan.json'), 'utf8'));
     expect(refused.spanner).toBeDefined();
     expect(refused.registry).toBeDefined();
 
@@ -264,7 +264,7 @@ describeOmni('drop-repo against real Omni', () => {
     // The LEGACY checkout is upgraded in place: stale coordinate blocks are
     // stripped; identity + corpus policy are kept for a re-index.
     expect(result.unboundKeys.sort()).toEqual(['registry', 'spanner']);
-    const upgraded = JSON.parse(fs.readFileSync(path.join(legacyDir!, 'spannercg.json'), 'utf8'));
+    const upgraded = JSON.parse(fs.readFileSync(path.join(legacyDir!, 'symbolspan.json'), 'utf8'));
     expect(upgraded).toEqual({ repoId: REPO_B, exclude: ['**/testData/'] });
   }, 180_000); // same budget as the first drop — identical drop-verification machinery
 });

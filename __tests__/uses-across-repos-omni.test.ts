@@ -5,7 +5,7 @@
  */
 
 /**
- * `spannercg_uses` against a real database: a library in one repo, used from
+ * `symbolspan_uses` against a real database: a library in one repo, used from
  * two others, one of which was pushed without its source.
  * Gate: SPANNERCG_OMNI_ENDPOINT (or the YugabyteDB suite's endpoint).
  */
@@ -28,7 +28,7 @@ const REPOS = {
 } as const;
 const graphDb = (i: number): string => `cg-uses-${i}-${RUN}`;
 
-describeOmni('spannercg_uses over a real database', () => {
+describeOmni('symbolspan_uses over a real database', () => {
   let registry: RegistryStore | undefined;
   let handler: ToolHandler;
 
@@ -69,7 +69,7 @@ describeOmni('spannercg_uses over a real database', () => {
   }, 120_000);
 
   const uses = async (args: Record<string, unknown>): Promise<string> => {
-    const r = await handler.execute('spannercg_uses', args);
+    const r = await handler.execute('symbolspan_uses', args);
     expect(r.isError).not.toBe(true);
     return r.content[0]!.text;
   };

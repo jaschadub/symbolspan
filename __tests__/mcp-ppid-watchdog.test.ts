@@ -11,7 +11,7 @@
  *
  * On Linux, when an MCP host (Claude Code, opencode, …) is SIGKILL'd by the
  * OOM killer / a force-quit / a container teardown, the kernel does NOT
- * propagate the death to its `spannercg serve --mcp` child. The child gets
+ * propagate the death to its `symbolspan serve --mcp` child. The child gets
  * reparented to init/systemd, its stdin stays half-open in some
  * configurations, and the existing `stdin.on('end' | 'close')` handlers
  * never fire — the server lingers indefinitely, holding inotify watches,
@@ -19,12 +19,12 @@
  *
  * `src/mcp/index.ts` polls `process.ppid` and shuts down the moment it
  * diverges from the value observed at startup. This test stands up a
- * four-tier process tree (vitest → wrapper → {stdin-holder, spannercg}) and
+ * four-tier process tree (vitest → wrapper → {stdin-holder, symbolspan}) and
  * SIGKILL's the wrapper. The stdin-holder is a long-lived sibling whose
- * `stdout` pipe is dup'd into spannercg's `stdin`. After the wrapper dies
+ * `stdout` pipe is dup'd into symbolspan's `stdin`. After the wrapper dies
  * the pipe stays open (stdin-holder still owns the write-end), so the
  * existing stdin close handlers do **not** fire — the only thing that can
- * terminate spannercg then is the PPID watchdog.
+ * terminate symbolspan then is the PPID watchdog.
  *
  * Windows is excluded — `process.kill(pid, 'SIGKILL')` does not actually
  * deliver SIGKILL there, and the per-OS reparenting semantics the watchdog
@@ -82,10 +82,10 @@ describe.skipIf(process.platform === 'win32')('MCP PPID watchdog (#277)', () => 
   it("shuts down when its parent is SIGKILL'd and stdin stays open", async () => {
     // The wrapper:
     //   1. Spawns a "stdin-holder" — a tiny long-lived node process whose
-    //      `stdout` pipe is dup'd into spannercg's `stdin`. As long as the
+    //      `stdout` pipe is dup'd into symbolspan's `stdin`. As long as the
     //      stdin-holder is alive (it is — it's an orphan after the wrapper
-    //      dies), spannercg's stdin never sees EOF.
-    //   2. Spawns spannercg with that pipe as fd 0 and its stderr redirected
+    //      dies), symbolspan's stdin never sees EOF.
+    //   2. Spawns symbolspan with that pipe as fd 0 and its stderr redirected
     //      to a tmp file that survives the wrapper, then reports both PIDs.
     //   3. Idles until SIGKILL'd from the test.
     //
@@ -93,13 +93,13 @@ describe.skipIf(process.platform === 'win32')('MCP PPID watchdog (#277)', () => 
     // production default is 5000ms.
     const stderrLog = path.join(
       fs.mkdtempSync(path.join(os.tmpdir(), 'cg-ppid-watchdog-')),
-      'spannercg.stderr.log',
+      'symbolspan.stderr.log',
     );
-    // The wrapper waits 800ms before reporting the PIDs so the spannercg
+    // The wrapper waits 800ms before reporting the PIDs so the symbolspan
     // child has time to finish its async start() (dynamic import + transport
     // setup + watchdog registration). Otherwise the test races: it
     // SIGKILL's the wrapper before the watchdog interval is installed, and
-    // nothing terminates spannercg.
+    // nothing terminates symbolspan.
     const wrapperSrc = `
       const { spawn } = require('child_process');
       const fs = require('fs');
@@ -155,8 +155,8 @@ describe.skipIf(process.platform === 'win32')('MCP PPID watchdog (#277)', () => 
     expect(isAlive(stdinHolderPid)).toBe(true);
 
     // SIGKILL the wrapper — no cleanup runs, just like a real OOM kill.
-    // spannercg and the stdin-holder both get reparented to init/systemd.
-    // Crucially, the pipe between them stays open, so spannercg's stdin
+    // symbolspan and the stdin-holder both get reparented to init/systemd.
+    // Crucially, the pipe between them stays open, so symbolspan's stdin
     // doesn't close: only the watchdog can take it down.
     wrapper.kill('SIGKILL');
 
@@ -165,7 +165,7 @@ describe.skipIf(process.platform === 'win32')('MCP PPID watchdog (#277)', () => 
     const stderrContent = fs.existsSync(stderrLog) ? fs.readFileSync(stderrLog, 'utf-8') : '<no stderr captured>';
     expect(
       exited,
-      `spannercg child (pid=${childPid}) did not exit within 15s after wrapper was SIGKILL'd.\nstderr:\n${stderrContent}`,
+      `symbolspan child (pid=${childPid}) did not exit within 15s after wrapper was SIGKILL'd.\nstderr:\n${stderrContent}`,
     ).toBe(true);
     // The watchdog announces itself before tearing down — assert that the
     // shutdown came from the parent-death path, not from any other signal.

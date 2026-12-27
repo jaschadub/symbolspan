@@ -488,7 +488,7 @@ describe('scip-guard real lifecycle', () => {
     };
     expect(internal.runCarriedScip).toBe(true);
 
-    const holder = new FileLock(path.join(getCodeGraphDir(dir), 'spannercg.lock'));
+    const holder = new FileLock(path.join(getCodeGraphDir(dir), 'symbolspan.lock'));
     holder.acquire();
     const savedEnv = {
       SPANNERCG_SPANNER_BACKEND: process.env.SPANNERCG_SPANNER_BACKEND,

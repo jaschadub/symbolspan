@@ -133,7 +133,7 @@ const OHPM_MANIFEST = 'oh-package.json5';
 const OHPM_WALK_MAX_DEPTH = 6;
 const OHPM_WALK_DIR_BUDGET = 8000;
 const OHPM_SKIP_DIRS = new Set([
-  'node_modules', 'oh_modules', '.git', '.spannercg', '.hvigor', '.preview',
+  'node_modules', 'oh_modules', '.git', '.symbolspan', '.spannercg', '.hvigor', '.preview',
   'build', 'dist', 'out', 'oh-package-lock.json5',
 ]);
 

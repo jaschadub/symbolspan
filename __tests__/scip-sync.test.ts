@@ -124,7 +124,7 @@ describe('sync --scip', () => {
     const files = remote.getAllFiles();
     const targets = remote.getNodesByFile('a.rs');
     seed.destroy();
-    fs.rmSync(path.join(dir, '.spannercg'), { recursive: true, force: true });
+    fs.rmSync(path.join(dir, '.symbolspan'), { recursive: true, force: true });
 
     const target = 'rust-analyzer cargo demo 1 a/target().';
     const other = 'rust-analyzer cargo demo 1 a/other().';

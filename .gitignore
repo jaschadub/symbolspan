@@ -45,6 +45,8 @@ npm-debug.log*
 
 # SpannerCG data directories (in test projects)
 .codegraph/
+.symbolspan/
+.symbolspan-*/
 .spannercg/
 .spannercg-*/
 

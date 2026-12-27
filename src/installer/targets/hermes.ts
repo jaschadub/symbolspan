@@ -13,11 +13,11 @@
  * top-level `mcp_servers` key, and exposes discovered MCP tools through
  * dynamic toolsets named `mcp-<server>`. We add:
  *
- *   mcp_servers.spannercg -> `spannercg serve --mcp`
- *   platform_toolsets.cli -> `mcp-spannercg`
+ *   mcp_servers.symbolspan -> `symbolspan serve --mcp`
+ *   platform_toolsets.cli -> `mcp-symbolspan`
  *
  * The second entry matters because Hermes CLI profiles often enable an
- * explicit `platform_toolsets.cli` list. Without `mcp-spannercg` in that
+ * explicit `platform_toolsets.cli` list. Without `mcp-symbolspan` in that
  * list, the MCP server can be configured and connected but its tools may
  * still be filtered out of normal CLI sessions.
  */
@@ -32,7 +32,7 @@ import {
   Location,
   WriteResult,
 } from './types';
-import { atomicWriteFileSync } from './shared';
+import { MCP_SERVER_NAME, OLD_MCP_SERVER_NAME, atomicWriteFileSync } from './shared';
 
 type LineRange = { start: number; end: number };
 
@@ -100,7 +100,7 @@ class HermesTarget implements AgentTarget {
       'platform_toolsets:',
       '  cli:',
       '    - hermes-cli',
-      '    - mcp-spannercg',
+      '    - mcp-symbolspan',
       '',
     ].join('\n');
   }
@@ -259,8 +259,8 @@ function escapeRegExp(value: string): string {
 
 function renderCodeGraphMcpChild(): string[] {
   return [
-    '  spannercg:',
-    '    command: spannercg',
+    '  symbolspan:',
+    '    command: symbolspan',
     '    args:',
     '      - serve',
     '      - --mcp',
@@ -277,13 +277,13 @@ function renderCodeGraphMcpBlock(): string[] {
 function hasCodeGraphMcpServer(content: string): boolean {
   const lines = splitLines(content);
   const parent = topLevelRange(lines, 'mcp_servers');
-  return !!parent && !!childRange(lines, parent, 'spannercg');
+  return !!parent && [MCP_SERVER_NAME, OLD_MCP_SERVER_NAME].some((name) => !!childRange(lines, parent, name));
 }
 
 function upsertCodeGraphMcpServer(content: string): string {
-  const lines = splitLines(content);
+  const lines = splitLines(removeMcpServerNamed(content, OLD_MCP_SERVER_NAME));
   const parent = topLevelRange(lines, 'mcp_servers');
-  const child = parent ? childRange(lines, parent, 'spannercg') : null;
+  const child = parent ? childRange(lines, parent, 'symbolspan') : null;
   const replacement = renderCodeGraphMcpChild();
 
   if (!parent) {
@@ -305,41 +305,49 @@ function upsertCodeGraphMcpServer(content: string): string {
 }
 
 function removeCodeGraphMcpServer(content: string): string {
+  return removeMcpServerNamed(removeMcpServerNamed(content, MCP_SERVER_NAME), OLD_MCP_SERVER_NAME);
+}
+
+function removeMcpServerNamed(content: string, name: string): string {
   const lines = splitLines(content);
   const parent = topLevelRange(lines, 'mcp_servers');
-  const child = parent ? childRange(lines, parent, 'spannercg') : null;
+  const child = parent ? childRange(lines, parent, name) : null;
   if (!child) return content;
   lines.splice(child.start, child.end - child.start);
   return joinLines(lines);
 }
 
 function upsertCodeGraphToolset(content: string): string {
-  const lines = splitLines(content);
+  const lines = splitLines(removeToolsetNamed(content, `mcp-${OLD_MCP_SERVER_NAME}`));
   const parent = topLevelRange(lines, 'platform_toolsets');
   const cli = parent ? listChildBlock(lines, parent, 'cli') : null;
 
   if (!parent) {
     if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
     if (lines.length > 0) lines.push('');
-    lines.push('platform_toolsets:', '  cli:', '    - hermes-cli', '    - mcp-spannercg');
+    lines.push('platform_toolsets:', '  cli:', '    - hermes-cli', '    - mcp-symbolspan');
     return joinLines(lines);
   }
 
   if (!cli) {
-    lines.splice(parent.end, 0, '  cli:', '    - hermes-cli', '    - mcp-spannercg');
+    lines.splice(parent.end, 0, '  cli:', '    - hermes-cli', '    - mcp-symbolspan');
     return joinLines(lines);
   }
 
   const hasEntry = lines
     .slice(cli.start + 1, cli.end)
-    .some((line) => line.trim() === '- mcp-spannercg');
+    .some((line) => line.trim() === '- mcp-symbolspan');
   if (hasEntry) return joinLines(lines);
 
-  lines.splice(cli.end, 0, `${cli.itemIndent}- mcp-spannercg`);
+  lines.splice(cli.end, 0, `${cli.itemIndent}- mcp-symbolspan`);
   return joinLines(lines);
 }
 
 function removeCodeGraphToolset(content: string): string {
+  return removeToolsetNamed(removeToolsetNamed(content, `mcp-${MCP_SERVER_NAME}`), `mcp-${OLD_MCP_SERVER_NAME}`);
+}
+
+function removeToolsetNamed(content: string, name: string): string {
   const lines = splitLines(content);
   const parent = topLevelRange(lines, 'platform_toolsets');
   const cli = parent ? listChildBlock(lines, parent, 'cli') : null;
@@ -347,12 +355,12 @@ function removeCodeGraphToolset(content: string): string {
 
   const hasEntry = lines
     .slice(cli.start + 1, cli.end)
-    .some((line) => line.trim() === '- mcp-spannercg');
+    .some((line) => line.trim() === `- ${name}`);
   if (!hasEntry) return content;
 
   const next = lines.filter((line, idx) => {
     if (idx <= cli.start || idx >= cli.end) return true;
-    return line.trim() !== '- mcp-spannercg';
+    return line.trim() !== `- ${name}`;
   });
   return joinLines(next);
 }

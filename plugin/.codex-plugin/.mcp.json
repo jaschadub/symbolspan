@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "spannercg": {
+    "symbolspan": {
       "command": "npx",
       "args": [
         "-y",
@@ -10,12 +10,20 @@
       ],
       "env_vars": [
         "GOOGLE_APPLICATION_CREDENTIALS",
+        "SYMBOLSPAN_SPANNER_BACKEND",
+        "SYMBOLSPAN_SPANNER_PROJECT",
+        "SYMBOLSPAN_SPANNER_INSTANCE",
+        "SYMBOLSPAN_SPANNER_ENDPOINT",
+        "SYMBOLSPAN_REGISTRY_DATABASE",
+        "SYMBOLSPAN_YUGABYTE_PASSWORD",
+        "SYMBOLSPAN_POSTGRES_PASSWORD",
         "SPANNERCG_SPANNER_BACKEND",
         "SPANNERCG_SPANNER_PROJECT",
         "SPANNERCG_SPANNER_INSTANCE",
         "SPANNERCG_SPANNER_ENDPOINT",
         "SPANNERCG_REGISTRY_DATABASE",
         "SPANNERCG_YUGABYTE_PASSWORD",
+        "SPANNERCG_POSTGRES_PASSWORD",
         "PGPASSWORD",
         "PGPASSFILE",
         "XDG_CONFIG_HOME"

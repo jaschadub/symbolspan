@@ -38,7 +38,7 @@ export type TargetId = 'claude' | 'cursor' | 'codex' | 'opencode' | 'hermes' | '
  * acceptable (we still write); false negatives just mean the user
  * has to opt in manually.
  *
- * `alreadyConfigured` reports whether spannercg has already been
+ * `alreadyConfigured` reports whether symbolspan has already been
  * wired into this target at this location — drives the
  * "Updated"-vs-"Added" log line and lets `--check` exit 0/1.
  */
@@ -78,7 +78,7 @@ export interface InstallOptions {
   autoAllow: boolean;
   /**
    * Front-load prompt hook (Claude `UserPromptSubmit`) that injects
-   * spannercg_explore context for structural prompts. `true` installs it,
+   * symbolspan_explore context for structural prompts. `true` installs it,
    * `false` removes any prior install (so opt-out round-trips), `undefined`
    * leaves it untouched. Targets without a prompt-hook concept ignore it.
    */
@@ -112,7 +112,7 @@ export interface AgentTarget {
   uninstall(loc: Location): WriteResult;
   /**
    * Print the MCP-server snippet a user would paste manually for this
-   * target. Used by `spannercg install --print-config <id>` and by
+   * target. Used by `symbolspan install --print-config <id>` and by
    * the README. Must NOT touch the filesystem.
    */
   printConfig(loc: Location): string;

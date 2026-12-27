@@ -11,7 +11,7 @@
  * the shared daemon's main event loop stays free for the MCP transport.
  *
  * Why this exists: see {@link ./query-worker}. One daemon, one event loop, one
- * synchronous SQLite connection serializes every concurrent `spannercg_explore`
+ * synchronous SQLite connection serializes every concurrent `symbolspan_explore`
  * AND starves the transport (a 10-way wave delivered 0 transport heartbeats in
  * 25s — responses can't flush until the whole batch drains, so clients time
  * out). Spreading the dispatch across worker threads (each its own WAL read
@@ -27,7 +27,7 @@
  *     caller falls back to in-process dispatch instead of thrashing respawns.
  *   - graceful backstop: a call that can't be served within `softTimeoutMs`
  *     resolves with SUCCESS-shaped "busy, retry" guidance — never `isError`, so
- *     a momentary overload can't teach the agent to abandon spannercg — instead
+ *     a momentary overload can't teach the agent to abandon symbolspan — instead
  *     of hanging past the client's hard timeout.
  */
 
@@ -261,7 +261,7 @@ export class QueryPool {
         job.retries++;
         this.queue.unshift(job); // head of line — retry promptly
       } else {
-        this.settle(job, { isError: true, content: [{ type: 'text', text: 'spannercg worker crashed; please retry the call.' }] });
+        this.settle(job, { isError: true, content: [{ type: 'text', text: 'symbolspan worker crashed; please retry the call.' }] });
       }
     }
     this.drain();
@@ -325,7 +325,7 @@ export class QueryPool {
     this.pendingWorkers.clear();
     this.idle = [];
     for (const job of [...this.inflight.values(), ...this.queue]) {
-      this.settle(job, { isError: true, content: [{ type: 'text', text: 'spannercg is shutting down; retry shortly.' }] });
+      this.settle(job, { isError: true, content: [{ type: 'text', text: 'symbolspan is shutting down; retry shortly.' }] });
     }
     this.inflight.clear();
     this.queue = [];

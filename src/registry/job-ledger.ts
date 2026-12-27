@@ -14,7 +14,7 @@
  * `false` return, never an exception.
  *
  * The fused-CLI deviation from §4.6, stated plainly: the CLI runs its local
- * stages BEFORE claiming (extraction happens under `spannercg index`, the
+ * stages BEFORE claiming (extraction happens under `symbolspan index`, the
  * claim wraps the PUSH phase). That is sound because local stages have zero
  * remote residue by design — the claim exists to protect remote writes, and
  * every remote write happens inside the claimed window. The platform runner

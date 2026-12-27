@@ -22,7 +22,7 @@
   "skills": "./skills/",
   "rules": [],
   "mcpServers": {
-    "spannercg": {
+    "symbolspan": {
       "command": "npx",
       "args": [
         "-y",

@@ -7,7 +7,7 @@
  */
 
 /**
- * `spannercg affected` input-path normalization (#825).
+ * `symbolspan affected` input-path normalization (#825).
  *
  * The index stores project-relative, forward-slash paths. A user (or a wrapping
  * script) may pass a `./`-prefixed path or an absolute path; before #825 those
@@ -70,7 +70,7 @@ describe('symbolspan affected — input path normalization (#825)', () => {
   });
 });
 
-describe('spannercg affected — test directories at the repository root (#35)', () => {
+describe('symbolspan affected — test directories at the repository root (#35)', () => {
   let tempDir: string;
 
   beforeEach(async () => {

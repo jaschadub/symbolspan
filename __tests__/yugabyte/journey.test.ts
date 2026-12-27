@@ -17,6 +17,7 @@ import { execFile, execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { publicEnvName } from '../../src/env-names';
 import { __clearAttachCachesForTests, resolveRegistryCoords } from '../../src/db/attach-resolver';
 import { defaultSpannerDatabaseId, writeRepoId } from '../../src/db/spanner-config';
 import { SpannerStore } from '../../src/db/spanner-store';
@@ -48,7 +49,7 @@ const WITH_REFUND = `${BASE}export function refundCard(id: string): string {\n  
 describeYugabyte(`${FLAVOR.name} journey through the CLI`, () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-ybj-'));
   const repo = path.join(tmp, 'repo');
-  const configFile = path.join(tmp, 'config', 'spannercg', 'config.json');
+  const configFile = path.join(tmp, 'config', 'symbolspan', 'config.json');
   const savedXdg = process.env.XDG_CONFIG_HOME;
   let proxy: LoopbackProxy;
   let router: RepoRouter;
@@ -80,7 +81,7 @@ describeYugabyte(`${FLAVOR.name} journey through the CLI`, () => {
     execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'x'], { cwd: repo });
   };
   const explore = async (query: string): Promise<string> =>
-    (await tools.execute('spannercg_explore', { query, repo: REPO_ID })).content[0]?.text ?? '';
+    (await tools.execute('symbolspan_explore', { query, repo: REPO_ID })).content[0]?.text ?? '';
 
   beforeAll(async () => {
     proxy = await startLoopbackProxy(parseYugabyteEndpoint(ENDPOINT, FLAVOR).address.split(',')[0]!);
@@ -114,7 +115,7 @@ describeYugabyte(`${FLAVOR.name} journey through the CLI`, () => {
     expect(closed.out).toContain(`Could not reach ${FLAVOR.name} (${BACKEND} @ 127.0.0.1:49199)`);
     const leaky = await setup(`postgresql://u:hunter2@${proxy.endpoint}`);
     expect(leaky.code).not.toBe(0);
-    expect(leaky.out).toContain(FLAVOR.passwordVariable);
+    expect(leaky.out).toContain(publicEnvName(FLAVOR.passwordVariable));
     expect(leaky.out).not.toContain('hunter2');
     expect(fs.existsSync(configFile)).toBe(false);
 

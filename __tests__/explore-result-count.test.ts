@@ -7,7 +7,7 @@
  */
 
 /**
- * spannercg_explore — the "Found N symbols across M files." header reflects the
+ * symbolspan_explore — the "Found N symbols across M files." header reflects the
  * CURATED answer actually rendered, not the raw candidate gather (#1046).
  *
  * A broad natural-language query FTS-matches a huge pool of symbols ("status",
@@ -50,7 +50,7 @@ function headerFileCount(text: string): number | null {
   return m ? parseInt(m[1], 10) : null;
 }
 
-describe('spannercg_explore — curated result count (#1046)', () => {
+describe('symbolspan_explore — curated result count (#1046)', () => {
   let testDir: string;
   let cg: CodeGraph;
   let handler: ToolHandler;
@@ -86,7 +86,7 @@ describe('spannercg_explore — curated result count (#1046)', () => {
   });
 
   it('header file count equals the number of rendered source sections', async () => {
-    const res = await handler.execute('spannercg_explore', { query: 'publish status' });
+    const res = await handler.execute('symbolspan_explore', { query: 'publish status' });
     const text = res.content[0].text;
 
     const headerFiles = headerFileCount(text);
@@ -101,6 +101,6 @@ describe('spannercg_explore — curated result count (#1046)', () => {
     // 8 noise) are reported. Pre-fix this was the inflated gather count.
     expect(headerFiles!).toBeLessThan(5);
     // And the sentinel placeholder never leaks into the rendered header.
-    expect(text).not.toContain('spannercg-explore-summary');
+    expect(text).not.toContain('symbolspan-explore-summary');
   });
 });

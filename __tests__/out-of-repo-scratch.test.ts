@@ -10,9 +10,9 @@
  * Out-of-repo scratch and daemon runtime path tests:
  *
  * Guarantees that ephemeral Spanner builds and MCP daemon serving never create
- * `.spannercg/`, `.spannercg-ephemeral-*`, SQLite `.db` files, or daemon
+ * `.symbolspan/`, `.symbolspan-ephemeral-*`, SQLite `.db` files, or daemon
  * runtime files inside a user's git repository — while keeping attach-only
- * clones fail-closed against accidental `spannercg sync` writes.
+ * clones fail-closed against accidental `symbolspan sync` writes.
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -91,9 +91,9 @@ describe('out-of-repo ephemeral scratch directory', () => {
         const res = await cg.indexAll();
         expect(res.success).toBe(true);
         expect(res.filesIndexed).toBe(1);
-        expect(fs.existsSync(path.join(scratchDir, 'spannercg.db'))).toBe(true);
+        expect(fs.existsSync(path.join(scratchDir, 'symbolspan.db'))).toBe(true);
 
-        // Even mid-session while the DB is open, ZERO .spannercg* entries exist in repoDir.
+        // Even mid-session while the DB is open, ZERO .symbolspan* entries exist in repoDir.
         expect(fs.readdirSync(repoDir)).toEqual(['index.ts']);
       } finally {
         cg.destroy();
@@ -104,7 +104,7 @@ describe('out-of-repo ephemeral scratch directory', () => {
     expect(hasCodeGraphDirOverride(repoDir)).toBe(false);
   });
 
-  it('env-pinned Spanner index uses $TMPDIR scratch, reaches push, leaves zero .spannercg* in repo and cleans up $TMPDIR', () => {
+  it('env-pinned Spanner index uses $TMPDIR scratch, reaches push, leaves zero .symbolspan* in repo and cleans up $TMPDIR', () => {
     const repoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-env-eph-'));
     const childTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-child-tmp-'));
     const childHome = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-child-home-'));
@@ -128,7 +128,7 @@ describe('out-of-repo ephemeral scratch directory', () => {
 
     // Push must reach the Spanner push stage and fail against closed port 127.0.0.1:1,
     // proving the full ephemeral index ran (not an early crash/timeout), while leaving
-    // zero `.spannercg*` files in `repoDir` and zero `spannercg-scratch-*` in `childTmp`.
+    // zero `.symbolspan*` files in `repoDir` and zero `symbolspan-scratch-*` in `childTmp`.
     let stderr = '';
     let exitCode = 0;
     try {
@@ -145,7 +145,7 @@ describe('out-of-repo ephemeral scratch directory', () => {
     expect(exitCode).toBe(1);
     expect(stderr).toMatch(/Spanner push failed/i);
     expect(fs.readdirSync(repoDir)).toEqual(['a.ts']);
-    expect(fs.readdirSync(childTmp).filter((f) => f.startsWith('spannercg-scratch-'))).toEqual([]);
+    expect(fs.readdirSync(childTmp).filter((f) => f.startsWith('symbolspan-scratch-'))).toEqual([]);
   }, 90_000);
 
   it('attach-only clone with machine config refuses `symbolspan sync` instead of silently becoming a writer', () => {
@@ -186,7 +186,7 @@ describe('out-of-repo ephemeral scratch directory', () => {
     }
     expect(exitCode).toBe(1);
     expect(stderr).toMatch(/Symbolspan not initialized/i);
-    expect(fs.readdirSync(repoDir).sort()).toEqual(['a.ts', 'spannercg.json']);
+    expect(fs.readdirSync(repoDir).sort()).toEqual(['a.ts', 'symbolspan.json']);
   }, 60_000);
 
   it('index/sync --help advertise --no-local-state and hide deprecated --ephemeral', () => {
@@ -239,7 +239,7 @@ describe('out-of-repo ephemeral scratch directory', () => {
     }
 
     expect(fs.readdirSync(repoDir)).toEqual(['a.ts']);
-    expect(fs.readdirSync(childTmp).filter((f) => f.startsWith('spannercg-scratch-'))).toEqual([]);
+    expect(fs.readdirSync(childTmp).filter((f) => f.startsWith('symbolspan-scratch-'))).toEqual([]);
   }, 60_000);
 
   it('deprecated --ephemeral alias behaves identically to --no-local-state without extra stderr warnings', () => {
@@ -280,7 +280,7 @@ describe('out-of-repo ephemeral scratch directory', () => {
     expect(fs.readdirSync(repoDir)).toEqual(['a.ts']);
   }, 60_000);
 
-  it('explicit index --no-local-state with machine config uses $TMPDIR scratch without creating .spannercg/', () => {
+  it('explicit index --no-local-state with machine config uses $TMPDIR scratch without creating .symbolspan/', () => {
     const repoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-nls-machine-'));
     const childTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-nls-machine-tmp-'));
     const childHome = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-nls-machine-home-'));
@@ -306,7 +306,7 @@ describe('out-of-repo ephemeral scratch directory', () => {
     });
 
     // Machine config alone does NOT default to no-local-state; passing --no-local-state
-    // explicitly must keep SQLite in $TMPDIR, reach the push stage, and leave zero .spannercg/.
+    // explicitly must keep SQLite in $TMPDIR, reach the push stage, and leave zero .symbolspan/.
     let stderr = '';
     let exitCode = 0;
     try {
@@ -322,20 +322,20 @@ describe('out-of-repo ephemeral scratch directory', () => {
     }
     expect(exitCode).toBe(1);
     expect(stderr).toMatch(/Spanner push failed/i);
-    expect(fs.readdirSync(repoDir).sort()).toEqual(['a.ts', 'spannercg.json']);
-    expect(fs.readdirSync(childTmp).filter((f) => f.startsWith('spannercg-scratch-'))).toEqual([]);
+    expect(fs.readdirSync(repoDir).sort()).toEqual(['a.ts', 'symbolspan.json']);
+    expect(fs.readdirSync(childTmp).filter((f) => f.startsWith('symbolspan-scratch-'))).toEqual([]);
   }, 90_000);
 });
 
 describe('out-of-repo daemon runtime files', () => {
-  it('daemon pid, log, and socket paths live under ~/.spannercg/run/<hash> (0700) and never touch the repo', () => {
+  it('daemon pid, log, and socket paths live under ~/.symbolspan/run/<hash> (0700) and never touch the repo', () => {
     const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-dhome-'));
     const repoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-attach-repo-'));
     cleanupDirs.push(tmpHome, repoDir);
     setEnv('HOME', tmpHome);
     setEnv('USERPROFILE', tmpHome);
 
-    fs.writeFileSync(path.join(repoDir, 'spannercg.json'), JSON.stringify({ repoId: 'acme/api' }));
+    fs.writeFileSync(path.join(repoDir, 'symbolspan.json'), JSON.stringify({ repoId: 'acme/api' }));
 
     const runtimeDir = getDaemonRuntimeDir(repoDir);
     const pidPath = getDaemonPidPath(repoDir);
@@ -349,7 +349,7 @@ describe('out-of-repo daemon runtime files', () => {
       expect(s.startsWith(repoDir)).toBe(false);
     }
 
-    // Acquiring the daemon lock writes into ~/.spannercg/run/<hash>/ and leaves
+    // Acquiring the daemon lock writes into ~/.symbolspan/run/<hash>/ and leaves
     // the attach-only repository completely untouched.
     const lock = tryAcquireDaemonLock(repoDir);
     expect(lock.kind).toBe('acquired');
@@ -357,6 +357,6 @@ describe('out-of-repo daemon runtime files', () => {
     if (process.platform !== 'win32') {
       expect(fs.statSync(runtimeDir).mode & 0o777).toBe(0o700);
     }
-    expect(fs.readdirSync(repoDir)).toEqual(['spannercg.json']);
+    expect(fs.readdirSync(repoDir)).toEqual(['symbolspan.json']);
   });
 });
