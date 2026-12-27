@@ -8,6 +8,7 @@ New here? Start with the [README](../README.md#get-started).
 | Set up a database | [YugabyteDB](yugabytedb.md), [PostgreSQL](postgresql.md), [Google Cloud Spanner](google-cloud-spanner.md) or [Spanner Omni](spanner-omni.md) |
 | Deploy on Google Cloud with Terraform | [Deploy Symbolspan with Terraform](../terraform/README.md) |
 | Connect my agent and ask questions | [Use Symbolspan with your AI agent](../using-symbolspan.md) |
+| Ask in my own words, and get better answers | [Ask in your own words](../using-symbolspan.md#ask-in-your-own-words) |
 | Keep source code away from the model | [Private mode](private-mode.md) |
 | Publish, sync, upgrade and remove repos | [Manage repos on the shared instance](../repo-management.md) |
 | Get compiler-exact references | [SCIP build recipes](examples/scip-build-recipes/README.md) |

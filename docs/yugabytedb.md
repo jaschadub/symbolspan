@@ -208,7 +208,7 @@ export SPANNERCG_YUGABYTE_PASSWORD=...   # from your CI's secret store
 
 [How the backend is tested](yugabytedb-testing.md) has the full results, and lists what has not been tested.
 
-**Large repositories.** The largest one tested is the Linux kernel (72,571 files, 2.1M symbols, 6.7M relationships) on a 3-node cluster sharing one 4-core machine: 28 minutes for the first upload, and 6 seconds to publish a one-file change. By default every new process downloads all symbols to build an exact search index, which took 77 seconds and 1.4 GB of memory for that repository. Set `SPANNERCG_NO_SEARCH_SHIM=1` to search in the database instead (4 seconds); results may be ranked slightly differently.
+**Large repositories.** The largest one tested is the Linux kernel (72,571 files, 2.1M symbols, 6.7M relationships) on a 3-node cluster sharing one 4-core machine: 28 minutes for the first upload, and 6 seconds to publish a one-file change. By default every new process downloads all symbols to build an exact search index, which took 77 seconds and 1.4 GB of memory for that repository. Set `SPANNERCG_NO_SEARCH_SHIM=1` to search in the database instead (4 seconds); [questions in plain words](../using-symbolspan.md#ask-in-your-own-words) then find the right file less often.
 
 | Variable | Purpose |
 |---|---|
