@@ -43,6 +43,7 @@ Already have a PostgreSQL server? Use [that instead](docs/postgresql.md).
 ## What you can do with it
 
 - **Ask how something works.** Your agent gets the relevant source, the call paths and what depends on them. Lookups are short: long functions are cut to the lines that matter, with every cut marked.
+- **Ask in your own words.** "Where are retries handled?" finds `RetryMiddleware`, without knowing its name. In [our test](benchmarks/right-file-first/summary.md) with 1,013 such questions, the first file shown was a right one for 76%, up from 47% before 0.1.25 (0.1.25 itself: 67%). Harder questions do worse. [How it searches](using-symbolspan.md#ask-in-your-own-words).
 - **Find every use of something across all your repos, in one call.** Give a class, function, package, event name or URL path, and get each use by repo, file and line, including code that uses another repo's library. Agents do this by themselves, or run `symbolspan uses <names...>`.
 - **Ask about repos you never cloned.** Every question can name another repo on the shared database.
 - **Keep source code away from the model.** Turn on [private mode](#keep-source-code-private) for a repo, and lookups give its structure but no function bodies or values.
@@ -104,7 +105,7 @@ For sandboxed agents, tool permissions, automatic setup for a whole team and oth
 
    The commands and agent tools are the same on all four.
 
-2. Publish each repo. `census` suggests files to leave out, and `--store-source` lets agents read code from repos they haven't cloned:
+2. Publish each repo. `census` suggests files to leave out, and `--store-source` lets agents read code from repos they haven't cloned, and finds the right file more often:
 
    ```bash
    cd your-project
@@ -164,7 +165,7 @@ Symbolspan serves one shared code graph to a whole team. Which commands you run 
 
 **Use and operate**
 
-- [Use Symbolspan with your AI agent](using-symbolspan.md): agent configuration, questions across repos, finding every use of a name, code search in the dashboard, and troubleshooting.
+- [Use Symbolspan with your AI agent](using-symbolspan.md): agent configuration, asking in your own words, questions across repos, finding every use of a name, code search in the dashboard, and troubleshooting.
 - [Private mode](docs/private-mode.md): keep source code away from the model.
 - [Manage repos on the shared instance](repo-management.md): onboarding many repos, syncing from CI, upgrading, dropping and re-adding a repo, the live dashboard, and troubleshooting.
 - [SCIP build recipes](docs/examples/scip-build-recipes/README.md): compiler-exact references, built in CI for each language.

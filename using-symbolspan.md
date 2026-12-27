@@ -207,7 +207,43 @@ The same engine works without an agent:
 symbolspan explore "how does a stock reservation get released"
 ```
 
-The command prints the relevant symbols' source, grouped by file, with the call path first. Related commands: `symbolspan query NAME` finds symbols by name, and `symbolspan node SYMBOL` prints one symbol's source with its callers and callees.
+The command prints the relevant symbols' source, grouped by file, with the call path first. Related commands: `symbolspan query` finds symbols by name or by a question in quotes, and `symbolspan node SYMBOL` prints one symbol's source with its callers and callees.
+
+### Ask in your own words
+
+You don't need to know what something is called. Search matches other forms of a word and the words inside names:
+
+```bash
+symbolspan query "where are retries handled"
+```
+
+In the Scrapy project, the output starts like this:
+
+```
+file        retry.py
+  downloadermiddlewares/retry.py:1
+
+class       RetryMiddleware
+  downloadermiddlewares/retry.py:146
+```
+
+`explore`, the agent tools and `--repo` search the same way. It works in two steps:
+
+1. Names, signatures, comments and file paths pick up to 100 likely files.
+2. The text of those files, function bodies included, decides their order. It is read for that one question and not added to an index. This step needs a version newer than 0.1.25.
+
+The second step needs the source: a checkout on your machine, or a repo published with `--store-source`. In [private mode](docs/private-mode.md) it is always skipped.
+
+To get better answers:
+
+- **Use words the code might use.** "Where are retries handled" works better than "what happens when it goes wrong". If no word of your question is in the names, comments or code, search can miss the file.
+- **Name the folder if you know it**, as in "what adds a job to the queue in `pkg/controller/deployment`". Files there come first.
+- **Say "tests" if you want tests.** Otherwise they rank lower.
+- **Use the exact name if you have it.** `symbolspan explore RetryMiddleware` leads with its definition.
+
+The first file shown is a right one for 76% of the questions in [our test](benchmarks/right-file-first/summary.md), and for 23% of a harder set that avoids the words used in the code. So if the first answer looks wrong, look at the next files or ask again in other words.
+
+The first question on a repo builds a small index, which takes up to 4 seconds on very large repos. For a repo on your machine it is kept in `.spannercg/question-index.db`, which you can delete at any time. For the settings that change the ranking, see [`SPANNERCG_PLAIN_LANGUAGE` and `SPANNERCG_SEARCH_MODEL`](#reference).
 
 ## Ask questions across repos
 
@@ -343,6 +379,12 @@ You're missing the reader role. Ask your platform team for `roles/spanner.databa
 
 Run `symbolspan repos` and check that the repo is listed. If it's missing, ask your platform team to onboard it. If it's listed, check that your checkout carries the repo's identity: a committed `repoId` in `spannercg.json`, or a git origin that matches the indexed name. The database address comes from your machine's `symbolspan setup` or `symbolspan connect` settings, never from the repo.
 
+### A question in plain words finds the wrong files
+
+- Ask again with words the code might use, or name the folder. See [Ask in your own words](#ask-in-your-own-words).
+- For a repo you haven't cloned, check that it was published with `--store-source`. Without the source, search sees only names, signatures and comments. In private mode that is on purpose.
+- Check that `SPANNERCG_NO_SEARCH_SHIM` isn't set. It turns this ranking off for shared repos.
+
 ### Answers describe code that has changed
 
 The graph is as fresh as its last build. Check the indexed commit with `symbolspan repos`, and ask your platform team to sync the repo. Most teams sync automatically on merge.
@@ -387,10 +429,10 @@ symbolspan daemon
 | `--tests` | `uses` | List uses in test and example files too, instead of only counting them. |
 | `--json` | `repos`, `status`, `query` | Machine-readable output. |
 | `SPANNERCG_EXPLORE_DETAIL` | environment | Set to `full` for longer lookups with more of the surrounding code. In [our tests](benchmarks/README.md#do-shorter-lookups-fix-that), agents used 24% to 30% more tokens with it. |
-| `SPANNERCG_PLAIN_LANGUAGE` | environment | Set to `0` to rank questions in plain words as before. |
-| `SPANNERCG_SEARCH_MODEL` | environment | Experimental: a folder with `model_int8.onnx` and `tokenizer.json` of [LateOn-Code-edge](https://huggingface.co/lightonai/LateOn-Code-edge), a 17 MB search model that also finds code that uses other words. It needs `npm install -g onnxruntime-node` (about 300 MB), runs on the CPU and sends nothing anywhere. The gain is [small](benchmarks/right-file-first/summary.md), and each question takes about 0.4 s longer. It is not used in private mode. |
+| `SPANNERCG_PLAIN_LANGUAGE` | environment | Set to `0` to rank [questions in plain words](#ask-in-your-own-words) as versions before 0.1.25 did. |
+| `SPANNERCG_SEARCH_MODEL` | environment | Experimental: a folder with `model_int8.onnx` and `tokenizer.json` of [LateOn-Code-edge](https://huggingface.co/lightonai/LateOn-Code-edge), a 17 MB search model that also finds code that uses other words. It needs `npm install -g onnxruntime-node` (about 300 MB), runs on the CPU and sends nothing anywhere. The gain is [small](benchmarks/right-file-first/summary.md), and each question takes about 0.4 s longer. It is not used in private mode. Version 0.1.25 takes another model, named in its own guide. |
 | `SPANNERCG_MCP_TOOLS` | environment | Expose more MCP tools to agents, such as `explore,node,search,callers`. The default is `explore`, plus `uses` and `list_repos` on a machine connected to a shared database. Setting this replaces the default, so name every tool you want. |
-| `SPANNERCG_NO_SEARCH_SHIM` | environment | Set to `1` to search in the database instead of downloading all symbols first. Faster to start on very large repos; results may be ranked slightly differently. |
+| `SPANNERCG_NO_SEARCH_SHIM` | environment | Set to `1` to search in the database instead of downloading all symbols first. Faster to start on very large repos, but [questions in plain words](#ask-in-your-own-words) then find the right file less often. |
 
 Your connection settings live in `~/.config/spannercg/config.json` (`%APPDATA%\spannercg` on Windows). The file holds the address only, never credentials: those stay with gcloud, or for YugabyteDB and PostgreSQL in `~/.pgpass` or your environment.
 

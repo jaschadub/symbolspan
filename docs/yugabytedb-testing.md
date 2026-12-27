@@ -71,7 +71,7 @@ On 3 nodes with 3 copies of the data, with reads, transactions and uploads runni
 | Kubernetes | 2.5 million rows | First upload in 7 minutes, on 3 nodes; contents match the local index |
 | Linux kernel | 72,571 files, 2.1M symbols, 6.7M relationships | First upload in 28 minutes, one-file publish in 6 seconds, on 3 nodes; contents match |
 
-On the Linux kernel, every new process first downloads all symbols to build its search index, which took 77 seconds and 1.4 GB of memory. With `SPANNERCG_NO_SEARCH_SHIM=1` it searches in the database instead, in 4 seconds, and may rank results slightly differently.
+On the Linux kernel, every new process first downloads all symbols to build its search index, which took 77 seconds and 1.4 GB of memory. With `SPANNERCG_NO_SEARCH_SHIM=1` it searches in the database instead, in 4 seconds, but [questions in plain words](../using-symbolspan.md#ask-in-your-own-words) then find the right file less often.
 
 ### Same answers as a local index
 

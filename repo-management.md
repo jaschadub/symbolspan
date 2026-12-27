@@ -66,7 +66,7 @@ Repeat these steps for each repo. All repos share the one instance, and engineer
 
 **Note:** The repo ID defaults to the repo's git origin name, such as `acme/payments-service`, or to the folder name when there is no origin. `index` confirms it once and writes it to `spannercg.json`. Cloud coordinates are never written to the repo; every command reads them from the machine config.
 
-**Note:** To let agents read code from repos they haven't cloned, store the source text with the graph: answer **Yes** when `index` asks, or pass `--store-source`. The answer is saved as `"storeSource": true` in `spannercg.json` and then applies to every later `index` and `sync`; the flag applies to one run only. Without stored source, agents get names, signatures, locations and links. To keep code and values away from the model on purpose, use [private mode](docs/private-mode.md) instead.
+**Note:** To let agents read code from repos they haven't cloned, store the source text with the graph: answer **Yes** when `index` asks, or pass `--store-source`. The answer is saved as `"storeSource": true` in `spannercg.json` and then applies to every later `index` and `sync`; the flag applies to one run only. Without stored source, agents get names, signatures, locations and links, and [questions in plain words](using-symbolspan.md#ask-in-your-own-words) find the right file less often. To keep code and values away from the model on purpose, use [private mode](docs/private-mode.md) instead.
 
 **Note:** `symbolspan index` works without `--scip`, but symbol references then resolve by best-effort name matching instead of compiler-verified data. Answer quality may vary. For the full output of each onboarding command, see the [quick start](README.md#get-started).
 
