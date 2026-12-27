@@ -8,7 +8,7 @@
 
 /**
  * Stateless-writer hydration (task #25, level 2). An ephemeral CI runner has
- * no cached `.spannercg/`; instead of re-deriving the whole graph (a full
+ * no cached `.symbolspan/`; instead of re-deriving the whole graph (a full
  * index), it pulls FROM Spanner exactly the state the incremental sync
  * machinery reads, into the per-run scratch database:
  *

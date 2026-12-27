@@ -24,15 +24,15 @@
  *
  * We detect the marker at install time and write to the right path. On
  * uninstall we sweep BOTH — so a user who installed on the legacy path,
- * was then auto-migrated by Antigravity, and re-ran `spannercg install`
- * doesn't end up with stale spannercg entries in two files.
+ * was then auto-migrated by Antigravity, and re-ran `symbolspan install`
+ * doesn't end up with stale symbolspan entries in two files.
  *
  * ## Entry shape: no `type: stdio` field
  *
  * Antigravity rejects MCP entries that carry the `type: "stdio"` field
  * the rest of our targets use — the working entries it manages itself
  * (e.g. `code-review-graph`) omit it, and dropping it was load-bearing
- * to get spannercg to appear in the Customizations UI. We build the
+ * to get symbolspan to appear in the Customizations UI. We build the
  * entry locally instead of routing through `getMcpServerConfig()`.
  *
  * ## GUI app PATH resolution (macOS AND Linux)
@@ -41,10 +41,10 @@
  * desktop session's PATH, not the user's shell PATH: macOS strips it to
  * `/usr/bin:/bin:/usr/sbin:/sbin`, and Linux desktop sessions typically
  * carry `/usr/bin:/bin:/usr/local/bin` — neither includes nvm-managed
- * npm globals or `~/.local/bin`, so a bare `spannercg` command fails to
- * spawn even when `which spannercg` resolves in the user's terminal
+ * npm globals or `~/.local/bin`, so a bare `symbolspan` command fails to
+ * spawn even when `which symbolspan` resolves in the user's terminal
  * (field-hit on Linux: "executable file not found in $PATH"). We resolve
- * `spannercg` to its absolute path at install time on every POSIX
+ * `symbolspan` to its absolute path at install time on every POSIX
  * platform. (Windows keeps the bare command: the registry-backed user
  * PATH that GUI apps read includes npm's prefix, and the POSIX
  * `command -v` probe has no equivalent shell there.)
@@ -55,7 +55,7 @@
  * — written by the `./gemini.ts` target. We deliberately don't touch it
  * here so uninstalling Antigravity without uninstalling Gemini CLI
  * leaves CLI instructions intact. Users who install only Antigravity
- * still get a working MCP integration; the prefer-spannercg-over-grep
+ * still get a working MCP integration; the prefer-symbolspan-over-grep
  * guidance just won't be present unless they also install the gemini
  * target.
  *
@@ -77,8 +77,12 @@ import {
   WriteResult,
 } from './types';
 import {
-  jsonDeepEqual,
+  MCP_SERVER_NAME,
+  hasMcpServer,
+  isMcpServerCurrent,
   readJsonFile,
+  removeMcpServer,
+  setMcpServer,
   writeJsonFile,
 } from './shared';
 
@@ -115,10 +119,10 @@ function preferredMcpConfigPath(): string {
 }
 
 /**
- * Resolve the on-disk path of the `spannercg` binary so a GUI-launched
+ * Resolve the on-disk path of the `symbolspan` binary so a GUI-launched
  * app (whose session PATH lacks npm globals / `~/.local/bin`) can find
  * it — needed on macOS AND Linux (see file header). Falls back to the
- * bare `spannercg` name when:
+ * bare `symbolspan` name when:
  *
  *  - we're on Windows (GUI apps there read the registry-backed user
  *    PATH, which includes npm's prefix; no POSIX shell for the probe), OR
@@ -130,12 +134,12 @@ function preferredMcpConfigPath(): string {
  * shell PATH at install time — that's the right PATH for finding
  * nvm-managed tools like ours. Trade-off: the recorded path pins the
  * CURRENT install location (e.g. one nvm node version's bin dir);
- * re-running `spannercg install` re-resolves after a move.
+ * re-running `symbolspan install` re-resolves after a move.
  */
 function resolveCodegraphCommand(): string {
-  if (process.platform === 'win32') return 'spannercg';
+  if (process.platform === 'win32') return 'symbolspan';
   try {
-    const resolved = execSync('command -v spannercg || which spannercg', {
+    const resolved = execSync('command -v symbolspan || which symbolspan', {
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'ignore'],
       shell: '/bin/bash',
@@ -145,11 +149,11 @@ function resolveCodegraphCommand(): string {
   } catch {
     /* fall through to bare name */
   }
-  return 'spannercg';
+  return 'symbolspan';
 }
 
 /**
- * Build the spannercg MCP-server entry for Antigravity. Distinct from
+ * Build the symbolspan MCP-server entry for Antigravity. Distinct from
  * `getMcpServerConfig()` because Antigravity (a) rejects the `type`
  * field and (b) needs an absolute command path on macOS — see file
  * header.
@@ -176,7 +180,7 @@ class AntigravityTarget implements AgentTarget {
     }
     const file = preferredMcpConfigPath();
     const config = readJsonFile(file);
-    const alreadyConfigured = !!config.mcpServers?.spannercg;
+    const alreadyConfigured = hasMcpServer(config.mcpServers);
     // "Installed" heuristic: either the unified config dir, the legacy
     // config dir, or one of the config files exists. Antigravity creates
     // ~/.gemini/ on first launch even before MCP configs.
@@ -198,7 +202,7 @@ class AntigravityTarget implements AgentTarget {
     files.push(writeMcpEntry());
     // If the user originally installed on the legacy path and Antigravity
     // has since migrated, strip the stale legacy entry so they don't
-    // wind up with two competing spannercg configs.
+    // wind up with two competing symbolspan configs.
     const legacyCleanup = cleanupLegacyEntry();
     if (legacyCleanup) files.push(legacyCleanup);
     return {
@@ -216,7 +220,7 @@ class AntigravityTarget implements AgentTarget {
     files.push(removeCodegraphFromFile(preferred));
 
     // Also sweep the OTHER path (legacy when preferred is unified, and
-    // vice versa) — handles the migration-half-state case where spannercg
+    // vice versa) — handles the migration-half-state case where symbolspan
     // got written to one file but Antigravity now reads from the other.
     const other = preferred === unifiedMcpConfigPath()
       ? legacyMcpConfigPath()
@@ -236,7 +240,7 @@ class AntigravityTarget implements AgentTarget {
       return '# Antigravity IDE has no project-local config — use --location=global.\n';
     }
     const file = preferredMcpConfigPath();
-    const snippet = JSON.stringify({ mcpServers: { spannercg: buildAntigravityEntry() } }, null, 2);
+    const snippet = JSON.stringify({ mcpServers: { [MCP_SERVER_NAME]: buildAntigravityEntry() } }, null, 2);
     return `# Add to ${file}\n\n${snippet}\n`;
   }
 
@@ -252,24 +256,24 @@ function writeMcpEntry(): WriteResult['files'][number] {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
   const existing = readJsonFile(file);
-  const before = existing.mcpServers?.spannercg;
+  const configured = hasMcpServer(existing.mcpServers);
   const after = buildAntigravityEntry();
 
-  if (jsonDeepEqual(before, after)) {
+  if (isMcpServerCurrent(existing.mcpServers, after)) {
     return { path: file, action: 'unchanged' };
   }
   const action: 'created' | 'updated' =
-    before ? 'updated' : (fs.existsSync(file) ? 'updated' : 'created');
+    configured ? 'updated' : (fs.existsSync(file) ? 'updated' : 'created');
   if (!existing.mcpServers) existing.mcpServers = {};
-  existing.mcpServers.spannercg = after;
+  setMcpServer(existing.mcpServers, after);
   writeJsonFile(file, existing);
   return { path: file, action };
 }
 
 /**
- * Strip the spannercg entry from the legacy `~/.gemini/antigravity/mcp_config.json`
+ * Strip the symbolspan entry from the legacy `~/.gemini/antigravity/mcp_config.json`
  * if it's present AND we're writing to the unified path. Used by install
- * to migrate users who had spannercg configured on the legacy path
+ * to migrate users who had symbolspan configured on the legacy path
  * before Antigravity migrated their config. Returns the file action for
  * reporting, or `null` when there's nothing to clean up.
  */
@@ -278,8 +282,7 @@ function cleanupLegacyEntry(): WriteResult['files'][number] | null {
   const legacy = legacyMcpConfigPath();
   if (!fs.existsSync(legacy)) return null;
   const config = readJsonFile(legacy);
-  if (!config.mcpServers?.spannercg) return null;
-  delete config.mcpServers.spannercg;
+  if (!removeMcpServer(config.mcpServers)) return null;
   if (Object.keys(config.mcpServers).length === 0) {
     delete config.mcpServers;
   }
@@ -290,8 +293,7 @@ function cleanupLegacyEntry(): WriteResult['files'][number] | null {
 function removeCodegraphFromFile(file: string): WriteResult['files'][number] {
   if (!fs.existsSync(file)) return { path: file, action: 'not-found' };
   const config = readJsonFile(file);
-  if (!config.mcpServers?.spannercg) return { path: file, action: 'not-found' };
-  delete config.mcpServers.spannercg;
+  if (!removeMcpServer(config.mcpServers)) return { path: file, action: 'not-found' };
   if (Object.keys(config.mcpServers).length === 0) {
     delete config.mcpServers;
   }

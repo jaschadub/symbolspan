@@ -1,10 +1,10 @@
 /**
  * Names of the environment variables.
  *
- * Users set `SYMBOLSPAN_*`. The code reads `SPANNERCG_*`, the names from before
- * the project was renamed, which keeps it close to upstream and keeps existing
- * setups working. This module translates once, when the process starts, so it
- * must be imported before any module that reads a setting.
+ * Users set `SYMBOLSPAN_*`. The code still reads `SPANNERCG_*`, the names from
+ * before the rename, so setups that use those keep working. This module
+ * translates once, when the process starts, so it must be imported before any
+ * module that reads a setting.
  */
 
 const PUBLIC_PREFIX = 'SYMBOLSPAN_';

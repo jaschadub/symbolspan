@@ -419,7 +419,7 @@ export { main };
     // Regression: getFileDependents/getFileDependencies used to follow
     // ONLY `imports` edges, which in this engine are same-file (a file → its
     // own local import declarations). That made both return [] for EVERY file,
-    // so `spannercg affected` found no dependents on any language/framework.
+    // so `symbolspan affected` found no dependents on any language/framework.
     // They must follow the cross-file symbol graph instead (calls / references
     // / instantiates / extends / implements / ...).
     it('reports cross-file dependencies via the symbol graph, not just imports', async () => {

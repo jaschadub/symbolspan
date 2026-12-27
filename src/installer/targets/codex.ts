@@ -10,7 +10,7 @@
  * OpenAI Codex CLI target.
  *
  *   - MCP server entry to `~/.codex/config.toml` as the dotted-key
- *     table `[mcp_servers.spannercg]`. TOML — not JSON — handled by
+ *     table `[mcp_servers.symbolspan]`. TOML — not JSON — handled by
  *     the narrow serializer in `./toml.ts`.
  *   - Instructions to `~/.codex/AGENTS.md`.
  *
@@ -35,16 +35,19 @@ import {
 import {
   atomicWriteFileSync,
   getMcpServerConfig,
-  removeMarkedSection,
+  removeInstructionsSection,
   upsertInstructionsEntry,
 } from './shared';
-import {
-  SPANNERCG_SECTION_END,
-  SPANNERCG_SECTION_START,
-} from '../instructions-template';
 import { buildTomlTable, removeTomlTable, upsertTomlTable } from './toml';
 
-const TOML_HEADER = 'mcp_servers.spannercg';
+const TOML_HEADER = 'mcp_servers.symbolspan';
+const OLD_TOML_HEADER = 'mcp_servers.spannercg';
+
+/** Rename our table, and tables under it such as `.env`, from before the rename. */
+function renameOldTables(toml: string): string {
+  if (toml.includes(`[${TOML_HEADER}]`)) return removeTomlTable(toml, OLD_TOML_HEADER).content;
+  return toml.replace(/^\[mcp_servers\.spannercg(?=[\].])/gm, `[${TOML_HEADER}`);
+}
 
 function configDir(): string {
   return path.join(os.homedir(), '.codex');
@@ -74,7 +77,7 @@ class CodexTarget implements AgentTarget {
     if (fs.existsSync(tomlPath)) {
       try {
         const content = fs.readFileSync(tomlPath, 'utf-8');
-        alreadyConfigured = content.includes(`[${TOML_HEADER}]`);
+        alreadyConfigured = [TOML_HEADER, OLD_TOML_HEADER].some((h) => content.includes(`[${h}]`));
       } catch { /* ignore */ }
     }
     const installed = fs.existsSync(configDir());
@@ -107,7 +110,7 @@ class CodexTarget implements AgentTarget {
     const tomlPath = tomlConfigPath();
     if (fs.existsSync(tomlPath)) {
       const content = fs.readFileSync(tomlPath, 'utf-8');
-      const { content: nextContent, action } = removeTomlTable(content, TOML_HEADER);
+      const { content: nextContent, action } = removeTomlTable(renameOldTables(content), TOML_HEADER);
       if (action === 'removed') {
         if (nextContent.trim() === '') {
           try { fs.unlinkSync(tomlPath); } catch { /* ignore */ }
@@ -160,9 +163,9 @@ function writeMcpEntry(): WriteResult['files'][number] {
   // between two `fs.existsSync` calls.
   const existing = fs.existsSync(file) ? fs.readFileSync(file, 'utf-8') : '';
   const created = existing.length === 0;
-  const { content: nextContent, action } = upsertTomlTable(existing, TOML_HEADER, block);
+  const { content: nextContent, action } = upsertTomlTable(renameOldTables(existing), TOML_HEADER, block);
 
-  if (action === 'unchanged') {
+  if (action === 'unchanged' && nextContent === existing) {
     return { path: file, action: 'unchanged' };
   }
   atomicWriteFileSync(file, nextContent);
@@ -176,7 +179,7 @@ function writeMcpEntry(): WriteResult['files'][number] {
  */
 function removeInstructionsEntry(): WriteResult['files'][number] {
   const file = instructionsPath();
-  const action = removeMarkedSection(file, SPANNERCG_SECTION_START, SPANNERCG_SECTION_END);
+  const action = removeInstructionsSection(file);
   return { path: file, action };
 }
 

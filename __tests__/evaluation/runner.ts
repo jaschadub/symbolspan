@@ -22,8 +22,8 @@ if (!codebasePath) {
 }
 
 const resolvedPath = path.resolve(codebasePath);
-if (!fs.existsSync(path.join(resolvedPath, '.spannercg', 'spannercg.db'))) {
-  console.error(`No .spannercg/spannercg.db found at ${resolvedPath}`);
+if (!fs.existsSync(path.join(resolvedPath, '.symbolspan', 'symbolspan.db'))) {
+  console.error(`No .symbolspan/symbolspan.db found at ${resolvedPath}`);
   process.exit(1);
 }
 

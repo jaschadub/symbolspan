@@ -9,7 +9,7 @@
 /**
  * Shared MCP daemon — issue #411.
  *
- * One detached `spannercg serve --mcp` daemon process per project root,
+ * One detached `symbolspan serve --mcp` daemon process per project root,
  * accepting N concurrent MCP clients over a Unix-domain socket (or named pipe
  * on Windows). Each incoming connection gets its own {@link MCPSession}; all
  * sessions share a single {@link MCPEngine}, which means a single file watcher
@@ -36,7 +36,7 @@
  *   - Listening on the daemon socket and spawning per-connection sessions.
  *   - The handshake "hello" line that lets a proxy verify it found a
  *     same-version daemon before piping any JSON-RPC through it.
- *   - The lockfile (`.spannercg/daemon.pid`) competing daemons arbitrate
+ *   - The lockfile (`.symbolspan/daemon.pid`) competing daemons arbitrate
  *     against — atomic `O_EXCL` create with the full record written in the same
  *     breath (no empty-file window) + cleanup on exit.
  *   - Reference counting + idle timeout.
@@ -235,7 +235,7 @@ export class Daemon {
         server.once('error', reject);
         server.listen(socketPath, () => {
           // POSIX: tighten permissions to user-only — the socket lives under
-          // `.spannercg/` (git-ignored, maybe a shared FS) or tmpdir.
+          // `.symbolspan/` (git-ignored, maybe a shared FS) or tmpdir.
           if (process.platform !== 'win32') {
             try { fs.chmodSync(socketPath, 0o600); } catch { /* best-effort */ }
           }
@@ -293,7 +293,7 @@ export class Daemon {
       } catch { /* best-effort; the registry record below carries the real path */ }
     }
 
-    // Drop a discovery record so `spannercg list` / `stop --all` can find us.
+    // Drop a discovery record so `symbolspan list` / `stop --all` can find us.
     // Best-effort; a missing record only means list's liveness prune covers it.
     registerDaemon({ root: this.projectRoot, ...lock });
 

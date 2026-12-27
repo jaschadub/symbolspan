@@ -15,7 +15,7 @@
  *
  * @example
  * ```typescript
- * import { FileError, ParseError, setLogger, silentLogger } from 'spannercg';
+ * import { FileError, ParseError, setLogger, silentLogger } from 'symbolspan';
  *
  * // Catch specific error types
  * try {

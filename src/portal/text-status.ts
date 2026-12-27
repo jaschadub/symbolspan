@@ -8,8 +8,8 @@
 
 /**
  * Terminal text views over the instance portal snapshot (PortalData) — the
- * rendering layer behind `spannercg status` (instance overview, the default)
- * and `spannercg status --repo <name>` (one repo's detail).
+ * rendering layer behind `symbolspan status` (instance overview, the default)
+ * and `symbolspan status --repo <name>` (one repo's detail).
  *
  * Pure functions: PortalData in, plain string out. No color, no network, no
  * process state — the same snapshot the HTML portal and live dashboard render,
@@ -57,7 +57,7 @@ const OVERVIEW_COLUMNS: Col[] = [
 ];
 
 /**
- * The default `spannercg status` view: every repo on the shared instance with
+ * The default `symbolspan status` view: every repo on the shared instance with
  * its vitals, plus instance totals. `localNote` (optional) is a trailing line
  * about the directory the command ran from — the bridge back to the local
  * project view.
@@ -161,7 +161,7 @@ export function matchRepo<T extends { identity: { repoId: string } }>(repos: T[]
   return { ok: false, reason: 'unknown', names: ids };
 }
 
-/** `spannercg status --repo <name>`: one repo's full card. */
+/** `symbolspan status --repo <name>`: one repo's full card. */
 export function renderRepoDetail(repo: RepoSummary, data: PortalData): string {
   const { identity, freshness, scale, quality, jobs, status } = repo;
   const lines: string[] = [];

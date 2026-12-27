@@ -7,7 +7,7 @@
  */
 
 /**
- * CLI explore via the warm daemon (task #67): `spannercg explore` routes
+ * CLI explore via the warm daemon (task #67): `symbolspan explore` routes
  * through the project's shared daemon — spawning one when absent — so the
  * open graph + built search index survive between invocations instead of
  * being rebuilt per call.

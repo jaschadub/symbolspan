@@ -66,7 +66,7 @@ export class MCPEngine {
   private cg: CodeGraph | null = null;
   private toolHandler: ToolHandler;
   // Project root we resolved to. Null until `ensureInitialized` succeeds
-  // (or null forever if no .spannercg/ ever turned up — that's a valid
+  // (or null forever if no .symbolspan/ ever turned up — that's a valid
   // state for the engine, since cross-project queries still work).
   private projectPath: string | null = null;
   // Set on first `ensureInitialized` so subsequent sessions don't redo work.
@@ -128,7 +128,7 @@ export class MCPEngine {
   }
 
   /** Shared ToolHandler — sessions delegate tool dispatch through this.
-   *  Checks config.json mtimeMs so a live `spannercg setup` switch between
+   *  Checks config.json mtimeMs so a live `symbolspan setup` switch between
    *  Cloud and Omni re-binds the RepoRouter without restarting the daemon. */
   getToolHandler(): ToolHandler {
     this.refreshConfigIfChanged();
@@ -143,7 +143,7 @@ export class MCPEngine {
     }
   }
 
-  /** Re-run `configureRepoRouter` when `~/.config/spannercg/config.json` mtimeMs changes. */
+  /** Re-run `configureRepoRouter` when `~/.config/symbolspan/config.json` mtimeMs changes. */
   refreshConfigIfChanged(): void {
     if (this.closed || !this.configChecked) return;
     const current = this.readConfigMtimeMs();
@@ -167,7 +167,7 @@ export class MCPEngine {
   }
 
   /**
-   * Walk up from `searchFrom` to find the nearest `.spannercg/` and open it.
+   * Walk up from `searchFrom` to find the nearest `.symbolspan/` and open it.
    * Idempotent: concurrent callers share one in-flight init; subsequent
    * callers after success are no-ops.
    *
@@ -237,7 +237,7 @@ export class MCPEngine {
   /**
    * Bind (or clear) the cross-repo router from this machine's shared-instance
    * coordinates (E3 / task #54): `SPANNERCG_REGISTRY_*` env, else the machine
-   * config `spannercg setup` writes — repos disclose nothing. Sibling repos
+   * config `symbolspan setup` writes — repos disclose nothing. Sibling repos
    * on the instance become queryable by `repo`. Best-effort — a missing
    * registry just leaves cross-repo off.
    */
@@ -264,7 +264,7 @@ export class MCPEngine {
   /** A one-line served-repo note for the initialize instructions, or null when
    *  cross-repo isn't bound / the list isn't warm yet (respond-fast: never
    *  blocks on a registry read — an unknown `repo` self-heals with the full
-   *  list, and spannercg_list_repos fetches on demand). */
+   *  list, and symbolspan_list_repos fetches on demand). */
   servedReposNote(): string | null {
     this.refreshConfigIfChanged();
     return this.toolHandler.servedReposNote();
@@ -296,10 +296,10 @@ export class MCPEngine {
 
     const resolvedRoot = findNearestCodeGraphRoot(searchFrom);
     if (!resolvedRoot) {
-      // No .spannercg/ above searchFrom. Sessions may still discover one later via roots/list
+      // No .symbolspan/ above searchFrom. Sessions may still discover one later via roots/list
       this.projectPath = searchFrom;
       // Instance mode (CUJ-C / task #62): there's no local checkout, but this
-      // machine's config (`spannercg setup`) or env may name a shared instance.
+      // machine's config (`symbolspan setup`) or env may name a shared instance.
       // Bind the cross-repo router anyway so `repo`-targeted queries work with
       // NO local project — the engineer "ask about a repo I haven't cloned"
       // case. Without this the daemon returned "not bound to a shared instance"
@@ -377,7 +377,7 @@ export class MCPEngine {
         // write lock held past the retry budget). Say so loudly and ONCE — the
         // graph will no longer auto-update, so a long-running MCP session must
         // not keep assuming it's fresh. The reason already names the remedy
-        // (`spannercg sync` / git sync hooks).
+        // (`symbolspan sync` / git sync hooks).
         process.stderr.write(`[Symbolspan MCP] File watcher degraded — ${reason}\n`);
       },
     });

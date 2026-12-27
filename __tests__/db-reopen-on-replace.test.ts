@@ -9,10 +9,10 @@
 /**
  * Deleted-but-open DB inode self-heal (issue #925).
  *
- * A long-lived process (the MCP daemon) opens `.spannercg/spannercg.db` and
- * holds the file descriptor for its whole life. If `.spannercg/` is removed and
+ * A long-lived process (the MCP daemon) opens `.symbolspan/symbolspan.db` and
+ * holds the file descriptor for its whole life. If `.symbolspan/` is removed and
  * recreated AT THE SAME PATH while it's running — `git worktree remove <p>` then
- * `git worktree add <p>` + `spannercg init`, or `rm -rf .spannercg` + re-init —
+ * `git worktree add <p>` + `symbolspan init`, or `rm -rf .symbolspan` + re-init —
  * the held fd points at the now-unlinked inode and can never see the new index.
  * Queries then return the pre-removal snapshot until the process restarts; the
  * CLI (a fresh process) reads the new inode and diverges.
@@ -40,7 +40,7 @@ describe('DatabaseConnection.isReplacedOnDisk (issue #925)', () => {
 
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-925-db-'));
-    dbPath = path.join(dir, 'spannercg.db');
+    dbPath = path.join(dir, 'symbolspan.db');
     conn = DatabaseConnection.initialize(dbPath);
   });
 
@@ -92,9 +92,9 @@ describe('CodeGraph.reopenIfReplaced (issue #925)', () => {
     expect((await server.searchNodes('fooOld')).length).toBeGreaterThan(0);
     expect((await server.searchNodes('fooNew')).length).toBe(0);
 
-    // Simulate `git worktree remove` + re-add (or rm -rf .spannercg + init):
+    // Simulate `git worktree remove` + re-add (or rm -rf .symbolspan + init):
     // a NEW index inode at the same path, carrying a renamed symbol, written by
-    // a separate instance (mirrors a fresh `spannercg init` process).
+    // a separate instance (mirrors a fresh `symbolspan init` process).
     fs.rmSync(getCodeGraphDir(root), { recursive: true, force: true });
     fs.writeFileSync(path.join(root, 'src', 'a.ts'), 'export function fooNew() { return 2; }\n');
     const fresh = CodeGraph.initSync(root);

@@ -52,7 +52,7 @@ describeOmni('dynamic multi-process push against local Omni (E2E)', () => {
     }
 
     const cg = await CodeGraph.init(dir, { index: false });
-    const dbPath = path.join(dir, '.spannercg', 'spannercg.db');
+    const dbPath = path.join(dir, '.symbolspan', 'symbolspan.db');
     let store: SpannerStore | null = null;
     let storeD: SpannerStore | null = null;
     let storeE: SpannerStore | null = null;

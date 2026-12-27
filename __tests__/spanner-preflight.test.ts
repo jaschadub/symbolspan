@@ -12,7 +12,7 @@
  *   SPANNERCG_SPANNER_TEST_INSTANCE=<instance> \
  *   SPANNERCG_SPANNER_TEST_PROJECT=<gcp-project> npx vitest run …
  *
- * Verifies the three verdicts `spannercg init` acts on: reachable instance,
+ * Verifies the three verdicts `symbolspan init` acts on: reachable instance,
  * nonexistent database (writer will create), nonexistent instance (guidance),
  * and an existing indexed database reporting hasGraph.
  */

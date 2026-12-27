@@ -24,7 +24,7 @@ To run Symbolspan entirely on your own machine without a Google Cloud project, `
    symbolspan setup --backend omni --endpoint localhost:15001
    ```
 
-   `setup` verifies that the target endpoint is healthy (`SERVING`), bootstraps the local `codegraph-registry` catalog database, saves `{ "backend": "omni", "endpoint": "localhost:15000", "registryDatabase": "codegraph-registry" }` (or your custom `--endpoint`) to `~/.config/spannercg/config.json`, and offers to wire MCP into your local coding agents. To switch an already-configured machine to a different local port later, pass `--reconfigure` (for example, `symbolspan setup --backend omni --endpoint localhost:15001 --reconfigure`).
+   `setup` verifies that the target endpoint is healthy (`SERVING`), bootstraps the local `codegraph-registry` catalog database, saves `{ "backend": "omni", "endpoint": "localhost:15000", "registryDatabase": "codegraph-registry" }` (or your custom `--endpoint`) to `~/.config/symbolspan/config.json`, and offers to wire MCP into your local coding agents. To switch an already-configured machine to a different local port later, pass `--reconfigure` (for example, `symbolspan setup --backend omni --endpoint localhost:15001 --reconfigure`).
 
 3. Index and manage repositories locally on your machine:
 
@@ -34,6 +34,6 @@ To run Symbolspan entirely on your own machine without a Google Cloud project, `
    symbolspan index --store-source
    ```
 
-   From then on, `symbolspan sync`, `symbolspan repos`, `symbolspan status --dashboard`, `symbolspan drop-repo`, and `spannercg_explore` in your coding agent all work against `omni @ localhost:15000`.
+   From then on, `symbolspan sync`, `symbolspan repos`, `symbolspan status --dashboard`, `symbolspan drop-repo`, and `symbolspan_explore` in your coding agent all work against `omni @ localhost:15000`.
    - **Note on `drop-repo` with Spanner Omni:** Because Spanner Omni executes `DropDatabase` lazily in the background, `symbolspan drop-repo` verifies that the wiped database is clean and retains an empty database shell (`graph: verified clean (<db> — empty database shell kept for re-index on Omni)`) so an immediate `symbolspan index` on the same repo can re-index cleanly without racing a background drop.
    - **Note for Symbolspan contributors:** Running the `*-omni.test.ts` integration suites against a local container (`SYMBOLSPAN_OMNI_ENDPOINT=127.0.0.1:15000`) creates and drops only run-scoped temporary databases (`cg-*`) in `afterAll`, leaving your local `codegraph-registry` and indexed repos untouched.

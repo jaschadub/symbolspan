@@ -9,7 +9,7 @@
 /**
  * Directory Management
  *
- * Manages the .spannercg/ directory structure for SpannerCG data.
+ * Manages the .symbolspan/ directory structure for SpannerCG data.
  */
 
 import * as fs from 'fs';
@@ -17,23 +17,22 @@ import * as os from 'os';
 import * as path from 'path';
 // Import-light (fs + the machine config reader) — safe in this low-level module.
 import { hasAttachIdentity } from './db/attach-resolver';
+import { DATA_DIR, OLD_DATA_DIR, databaseFile, defaultDataDirName } from './file-names';
 
-/** The default per-project data directory name. */
-const DEFAULT_SPANNERCG_DIR = '.spannercg';
 
 let warnedBadDirName = false;
 
 /**
  * Resolve the per-project data directory name, honoring the `SPANNERCG_DIR`
- * environment override (default `.spannercg`). The override is a single path
+ * environment override (default `.symbolspan`). The override is a single path
  * segment that lives in the project root.
  *
  * Why this exists: two environments that share one working tree must NOT share
- * one `.spannercg/` — most concretely Windows-native and WSL (issue #636). The
- * daemon lockfile (`.spannercg/daemon.pid`) records a platform-specific pid and
+ * one `.symbolspan/` — most concretely Windows-native and WSL (issue #636). The
+ * daemon lockfile (`.symbolspan/daemon.pid`) records a platform-specific pid and
  * socket path (a Windows named pipe vs a WSL Unix socket), and SQLite file
  * locking across the WSL2 ↔ Windows filesystem boundary is unreliable, so two
- * daemons sharing one index risks corruption. Setting `SPANNERCG_DIR=.spannercg-win`
+ * daemons sharing one index risks corruption. Setting `SPANNERCG_DIR=.symbolspan-win`
  * on one side gives each environment its own index in the same tree.
  *
  * Read live (not captured at load) so it is both process-accurate and testable.
@@ -41,10 +40,14 @@ let warnedBadDirName = false;
  * separator, `.`, `..`/traversal, or absolute — is ignored (we keep the
  * default) rather than risk writing the index outside the project or into the
  * project root itself; we warn once to stderr so the misconfiguration is seen.
+ *
+ * With a `projectRoot`, the default is `.spannercg` for a project that was
+ * indexed before the rename and has no `.symbolspan`.
  */
-export function codeGraphDirName(): string {
+export function codeGraphDirName(projectRoot?: string): string {
+  const fallback = projectRoot === undefined ? DATA_DIR : defaultDataDirName(projectRoot);
   const raw = process.env.SPANNERCG_DIR?.trim();
-  if (!raw) return DEFAULT_SPANNERCG_DIR;
+  if (!raw) return fallback;
   const invalid =
     raw === '.' ||
     raw.includes('..') ||
@@ -56,11 +59,11 @@ export function codeGraphDirName(): string {
       warnedBadDirName = true;
       // stderr only — stdout is the MCP protocol channel.
       console.warn(
-        `[spannercg] Ignoring invalid SYMBOLSPAN_DIR="${raw}" — it must be a plain ` +
-          `directory name (no path separators, no "..", not absolute). Using "${DEFAULT_SPANNERCG_DIR}".`
+        `[symbolspan] Ignoring invalid SYMBOLSPAN_DIR="${raw}" — it must be a plain ` +
+          `directory name (no path separators, no "..", not absolute). Using "${fallback}".`
       );
     }
-    return DEFAULT_SPANNERCG_DIR;
+    return fallback;
   }
   return raw;
 }
@@ -76,22 +79,21 @@ export const SPANNERCG_DIR = codeGraphDirName();
 
 /**
  * Is `name` (a single path segment) a SpannerCG data directory? Matches the
- * default `.spannercg`, the active `SPANNERCG_DIR` override, and any
- * `.spannercg-*` sibling. File-watching and the indexer skip ALL of these, so
+ * default `.symbolspan`, the active `SPANNERCG_DIR` override, and any
+ * `.symbolspan-*` sibling. File-watching and the indexer skip ALL of these, so
  * when two environments share one working tree (Windows + WSL, issue #636)
  * neither indexes or watches the other's index directory.
  */
 export function isCodeGraphDataDir(name: string): boolean {
   return (
-    name === DEFAULT_SPANNERCG_DIR ||
     name === codeGraphDirName() ||
-    name.startsWith(DEFAULT_SPANNERCG_DIR + '-')
+    [DATA_DIR, OLD_DATA_DIR].some((dir) => name === dir || name.startsWith(dir + '-'))
   );
 }
 
 /**
  * Per-project out-of-tree data directory overrides used by ephemeral Spanner
- * builds (`index`/`sync` scratching inside `os.tmpdir()` so zero `.spannercg*`
+ * builds (`index`/`sync` scratching inside `os.tmpdir()` so zero `.symbolspan*`
  * files are ever created inside the user's git working tree).
  */
 const codeGraphDirOverrides = new Map<string, string>();
@@ -132,39 +134,39 @@ export function hasCodeGraphDirOverride(projectRoot: string): boolean {
 }
 
 /**
- * Get the .spannercg directory path for a project
+ * Get the .symbolspan directory path for a project
  */
 export function getCodeGraphDir(projectRoot: string): string {
   if (codeGraphDirOverrides.size === 0) {
-    return path.join(projectRoot, codeGraphDirName());
+    return path.join(projectRoot, codeGraphDirName(projectRoot));
   }
   const override = codeGraphDirOverrides.get(canonicalProjectKey(projectRoot));
   if (override) return override;
-  return path.join(projectRoot, codeGraphDirName());
+  return path.join(projectRoot, codeGraphDirName(projectRoot));
 }
 
 /**
  * Check if a project has been initialized with SpannerCG
- * Requires both .spannercg/ directory AND spannercg.db to exist
+ * Requires both .symbolspan/ directory AND symbolspan.db to exist
  */
 export function isInitialized(projectRoot: string): boolean {
   const codegraphDir = getCodeGraphDir(projectRoot);
   if (!fs.existsSync(codegraphDir) || !fs.statSync(codegraphDir).isDirectory()) {
     return false;
   }
-  // Must have spannercg.db, not just .spannercg folder
-  const dbPath = path.join(codegraphDir, 'spannercg.db');
+  // Must have symbolspan.db, not just .symbolspan folder
+  const dbPath = databaseFile(codegraphDir);
   return fs.existsSync(dbPath);
 }
 
 /**
- * Find the nearest parent directory containing .spannercg/
+ * Find the nearest parent directory containing .symbolspan/
  *
  * Walks up from the given path to find a SpannerCG-initialized project,
  * similar to how git finds .git/ directories.
  *
  * @param startPath - Directory to start searching from
- * @returns The project root containing .spannercg/, or null if not found
+ * @returns The project root containing .symbolspan/, or null if not found
  */
 /**
  * Reason a directory is unsafe to use as an index ROOT, or null when it's fine.
@@ -173,7 +175,7 @@ export function isInitialized(projectRoot: string): boolean {
  * every other project, etc. — a multi-GB index, constant file-watcher churn, and
  * (pre-1.0 on macOS) a file-descriptor blowup that exhausted `kern.maxfiles` and
  * took unrelated apps / the whole machine down (#845). The classic trigger:
- * running the installer or `spannercg init` from `$HOME`, which auto-indexes the
+ * running the installer or `symbolspan init` from `$HOME`, which auto-indexes the
  * current directory. These are never intended project roots, so the installer
  * and `init`/`index` refuse them (overridable with `--force`).
  *
@@ -235,9 +237,9 @@ export function findNearestCodeGraphRoot(startPath: string): string | null {
 
 /**
  * A directory with NO local index can still be an ATTACHED project: a repo
- * committing ONLY its identity (top-level `repoId` in spannercg.json) counts
+ * committing ONLY its identity (top-level `repoId` in symbolspan.json) counts
  * as a SpannerCG root for read serving — WHEN this machine knows where the
- * shared registry is (env or the machine config `spannercg setup` writes).
+ * shared registry is (env or the machine config `symbolspan setup` writes).
  * `CodeGraph.openForQueries` then opens it store-backed against the shared
  * database, looked up in the registry at open time; the repo itself
  * discloses no cloud coordinates. Kept separate from `isInitialized` on
@@ -281,7 +283,7 @@ function escapeRegExp(s: string): string {
 /**
  * Indexed sub-project roots beneath `root` (bounded breadth-first scan). For
  * the monorepo case behind #964: the index lives in a CHILD
- * (`packages/x/.spannercg/`), not at the workspace root the agent's cwd points
+ * (`packages/x/.symbolspan/`), not at the workspace root the agent's cwd points
  * at. Descent stops at the first indexed directory on a branch (a project's
  * own sub-dirs aren't separate projects) and is bounded by depth + count so it
  * never turns into a full-tree crawl on a large repo.
@@ -600,13 +602,13 @@ export interface FrontloadPlan {
   nudgeProjects: string[];
   /** True when the plan came from scanning DOWN into sub-projects (cwd itself
    *  is not under any index) — the monorepo case, where a follow-up
-   *  `spannercg_explore` needs an explicit `projectPath`. */
+   *  `symbolspan_explore` needs an explicit `projectPath`. */
   viaSubScan: boolean;
 }
 
 /**
  * Decide what the front-load hook injects for a `prompt` issued from `cwd`,
- * shaped by where the `.spannercg/` index(es) actually are:
+ * shaped by where the `.symbolspan/` index(es) actually are:
  *   1. **cwd (or an ancestor) is indexed** → front-load that project. The
  *      normal single-project / nested-file case.
  *   2. **cwd isn't indexed but looks like a workspace root** → the indexes live
@@ -660,7 +662,7 @@ export function planFrontload(cwd: string, prompt: string): FrontloadPlan {
 }
 
 /**
- * Contents of `.spannercg/.gitignore`. A single wildcard ignore keeps every
+ * Contents of `.symbolspan/.gitignore`. A single wildcard ignore keeps every
  * transient file in the index dir — the database, `daemon.pid`, the socket,
  * logs, cache, and anything future versions add — out of git, without having
  * to enumerate each name (issues #788, #492, #484). Older versions wrote an
@@ -668,7 +670,7 @@ export function planFrontload(cwd: string, prompt: string): FrontloadPlan {
  * runtime files were silently committed.
  */
 const GITIGNORE_CONTENT = `# SpannerCG data files — local to each machine, not for committing.
-# Ignore everything in .spannercg/ except this file itself, so transient
+# Ignore everything in .symbolspan/ except this file itself, so transient
 # files (the database, daemon.pid, sockets, logs) never show up in git.
 *
 !.gitignore
@@ -693,7 +695,7 @@ function isStaleDefaultGitignore(content: string): boolean {
 }
 
 /**
- * Write `.spannercg/.gitignore` if it's absent, or upgrade a stale
+ * Write `.symbolspan/.gitignore` if it's absent, or upgrade a stale
  * SpannerCG-generated default in place; a user-customized file is left alone.
  * Best-effort — returns `false` only if a needed write failed.
  */
@@ -715,15 +717,15 @@ function ensureGitignore(gitignorePath: string): boolean {
 }
 
 /**
- * Create the .spannercg directory structure
- * Note: Only throws if spannercg.db already exists, not just if .spannercg/ exists.
+ * Create the .symbolspan directory structure
+ * Note: Only throws if symbolspan.db already exists, not just if .symbolspan/ exists.
  */
 export function createDirectory(projectRoot: string): void {
   const codegraphDir = getCodeGraphDir(projectRoot);
-  const dbPath = path.join(codegraphDir, 'spannercg.db');
+  const dbPath = databaseFile(codegraphDir);
 
   // Only throw if SpannerCG is actually initialized (db exists)
-  // .spannercg/ folder alone is fine
+  // .symbolspan/ folder alone is fine
   if (fs.existsSync(dbPath)) {
     throw new Error(`SpannerCG already initialized in ${projectRoot}`);
   }
@@ -731,7 +733,7 @@ export function createDirectory(projectRoot: string): void {
   // Create main directory (if it doesn't exist)
   fs.mkdirSync(codegraphDir, { recursive: true });
 
-  // Write .gitignore inside .spannercg when the data dir lives inside the repo
+  // Write .gitignore inside .symbolspan when the data dir lives inside the repo
   // (create if absent, upgrade a stale pre-wildcard default left by an older
   // version — issue #788). Out-of-tree ephemeral scratch dirs don't need one.
   if (isPathInsideDir(codegraphDir, projectRoot)) {
@@ -740,7 +742,7 @@ export function createDirectory(projectRoot: string): void {
 }
 
 /**
- * Remove the .spannercg directory
+ * Remove the .symbolspan directory
  */
 export function removeDirectory(projectRoot: string): void {
   const codegraphDir = getCodeGraphDir(projectRoot);
@@ -749,7 +751,7 @@ export function removeDirectory(projectRoot: string): void {
     return;
   }
 
-  // Verify .spannercg is a real directory, not a symlink pointing elsewhere
+  // Verify .symbolspan is a real directory, not a symlink pointing elsewhere
   const lstat = fs.lstatSync(codegraphDir);
   if (lstat.isSymbolicLink()) {
     // Only remove the symlink itself, never follow it for recursive delete
@@ -768,7 +770,7 @@ export function removeDirectory(projectRoot: string): void {
 }
 
 /**
- * Get all files in the .spannercg directory
+ * Get all files in the .symbolspan directory
  */
 export function listDirectoryContents(projectRoot: string): string[] {
   const codegraphDir = getCodeGraphDir(projectRoot);
@@ -785,7 +787,7 @@ export function listDirectoryContents(projectRoot: string): string[] {
     for (const entry of entries) {
       const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
 
-      // Skip symlinks to prevent following links outside .spannercg
+      // Skip symlinks to prevent following links outside .symbolspan
       if (entry.isSymbolicLink()) {
         continue;
       }
@@ -803,7 +805,7 @@ export function listDirectoryContents(projectRoot: string): string[] {
 }
 
 /**
- * Get the total size of the .spannercg directory in bytes
+ * Get the total size of the .symbolspan directory in bytes
  */
 export function getDirectorySize(projectRoot: string): number {
   const codegraphDir = getCodeGraphDir(projectRoot);
@@ -818,7 +820,7 @@ export function getDirectorySize(projectRoot: string): number {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
 
     for (const entry of entries) {
-      // Skip symlinks to prevent following links outside .spannercg
+      // Skip symlinks to prevent following links outside .symbolspan
       if (entry.isSymbolicLink()) {
         continue;
       }
@@ -839,7 +841,7 @@ export function getDirectorySize(projectRoot: string): number {
 }
 
 /**
- * Ensure a subdirectory exists within .spannercg
+ * Ensure a subdirectory exists within .symbolspan
  */
 export function ensureSubdirectory(projectRoot: string, subdirName: string): string {
   if (subdirName.includes('..') || subdirName.includes(path.sep) || subdirName.includes('/')) {
@@ -856,7 +858,7 @@ export function ensureSubdirectory(projectRoot: string, subdirName: string): str
 }
 
 /**
- * Check if the .spannercg directory has valid structure
+ * Check if the .symbolspan directory has valid structure
  */
 export function validateDirectory(projectRoot: string): {
   valid: boolean;
@@ -871,7 +873,7 @@ export function validateDirectory(projectRoot: string): {
   }
 
   if (!fs.statSync(codegraphDir).isDirectory()) {
-    errors.push('.spannercg exists but is not a directory');
+    errors.push('.symbolspan exists but is not a directory');
     return { valid: false, errors };
   }
 
@@ -885,7 +887,7 @@ export function validateDirectory(projectRoot: string): {
     if (!ensureGitignore(gitignorePath) && !existedBefore) {
       // Only a missing-and-uncreatable file is surfaced; a failed in-place
       // upgrade of an existing file is non-fatal — the index still works.
-      errors.push('.gitignore missing in .spannercg directory and could not be created');
+      errors.push('.gitignore missing in .symbolspan directory and could not be created');
     }
   }
 

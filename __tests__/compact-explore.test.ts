@@ -12,12 +12,12 @@ import CodeGraph from '../src/index';
 import { ToolHandler } from '../src/mcp/tools';
 import { mergeRanges } from '../src/mcp/compact-explore';
 
-describe('spannercg_explore, compact rendering', () => {
+describe('symbolspan_explore, compact rendering', () => {
   let dir: string;
   let cg: CodeGraph;
   let handler: ToolHandler;
   const explore = async (query: string) =>
-    (await handler.execute('spannercg_explore', { query })).content[0]!.text;
+    (await handler.execute('symbolspan_explore', { query })).content[0]!.text;
 
   beforeAll(async () => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'compact-explore-'));

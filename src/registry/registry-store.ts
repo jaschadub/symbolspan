@@ -342,7 +342,7 @@ export class RegistryStore {
   }
 
   // ── Portal / status read surface ──────────────────────────────────────────
-  // The status portal (`spannercg status --html`) is the sole caller. These
+  // The status portal (`symbolspan status --html`) is the sole caller. These
   // are directory/history reads over the coordination tables; none touch the
   // hot push path. Timestamps come back as ISO strings (Spanner JSON mode).
 

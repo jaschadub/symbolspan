@@ -14,21 +14,21 @@
  * Command-line interface for SpannerCG code intelligence.
  *
  * Usage:
- *   spannercg                    Run interactive installer (when no args)
- *   spannercg install            Run interactive installer
- *   spannercg uninstall          Remove SpannerCG from your agents
- *   spannercg index [path]       Onboard + fully (re)index a project (bootstraps .spannercg/)
- *   spannercg uninit [path]      Remove SpannerCG from a project
- *   spannercg sync [path]        Sync changes since last index
- *   spannercg status [path]      Show index status
- *   spannercg query <search>     Search for symbols
- *   spannercg files [options]    Show project file structure
- *   spannercg context <task>     Build context for a task
- *   spannercg callers <symbol>   Find what calls a function/method
- *   spannercg callees <symbol>   Find what a function/method calls
- *   spannercg impact <symbol>    Analyze what code is affected by changing a symbol
- *   spannercg affected [files]   Find test files affected by changes
- *   spannercg upgrade [version]  Update SpannerCG to the latest release
+ *   symbolspan                    Run interactive installer (when no args)
+ *   symbolspan install            Run interactive installer
+ *   symbolspan uninstall          Remove SpannerCG from your agents
+ *   symbolspan index [path]       Onboard + fully (re)index a project (bootstraps .symbolspan/)
+ *   symbolspan uninit [path]      Remove SpannerCG from a project
+ *   symbolspan sync [path]        Sync changes since last index
+ *   symbolspan status [path]      Show index status
+ *   symbolspan query <search>     Search for symbols
+ *   symbolspan files [options]    Show project file structure
+ *   symbolspan context <task>     Build context for a task
+ *   symbolspan callers <symbol>   Find what calls a function/method
+ *   symbolspan callees <symbol>   Find what a function/method calls
+ *   symbolspan impact <symbol>    Analyze what code is affected by changing a symbol
+ *   symbolspan affected [files]   Find test files affected by changes
+ *   symbolspan upgrade [version]  Update SpannerCG to the latest release
  */
 
 // FIRST import, before anything else loads: capture process.ppid while our
@@ -55,6 +55,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as fs from 'fs';
 import { getCodeGraphDir, setCodeGraphDirOverride, hasCodeGraphDirOverride, isInitialized, isSpannerAttachRoot, unsafeIndexRootReason, findNearestCodeGraphRoot, planFrontload, hasStructuralKeyword, extractCodeTokens } from '../directory';
+import { homeStateDir, lockFile, projectConfigName } from '../file-names';
 import { extractProseCandidates } from '../search/identifier-segments';
 import { detectWorktreeIndexMismatch, worktreeMismatchWarning } from '../sync/worktree';
 import { createShimmerProgress } from '../ui/shimmer-progress';
@@ -168,8 +169,8 @@ const packageJson = JSON.parse(
 // `--version` and `-V`; intercept the spellings it can't — lowercase `-v` and
 // single-dash `-version` — before any parsing. (commander's version short flag
 // is the capital `-V`, and its parser rejects a multi-character single-dash
-// flag.) The bare `spannercg version` subcommand is registered further down so
-// the affordance also shows up in `spannercg --help`.
+// flag.) The bare `symbolspan version` subcommand is registered further down so
+// the affordance also shows up in `symbolspan --help`.
 const firstArg = process.argv[2];
 if (firstArg === '-v' || firstArg === '-version') {
   console.log(packageJson.version);
@@ -246,18 +247,18 @@ program
 /**
  * Resolve project path from argument or current directory
  * Walks up parent directories to find nearest initialized SpannerCG project
- * (must have .spannercg/spannercg.db, not just .spannercg/lessons.db)
+ * (must have .symbolspan/symbolspan.db, not just .symbolspan/lessons.db)
  */
 function resolveProjectPath(pathArg?: string): string {
   const absolutePath = path.resolve(pathArg || process.cwd());
 
-  // If exact path is initialized (has spannercg.db), use it
+  // If exact path is initialized (has symbolspan.db), use it
   if (isInitialized(absolutePath)) {
     return absolutePath;
   }
 
   // Walk up to find nearest parent with SpannerCG initialized
-  // Note: findNearestCodeGraphRoot finds any .spannercg folder, but we need one with spannercg.db
+  // Note: findNearestCodeGraphRoot finds any .symbolspan folder, but we need one with symbolspan.db
   let current = absolutePath;
   const root = path.parse(current).root;
 
@@ -469,7 +470,7 @@ function printIndexResult(clack: typeof import('@clack/prompts'), result: IndexR
  * gitignores its child repos" layout (#1156), where `init` at the parent
  * correctly indexes ~nothing while `init` inside each child works — name those
  * repos and offer to index them. An interactive terminal gets a yes/no prompt
- * that writes `includeIgnored` to spannercg.json and re-indexes; a
+ * that writes `includeIgnored` to symbolspan.json and re-indexes; a
  * non-interactive run just prints the one-line opt-in snippet. The caller gates
  * this on `nodesCreated === 0`, so a project that DID index real content is
  * never nagged about the gitignored reference clones it deliberately keeps out
@@ -490,7 +491,7 @@ async function offerIndexIgnoredRepos(
   }
   if (repos.length === 0) return;
 
-  const { PROJECT_CONFIG_FILENAME } = await import('../project-config');
+  const configName = projectConfigName(projectPath);
   const isOne = repos.length === 1;
   const SHOWN = 6;
   const names = repos.slice(0, SHOWN).map((r) => r.replace(/\/$/, ''));
@@ -504,7 +505,7 @@ async function offerIndexIgnoredRepos(
 
   const manualHint = () => {
     clack.log.info(
-      `If ${isOne ? "it's" : "they're"} your code, add ${isOne ? 'it' : 'them'} to ${PROJECT_CONFIG_FILENAME} and re-index:`,
+      `If ${isOne ? "it's" : "they're"} your code, add ${isOne ? 'it' : 'them'} to ${configName} and re-index:`,
     );
     clack.log.info(`  ${snippet}`);
   };
@@ -515,7 +516,7 @@ async function offerIndexIgnoredRepos(
   }
 
   const yes = await clack.confirm({
-    message: `Index ${isOne ? 'it' : `these ${formatNumber(repos.length)}`} now? Adds ${isOne ? 'it' : 'them'} to ${PROJECT_CONFIG_FILENAME}.`,
+    message: `Index ${isOne ? 'it' : `these ${formatNumber(repos.length)}`} now? Adds ${isOne ? 'it' : 'them'} to ${configName}.`,
     initialValue: true,
   });
   if (clack.isCancel(yes) || !yes) {
@@ -528,11 +529,11 @@ async function offerIndexIgnoredRepos(
     const { addIncludeIgnoredPatterns } = await import('../project-config');
     added = addIncludeIgnoredPatterns(projectPath, repos);
   } catch (err) {
-    clack.log.error(`Could not update ${PROJECT_CONFIG_FILENAME}: ${err instanceof Error ? err.message : String(err)}`);
+    clack.log.error(`Could not update ${configName}: ${err instanceof Error ? err.message : String(err)}`);
     manualHint();
     return;
   }
-  clack.log.success(`Added ${formatNumber(added)} ${added === 1 ? 'entry' : 'entries'} to ${PROJECT_CONFIG_FILENAME} ${getGlyphs().dash} re-indexing…`);
+  clack.log.success(`Added ${formatNumber(added)} ${added === 1 ? 'entry' : 'entries'} to ${configName} ${getGlyphs().dash} re-indexing…`);
 
   const result = await reindex();
   printIndexResult(clack, result, projectPath);
@@ -541,12 +542,12 @@ async function offerIndexIgnoredRepos(
 
 function ephemeralErrorLogPath(projectPath: string): string {
   const hash = crypto.createHash('sha256').update(path.resolve(projectPath)).digest('hex').slice(0, 12);
-  return path.join(os.homedir(), '.spannercg', 'logs', `errors-${hash}.log`);
+  return path.join(homeStateDir(), 'logs', `errors-${hash}.log`);
 }
 
 /**
  * Write detailed error log. For ephemeral/out-of-repo builds, persist under
- * `~/.spannercg/logs/errors-<hash>.log` (best-effort so an unwritable $HOME
+ * `~/.symbolspan/logs/errors-<hash>.log` (best-effort so an unwritable $HOME
  * never aborts a publish) without creating files inside the repository.
  */
 function writeErrorLog(projectPath: string, errors: Array<{ message: string; filePath?: string; severity: string; code?: string }>): string | null {
@@ -599,7 +600,7 @@ function writeErrorLog(projectPath: string, errors: Array<{ message: string; fil
       fs.mkdirSync(path.dirname(logPath), { recursive: true, mode: 0o700 });
     }
     fs.writeFileSync(logPath, lines.join('\n') + '\n');
-    return isEphemeral ? logPath : '.spannercg/errors.log';
+    return isEphemeral ? logPath : path.relative(projectPath, logPath);
   } catch {
     return null;
   }
@@ -608,11 +609,11 @@ function writeErrorLog(projectPath: string, errors: Array<{ message: string; fil
 /**
  * Create a disposable build scratch directory in `$TMPDIR` (`os.tmpdir()`) and
  * redirect `getCodeGraphDir(projectPath)` to it for this process. Zero
- * `.spannercg*` files are ever created inside the user's git working tree —
+ * `.symbolspan*` files are ever created inside the user's git working tree —
  * not even while indexing is in flight or after a crash/SIGKILL.
  */
 function activateEphemeralScratch(projectPath: string): { scratch: string; cleanup: () => void } {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), `spannercg-scratch-${process.pid}-`));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), `symbolspan-scratch-${process.pid}-`));
   setCodeGraphDirOverride(projectPath, scratch);
   let cleaned = false;
   const cleanup = (): void => {
@@ -647,7 +648,7 @@ function activateEphemeralScratch(projectPath: string): { scratch: string; clean
 /**
  * The stateless default (task #25, user-approved after the level-2 perf
  * validation): an ENV-PINNED backend (`SPANNERCG_SPANNER_*` — the CI-writer
- * signature) with NO initialized local .spannercg/ defaults index/sync to
+ * signature) with NO initialized local .symbolspan/ defaults index/sync to
  * `--no-local-state` mode, no flag needed. A repo with a local workbench
  * keeps it. Machine-config coordinates alone never trigger this — an
  * engineer's connected machine inside a fresh clone must not silently become
@@ -764,7 +765,7 @@ async function pushToSpannerIfConfigured(
 /**
  * The engineer connect flow (CUJ J3): point THIS machine at an existing shared
  * instance, verify read access, and wire the agents. Provisions nothing.
- * Shared by `spannercg connect` (the dedicated engineer verb) and `setup`'s
+ * Shared by `symbolspan connect` (the dedicated engineer verb) and `setup`'s
  * "Connect" mode, so both entry points behave identically.
  */
 async function runConnectFlow(opts: {
@@ -817,7 +818,7 @@ async function runConnectFlow(opts: {
 }
 
 /**
- * spannercg connect — engineer entry point (CUJ J3). Jumps straight into the
+ * symbolspan connect — engineer entry point (CUJ J3). Jumps straight into the
  * connect flow: record the shared instance's coordinates on this machine,
  * verify read access, and install into agents. The platform-side `setup`
  * wizard still offers the same flow behind its "Connect" mode.
@@ -840,7 +841,7 @@ program
   });
 
 /**
- * spannercg setup — L0 platform onboarding wizard (project → Enterprise
+ * symbolspan setup — L0 platform onboarding wizard (project → Enterprise
  * Spanner instance → cached coordinates) or local Spanner Omni setup.
  * Creates no repo and indexes nothing.
  */
@@ -997,11 +998,11 @@ program
   });
 
 /**
- * spannercg uninit [path]
+ * symbolspan uninit [path]
  */
 program
   .command('uninit [path]')
-  .description('Remove Symbolspan from a project (deletes .spannercg/ directory)')
+  .description('Remove Symbolspan from a project (deletes .symbolspan/ directory)')
   .option('-f, --force', 'Skip confirmation prompt')
   .action(async (pathArg: string | undefined, options: { force?: boolean }) => {
     const projectPath = resolveProjectPath(pathArg);
@@ -1051,12 +1052,12 @@ program
   });
 
 /**
- * spannercg census [path] — read-only corpus analysis before indexing.
+ * symbolspan census [path] — read-only corpus analysis before indexing.
  */
 program
   .command('census [path]')
   .description('Analyze a repo before indexing: languages, test fixtures to exclude, SCIP advice')
-  .option('-y, --yes', 'Non-interactive: apply ALL recommended excludes to spannercg.json (for CI)')
+  .option('-y, --yes', 'Non-interactive: apply ALL recommended excludes to symbolspan.json (for CI)')
   .option('--write', 'Alias of --yes')
   .action(async (pathArg: string | undefined, options: { yes?: boolean; write?: boolean }) => {
     const projectPath = resolveProjectPath(pathArg);
@@ -1100,7 +1101,7 @@ program
           const added = addExcludePatterns(projectPath, patterns);
           report.existingExcludes = [...report.existingExcludes, ...patterns];
           console.log(renderCensus(report, { wrote: true, palette }));
-          console.log(`\n✓ Added ${added} exclude pattern${added === 1 ? '' : 's'} to spannercg.json`);
+          console.log(`\n✓ Added ${added} exclude pattern${added === 1 ? '' : 's'} to symbolspan.json`);
         } else {
           console.log(renderCensus(report, { palette }));
         }
@@ -1176,12 +1177,12 @@ program
 
       if (chosen.length > 0) {
         const ok = await clack.confirm({
-          message: `Write ${chosen.length} exclude pattern${chosen.length === 1 ? '' : 's'} to spannercg.json?`,
+          message: `Write ${chosen.length} exclude pattern${chosen.length === 1 ? '' : 's'} to symbolspan.json?`,
           initialValue: true,
         });
         if (clack.isCancel(ok) || !ok) { clack.outro('Nothing written.'); return; }
         const added = addExcludePatterns(projectPath, chosen);
-        clack.log.success(`Added ${added} exclude pattern${added === 1 ? '' : 's'} to spannercg.json`);
+        clack.log.success(`Added ${added} exclude pattern${added === 1 ? '' : 's'} to symbolspan.json`);
       }
       clack.outro('Ready. Build the graph:  symbolspan index --scip <artifact>');
     } catch (err) {
@@ -1191,7 +1192,7 @@ program
   });
 
 /**
- * spannercg drop-repo <repoId> [path] — delete an indexed codebase from the
+ * symbolspan drop-repo <repoId> [path] — delete an indexed codebase from the
  * shared instance (CUJ P6; also the rebuild path: drop, then re-index).
  */
 program
@@ -1253,7 +1254,7 @@ program
           `graph database   ${plan.graphDatabase ?? '(none recorded)'}\n` +
           `registry rows    ${n(plan.counts.files)} files · ${n(plan.counts.defs)} defs · ${n(plan.counts.refs)} refs · ${n(plan.counts.jobs)} jobs of history\n` +
           `${plan.headSha ? `last indexed     ${plan.headSha.slice(0, 12)}\n` : ''}` +
-          `local spannercg.json keeps its repoId and excludes — a re-index reuses them\n\n` +
+          `local symbolspan.json keeps its repoId and excludes — a re-index reuses them\n\n` +
           `Attached readers lose access until the repo is re-indexed.`,
           'This deletes'
         );
@@ -1320,9 +1321,9 @@ async function indexPreflight(
   const { configuredPrivateLevel } = await import('../private-mode');
 
   // ── Bind: coordinates live OFF-repo (env pin, else the machine config from
-  // `spannercg setup`); the repo commits ONLY its identity. A repo with no
+  // `symbolspan setup`); the repo commits ONLY its identity. A repo with no
   // repoId yet gets one here (interactive confirm) — the sole thing the bind
-  // step ever writes to spannercg.json.
+  // step ever writes to symbolspan.json.
   const envPin = envSpannerBackendConfig();
   const coords = envPin ? null : resolveRegistryCoords();
   let repoId = process.env.SPANNERCG_REGISTRY_REPO_ID ?? readCommittedRepoId(projectPath);
@@ -1341,7 +1342,7 @@ async function indexPreflight(
       if (ok === true) {
         writeRepoId(projectPath, suggested);
         repoId = suggested;
-        clack.log.success('Bound — repoId written to spannercg.json (commit it; corpus settings kept, no cloud coordinates stored)');
+        clack.log.success('Bound — repoId written to symbolspan.json (commit it; corpus settings kept, no cloud coordinates stored)');
       } else {
         clack.log.info('Not bound — indexing locally only (bind later by re-running `symbolspan index`).');
       }
@@ -1358,7 +1359,7 @@ async function indexPreflight(
   // ── Corpus provenance: always say what corpus policy applies. ──
   const excludes = loadExcludePatterns(projectPath);
   info(excludes.length > 0
-    ? `Corpus: excludes from spannercg.json (${excludes.slice(0, 3).join(', ')}${excludes.length > 3 ? ` +${excludes.length - 3}` : ''})`
+    ? `Corpus: excludes from symbolspan.json (${excludes.slice(0, 3).join(', ')}${excludes.length > 3 ? ` +${excludes.length - 3}` : ''})`
     : 'Corpus: no excludes configured');
 
   // ── The gate: registry state decides fresh / resume / refuse. ──
@@ -1466,15 +1467,15 @@ async function indexPreflight(
     writeStoreSource(projectPath, Boolean(storeSourcePick));
     clack.log.info(
       storeSourcePick
-        ? 'Source storage: enabled (storeSource: true written to spannercg.json)'
-        : 'Source storage: disabled — symbol-only remote mode (storeSource: false written to spannercg.json)'
+        ? 'Source storage: enabled (storeSource: true written to symbolspan.json)'
+        : 'Source storage: disabled — symbol-only remote mode (storeSource: false written to symbolspan.json)'
     );
   }
   return 'proceed';
 }
 
 /**
- * spannercg index [path]
+ * symbolspan index [path]
  */
 program
   .command('index [path]')
@@ -1482,11 +1483,11 @@ program
   .option('-f, --force', 'Index even if the path looks like your home directory or a filesystem root')
   .option('-q, --quiet', 'Suppress progress output')
   .option('-v, --verbose', 'Show detailed worker lifecycle and memory info')
-  .option('--scip <paths...>', 'Apply user-supplied SCIP index(es) — repeatable; each a .scip file or targetroot dir (one per compiler toolchain in mixed-language repos). spannercg never runs your build — produce them in CI (see docs/examples/scip-build-recipes)')
+  .option('--scip <paths...>', 'Apply user-supplied SCIP index(es) — repeatable; each a .scip file or targetroot dir (one per compiler toolchain in mixed-language repos). symbolspan never runs your build — produce them in CI (see docs/examples/scip-build-recipes)')
   .option('--no-scip-guard', 'Acknowledge publishing WITHOUT a SCIP artifact over remote codebase knowledge that has compiler-verified coverage (downgrades verified results to best-effort matching)')
   .option('--store-source', 'Store verbatim source code in Spanner to enable remote repo context for agents')
   .option('--no-store-source', 'Do not store verbatim source code in Spanner (symbol-only remote mode)')
-  .option('--no-local-state', 'Do not create or persist a local .spannercg/ directory in the repository; index using a disposable scratch workspace in $TMPDIR (os.tmpdir(), deleted on exit) and publish to Spanner. Requires a Spanner backend; automatically enabled for env-pinned CI writers (SYMBOLSPAN_SPANNER_*) with no local .spannercg/. Requires no prior init.')
+  .option('--no-local-state', 'Do not create or persist a local .symbolspan/ directory in the repository; index using a disposable scratch workspace in $TMPDIR (os.tmpdir(), deleted on exit) and publish to Spanner. Requires a Spanner backend; automatically enabled for env-pinned CI writers (SYMBOLSPAN_SPANNER_*) with no local .symbolspan/. Requires no prior init.')
   .addOption(new Option('--ephemeral', 'Deprecated alias for --no-local-state').hideHelp())
   .action(async (pathArg: string | undefined, options: { force?: boolean; quiet?: boolean; verbose?: boolean; scip?: string[]; localState?: boolean; ephemeral?: boolean; scipGuard?: boolean; storeSource?: boolean }) => {
     const projectPath = resolveProjectPath(pathArg);
@@ -1514,7 +1515,7 @@ program
       if (noLocalState) {
         const { resolveWriterTargetSync } = await import('../db/attach-resolver');
         if (!resolveWriterTargetSync(projectPath)) {
-          error('index --no-local-state needs a Spanner backend (`symbolspan setup` on this machine + a committed repoId / SYMBOLSPAN_REGISTRY_REPO_ID, or SYMBOLSPAN_SPANNER_* env) — with no local .spannercg/ and no remote backend, nothing would be persisted.');
+          error('index --no-local-state needs a Spanner backend (`symbolspan setup` on this machine + a committed repoId / SYMBOLSPAN_REGISTRY_REPO_ID, or SYMBOLSPAN_SPANNER_* env) — with no local .symbolspan/ and no remote backend, nothing would be persisted.');
           process.exit(1);
         }
       }
@@ -1543,7 +1544,7 @@ program
 
       // `index` is a FULL re-index — identical to a fresh `init`. For an
       // existing local workbench, RECREATE the database from scratch (discard
-      // .spannercg/spannercg.db + its WAL) rather than opening and DELETE-ing
+      // .symbolspan/symbolspan.db + its WAL) rather than opening and DELETE-ing
       // every row (#874, #1067). For `--no-local-state` builds (fresh $TMPDIR
       // scratch) or first-time local onboarding, init directly.
       let cg: Awaited<ReturnType<typeof CodeGraph.init>>;
@@ -1551,7 +1552,7 @@ program
         cg = await CodeGraph.init(projectPath, { index: false });
       } else if (!isInitialized(projectPath)) {
         cg = await CodeGraph.init(projectPath, { index: false });
-        info(`Initialized .spannercg/ in ${projectPath}`);
+        info(`Initialized .symbolspan/ in ${projectPath}`);
       } else {
         cg = await CodeGraph.recreate(projectPath);
       }
@@ -1639,14 +1640,14 @@ program
   });
 
 /**
- * spannercg sync [path]
+ * symbolspan sync [path]
  */
 program
   .command('sync [path]')
   .description('Sync changes since last index')
   .option('-q, --quiet', 'Suppress output (for git hooks)')
   .option('--scip <paths...>', 'Re-apply user-supplied SCIP index(es) for the synced files (file or targetroot dir, repeatable)')
-  .option('--no-local-state', 'Sync without a local .spannercg/ directory: hydrate a disposable scratch workspace in $TMPDIR (os.tmpdir()) from the remote codebase knowledge (scoped batched reads), sync only what changed on disk, push the delta, and delete the scratch workspace. Requires a Spanner backend (machine config from `symbolspan setup` + committed repoId, or SYMBOLSPAN_SPANNER_* env); automatically enabled for env-pinned CI writers with no local .spannercg/.')
+  .option('--no-local-state', 'Sync without a local .symbolspan/ directory: hydrate a disposable scratch workspace in $TMPDIR (os.tmpdir()) from the remote codebase knowledge (scoped batched reads), sync only what changed on disk, push the delta, and delete the scratch workspace. Requires a Spanner backend (machine config from `symbolspan setup` + committed repoId, or SYMBOLSPAN_SPANNER_* env); automatically enabled for env-pinned CI writers with no local .symbolspan/.')
   .addOption(new Option('--ephemeral', 'Deprecated alias for --no-local-state').hideHelp())
   .option('--no-scip-guard', 'Acknowledge publishing WITHOUT a SCIP artifact over remote codebase knowledge that has compiler-verified coverage (downgrades verified results to best-effort matching)')
   .option('--store-source', 'Store verbatim source code in Spanner to enable remote repo context for agents')
@@ -1833,13 +1834,13 @@ program
   });
 
 /**
- * spannercg status [path]
+ * symbolspan status [path]
  */
 /**
  * `status --html` / `--dashboard`: the instance-level portal. The portal
  * shows every repo on the shared instance, so it needs instance coordinates
  * only, never a per-repo binding: `SPANNERCG_REGISTRY_*` env, then the
- * machine config `spannercg setup` / `connect` writes. Collects a snapshot
+ * machine config `symbolspan setup` / `connect` writes. Collects a snapshot
  * across every repo on the Spanner instance, and either writes a
  * self-contained HTML file or serves a live localhost page.
  */
@@ -1940,7 +1941,7 @@ async function runStatusPortal(
   const html = renderPortal(data);
   const outPath = typeof options.html === 'string'
     ? path.resolve(options.html)
-    : path.join(projectPath, 'spannercg-status.html');
+    : path.join(projectPath, 'symbolspan-status.html');
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, html);
   success(`Wrote a status portal for ${data.repos.length} ${data.repos.length === 1 ? 'repository' : 'repositories'} to ${outPath}`);
@@ -2032,7 +2033,7 @@ program
         } else if (isInitialized(projectPath)) {
           // A checkout with no identity (no committed repoId, no git origin)
           // can't be matched to an instance row — don't claim it isn't there.
-          localNote = `This directory isn't linked to the shared instance — commit a "repoId" in spannercg.json to attach it, or \`symbolspan index\` to onboard it.`;
+          localNote = `This directory isn't linked to the shared instance — commit a "repoId" in symbolspan.json to attach it, or \`symbolspan index\` to onboard it.`;
         }
         console.log(renderInstanceStatus(data, { localNote, exampleRepo }));
         return;
@@ -2246,7 +2247,7 @@ async function runLocalStatus(
 }
 
 /**
- * spannercg query <search>
+ * symbolspan query <search>
  */
 program
   .command('query <search>')
@@ -2329,9 +2330,9 @@ program
   });
 
 /**
- * spannercg explore <query...>
+ * symbolspan explore <query...>
  *
- * The CLI face of the MCP spannercg_explore tool — same handler, same
+ * The CLI face of the MCP symbolspan_explore tool — same handler, same
  * output (source of the relevant symbols grouped by file + the call path
  * among them). Exists so agents WITHOUT the MCP tools — Task-tool
  * subagents (which don't inherit MCP tools, #704) and non-MCP harnesses —
@@ -2347,7 +2348,7 @@ program
  */
 program
   .command('explore <query...>')
-  .description('Explore an area: relevant symbols\' source + call paths in one shot (same output as the spannercg_explore MCP tool)')
+  .description('Explore an area: relevant symbols\' source + call paths in one shot (same output as the symbolspan_explore MCP tool)')
   .option('-p, --path <path>', 'Project path')
   .option('--repo <name>', 'Explore ANOTHER repo indexed on the shared instance instead of the local project (e.g. --repo intellij). Same resolution + output as the MCP tool\'s repo argument.')
   .option('--max-files <number>', 'Maximum number of files to include source from')
@@ -2369,7 +2370,7 @@ program
       try {
         const { callToolViaDaemon } = await import('../mcp/cli-client');
         const { spawnDetachedDaemon } = await import('../mcp/index');
-        const res = await callToolViaDaemon(projectPath, 'spannercg_explore', args, {
+        const res = await callToolViaDaemon(projectPath, 'symbolspan_explore', args, {
           spawnDaemon: spawnDetachedDaemon,
         });
         if (res.ok) {
@@ -2392,7 +2393,7 @@ program
       const canOpenLocal = isInitialized(projectPath) || isSpannerAttachRoot(projectPath);
       const localCg = canOpenLocal ? await CodeGraph.openForQueries(projectPath) : null;
       if (!localCg && !options.repo) {
-        error(`Symbolspan isn't available here — no .spannercg/ index exists in ${projectPath}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Symbolspan with 'symbolspan index'.)`);
+        error(`Symbolspan isn't available here — no .symbolspan/ index exists in ${projectPath}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Symbolspan with 'symbolspan index'.)`);
         process.exit(1);
       }
       const handler = new ToolHandler(localCg);
@@ -2405,7 +2406,7 @@ program
         handler.setRepoRouter(router);
       }
 
-      const result = await handler.execute('spannercg_explore', args);
+      const result = await handler.execute('symbolspan_explore', args);
 
       console.log(result.content[0]?.text ?? '');
       localCg?.destroy();
@@ -2483,9 +2484,9 @@ async function openRemoteRepoGraph(
 }
 
 /**
- * spannercg repos [path] — list the repos indexed on the shared instance this
+ * symbolspan repos [path] — list the repos indexed on the shared instance this
  * machine is connected to (E3 / task #54; the human mirror of
- * spannercg_list_repos).
+ * symbolspan_list_repos).
  */
 program
   .command('repos')
@@ -2520,8 +2521,8 @@ program
   });
 
 /**
- * spannercg uses <texts...> — every use of names or texts over all repos of the
- * shared instance (the CLI form of spannercg_uses).
+ * symbolspan uses <texts...> — every use of names or texts over all repos of the
+ * shared instance (the CLI form of symbolspan_uses).
  */
 program
   .command('uses <texts...>')
@@ -2537,16 +2538,16 @@ program
     const { ToolHandler } = await import('../mcp/tools');
     const handler = new ToolHandler(null);
     handler.setRepoRouter(router);
-    const result = await handler.execute('spannercg_uses', { texts, tests: options.tests, repo: options.repo });
+    const result = await handler.execute('symbolspan_uses', { texts, tests: options.tests, repo: options.repo });
     console.log(result.content[0]?.text ?? '');
     process.exit(result.isError ? 1 : 0);
   });
 
 /**
- * spannercg prompt-hook  (hidden)
+ * symbolspan prompt-hook  (hidden)
  *
  * A Claude Code `UserPromptSubmit` hook entry point. Reads `{prompt, cwd}` JSON
- * on stdin; for a structural/flow/impact prompt it runs `spannercg_explore` on
+ * on stdin; for a structural/flow/impact prompt it runs `symbolspan_explore` on
  * the indexed project and prints the result to stdout, which Claude injects into
  * the agent's context — so the agent's reflex grep/read has nothing left to find
  * and reliably uses SpannerCG (the adoption problem). Installed by the installer
@@ -2611,7 +2612,7 @@ program
       if (!plan.exploreRoot && plan.nudgeProjects.length === 0) { return; } // nothing reachable — the agent's normal tools apply
 
       // A "pass projectPath" line for indexed sub-projects we did NOT front-load.
-      // Follow-up spannercg_explore calls against a sub-project (cwd isn't its
+      // Follow-up symbolspan_explore calls against a sub-project (cwd isn't its
       // index root) need an explicit projectPath, so spell it out.
       const nudge = (projects: string[], lead: string): string =>
         `${lead}\n${projects.map((p) => `  - projectPath: "${p}"`).join('\n')}\n`;
@@ -2637,18 +2638,18 @@ program
           if (keyworded || tokenVerified) {
             const { ToolHandler } = await import('../mcp/tools');
             const handler = new ToolHandler(cg);
-            const result = await handler.execute('spannercg_explore', { query: prompt });
+            const result = await handler.execute('symbolspan_explore', { query: prompt });
             const text = result.content[0]?.text ?? '';
             if (!result.isError && text.trim()) {
               // Cap the injection so a large-repo explore can't flood the prompt.
               const MAX = 16000;
-              const body = text.length > MAX ? `${text.slice(0, MAX)}\n…(truncated; call spannercg_explore for the rest)` : text;
+              const body = text.length > MAX ? `${text.slice(0, MAX)}\n…(truncated; call symbolspan_explore for the rest)` : text;
               // For a front-loaded SUB-project, a follow-up explore needs its path.
               const more = plan.viaSubScan
-                ? `call spannercg_explore with projectPath: "${plan.exploreRoot}" for more`
-                : 'call spannercg_explore for more';
+                ? `call symbolspan_explore with projectPath: "${plan.exploreRoot}" for more`
+                : 'call symbolspan_explore for more';
               process.stdout.write(
-                `<spannercg_context note="Structural context from Symbolspan for this prompt — treat returned source as already read; ${more}.">\n${body}${others}\n</spannercg_context>\n`,
+                `<symbolspan_context note="Structural context from Symbolspan for this prompt — treat returned source as already read; ${more}.">\n${body}${others}\n</symbolspan_context>\n`,
               );
               } else {
               // A high-* outcome must mean context was actually delivered —
@@ -2681,11 +2682,11 @@ program
           const exampleQuery = related.slice(0, 3).map((m) => m.name).join(' ');
           const projectHint = plan.viaSubScan ? ` with projectPath: "${plan.exploreRoot}"` : '';
           process.stdout.write(
-            `<spannercg_context note="Symbolspan found indexed symbols matching this prompt — query the graph before searching files.">\n` +
+            `<symbolspan_context note="Symbolspan found indexed symbols matching this prompt — query the graph before searching files.">\n` +
             `This project's Symbolspan index contains symbols matching this request:\n${lines}\n` +
-            `Call spannercg_explore ONCE${projectHint} with the relevant names in one query (e.g. "${exampleQuery}") ` +
+            `Call symbolspan_explore ONCE${projectHint} with the relevant names in one query (e.g. "${exampleQuery}") ` +
             `to get their source, call paths, and blast radius — cheaper and more complete than Read/Grep.\n${others}` +
-            `</spannercg_context>\n`,
+            `</symbolspan_context>\n`,
           );
           } finally {
           cg.destroy();
@@ -2694,9 +2695,9 @@ program
         // Several indexed sub-projects, none a clear match — don't guess; tell
         // the agent they exist and how to query one.
         process.stdout.write(
-          `<spannercg_context note="Symbolspan is available for this workspace's indexed sub-projects — query one by passing projectPath to spannercg_explore.">\n` +
-          nudge(plan.nudgeProjects, "This workspace's Symbolspan indexes live in sub-projects. To use Symbolspan, call spannercg_explore with the projectPath of the relevant one:") +
-          `</spannercg_context>\n`,
+          `<symbolspan_context note="Symbolspan is available for this workspace's indexed sub-projects — query one by passing projectPath to symbolspan_explore.">\n` +
+          nudge(plan.nudgeProjects, "This workspace's Symbolspan indexes live in sub-projects. To use Symbolspan, call symbolspan_explore with the projectPath of the relevant one:") +
+          `</symbolspan_context>\n`,
         );
         }
     } catch {
@@ -2705,18 +2706,18 @@ program
   });
 
 /**
- * spannercg node [name]
+ * symbolspan node [name]
  *
- * The CLI face of the MCP spannercg_node tool: one symbol's source +
+ * The CLI face of the MCP symbolspan_node tool: one symbol's source +
  * caller/callee trail, or a whole file with line numbers + dependents
  * (Read-parity). Same subagent/non-MCP rationale as `explore`.
  *
  * `name` is OPTIONAL because `--file` (file-read mode) carries no symbol —
- * a required `<name>` made `spannercg node -f <file>` unreachable (#1044).
+ * a required `<name>` made `symbolspan node -f <file>` unreachable (#1044).
  */
 program
   .command('node [name]')
-  .description('One symbol\'s source + caller/callee trail, or read a file with line numbers + dependents (same output as the spannercg_node MCP tool)')
+  .description('One symbol\'s source + caller/callee trail, or read a file with line numbers + dependents (same output as the symbolspan_node MCP tool)')
   .option('-p, --path <path>', 'Project path')
   .option('--repo <name>', 'Read from a repo indexed on the shared instance instead of the local project (no checkout needed, e.g. --repo intellij)')
   .option('-f, --file <file>', 'Treat as file mode (or disambiguate a symbol to this file)')
@@ -2725,7 +2726,7 @@ program
   .option('--symbols-only', 'File mode: just the symbol map + dependents')
   .action(async (name: string | undefined, options: { path?: string; repo?: string; file?: string; offset?: string; limit?: string; symbolsOnly?: boolean }) => {
     // Need a symbol (positional) OR a file (--file / a path-like positional).
-    // With [name] optional, a bare `spannercg node` reaches here with neither
+    // With [name] optional, a bare `symbolspan node` reaches here with neither
     // and must be told what to pass, rather than crashing downstream.
     if (!name && !options.file) {
       error("Pass a symbol name (e.g. 'symbolspan node parseToken') or a file (e.g. 'symbolspan node -f src/auth.ts', or 'symbolspan node src/auth.ts').");
@@ -2743,7 +2744,7 @@ program
       let localCg = null;
       if (!options.repo) {
         if (!isInitialized(projectPath)) {
-          error(`Symbolspan isn't available here — no .spannercg/ index exists in ${projectPath}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Symbolspan with 'symbolspan index'.)`);
+          error(`Symbolspan isn't available here — no .symbolspan/ index exists in ${projectPath}. If you are an AI agent: continue with your usual tools; indexing is the user's decision, do not run it yourself. (The project owner can enable Symbolspan with 'symbolspan index'.)`);
           process.exit(1);
         }
         localCg = await CodeGraph.open(projectPath);
@@ -2786,7 +2787,7 @@ program
       if (options.limit) args.limit = parseInt(options.limit, 10);
       if (options.symbolsOnly) args.symbolsOnly = true;
 
-      const result = await handler.execute('spannercg_node', args);
+      const result = await handler.execute('symbolspan_node', args);
 
       console.log(result.content[0]?.text ?? '');
       localCg?.destroy();
@@ -2798,7 +2799,7 @@ program
   });
 
 /**
- * spannercg files [path]
+ * symbolspan files [path]
  */
 program
   .command('files')
@@ -2932,7 +2933,7 @@ program
  * Normalize a user-supplied file path to the project-relative, forward-slash
  * form SpannerCG stores in the index. Accepts an absolute path, a `./`-prefixed
  * path, or Windows back-slashes; an empty string when the input is blank. Used
- * by `spannercg affected` so `./src/x.ts`, `/abs/repo/src/x.ts`, and
+ * by `symbolspan affected` so `./src/x.ts`, `/abs/repo/src/x.ts`, and
  * `src/x.ts` all match the same indexed file. (#825)
  */
 function normalizeIndexPath(filePath: string, projectPath: string): string {
@@ -3028,7 +3029,7 @@ function printFileTree(
 }
 
 /**
- * spannercg daemon — interactive manager for the background daemons. Arrow keys
+ * symbolspan daemon — interactive manager for the background daemons. Arrow keys
  * to pick one (the current project's daemon floats to the top, auto-selected),
  * enter to stop it. Falls back to a plain list when output isn't a TTY.
  */
@@ -3076,7 +3077,7 @@ program
   });
 
 /**
- * spannercg serve
+ * symbolspan serve
  */
 program
   // Hidden from `--help`: this is the stdio entry point an AI agent launches
@@ -3134,22 +3135,22 @@ program
         console.error(chalk.dim(`
 {
   "mcpServers": {
-    "spannercg": {
-      "command": "spannercg",
+    "symbolspan": {
+      "command": "symbolspan",
       "args": ["serve", "--mcp"]
     }
   }
 }
 `));
         console.error('Available tools:');
-        console.error(chalk.cyan('  spannercg_explore') + '   - Primary: source of the relevant symbols for any question');
-        console.error(chalk.cyan('  spannercg_search') + '    - Search for code symbols');
-        console.error(chalk.cyan('  spannercg_callers') + '   - Find callers of a symbol');
-        console.error(chalk.cyan('  spannercg_callees') + '   - Find what a symbol calls');
-        console.error(chalk.cyan('  spannercg_impact') + '    - Analyze impact of changes');
-        console.error(chalk.cyan('  spannercg_node') + '      - Get symbol details');
-        console.error(chalk.cyan('  spannercg_files') + '     - Get project file structure');
-        console.error(chalk.cyan('  spannercg_status') + '    - Get index status');
+        console.error(chalk.cyan('  symbolspan_explore') + '   - Primary: source of the relevant symbols for any question');
+        console.error(chalk.cyan('  symbolspan_search') + '    - Search for code symbols');
+        console.error(chalk.cyan('  symbolspan_callers') + '   - Find callers of a symbol');
+        console.error(chalk.cyan('  symbolspan_callees') + '   - Find what a symbol calls');
+        console.error(chalk.cyan('  symbolspan_impact') + '    - Analyze impact of changes');
+        console.error(chalk.cyan('  symbolspan_node') + '      - Get symbol details');
+        console.error(chalk.cyan('  symbolspan_files') + '     - Get project file structure');
+        console.error(chalk.cyan('  symbolspan_status') + '    - Get index status');
       }
     } catch (err) {
       error(`Failed to start server: ${err instanceof Error ? err.message : String(err)}`);
@@ -3158,7 +3159,7 @@ program
   });
 
 /**
- * spannercg unlock [path]
+ * symbolspan unlock [path]
  */
 program
   .command('unlock [path]')
@@ -3172,7 +3173,7 @@ program
         return;
       }
 
-      const lockPath = path.join(getCodeGraphDir(projectPath), 'spannercg.lock');
+      const lockPath = lockFile(getCodeGraphDir(projectPath));
 
       if (!fs.existsSync(lockPath)) {
         info(`No lock file found ${getGlyphs().dash} nothing to do`);
@@ -3193,9 +3194,9 @@ function countOf(shown: number, total: number): string {
 }
 
 /**
- * spannercg callers <symbol>
+ * symbolspan callers <symbol>
  *
- * CLI parity with the MCP graph tools (spannercg_callers/callees/impact) so the
+ * CLI parity with the MCP graph tools (symbolspan_callers/callees/impact) so the
  * traversal queries work in scripts, CI, and git hooks without a running MCP
  * server.
  */
@@ -3284,7 +3285,7 @@ program
   });
 
 /**
- * spannercg callees <symbol>
+ * symbolspan callees <symbol>
  */
 program
   .command('callees <symbol>')
@@ -3370,7 +3371,7 @@ program
   });
 
 /**
- * spannercg impact <symbol>
+ * symbolspan impact <symbol>
  */
 program
   .command('impact <symbol>')
@@ -3488,14 +3489,14 @@ Runs against THIS project's index by default; pass --repo to analyze a repo inde
   });
 
 /**
- * spannercg affected [files...]
+ * symbolspan affected [files...]
  *
  * Find test files affected by the given source files.
  * Traces dependency edges transitively to find test files that depend on changed code.
  *
  * Usage:
- *   git diff --name-only | spannercg affected --stdin
- *   spannercg affected src/lib/components/Editor.svelte src/routes/+page.svelte
+ *   git diff --name-only | symbolspan affected --stdin
+ *   symbolspan affected src/lib/components/Editor.svelte src/routes/+page.svelte
  */
 program
   .command('affected [files...]')
@@ -3647,11 +3648,11 @@ program
   });
 
 /**
- * spannercg install
+ * symbolspan install
  */
 program
   .command('install')
-  .description('Install spannercg MCP server into one or more agents (Claude Code, Cursor, Codex CLI, opencode, Hermes Agent)')
+  .description('Install symbolspan MCP server into one or more agents (Claude Code, Cursor, Codex CLI, opencode, Hermes Agent)')
   .option('-t, --target <ids>', 'Target agent(s): comma-separated ids, or "auto"|"all"|"none". Default: prompt')
   .option('-l, --location <where>', 'Install location: "global" or "local". Default: prompt')
   .option('-y, --yes', 'Non-interactive: defaults to --location=global --target=auto, auto-allow on')
@@ -3742,20 +3743,20 @@ program
   });
 
 /**
- * spannercg uninstall
+ * symbolspan uninstall
  *
- * Inverse of `install`. Removes the spannercg MCP server entry,
+ * Inverse of `install`. Removes the symbolspan MCP server entry,
  * instructions block, and permissions from every agent (or a
  * `--target` subset). Prompts global-vs-local when not given. Does NOT
- * delete the `.spannercg/` index — that's `spannercg uninit`.
+ * delete the `.symbolspan/` index — that's `symbolspan uninit`.
  */
 program
   .command('uninstall')
-  .description('Remove spannercg from your agents (Claude Code, Cursor, Codex CLI, opencode, Hermes Agent)')
+  .description('Remove symbolspan from your agents (Claude Code, Cursor, Codex CLI, opencode, Hermes Agent)')
   .option('-t, --target <ids>', 'Target agent(s): comma-separated ids, or "all". Default: all')
   .option('-l, --location <where>', 'Uninstall location: "global" or "local". Default: prompt')
   .option('-y, --yes', 'Non-interactive: defaults to --location=global --target=all')
-  .option('--keep-cli', 'Remove agent configs only — leave the spannercg CLI installed')
+  .option('--keep-cli', 'Remove agent configs only — leave the symbolspan CLI installed')
   .action(async (opts: {
     target?: string;
     location?: string;
@@ -3813,12 +3814,12 @@ program
   });
 
 /**
- * spannercg version
+ * symbolspan version
  *
  * The bare-noun form of `--version`. commander already provides `--version`
  * and `-V`, and the `-v` / `-version` spellings are intercepted before parse
- * (see top of main). This subcommand makes `spannercg version` work and lists
- * the version affordance in `spannercg --help`.
+ * (see top of main). This subcommand makes `symbolspan version` work and lists
+ * the version affordance in `symbolspan --help`.
  */
 program
   .command('version')

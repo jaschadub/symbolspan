@@ -85,7 +85,7 @@ describe('supportsUnicode', () => {
 
   // The Windows allowlist must match @clack/prompts' bundled detection —
   // wherever clack draws its Unicode frame, our rails must be Unicode too,
-  // or `spannercg index` mixes `|` and `│` in one output block (#398).
+  // or `symbolspan index` mixes `|` and `│` in one output block (#398).
   it.each([
     ['Windows Terminal', { WT_SESSION: 'a-guid' }],
     ['VS Code terminal', { TERM_PROGRAM: 'vscode' }],

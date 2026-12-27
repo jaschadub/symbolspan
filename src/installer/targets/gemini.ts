@@ -14,7 +14,7 @@
  *
  *   - MCP server entry to `~/.gemini/settings.json` (global) or
  *     `./.gemini/settings.json` (local) under the standard
- *     `mcpServers.spannercg` key. Same shape as Claude / Cursor.
+ *     `mcpServers.symbolspan` key. Same shape as Claude / Cursor.
  *   - Instructions to `~/.gemini/GEMINI.md` (global) or `./GEMINI.md`
  *     (local — Gemini reads the project root file directly, not
  *     under `.gemini/`).
@@ -41,17 +41,17 @@ import {
   WriteResult,
 } from './types';
 import {
+  MCP_SERVER_NAME,
   getMcpServerConfig,
-  jsonDeepEqual,
+  hasMcpServer,
+  isMcpServerCurrent,
   readJsonFile,
-  removeMarkedSection,
-  writeJsonFile,
+  removeInstructionsSection,
+  removeMcpServer,
+  setMcpServer,
   upsertInstructionsEntry,
+  writeJsonFile,
 } from './shared';
-import {
-  SPANNERCG_SECTION_END,
-  SPANNERCG_SECTION_START,
-} from '../instructions-template';
 
 function configDir(loc: Location): string {
   return loc === 'global'
@@ -82,7 +82,7 @@ class GeminiTarget implements AgentTarget {
   detect(loc: Location): DetectionResult {
     const file = settingsJsonPath(loc);
     const config = readJsonFile(file);
-    const alreadyConfigured = !!config.mcpServers?.spannercg;
+    const alreadyConfigured = hasMcpServer(config.mcpServers);
     const installed = loc === 'global'
       ? fs.existsSync(configDir('global')) || fs.existsSync(file)
       : fs.existsSync(file) || fs.existsSync(configDir('local'));
@@ -106,8 +106,7 @@ class GeminiTarget implements AgentTarget {
 
     const file = settingsJsonPath(loc);
     const config = readJsonFile(file);
-    if (config.mcpServers?.spannercg) {
-      delete config.mcpServers.spannercg;
+    if (removeMcpServer(config.mcpServers)) {
       if (Object.keys(config.mcpServers).length === 0) {
         delete config.mcpServers;
       }
@@ -127,7 +126,7 @@ class GeminiTarget implements AgentTarget {
 
   printConfig(loc: Location): string {
     const target = settingsJsonPath(loc);
-    const snippet = JSON.stringify({ mcpServers: { spannercg: getMcpServerConfig() } }, null, 2);
+    const snippet = JSON.stringify({ mcpServers: { [MCP_SERVER_NAME]: getMcpServerConfig() } }, null, 2);
     return `# Add to ${target}\n\n${snippet}\n`;
   }
 
@@ -142,16 +141,16 @@ function writeMcpEntry(loc: Location): WriteResult['files'][number] {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
   const existing = readJsonFile(file);
-  const before = existing.mcpServers?.spannercg;
+  const configured = hasMcpServer(existing.mcpServers);
   const after = getMcpServerConfig();
 
-  if (jsonDeepEqual(before, after)) {
+  if (isMcpServerCurrent(existing.mcpServers, after)) {
     return { path: file, action: 'unchanged' };
   }
   const action: 'created' | 'updated' =
-    before ? 'updated' : (fs.existsSync(file) ? 'updated' : 'created');
+    configured ? 'updated' : (fs.existsSync(file) ? 'updated' : 'created');
   if (!existing.mcpServers) existing.mcpServers = {};
-  existing.mcpServers.spannercg = after;
+  setMcpServer(existing.mcpServers, after);
   writeJsonFile(file, existing);
   return { path: file, action };
 }
@@ -163,7 +162,7 @@ function writeMcpEntry(loc: Location): WriteResult['files'][number] {
  */
 function removeInstructionsEntry(loc: Location): WriteResult['files'][number] {
   const file = instructionsPath(loc);
-  const action = removeMarkedSection(file, SPANNERCG_SECTION_START, SPANNERCG_SECTION_END);
+  const action = removeInstructionsSection(file);
   return { path: file, action };
 }
 

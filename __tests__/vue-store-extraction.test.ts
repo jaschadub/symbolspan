@@ -8,7 +8,7 @@
 
 /**
  * Vue store action/mutation/getter extraction (the foundation for finding and
- * reading store logic — `spannercg_node login` / `getSessionList`).
+ * reading store logic — `symbolspan_node login` / `getSessionList`).
  *
  * Vuex/Pinia define a store's callable surface as object-literal members nested
  * under `actions`/`mutations`/`getters`, or as body-local consts in a Pinia setup

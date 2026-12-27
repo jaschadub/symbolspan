@@ -38,7 +38,7 @@ describe('issue #238 — connection PRAGMAs (#1)', () => {
 
   beforeAll(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg238-pragma-'));
-    conn = DatabaseConnection.initialize(path.join(dir, 'spannercg.db'));
+    conn = DatabaseConnection.initialize(path.join(dir, 'symbolspan.db'));
   });
 
   afterAll(() => {
@@ -74,7 +74,7 @@ describe('issue #238 — WAL lets a reader proceed during a writer', () => {
   });
 
   it('a read on a 2nd connection succeeds while a writer holds the lock', () => {
-    const dbPath = path.join(dir, 'spannercg.db');
+    const dbPath = path.join(dir, 'symbolspan.db');
     const writer = DatabaseConnection.initialize(dbPath);
     // The property only holds under WAL; skip if the filesystem couldn't enable it.
     if (writer.getJournalMode() !== 'wal') {
@@ -139,12 +139,12 @@ describe('issue #238 — ToolHandler reuses the default instance (#2)', () => {
     const openSpy = vi.spyOn(CodeGraph, 'openForQueries');
     try {
       const calls: Promise<{ content: Array<{ text: string }>; isError?: boolean }>[] = [
-        handler.execute('spannercg_search', { query: 'helper' }),
-        handler.execute('spannercg_search', { query: 'helper', projectPath: root }),
-        handler.execute('spannercg_callers', { symbol: 'helper', projectPath: root }),
-        handler.execute('spannercg_callees', { symbol: 'main' }),
-        handler.execute('spannercg_files', { projectPath: root }),
-        handler.execute('spannercg_status', { projectPath: root }),
+        handler.execute('symbolspan_search', { query: 'helper' }),
+        handler.execute('symbolspan_search', { query: 'helper', projectPath: root }),
+        handler.execute('symbolspan_callers', { symbol: 'helper', projectPath: root }),
+        handler.execute('symbolspan_callees', { symbol: 'main' }),
+        handler.execute('symbolspan_files', { projectPath: root }),
+        handler.execute('symbolspan_status', { projectPath: root }),
       ];
       const results = await Promise.all(calls);
       for (const r of results) {

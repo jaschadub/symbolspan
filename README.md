@@ -124,13 +124,13 @@ For sandboxed agents, tool permissions, automatic setup for a whole team and oth
    symbolspan index --store-source
    ```
 
-3. Commit `spannercg.json`, so that your teammates' agents find this repo's graph. After changes merge, run `symbolspan sync --store-source`.
+3. Commit `symbolspan.json`, so that your teammates' agents find this repo's graph. After changes merge, run `symbolspan sync --store-source`.
 
 Each database guide has the full walkthrough and the setup for a team. For CI, monitoring and removal, see [Manage repos on the shared instance](repo-management.md).
 
 ## Keep source code private
 
-If source code must not reach the model, turn on private mode for the repo. It needs version 0.1.23 or later. Add the setting to the repo's `spannercg.json`:
+If source code must not reach the model, turn on private mode for the repo. It needs version 0.1.23 or later. Add the setting to the repo's `symbolspan.json`:
 
 ```json
 { "repoId": "acme/payments-service", "privateMode": true }
@@ -157,7 +157,7 @@ Symbolspan serves one shared code graph to a whole team. Which commands you run 
 | **One-time setup** | `symbolspan setup` prepares the shared database. | Install the Symbolspan plugin (or the CLI) and connect to your team's database. |
 | **Per repo** | `census`, then `index` to publish; `sync` to keep fresh. | Nothing. Open the repo; your agent attaches automatically. |
 | **Indexing** | Yes, with a SCIP artifact for compiler-verified references. | Never. Reads the published graph. |
-| **What's committed** | A small `spannercg.json`: the repo ID and exclude patterns, never where the database is. | Nothing. You clone what the platform team set up. |
+| **What's committed** | A small `symbolspan.json`: the repo ID and exclude patterns, never where the database is. | Nothing. You clone what the platform team set up. |
 | **Main commands** | `setup`, `census`, `index`, `sync`, `repos`, `status --dashboard`, `drop-repo` | `setup` (YugabyteDB, PostgreSQL) or `connect` (Google Cloud Spanner), then `repos` to browse and `uses` to search every repo. Your agent does the rest. |
 
 ## Documentation
@@ -188,7 +188,7 @@ Symbolspan serves one shared code graph to a whole team. Which commands you run 
 
 ## Relation to SpannerCG
 
-Symbolspan is Google's [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) with a choice of database. Spanner support is unchanged and follows upstream. The command is `symbolspan`, and `spannercg` still works as an alias. Settings, config paths and agent tool names keep the `spannercg` name, so existing setups keep working and upstream changes merge cleanly.
+Symbolspan is Google's [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) with a choice of database. Spanner support follows upstream. Commands, settings, files and agent tools are named after Symbolspan. The [names from before the rename](using-symbolspan.md#names-from-before-the-rename) keep working, so existing setups do too.
 
 Symbolspan is an independent project and isn't affiliated with Google.
 

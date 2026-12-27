@@ -29,9 +29,9 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `explore` is much faster on large repos: 2 to 3 seconds instead of 10 to 14 on Kubernetes, and 3 to 7 instead of 20 to 26 on VS Code, in an open session.
 
-- Environment variables now start with `SYMBOLSPAN_`, for example `SYMBOLSPAN_SEARCH_MODEL`. The old `SPANNERCG_` names keep working, and the new name wins if both are set. Versions up to 0.1.25 ignore the new names, so upgrade before you rename them in CI.
+- **Everything is now named after Symbolspan:** environment variables (`SYMBOLSPAN_SEARCH_MODEL`), agent tools (`symbolspan_explore`), the server in agent settings, `symbolspan.json`, `.symbolspan/` and `~/.config/symbolspan/`. The old `spannercg` names keep working, and existing files and folders stay in use. Agents may ask once more for permission to use the renamed tools of the plugin. Versions up to 0.1.25 know only the old names, so upgrade before you rename anything. See [names from before the rename](using-symbolspan.md#names-from-before-the-rename).
 
-- This fork is now called **Symbolspan** (npm package `symbolspan`). The command is now `symbolspan`; `spannercg` still works as an alias, and config files and agent tool names are unchanged. `symbolspan upgrade` and the installer no longer replace it with upstream's package.
+- This fork is now called **Symbolspan** (npm package `symbolspan`). The command is now `symbolspan`; `spannercg` still works as an alias. `symbolspan upgrade` and the installer no longer replace it with upstream's package.
 
 ### Fixes
 

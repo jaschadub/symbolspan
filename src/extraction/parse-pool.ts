@@ -8,7 +8,7 @@
 
 /**
  * Parse worker pool — runs tree-sitter parsing across N worker threads so a full
- * `spannercg index` uses every core instead of pinning one.
+ * `symbolspan index` uses every core instead of pinning one.
  *
  * Why this exists: `ExtractionOrchestrator.indexAll()` already reads files in
  * parallel, but it parsed them through a SINGLE worker thread, so on an
@@ -53,7 +53,7 @@ export interface ParsePoolWorker {
 }
 
 /** A single file to parse. `language` is resolved on the main thread (it holds
- *  the project's spannercg.json extension overrides) and handed to the worker. */
+ *  the project's symbolspan.json extension overrides) and handed to the worker. */
 export interface ParseTask {
   filePath: string;
   content: string;

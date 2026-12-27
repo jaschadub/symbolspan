@@ -19,7 +19,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { afterAll } from 'vitest';
 
-const workerXdgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'spannercg-worker-xdg-'));
+const workerXdgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'symbolspan-worker-xdg-'));
 process.env.XDG_CONFIG_HOME = workerXdgDir;
 process.env.APPDATA = workerXdgDir;
 

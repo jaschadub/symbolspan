@@ -10,7 +10,7 @@
  * Query worker thread — issue: concurrent MCP tool calls starve the daemon.
  *
  * The shared daemon serves every session on ONE event loop with synchronous
- * `node:sqlite`. `spannercg_explore` is CPU-heavy (FTS + RWR/personalized-
+ * `node:sqlite`. `symbolspan_explore` is CPU-heavy (FTS + RWR/personalized-
  * PageRank + impact + output building) stitched together by microtask `await`s,
  * so N concurrent explores keep the microtask queue continuously full and
  * starve the macrotask phases — timers AND socket I/O. The transport freezes:
@@ -25,7 +25,7 @@
  * transport. The worker runs {@link ToolHandler.executeReadTool} — validation +
  * dispatch + error classification — and returns the raw {@link ToolResult}; the
  * MAIN thread keeps the catch-up gate, the watcher-state notices (staleness /
- * worktree), `spannercg_status`, and telemetry, none of which a watcher-less
+ * worktree), `symbolspan_status`, and telemetry, none of which a watcher-less
  * read connection can answer.
  */
 
@@ -92,7 +92,7 @@ if (parentPort) {
       port.postMessage({
         type: 'result',
         id: msg.id,
-        result: errorResult(`spannercg worker could not open the project: ${initError}`),
+        result: errorResult(`symbolspan worker could not open the project: ${initError}`),
       });
       return;
     }

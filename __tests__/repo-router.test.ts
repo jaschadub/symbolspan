@@ -172,7 +172,7 @@ describe('RepoRouter handle freshness, single-flight deduplication, and Omni lab
     expect(destroyed).toEqual([]);
     expect(listCalls).toBeGreaterThanOrEqual(2); // resolve refreshed because handle was cached
 
-    // 3. Simulate `spannercg sync` bumping repos.updated_at in the catalog:
+    // 3. Simulate `symbolspan sync` bumping repos.updated_at in the catalog:
     currentRow = fakeRegistryRow({ updated_at: '2026-11-05T10:05:00.000Z', head_sha: '22222222' });
     const r3 = await router.resolve('service-a');
     expect(r3.ok).toBe(true);

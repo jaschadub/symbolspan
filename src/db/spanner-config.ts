@@ -9,7 +9,7 @@
 /**
  * Spanner backend configuration.
  *
- * Cloud coordinates NEVER live in the repo. The committed `spannercg.json`
+ * Cloud coordinates NEVER live in the repo. The committed `symbolspan.json`
  * carries the repo's IDENTITY (`repoId`) and corpus settings (`exclude`) —
  * nothing that names a GCP project, instance, or database. Coordinates come
  * from, in order:
@@ -17,7 +17,7 @@
  *   1. env (`SPANNERCG_SPANNER_*` / `SPANNERCG_REGISTRY_*`) — CI writers and
  *      tests; setting instance AND database enables the backend with no
  *      config anywhere;
- *   2. the machine config `spannercg setup` / `spannercg connect` writes
+ *   2. the machine config `symbolspan setup` / `symbolspan connect` writes
  *      (setup/global-config.ts, resolved via resolveRegistryCoords).
  *
  * Where a repo's GRAPH database lives is recorded in the shared registry
@@ -27,8 +27,7 @@
 
 import { createHash } from 'node:crypto';
 import * as fs from 'fs';
-import * as path from 'path';
-import { PROJECT_CONFIG_FILENAME } from '../project-config';
+import { projectConfigFile } from '../file-names';
 import {
   fromConnectionProfile,
   resolveConnectionProfile,
@@ -67,13 +66,13 @@ export function envSpannerBackendConfig(env: NodeJS.ProcessEnv = process.env): S
 }
 
 /**
- * Write (or replace) the top-level `repoId` in `<root>/spannercg.json`,
+ * Write (or replace) the top-level `repoId` in `<root>/symbolspan.json`,
  * preserving every other key (corpus settings survive). Creates the file
  * when absent. This is the ONLY thing the bind step commits — the repo's
  * name in the shared registry, never a cloud coordinate.
  */
 export function writeRepoId(projectRoot: string, repoId: string): string {
-  const file = path.join(projectRoot, PROJECT_CONFIG_FILENAME);
+  const file = projectConfigFile(projectRoot);
   let parsed: Record<string, unknown> = {};
   try {
     const raw = fs.readFileSync(file, 'utf-8');
@@ -90,12 +89,12 @@ export function writeRepoId(projectRoot: string, repoId: string): string {
 }
 
 /**
- * Read the committed `storeSource` boolean from `<root>/spannercg.json`, or
+ * Read the committed `storeSource` boolean from `<root>/symbolspan.json`, or
  * `undefined` when absent / non-boolean / unreadable.
  */
 export function readCommittedStoreSource(projectRoot: string): boolean | undefined {
   try {
-    const raw = fs.readFileSync(path.join(projectRoot, PROJECT_CONFIG_FILENAME), 'utf-8');
+    const raw = fs.readFileSync(projectConfigFile(projectRoot), 'utf-8');
     const parsed = JSON.parse(raw) as { storeSource?: unknown };
     if (typeof parsed?.storeSource === 'boolean') return parsed.storeSource;
   } catch {
@@ -105,11 +104,11 @@ export function readCommittedStoreSource(projectRoot: string): boolean | undefin
 }
 
 /**
- * Write (or replace) the top-level `storeSource` boolean in `<root>/spannercg.json`,
+ * Write (or replace) the top-level `storeSource` boolean in `<root>/symbolspan.json`,
  * preserving every other key. Creates the file when absent.
  */
 export function writeStoreSource(projectRoot: string, storeSource: boolean): string {
-  const file = path.join(projectRoot, PROJECT_CONFIG_FILENAME);
+  const file = projectConfigFile(projectRoot);
   let parsed: Record<string, unknown> = {};
   try {
     const raw = fs.readFileSync(file, 'utf-8');
@@ -130,7 +129,7 @@ export function writeStoreSource(projectRoot: string, storeSource: boolean): str
  * Precedence:
  *   1. Explicit option (`--store-source` / `--no-store-source` or programmatic `opts.storeSource`)
  *   2. `SPANNERCG_STORE_SOURCE` env var (`'1'` / `'true'` → true, `'0'` / `'false'` → false)
- *   3. `storeSource` boolean in `<projectRoot>/spannercg.json`
+ *   3. `storeSource` boolean in `<projectRoot>/symbolspan.json`
  *   4. Default: `false` (opt-in)
  */
 export function shouldStoreSource(

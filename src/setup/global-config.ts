@@ -7,15 +7,15 @@
  */
 
 /**
- * Global (machine-level) spannercg configuration — THE source of Spanner
+ * Global (machine-level) symbolspan configuration — THE source of Spanner
  * coordinates on this machine.
  *
- * Repos commit no cloud details: a committed `spannercg.json` carries only
+ * Repos commit no cloud details: a committed `symbolspan.json` carries only
  * the repo's name (`repoId`) and corpus settings. Which project/instance
  * every command talks to comes from env (`SPANNERCG_*`) or this file, written
- * by `spannercg setup` / `spannercg connect`; a repo's graph database is
+ * by `symbolspan setup` / `symbolspan connect`; a repo's graph database is
  * looked up in the shared registry by repoId (attach-resolver.ts). Losing
- * this file costs nothing durable — re-run `spannercg setup`/`connect`.
+ * this file costs nothing durable — re-run `symbolspan setup`/`connect`.
  *
  * Precedence when resolving the effective default (highest wins):
  *   env (SPANNERCG_SPANNER_PROJECT / _INSTANCE / _DATABASE) → this file.
@@ -23,6 +23,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import { machineConfigDir } from '../file-names';
 import * as os from 'os';
 import { isBackendKind, type SpannerBackendKind, type SpannerConnectionProfile } from '../db/connection-profile';
 
@@ -38,15 +39,15 @@ export interface GlobalSpannerConfig {
   endpoint?: string;
 }
 
-/** Resolve the config directory: `%APPDATA%\spannercg` on Windows, else
- *  `$XDG_CONFIG_HOME/spannercg` (default `~/.config/spannercg`). */
+/** Resolve the config directory: `%APPDATA%\symbolspan` on Windows, else
+ *  `$XDG_CONFIG_HOME/symbolspan` (default `~/.config/symbolspan`). */
 export function globalConfigDir(env: NodeJS.ProcessEnv = process.env): string {
   if (process.platform === 'win32') {
     const base = env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
-    return path.join(base, 'spannercg');
+    return machineConfigDir(base);
   }
   const base = env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config');
-  return path.join(base, 'spannercg');
+  return machineConfigDir(base);
 }
 
 export function globalConfigPath(env: NodeJS.ProcessEnv = process.env): string {
@@ -75,9 +76,9 @@ export function readGlobalConfig(env: NodeJS.ProcessEnv = process.env): GlobalSp
         endpoint: typeof c.endpoint === 'string' ? c.endpoint : undefined,
       };
     }
-    process.stderr.write(`[spannercg] Warning: ignoring malformed config file at ${cfgPath} (expected a JSON object).\n`);
+    process.stderr.write(`[symbolspan] Warning: ignoring malformed config file at ${cfgPath} (expected a JSON object).\n`);
   } catch {
-    process.stderr.write(`[spannercg] Warning: ignoring corrupt JSON in ${cfgPath}.\n`);
+    process.stderr.write(`[symbolspan] Warning: ignoring corrupt JSON in ${cfgPath}.\n`);
   }
   return {};
 }

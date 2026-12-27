@@ -47,7 +47,7 @@ function env(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
   return {
     ...process.env,
     // Cloud coordinates live OFF-repo (machine-config-only model): the
-    // committed spannercg.json carries only { repoId }; children get the
+    // committed symbolspan.json carries only { repoId }; children get the
     // graph target and the registry stage pinned via env.
     SPANNERCG_SPANNER_BACKEND: 'omni',
     SPANNERCG_SPANNER_DATABASE: graphDb,
@@ -84,12 +84,12 @@ beforeAll(async (ctx) => {
   regDb = `cg-it-chaosreg-${suffix}`;
   for (let i = 0; i < 4; i++) fs.writeFileSync(path.join(dir, `c${i}.ts`), `export function g${i}(): number {\n  return ${i};\n}\n`);
   // Identity-only committed config — coordinates ride the env pins in env().
-  fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify({ repoId: REPO }));
+  fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify({ repoId: REPO }));
   const git = (...a: string[]) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' });
   git('init', '-q'); git('add', '-A');
   git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'init');
-  // Pre-create .spannercg/ (the CLI's own self-bootstrap call): with the
-  // SPANNERCG_SPANNER_* pin set and no .spannercg/ yet, `index` defaults to
+  // Pre-create .symbolspan/ (the CLI's own self-bootstrap call): with the
+  // SPANNERCG_SPANNER_* pin set and no .symbolspan/ yet, `index` defaults to
   // --ephemeral — this soak is about the persistent local-workbench writer.
   const boot = await CodeGraph.init(dir, { index: false });
   boot.destroy();

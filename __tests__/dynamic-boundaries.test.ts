@@ -9,7 +9,7 @@
 /**
  * Dynamic-boundary surfacing (#687).
  *
- * When the flow an agent asked spannercg_explore about does NOT fully connect,
+ * When the flow an agent asked symbolspan_explore about does NOT fully connect,
  * the Flow section announces WHERE the static path ends — the dynamic-dispatch
  * site (computed member call, getattr, typed bus, runtime-keyed emit), with
  * candidate targets when a key is statically visible — instead of silently
@@ -132,10 +132,10 @@ describe('scanDynamicDispatch', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Integration: spannercg_explore output
+// Integration: symbolspan_explore output
 // ---------------------------------------------------------------------------
 
-describe('spannercg_explore — dynamic boundaries', () => {
+describe('symbolspan_explore — dynamic boundaries', () => {
   let testDir: string;
   let cg: CodeGraph;
   let handler: ToolHandler;
@@ -176,7 +176,7 @@ describe('spannercg_explore — dynamic boundaries', () => {
       ].join('\n'),
     }, ['**/*.ts']);
 
-    const res = await handler.execute('spannercg_explore', { query: 'routeSave onSave' });
+    const res = await handler.execute('symbolspan_explore', { query: 'routeSave onSave' });
     const text = res.content[0].text as string;
 
     expect(text).toContain('**Dynamic boundaries');
@@ -204,7 +204,7 @@ describe('spannercg_explore — dynamic boundaries', () => {
       'handlers.ts': 'export function onSave(payload: unknown) { return payload; }',
     }, ['**/*.ts']);
 
-    const res = await handler.execute('spannercg_explore', { query: 'route onSave' });
+    const res = await handler.execute('symbolspan_explore', { query: 'route onSave' });
     const text = res.content[0].text as string;
 
     expect(text).toContain('**Dynamic boundaries');
@@ -227,7 +227,7 @@ describe('spannercg_explore — dynamic boundaries', () => {
     }, ['**/*.ts']);
 
     // `processPayment` does not exist anywhere — only `route` resolves.
-    const res = await handler.execute('spannercg_explore', { query: 'route processPayment' });
+    const res = await handler.execute('symbolspan_explore', { query: 'route processPayment' });
     const text = res.content[0].text as string;
     expect(text).toContain('**Dynamic boundaries');
   });
@@ -259,7 +259,7 @@ describe('spannercg_explore — dynamic boundaries', () => {
       ].join('\n'),
     }, ['**/*.ts']);
 
-    const res = await handler.execute('spannercg_explore', { query: 'completeCheckout settleInvoice' });
+    const res = await handler.execute('symbolspan_explore', { query: 'completeCheckout settleInvoice' });
     const text = res.content[0].text as string;
 
     expect(text).toContain('**Dynamic-dispatch links among your symbols');
@@ -278,7 +278,7 @@ describe('spannercg_explore — dynamic boundaries', () => {
       ].join('\n'),
     }, ['**/*.ts']);
 
-    const res = await handler.execute('spannercg_explore', { query: 'stepOne stepThree' });
+    const res = await handler.execute('symbolspan_explore', { query: 'stepOne stepThree' });
     const text = res.content[0].text as string;
     expect(text).toContain('**Flow');
     expect(text).not.toContain('**Dynamic boundaries');
@@ -297,7 +297,7 @@ describe('spannercg_explore — dynamic boundaries', () => {
       ].join('\n'),
     }, ['**/*.py']);
 
-    const res = await handler.execute('spannercg_explore', { query: 'process handle_save' });
+    const res = await handler.execute('symbolspan_explore', { query: 'process handle_save' });
     const text = res.content[0].text as string;
 
     expect(text).toContain('**Dynamic boundaries');
@@ -310,7 +310,7 @@ describe('spannercg_explore — dynamic boundaries', () => {
 // Integration: interface/registry dispatch (a named method has many impls)
 // ---------------------------------------------------------------------------
 
-describe('spannercg_explore — interface dispatch', () => {
+describe('symbolspan_explore — interface dispatch', () => {
   let testDir: string;
   let cg: CodeGraph;
   let handler: ToolHandler;
@@ -365,7 +365,7 @@ describe('spannercg_explore — interface dispatch', () => {
   it('announces the interface, the TRUE implementer count, and sample targets', async () => {
     await setup({ 'nodes.ts': nodeFamily(9), 'registry.ts': registry, 'engine.ts': engine }, ['**/*.ts']);
 
-    const res = await handler.execute('spannercg_explore', { query: 'processRunExecutionData executeNode execute' });
+    const res = await handler.execute('symbolspan_explore', { query: 'processRunExecutionData executeNode execute' });
     const text = res.content[0].text as string;
 
     expect(text).toContain('**Interface dispatch (a named method has many implementations)');
@@ -385,7 +385,7 @@ describe('spannercg_explore — interface dispatch', () => {
       ].join('\n'),
     }, ['**/*.ts']);
 
-    const res = await handler.execute('spannercg_explore', { query: 'stepOne stepThree' });
+    const res = await handler.execute('symbolspan_explore', { query: 'stepOne stepThree' });
     const text = res.content[0].text as string;
     expect(text).toContain('**Flow');
     expect(text).not.toContain('**Interface dispatch');
@@ -394,7 +394,7 @@ describe('spannercg_explore — interface dispatch', () => {
   it('stays SILENT when the interface family is below the polymorphism threshold (3 impls)', async () => {
     await setup({ 'nodes.ts': nodeFamily(3), 'registry.ts': registry, 'engine.ts': engine }, ['**/*.ts']);
 
-    const res = await handler.execute('spannercg_explore', { query: 'processRunExecutionData executeNode execute' });
+    const res = await handler.execute('symbolspan_explore', { query: 'processRunExecutionData executeNode execute' });
     const text = res.content[0].text as string;
     expect(text).not.toContain('**Interface dispatch');
   });

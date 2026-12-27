@@ -7,8 +7,7 @@
  * file bodies, also for a repo that is checked out next to them.
  */
 import * as fs from 'fs';
-import * as path from 'path';
-import { PROJECT_CONFIG_FILENAME } from './project-config';
+import { projectConfigFile, projectConfigName } from './file-names';
 import type { Edge, Node } from './types';
 
 /** `off`, `on` (no code, no values) or `no-comments` (no descriptions either). */
@@ -30,7 +29,7 @@ function parseLevel(value: unknown): PrivateLevel | undefined {
 
 /**
  * The level asked for by `SPANNERCG_PRIVATE_MODE` or, without it, by
- * `privateMode` in spannercg.json. Undefined when neither is set. Throws on a
+ * `privateMode` in symbolspan.json. Undefined when neither is set. Throws on a
  * value it does not know or a config it cannot parse, because guessing "off"
  * would publish code that the owner meant to keep back.
  */
@@ -48,7 +47,7 @@ export function configuredPrivateLevel(
   if (!projectRoot) return undefined;
   let raw: string;
   try {
-    raw = fs.readFileSync(path.join(projectRoot, PROJECT_CONFIG_FILENAME), 'utf-8');
+    raw = fs.readFileSync(projectConfigFile(projectRoot), 'utf-8');
   } catch {
     return undefined;
   }
@@ -57,11 +56,11 @@ export function configuredPrivateLevel(
     value = (JSON.parse(raw) as { privateMode?: unknown } | null)?.privateMode;
   } catch {
     if (!raw.includes('privateMode')) return undefined;
-    throw new Error(`${PROJECT_CONFIG_FILENAME} sets privateMode but is not valid JSON.`);
+    throw new Error(`${projectConfigName(projectRoot)} sets privateMode but is not valid JSON.`);
   }
   if (value === undefined) return undefined;
   const level = parseLevel(value);
-  if (!level) throw new Error(`privateMode in ${PROJECT_CONFIG_FILENAME} is ${JSON.stringify(value)}: ${known}.`);
+  if (!level) throw new Error(`privateMode in ${projectConfigName(projectRoot)} is ${JSON.stringify(value)}: ${known}.`);
   return level;
 }
 

@@ -28,7 +28,7 @@ You need Docker, or a server you already have, and the [CLI](install.md).
    │
    ●  Connected to postgres @ localhost:5432 — catalog "codegraph-registry" is ready (0 repositories).
    │
-   ●  Saved to ~/.config/spannercg/config.json.
+   ●  Saved to ~/.config/symbolspan/config.json.
    │
    └  Ready. Index a repo:  cd <repo> && symbolspan index
    ```
@@ -67,11 +67,11 @@ symbolspan setup --backend postgres \
 
 **Address.** List one host. Standby servers refuse writes, so with replication use the address that follows the primary. Connect to PostgreSQL directly: connection poolers such as PgBouncer have not been tested.
 
-**Passwords** are never accepted in the endpoint or saved. Set `SYMBOLSPAN_POSTGRES_PASSWORD` or `PGPASSWORD`, or use `~/.pgpass`. Versions up to 0.1.25 need the variables on this page with `SPANNERCG_` in front instead of `SYMBOLSPAN_`; see [variable names](../using-symbolspan.md#environment-variable-names).
+**Passwords** are never accepted in the endpoint or saved. Set `SYMBOLSPAN_POSTGRES_PASSWORD` or `PGPASSWORD`, or use `~/.pgpass`. Versions up to 0.1.25 need the variables on this page with `SPANNERCG_` in front instead of `SYMBOLSPAN_`; see [old and new names](../using-symbolspan.md#names-from-before-the-rename).
 
 **TLS** is off for loopback addresses and `sslmode=verify-full` everywhere else. Managed services often use their own certificate authority: download its certificate and name it with `sslrootcert`, as above. `sslmode=disable`, `require` and `verify-ca` work too.
 
-**CI.** Set these instead of running `setup`, then run `symbolspan sync --no-local-state --store-source` after each merge. The repo needs its committed `spannercg.json`:
+**CI.** Set these instead of running `setup`, then run `symbolspan sync --no-local-state --store-source` after each merge. The repo needs its committed `symbolspan.json`:
 
 ```bash
 export SYMBOLSPAN_SPANNER_BACKEND=postgres

@@ -54,27 +54,27 @@ describeOmni('engineer-attach E2E (Omni)', () => {
 
     for (const k of ENV_KEYS) { saved[k] = process.env[k]; delete process.env[k]; }
 
-    // ── Machine config (what `spannercg setup` writes): coordinates only.
+    // ── Machine config (what `symbolspan setup` writes): coordinates only.
     // Written FIRST so every phase — the writer child included — runs against
     // this hermetic home, never the developer's real ~/.config. ──
     configHome = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-j3-xdg-'));
     process.env.XDG_CONFIG_HOME = configHome;
     process.env.APPDATA = configHome;
-    const cfgDir = path.join(configHome, 'spannercg');
+    const cfgDir = path.join(configHome, 'symbolspan');
     fs.mkdirSync(cfgDir, { recursive: true });
     fs.writeFileSync(path.join(cfgDir, 'config.json'), JSON.stringify({
       backend: 'omni', registryDatabase: REG_DB, endpoint: OMNI_ENDPOINT,
     }));
 
     // ── Writer: onboard a tiny repo (graph push + registry record). The
-    // committed spannercg.json carries ONLY the repo's identity; coordinates
+    // committed symbolspan.json carries ONLY the repo's identity; coordinates
     // ride the child's environment (the CI-writer env pin — the graph
     // database name is pinned so it stays deterministic). ──
     writerDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-j3-writer-'));
     fs.writeFileSync(path.join(writerDir, 'greet.ts'),
       'export function greetEngineer(name: string): string {\n  return `hello ${name}`;\n}\n' +
       'export function farewellEngineer(name: string): string {\n  return greetEngineer(name) + " bye";\n}\n');
-    fs.writeFileSync(path.join(writerDir, 'spannercg.json'), JSON.stringify({ repoId: REPO_ID }));
+    fs.writeFileSync(path.join(writerDir, 'symbolspan.json'), JSON.stringify({ repoId: REPO_ID }));
     // A real git repo — the registry record carries head_sha/remote, and the
     // push currently hard-fails on a git-less dir (tracked separately).
     execFileSync('git', ['init', '-q'], { cwd: writerDir });
@@ -98,7 +98,7 @@ describeOmni('engineer-attach E2E (Omni)', () => {
 
     // ── Reader: a bare directory committing ONLY its identity. ──
     readerDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-j3-reader-'));
-    fs.writeFileSync(path.join(readerDir, 'spannercg.json'), JSON.stringify({ repoId: REPO_ID }));
+    fs.writeFileSync(path.join(readerDir, 'symbolspan.json'), JSON.stringify({ repoId: REPO_ID }));
 
     // The in-process phases must see the fresh machine config, not a cached read.
     __clearAttachCachesForTests();
@@ -126,7 +126,7 @@ describeOmni('engineer-attach E2E (Omni)', () => {
   });
 
   it('the writer commits only its identity — index/push never write coordinates', () => {
-    const committed = JSON.parse(fs.readFileSync(path.join(writerDir, 'spannercg.json'), 'utf8')) as Record<string, unknown>;
+    const committed = JSON.parse(fs.readFileSync(path.join(writerDir, 'symbolspan.json'), 'utf8')) as Record<string, unknown>;
     expect(committed).toEqual({ repoId: REPO_ID });
   });
 
@@ -142,7 +142,7 @@ describeOmni('engineer-attach E2E (Omni)', () => {
   it('an unregistered repoId fails with the precise not-registered guidance', async () => {
     const strangerDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-j3-stranger-'));
     try {
-      fs.writeFileSync(path.join(strangerDir, 'spannercg.json'), JSON.stringify({ repoId: 'acme/never-indexed' }));
+      fs.writeFileSync(path.join(strangerDir, 'symbolspan.json'), JSON.stringify({ repoId: 'acme/never-indexed' }));
       await expect(CodeGraph.openForQueries(strangerDir)).rejects.toThrow(/not indexed on the shared instance/);
     } finally {
       fs.rmSync(strangerDir, { recursive: true, force: true });
@@ -152,12 +152,12 @@ describeOmni('engineer-attach E2E (Omni)', () => {
   it('through an MCP tool call the failure is SUCCESS-shaped, never isError (doctrine)', async () => {
     const strangerDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-j3-mcp-'));
     try {
-      fs.writeFileSync(path.join(strangerDir, 'spannercg.json'), JSON.stringify({ repoId: 'acme/never-indexed' }));
+      fs.writeFileSync(path.join(strangerDir, 'symbolspan.json'), JSON.stringify({ repoId: 'acme/never-indexed' }));
       const { ToolHandler, __setLoadCodeGraphForTests } = await import('../src/mcp/tools');
       __setLoadCodeGraphForTests(CodeGraph); // vitest can't service the lazy require('../index')
       try {
         const handler = new ToolHandler(null);
-        const res = await handler.execute('spannercg_search', { query: 'x', projectPath: strangerDir });
+        const res = await handler.execute('symbolspan_search', { query: 'x', projectPath: strangerDir });
         expect(res.isError).toBeUndefined();
         expect(res.content[0]!.text).toContain('not indexed on the shared instance');
       } finally {

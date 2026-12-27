@@ -8,8 +8,8 @@ build configs) simply keep their tree-sitter extraction.
 
 ```
 scip-python  → scip/index-python.scip ┐
-                                      ├─ spannercg index --scip scip/
-scip-typescript → scip/index-js.scip  ┘   spannercg sync  --scip scip/
+                                      ├─ symbolspan index --scip scip/
+scip-typescript → scip/index-js.scip  ┘   symbolspan sync  --scip scip/
 ```
 
 Proven on [django](https://github.com/django/django) (~2,900 Python files +
@@ -65,8 +65,8 @@ scope for a single-repo graph anyway.
 ```bash
 mkdir -p scip
 # ... produce both artifacts into scip/ (steps 1–2) ...
-spannercg index --scip scip/    # full index, both overlays
-spannercg sync  --scip scip/    # incremental, same artifacts rebuilt at the new state
+symbolspan index --scip scip/    # full index, both overlays
+symbolspan sync  --scip scip/    # incremental, same artifacts rebuilt at the new state
 ```
 
 Rebuild **both** artifacts at every state you sync from — the overlay's

@@ -7,17 +7,17 @@
  */
 
 /**
- * spannercg pipeline end-to-end (docs/design/spanner-backend.md §3.2):
+ * symbolspan pipeline end-to-end (docs/design/spanner-backend.md §3.2):
  * LOCAL INDEX → PUSH → ATTACH.
  *
  * A writer clone indexes into its local SQLite as always, pushes the graph
  * to the shared Spanner database, then a second clone with the same committed
- * spannercg.json but NO local index opens in attach mode and serves identical
+ * symbolspan.json but NO local index opens in attach mode and serves identical
  * reads straight from Spanner. Also pins: incremental push moves only changed
  * files, attach clones refuse writes, and a local uninitialize never touches
  * the shared database.
  *
- * Config model: the committed spannercg.json carries ONLY the repo's identity
+ * Config model: the committed symbolspan.json carries ONLY the repo's identity
  * ({ repoId }) — Spanner coordinates live OFF-repo. This suite pins the exact
  * target database via the SPANNERCG_SPANNER_* env pin (explicit
  * single-database mode).
@@ -74,7 +74,7 @@ function writeFixture(dir: string): void {
   }
   // ONLY identity is committed — coordinates come from the env pin.
   fs.writeFileSync(
-    path.join(dir, 'spannercg.json'),
+    path.join(dir, 'symbolspan.json'),
     JSON.stringify({ repoId: REPO_ID }, null, 2)
   );
 }
@@ -106,7 +106,7 @@ function clearLayer1Env(): void {
   delete process.env.SPANNERCG_SPANNER_ENDPOINT;
 }
 
-describe.runIf(ENABLED)('spannercg: local index → push → attach', () => {
+describe.runIf(ENABLED)('symbolspan: local index → push → attach', () => {
   let writerDir: string;
   let attachDir: string;
   let xdgHome: string;
@@ -130,9 +130,9 @@ describe.runIf(ENABLED)('spannercg: local index → push → attach', () => {
     __clearAttachCachesForTests();
 
     writerDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-spannercg-writer-'));
-    attachDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-spannercg-attach-'));
+    attachDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-symbolspan-attach-'));
     writeFixture(writerDir);
-    writeFixture(attachDir); // same committed config, no .spannercg — a fresh clone
+    writeFixture(attachDir); // same committed config, no .symbolspan — a fresh clone
 
     writer = await CodeGraph.init(writerDir, {} as never);
     await writer.indexAll();
@@ -174,7 +174,7 @@ describe.runIf(ENABLED)('spannercg: local index → push → attach', () => {
   it('coordinates never touch the repo; a legacy spanner block is not an attach root', () => {
     // On-disk invariant: after init + index + push, the committed file still
     // carries ONLY the identity — no spanner/registry blocks were written.
-    const parsed = JSON.parse(fs.readFileSync(path.join(writerDir, 'spannercg.json'), 'utf8')) as Record<string, unknown>;
+    const parsed = JSON.parse(fs.readFileSync(path.join(writerDir, 'symbolspan.json'), 'utf8')) as Record<string, unknown>;
     expect(parsed).toEqual({ repoId: REPO_ID });
 
     // Identity WITHOUT Layer 1 coordinates is not an attach root (fail-closed:
@@ -194,7 +194,7 @@ describe.runIf(ENABLED)('spannercg: local index → push → attach', () => {
     const legacyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-legacy-block-'));
     try {
       fs.writeFileSync(
-        path.join(legacyDir, 'spannercg.json'),
+        path.join(legacyDir, 'symbolspan.json'),
         JSON.stringify({ spanner: targetConfig() })
       );
       __clearAttachCachesForTests();
@@ -204,7 +204,7 @@ describe.runIf(ENABLED)('spannercg: local index → push → attach', () => {
     }
   });
 
-  it('a clone with spannercg.json but no local index attaches and serves reads', async () => {
+  it('a clone with symbolspan.json but no local index attaches and serves reads', async () => {
     // Root detection treats the attach clone as a SpannerCG root: committed
     // repoId + Layer 1 coordinates on the machine (the identity gate). The
     // actual attach below short-circuits on the env pin.

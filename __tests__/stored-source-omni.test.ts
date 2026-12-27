@@ -16,7 +16,7 @@
  * and only for files that HAVE a stored body. This is the regression guard for
  * the "explore/node show code with no checkout" acceptance criterion.
  *
- * Config model: the committed spannercg.json carries ONLY the repo's identity
+ * Config model: the committed symbolspan.json carries ONLY the repo's identity
  * ({ repoId }) — never a cloud coordinate. The writer CLI gets its graph
  * target and registry identity via SPANNERCG_SPANNER_* / SPANNERCG_REGISTRY_*
  * env pins in the child env; the reader resolves per-repo through the shared
@@ -71,7 +71,7 @@ describeOmni('stored source bodies over Omni', () => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-storesrc-'));
     fs.writeFileSync(path.join(dir, 'lib.ts'), LIB);
     // The committed file carries ONLY identity — no spanner/registry blocks.
-    fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify({ repoId: REPO }));
+    fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify({ repoId: REPO }));
     const git = (...a: string[]) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' });
     git('init', '-q'); git('add', '-A');
     git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'init');
@@ -127,8 +127,8 @@ describeOmni('stored source bodies over Omni', () => {
     if (xdgHome) fs.rmSync(xdgHome, { recursive: true, force: true });
   }, 60_000);
 
-  it('the committed spannercg.json still carries only identity — coordinates never touch the repo', () => {
-    const parsed = JSON.parse(fs.readFileSync(path.join(dir, 'spannercg.json'), 'utf8')) as Record<string, unknown>;
+  it('the committed symbolspan.json still carries only identity — coordinates never touch the repo', () => {
+    const parsed = JSON.parse(fs.readFileSync(path.join(dir, 'symbolspan.json'), 'utf8')) as Record<string, unknown>;
     expect(parsed.repoId).toBe(REPO);
     // No spanner/registry blocks, no coordinate keys — before OR after index.
     expect(Object.keys(parsed).sort()).toEqual(['repoId']);
@@ -158,7 +158,7 @@ describeOmni('stored source bodies over Omni', () => {
     // Fresh scratch dir committing ONLY the repo's identity — no source files
     // on disk, no coordinates. The registry lookup finds the graph database.
     const reader = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-storesrc-reader-'));
-    fs.writeFileSync(path.join(reader, 'spannercg.json'), JSON.stringify({ repoId: REPO }));
+    fs.writeFileSync(path.join(reader, 'symbolspan.json'), JSON.stringify({ repoId: REPO }));
     __clearAttachCachesForTests();
     try {
       const { default: CodeGraph } = await import('../src/index');
@@ -184,7 +184,7 @@ describeOmni('stored source bodies over Omni', () => {
     const defDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-storesrc-def-'));
     try {
       fs.writeFileSync(path.join(defDir, 'lib.ts'), LIB);
-      fs.writeFileSync(path.join(defDir, 'spannercg.json'), JSON.stringify({ repoId: defaultRepo }));
+      fs.writeFileSync(path.join(defDir, 'symbolspan.json'), JSON.stringify({ repoId: defaultRepo }));
       const git = (...a: string[]) => execFileSync('git', a, { cwd: defDir, stdio: 'pipe' });
       git('init', '-q'); git('add', '-A');
       git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'init');

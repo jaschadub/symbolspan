@@ -1317,7 +1317,7 @@ def external_caller():
       // so the camelCase receiver↔type word overlap pulls the call to
       // `RecorderHandle::stop` instead of the look-alike class.
       fs.mkdirSync(path.join(tempDir, 'voice'));
-      fs.mkdirSync(path.join(tempDir, 'spannercg'));
+      fs.mkdirSync(path.join(tempDir, 'symbolspan'));
 
       fs.writeFileSync(
         path.join(tempDir, 'voice', 'recorder.ts'),
@@ -1336,7 +1336,7 @@ export async function finaliseRecording(recorder: RecorderHandle) {
 `
       );
       fs.writeFileSync(
-        path.join(tempDir, 'spannercg', 'stdio-client.ts'),
+        path.join(tempDir, 'symbolspan', 'stdio-client.ts'),
         `export class StdioMcpClient {
   private stopped = false;
   async stop(): Promise<void> { this.stopped = true; }
@@ -3192,7 +3192,7 @@ int run() {
         // The `#include "utils.h"` edge should target the real
         // `include/utils.h` file node — not a floating `import` node
         // living inside main.cpp.
-        const db = DatabaseConnection.open(path.join(tempProject, '.spannercg', 'spannercg.db'));
+        const db = DatabaseConnection.open(path.join(tempProject, '.symbolspan', 'symbolspan.db'));
         const rows = db.getDb().prepare(`
           select dst.kind as dstKind, dst.file_path as dstPath
           from edges e
@@ -3238,7 +3238,7 @@ class Both : public Base<char>, public Plain {}; // templated + plain in one cla
 `
       );
       cg = await CodeGraph.init(tempDir, { index: true });
-      const db = DatabaseConnection.open(path.join(tempDir, '.spannercg', 'spannercg.db'));
+      const db = DatabaseConnection.open(path.join(tempDir, '.symbolspan', 'symbolspan.db'));
       const edges = db
         .getDb()
         .prepare(
@@ -3301,7 +3301,7 @@ class Both : public Base<char>, public Plain {}; // templated + plain in one cla
         // reporter's repro: page.php's `require_once("lib.php")` must resolve
         // to the real src/lib.php file node — a file→file `imports` edge, so
         // callers(lib.php) now includes page.php.
-        const db = DatabaseConnection.open(path.join(tempProject, '.spannercg', 'spannercg.db'));
+        const db = DatabaseConnection.open(path.join(tempProject, '.symbolspan', 'symbolspan.db'));
         const rows = db.getDb().prepare(`
           select dst.kind as dstKind, dst.file_path as dstPath
           from edges e
@@ -3335,7 +3335,7 @@ class Both : public Base<char>, public Plain {}; // templated + plain in one cla
 
         cg = await CodeGraph.init(tempProject, { index: true });
 
-        const db = DatabaseConnection.open(path.join(tempProject, '.spannercg', 'spannercg.db'));
+        const db = DatabaseConnection.open(path.join(tempProject, '.symbolspan', 'symbolspan.db'));
         const rows = db.getDb().prepare(`
           select dst.kind as dstKind, dst.file_path as dstPath
           from edges e
@@ -3374,7 +3374,7 @@ class Both : public Base<char>, public Plain {}; // templated + plain in one cla
 
         cg = await CodeGraph.init(tempProject, { index: true });
 
-        const db = DatabaseConnection.open(path.join(tempProject, '.spannercg', 'spannercg.db'));
+        const db = DatabaseConnection.open(path.join(tempProject, '.symbolspan', 'symbolspan.db'));
         const rows = db.getDb().prepare(`
           select dst.kind as dstKind, dst.file_path as dstPath
           from edges e

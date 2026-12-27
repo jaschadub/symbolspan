@@ -59,7 +59,7 @@ describe('SYMBOLSPAN_* environment variables', () => {
         fs.writeFileSync(path.join(dir, 'a.ts'), 'export function hello() { return 1; }\n');
         execFileSync(process.execPath, [CLI, 'index', dir], { env: env(), stdio: 'pipe' });
         expect(fs.existsSync(path.join(dir, '.renamed'))).toBe(true);
-        expect(fs.existsSync(path.join(dir, '.spannercg'))).toBe(false);
+        expect(fs.existsSync(path.join(dir, '.symbolspan'))).toBe(false);
       } finally {
         fs.rmSync(dir, { recursive: true, force: true });
       }

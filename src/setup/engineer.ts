@@ -7,7 +7,7 @@
  */
 
 /**
- * `spannercg setup` — engineer mode (CUJ J3: "a single engineer's day").
+ * `symbolspan setup` — engineer mode (CUJ J3: "a single engineer's day").
  *
  * Connects THIS MACHINE to an existing shared instance for reading. Provisions
  * nothing (the platform wizard owns instance creation): ask where the shared
@@ -266,7 +266,7 @@ export async function runEngineerSetup(deps: EngineerSetupDeps): Promise<Enginee
   // 6 · Agent install.
   if (deps.installAgents && !deps.nonInteractive) {
     const doInstall = await prompt.confirm({
-      message: 'Add the spannercg server to your coding agents now?',
+      message: 'Add the symbolspan server to your coding agents now?',
       initialValue: true,
     });
     if (doInstall === true) await deps.installAgents();

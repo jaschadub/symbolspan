@@ -7,9 +7,9 @@
  */
 
 /**
- * `spannercg node` argument handling (#1044).
+ * `symbolspan node` argument handling (#1044).
  *
- * File-read mode (`spannercg node -f <file>`) carries no symbol name, but the
+ * File-read mode (`symbolspan node -f <file>`) carries no symbol name, but the
  * command was defined with a REQUIRED `<name>` positional, so commander.js
  * rejected the call with "missing required argument 'name'" before the action
  * ever ran — making file mode unreachable from the CLI. `name` is now optional

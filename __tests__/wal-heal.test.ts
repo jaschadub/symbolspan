@@ -38,7 +38,7 @@ import { watchdogProgressPaths, stampLogChunk } from '../src/mcp/index';
 
 const MB = 1024 * 1024;
 
-// Writer child: real spannercg pragmas + deferred checkpointing, grows the WAL
+// Writer child: real symbolspan pragmas + deferred checkpointing, grows the WAL
 // past the target, prints READY, then idles with the connection open until the
 // parent SIGKILLs it (what the liveness watchdog does to a daemon).
 const WRITER_SOURCE = `
@@ -92,7 +92,7 @@ describe('WAL heal after killed sessions (#1431)', () => {
 
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-wal-heal-'));
-    dbPath = path.join(dir, 'spannercg.db');
+    dbPath = path.join(dir, 'symbolspan.db');
     DatabaseConnection.initialize(dbPath).close();
   });
 
@@ -186,11 +186,11 @@ describe('daemon observability for watchdog kills (#1431)', () => {
       expect(watchdogProgressPaths(null)).toEqual({});
 
       // Initialized local SQLite roots return the DB and its WAL file.
-      fs.mkdirSync(path.join(dir, '.spannercg'), { recursive: true });
-      fs.writeFileSync(path.join(dir, '.spannercg', 'spannercg.db'), '');
+      fs.mkdirSync(path.join(dir, '.symbolspan'), { recursive: true });
+      fs.writeFileSync(path.join(dir, '.symbolspan', 'symbolspan.db'), '');
       const { progressPaths } = watchdogProgressPaths(dir);
       expect(progressPaths).toHaveLength(2);
-      expect(progressPaths![0].endsWith(path.join('.spannercg', 'spannercg.db'))).toBe(true);
+      expect(progressPaths![0].endsWith(path.join('.symbolspan', 'symbolspan.db'))).toBe(true);
       expect(progressPaths![1]).toBe(`${progressPaths![0]}-wal`);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });

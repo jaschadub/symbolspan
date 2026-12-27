@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "spannercg": {
+    "symbolspan": {
       "command": "npx",
       "args": [
         "-y",

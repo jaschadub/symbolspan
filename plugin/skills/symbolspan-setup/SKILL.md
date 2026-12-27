@@ -3,8 +3,8 @@ name: symbolspan-setup
 description: >-
   Walk the user through one-time Symbolspan setup for this machine: check
   Node.js, connect to the team's code graph on YugabyteDB, Google Spanner or PostgreSQL,
-  and verify the live connection via `spannercg_list_repos`. Use whenever a
-  spannercg tool reports the machine is not configured or connected, or when
+  and verify the live connection via `symbolspan_list_repos`. Use whenever a
+  symbolspan tool reports the machine is not configured or connected, or when
   the user asks to set up, connect, or reconfigure Symbolspan.
 license: MIT
 ---
@@ -13,7 +13,7 @@ license: MIT
 
 Guide the user through connecting this machine to their Symbolspan database. Run the steps in order and stop if a prerequisite is missing.
 
-The command is `symbolspan` (`spannercg` is an alias for it). The MCP tools and config directory are named `spannercg`, after the project Symbolspan is built on.
+Up to version 0.1.25 the MCP tools were called `spannercg_…` instead of `symbolspan_…`, and the config directory `~/.config/spannercg` instead of `~/.config/symbolspan`. An existing `~/.config/spannercg` stays in use. Use the tool names in your tool list.
 
 ## Step 1 — Check Node.js
 
@@ -67,9 +67,9 @@ Ask the user which database holds their team's code graph (unless they already t
 
    By default, omit `--registry-db` — Symbolspan uses the default catalog database (`codegraph-registry`) automatically. Only append `--registry-db "<REGISTRY_DB>"` when the platform team configured a custom catalog database name on the instance.
 
-   Passing `--project` and `--instance` runs non-interactively: it verifies read access against the Spanner registry, writes `~/.config/spannercg/config.json` (coordinates only, never credentials), and leaves your agent's plugin configuration untouched.
+   Passing `--project` and `--instance` runs non-interactively: it verifies read access against the Spanner registry, writes `~/.config/symbolspan/config.json` (coordinates only, never credentials), and leaves your agent's plugin configuration untouched.
 
-   - **Sandboxed agents (such as Codex):** if the sandbox blocks writing to `~/.config/spannercg/config.json`, give the user the exact command above to run once in their own terminal.
+   - **Sandboxed agents (such as Codex):** if the sandbox blocks writing to `~/.config/symbolspan/config.json`, give the user the exact command above to run once in their own terminal.
    - **Permission errors:** if `connect` reports `PERMISSION_DENIED`, tell the user to request `roles/spanner.databaseReader` on the Spanner instance from their platform team.
 
 ## Step 3B — Connect to a YugabyteDB cluster or PostgreSQL server
@@ -86,7 +86,7 @@ The steps show YugabyteDB. For PostgreSQL, use `--backend postgres`, port `5432`
    npx -y symbolspan@0.1.25 setup --backend yugabyte --endpoint '<ENDPOINT>'
    ```
 
-   This opens the catalog database (`codegraph-registry`), creates it if it is missing, and writes `~/.config/spannercg/config.json` (never the password). Append `--registry-db "<REGISTRY_DB>"` only when the platform team chose another catalog name.
+   This opens the catalog database (`codegraph-registry`), creates it if it is missing, and writes `~/.config/symbolspan/config.json` (never the password). Append `--registry-db "<REGISTRY_DB>"` only when the platform team chose another catalog name.
 
    - **Sandboxed agents (such as Codex):** if the sandbox blocks the network or writing the config file, give the user the exact command above to run once in their own terminal.
    - **TLS:** it is off for local addresses and fully verified for all others. For a private CA, add `?sslrootcert=/path/to/ca.crt` to the endpoint.
@@ -111,4 +111,4 @@ The steps show YugabyteDB. For PostgreSQL, use `--backend postgres`, port `5432`
 
 ## Step 4 — Verify live reload
 
-Call `spannercg_list_repos` now. The Symbolspan MCP server watches `~/.config/spannercg/config.json` and reloads automatically on the next tool call — **no agent restart is needed**. Report the connected repositories (or note that the database is connected and ready for repos to be indexed).
+Call `symbolspan_list_repos` now. The Symbolspan MCP server watches `~/.config/symbolspan/config.json` and reloads automatically on the next tool call — **no agent restart is needed**. Report the connected repositories (or note that the database is connected and ready for repos to be indexed).

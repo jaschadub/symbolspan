@@ -42,7 +42,7 @@ export interface SqliteDatabase {
 
 /**
  * The active SQLite backend. Only one now (`node:sqlite`); kept as a named type
- * so `spannercg status` and the per-instance reporting have a stable shape.
+ * so `symbolspan status` and the per-instance reporting have a stable shape.
  */
 export type SqliteBackend = 'node-sqlite';
 

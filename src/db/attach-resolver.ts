@@ -11,9 +11,9 @@
  * writer-side twin.
  *
  * A repo commits NOTHING that identifies a cloud resource: only its own
- * identity (a top-level `repoId` in spannercg.json, or its git origin) plus
+ * identity (a top-level `repoId` in symbolspan.json, or its git origin) plus
  * corpus settings. Spanner coordinates live OFF-repo — env vars or the
- * per-machine config written by `spannercg setup` / `spannercg connect`. The
+ * per-machine config written by `symbolspan setup` / `symbolspan connect`. The
  * repo's name is looked up in the shared registry (the "phone book") to find
  * its graph database.
  *
@@ -26,12 +26,13 @@
  * Split sync/async on purpose: `hasAttachIdentity` is pure file reads (safe in
  * the root-walk `isSpannerAttachRoot` path); the registry lookup is network and
  * runs only at open time. Failures return TYPED reasons so callers can give
- * the precise next step ("run spannercg setup" vs "this repo isn't indexed on
+ * the precise next step ("run symbolspan setup" vs "this repo isn't indexed on
  * the shared instance") instead of a generic error.
  */
 
 import * as fs from 'fs';
 import * as path from 'path';
+import { projectConfigFile } from '../file-names';
 import {
   formatSpannerBackendLabel,
   fromConnectionProfile,
@@ -44,7 +45,6 @@ import type { RegistryConfig, RegistryRepoRow } from '../registry/registry-store
 /** Literal (not the project-config export) so this module stays import-light —
  *  `directory.ts` calls the sync gate from the root walk, and project-config
  *  transitively pulls the wasm grammar table. Same string, pinned by test. */
-const CONFIG_FILENAME = 'spannercg.json';
 
 /** Registry read bound — an unreachable phone book must fail fast, not hang. */
 const REGISTRY_LOOKUP_TIMEOUT_MS = 8_000;
@@ -52,13 +52,13 @@ const REGISTRY_LOOKUP_TIMEOUT_MS = 8_000;
 // ── repo identity (sync, file reads only) ───────────────────────────────────
 
 /**
- * The repo's committed identity: top-level `repoId` in spannercg.json (the
+ * The repo's committed identity: top-level `repoId` in symbolspan.json (the
  * engineer-attach shape), falling back to `registry.repoId` (the writer-side
  * shape already committed by onboarded repos).
  */
 export function readCommittedRepoId(projectRoot: string): string | null {
   try {
-    const raw = fs.readFileSync(path.join(projectRoot, CONFIG_FILENAME), 'utf-8');
+    const raw = fs.readFileSync(projectConfigFile(projectRoot), 'utf-8');
     const parsed = JSON.parse(raw) as { repoId?: unknown; registry?: { repoId?: unknown } };
     if (typeof parsed?.repoId === 'string' && parsed.repoId.trim()) return parsed.repoId.trim();
     const reg = parsed?.registry?.repoId;
@@ -130,14 +130,14 @@ export function attachRepoIdentity(projectRoot: string): string | null {
 
 /** Machine-config read micro-cache: the root walk calls the gate once per
  *  directory level, and re-statting/parsing the same config file per level is
- *  waste. 1s TTL — long enough for a walk, short enough that `spannercg setup`
+ *  waste. 1s TTL — long enough for a walk, short enough that `symbolspan setup`
  *  is visible immediately after. */
 let coordsCache: { at: number; env: NodeJS.ProcessEnv; coords: RegistryConfig | null } | null = null;
 const COORDS_CACHE_TTL_MS = 1_000;
 
 /**
  * Where the phone book lives, from OFF-repo sources only: `SPANNERCG_SPANNER_*`
- * env first (Layer 1 All-from-Env), then the machine config (`spannercg setup`,
+ * env first (Layer 1 All-from-Env), then the machine config (`symbolspan setup`,
  * Layer 1 All-from-File), with `SPANNERCG_REGISTRY_DATABASE` as the Layer 2
  * catalog selector. Null when neither names an instance — attach-by-name is
  * then simply not configured on this machine, which is the fail-closed default.
@@ -157,12 +157,12 @@ export function resolveRegistryCoords(env: NodeJS.ProcessEnv = process.env): Reg
 
 /**
  * Sync gate for the root walk: could this directory attach by name? True only
- * for an EXPLICIT opt-in — a committed `repoId` in spannercg.json — AND when
+ * for an EXPLICIT opt-in — a committed `repoId` in symbolspan.json — AND when
  * this machine knows where the registry is. File reads only.
  *
  * Deliberately NOT the git-origin fallback here: deriving identity from any
- * `.git/config` made EVERY cloned repo on a configured machine a spannercg
- * root — daemons appearing (and `.spannercg/` created) in unrelated repos,
+ * `.git/config` made EVERY cloned repo on a configured machine a symbolspan
+ * root — daemons appearing (and `.symbolspan/` created) in unrelated repos,
  * and a nested clone shadowing its initialized ancestor in the walk. The
  * origin fallback still applies at explicit open time (resolveAttachBackend),
  * where the user has named the directory on purpose.
@@ -177,7 +177,7 @@ export function hasAttachIdentity(projectRoot: string, env: NodeJS.ProcessEnv = 
 }
 
 /** Forget the coords micro-cache and attach resolution cache (e.g. when
- *  `~/.config/spannercg/config.json` changes mid-session or in tests). */
+ *  `~/.config/symbolspan/config.json` changes mid-session or in tests). */
 export function clearAttachCaches(): void {
   coordsCache = null;
   resolutionCache.clear();
@@ -273,7 +273,7 @@ export async function resolveAttachBackend(
   if (!repoId) {
     return remember({
       ok: false, reason: 'no-identity',
-      detail: `${projectRoot} has no committed repoId (spannercg.json) and no git origin to derive one from.`,
+      detail: `${projectRoot} has no committed repoId (symbolspan.json) and no git origin to derive one from.`,
     });
   }
   const coords = resolveRegistryCoords(env);

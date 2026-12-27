@@ -23,8 +23,8 @@
 #     node-version:  e.g. v24.16.0 (default below; pin for reproducible builds)
 #
 # Output:
-#   unix:    release/spannercg-<target>.tar.gz   (launcher: bin/spannercg)
-#   windows: release/spannercg-<target>.zip      (launcher: bin/spannercg.cmd)
+#   unix:    release/symbolspan-<target>.tar.gz   (launcher: bin/symbolspan)
+#   windows: release/symbolspan-<target>.zip      (launcher: bin/symbolspan.cmd)
 set -euo pipefail
 
 TARGET="${1:?usage: build-bundle.sh <target> [node-version]}"
@@ -67,7 +67,7 @@ echo "[bundle] building app"
 ( cd "$ROOT" && npm run build >/dev/null )
 
 # 3. Stage: app + production-only deps (pure JS/wasm → portable across platforms).
-STAGE="$WORK/spannercg-${TARGET}"
+STAGE="$WORK/symbolspan-${TARGET}"
 mkdir -p "$STAGE/lib" "$STAGE/bin"
 cp -R "$ROOT/dist" "$STAGE/lib/dist"
 cp "$ROOT/package.json" "$ROOT/package-lock.json" "$STAGE/lib/"
@@ -109,12 +109,12 @@ fi
 if [ "$OSFAM" = "win32" ]; then
   cp "$NODE_BIN" "$STAGE/node.exe"
   printf '@"%%~dp0..\\node.exe" --liftoff-only --disable-warning=ExperimentalWarning --disable-warning=MetadataLookupWarning "%%~dp0..\\lib\\dist\\bin\\codegraph.js" %%*\r\n' \
-    > "$STAGE/bin/spannercg.cmd"
+    > "$STAGE/bin/symbolspan.cmd"
 else
   cp "$NODE_BIN" "$STAGE/node"
-  cat > "$STAGE/bin/spannercg" <<'LAUNCH'
+  cat > "$STAGE/bin/symbolspan" <<'LAUNCH'
 #!/bin/sh
-# Resolve symlinks (e.g. the ~/.local/bin/spannercg link install.sh creates) so
+# Resolve symlinks (e.g. the ~/.local/bin/symbolspan link install.sh creates) so
 # we find the real bundle dir, not the symlink's location.
 SELF="$0"
 while [ -L "$SELF" ]; do
@@ -135,18 +135,18 @@ export SPANNERCG_HOST_PPID
 # "experimental feature" warning that otherwise interleaves with the progress UI.
 exec "$DIR/node" --liftoff-only --disable-warning=ExperimentalWarning --disable-warning=MetadataLookupWarning "$DIR/lib/dist/bin/codegraph.js" "$@"
 LAUNCH
-  chmod +x "$STAGE/bin/spannercg"
+  chmod +x "$STAGE/bin/symbolspan"
 fi
 
 # 5. Archive (.zip for Windows, .tar.gz otherwise).
 mkdir -p "$OUT"
 if [ "$OSFAM" = "win32" ]; then
-  ARCHIVE="$OUT/spannercg-${TARGET}.zip"
+  ARCHIVE="$OUT/symbolspan-${TARGET}.zip"
   rm -f "$ARCHIVE"
-  ( cd "$WORK" && zip -rqX "$ARCHIVE" "spannercg-${TARGET}" )
+  ( cd "$WORK" && zip -rqX "$ARCHIVE" "symbolspan-${TARGET}" )
 else
-  ARCHIVE="$OUT/spannercg-${TARGET}.tar.gz"
+  ARCHIVE="$OUT/symbolspan-${TARGET}.tar.gz"
   # --no-xattrs: don't embed macOS xattrs that make GNU tar warn on Linux.
-  tar --no-xattrs -czf "$ARCHIVE" -C "$WORK" "spannercg-${TARGET}"
+  tar --no-xattrs -czf "$ARCHIVE" -C "$WORK" "symbolspan-${TARGET}"
 fi
 echo "[bundle] wrote ${ARCHIVE} ($(du -h "$ARCHIVE" | cut -f1))"

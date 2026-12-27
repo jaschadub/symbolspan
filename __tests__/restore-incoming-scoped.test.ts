@@ -46,7 +46,7 @@ describe('restoreIncomingEdges (scoped)', () => {
 
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codegraph-restore-'));
     cleanups.push(() => fs.rmSync(dir, { recursive: true, force: true }));
-    const conn = DatabaseConnection.initialize(path.join(dir, 'spannercg.db'));
+    const conn = DatabaseConnection.initialize(path.join(dir, 'symbolspan.db'));
     cleanups.push(() => conn.close());
     const queries = new QueryBuilder((conn as unknown as { db: ConstructorParameters<typeof QueryBuilder>[0] }).db);
 

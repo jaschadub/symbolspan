@@ -123,11 +123,11 @@ includes Linux-configured C code (the emulator's vendored PostgreSQL):
 
 ```
 scip-clang --compdb-path compile_commands_repo.json --index-output-path index.scip -j 8
-spannercg index --scip index.scip
+symbolspan index --scip index.scip
 ```
 
 scip-clang emits ONE `index.scip` for the whole compdb (unlike scip-javac's
 per-file targetroot shards). Incremental refresh therefore works by
 regenerating the index from a compdb filtered to the affected TUs and
-letting `spannercg sync --scip` re-apply the corpus — the overlay is
+letting `symbolspan sync --scip` re-apply the corpus — the overlay is
 stateless and converges regardless of how the artifact was produced.

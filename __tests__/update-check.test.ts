@@ -9,7 +9,7 @@
 /**
  * Background update-availability check (#1243).
  *
- * The MCP config launches the local `spannercg` binary, so a server left
+ * The MCP config launches the local `symbolspan` binary, so a server left
  * running drifts behind releases silently. `src/upgrade/update-check.ts` gives
  * it visibility: a cached, fail-silent check against the latest release,
  * surfaced as a one-line notice. These tests pin the contract: TTL/backoff

@@ -12,14 +12,14 @@
  * Exercises the end-to-end Cloud Spanner customer journey against an existing
  * developer/test Enterprise Spanner instance (`SPANNERCG_CLOUD_TEST_PROJECT` +
  * `SPANNERCG_CLOUD_TEST_INSTANCE`, e.g. `my-gcp-project` / `spanner-code-knowledge`):
- *   a. `spannercg setup --project P --instance I --registry-db <uniq>` (plus idempotent re-run)
- *   b. `spannercg census --yes` + `spannercg index --store-source` on a 3-file fixture
- *   c. `spannercg connect --project P --instance I --registry-db <uniq>` in a second temp XDG
+ *   a. `symbolspan setup --project P --instance I --registry-db <uniq>` (plus idempotent re-run)
+ *   b. `symbolspan census --yes` + `symbolspan index --store-source` on a 3-file fixture
+ *   c. `symbolspan connect --project P --instance I --registry-db <uniq>` in a second temp XDG
  *      + attached `CodeGraph.openForQueries` from a checkout with only `{ repoId }`
- *   d. `RepoRouter` (default 5s TTL) + `ToolHandler` `spannercg_explore` + `status --json`
+ *   d. `RepoRouter` (default 5s TTL) + `ToolHandler` `symbolspan_explore` + `status --json`
  *      (verifying `backend: 'cloud'`, no `endpoint`, zero `"Spanner Omni"` / `"omni @"` text)
- *   e. Live `spannercg sync` + cross-repo `explore` freshness after >= 5s without restarting router
- *   f. `spannercg drop-repo --yes` (verifying no `"empty database shell kept"` message,
+ *   e. Live `symbolspan sync` + cross-repo `explore` freshness after >= 5s without restarting router
+ *   f. `symbolspan drop-repo --yes` (verifying no `"empty database shell kept"` message,
  *      durable `NOT_FOUND` on graph DB, and empty registry rows)
  *
  * Safety invariants:
@@ -287,7 +287,7 @@ describeCloud('Cloud Spanner end-to-end smoke suite (§5.4)', () => {
     };
     const reportPath =
       process.env.SPANNERCG_CLOUD_SMOKE_REPORT_PATH?.trim() ||
-      path.join(os.tmpdir(), 'spannercg-cloud-smoke-summary.json');
+      path.join(os.tmpdir(), 'symbolspan-cloud-smoke-summary.json');
     try {
       fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
     } catch {
@@ -378,7 +378,7 @@ describeCloud('Cloud Spanner end-to-end smoke suite (§5.4)', () => {
     expect(census.combined).not.toMatch(/Spanner Omni|omni @/i);
 
     writeRepoId(writerDir, REPO_ID);
-    const committed = JSON.parse(fs.readFileSync(path.join(writerDir, 'spannercg.json'), 'utf8')) as Record<
+    const committed = JSON.parse(fs.readFileSync(path.join(writerDir, 'symbolspan.json'), 'utf8')) as Record<
       string,
       unknown
     >;
@@ -412,7 +412,7 @@ describeCloud('Cloud Spanner end-to-end smoke suite (§5.4)', () => {
       registryDatabase: REG_DB,
     });
 
-    fs.writeFileSync(path.join(readerDir, 'spannercg.json'), JSON.stringify({ repoId: REPO_ID }, null, 2) + '\n');
+    fs.writeFileSync(path.join(readerDir, 'symbolspan.json'), JSON.stringify({ repoId: REPO_ID }, null, 2) + '\n');
     process.env.XDG_CONFIG_HOME = readerXdgDir;
     process.env.APPDATA = readerXdgDir;
     clearAttachCaches();
@@ -426,7 +426,7 @@ describeCloud('Cloud Spanner end-to-end smoke suite (§5.4)', () => {
     stepPassed.push('c:connect+attach');
   }, 120_000);
 
-  it('d. RepoRouter on DEFAULT TTL + ToolHandler spannercg_explore and status --json show Cloud metadata with zero Omni strings', async () => {
+  it('d. RepoRouter on DEFAULT TTL + ToolHandler symbolspan_explore and status --json show Cloud metadata with zero Omni strings', async () => {
     process.env.XDG_CONFIG_HOME = readerXdgDir;
     process.env.APPDATA = readerXdgDir;
     clearAttachCaches();
@@ -444,7 +444,7 @@ describeCloud('Cloud Spanner end-to-end smoke suite (§5.4)', () => {
     toolHandler = new ToolHandler(null);
     toolHandler.setRepoRouter(router);
 
-    const exploreRes = await toolHandler.execute('spannercg_explore', {
+    const exploreRes = await toolHandler.execute('symbolspan_explore', {
       query: 'placeOrder',
       repo: REPO_ID,
     });
@@ -508,7 +508,7 @@ describeCloud('Cloud Spanner end-to-end smoke suite (§5.4)', () => {
     }
 
     expect(toolHandler).not.toBeNull();
-    const afterSync = await toolHandler!.execute('spannercg_explore', {
+    const afterSync = await toolHandler!.execute('symbolspan_explore', {
       query: 'cancelOrder',
       repo: REPO_ID,
     });

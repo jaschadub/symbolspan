@@ -69,7 +69,7 @@ describe('Symbolspan Foundation', () => {
       expect(fs.existsSync(gitignorePath)).toBe(true);
 
       const content = fs.readFileSync(gitignorePath, 'utf-8');
-      // Ignore everything in .spannercg/ except this file itself, so transient
+      // Ignore everything in .symbolspan/ except this file itself, so transient
       // files (db, daemon.pid, sockets, logs) never show up in git. (#492, #484)
       expect(content).toContain('*');
       expect(content).toContain('!.gitignore');
@@ -159,7 +159,7 @@ describe('Symbolspan Foundation', () => {
     });
   });
 
-  // recreate() backs `spannercg index`: it discards the existing DB and returns
+  // recreate() backs `symbolspan index`: it discards the existing DB and returns
   // a fresh, empty instance rather than DELETE-clearing in place — the path that
   // recovers a poisoned/oversized prior index without wedging (#1067).
   describe('Recreate (#1067)', () => {
@@ -281,7 +281,7 @@ describe('Symbolspan Foundation', () => {
       expect(upgraded).not.toContain('.dirty'); // old explicit list is gone
     });
 
-    it('leaves a user-customized .spannercg/.gitignore untouched', async () => {
+    it('leaves a user-customized .symbolspan/.gitignore untouched', async () => {
       const cg = CodeGraph.initSync(tempDir);
       cg.close();
 
@@ -444,7 +444,7 @@ describe('Query Builder', () => {
 });
 
 // Two environments that share one working tree (Windows-native + WSL) must not
-// share one `.spannercg/`. SPANNERCG_DIR overrides the data directory name so
+// share one `.symbolspan/`. SPANNERCG_DIR overrides the data directory name so
 // each side keeps its own index in the same tree (issue #636).
 describe('SPANNERCG_DIR override (#636)', () => {
   const saved = process.env.SPANNERCG_DIR;
@@ -460,50 +460,50 @@ describe('SPANNERCG_DIR override (#636)', () => {
   });
 
   describe('codeGraphDirName()', () => {
-    it('defaults to .spannercg when unset', () => {
+    it('defaults to .symbolspan when unset', () => {
       delete process.env.SPANNERCG_DIR;
-      expect(codeGraphDirName()).toBe('.spannercg');
+      expect(codeGraphDirName()).toBe('.symbolspan');
     });
 
     it('honors a valid override', () => {
-      process.env.SPANNERCG_DIR = '.spannercg-win';
-      expect(codeGraphDirName()).toBe('.spannercg-win');
+      process.env.SPANNERCG_DIR = '.symbolspan-win';
+      expect(codeGraphDirName()).toBe('.symbolspan-win');
     });
 
     // Anything that isn't a plain segment could escape the project root or
     // clobber it, so it's ignored in favor of the default.
     it.each(['foo/bar', 'a\\b', '..', '../x', '.', '/abs/path', '   ', ''])(
-      'falls back to .spannercg for invalid value %j',
+      'falls back to .symbolspan for invalid value %j',
       (bad) => {
         process.env.SPANNERCG_DIR = bad;
-        expect(codeGraphDirName()).toBe('.spannercg');
+        expect(codeGraphDirName()).toBe('.symbolspan');
       }
     );
   });
 
   describe('isCodeGraphDataDir()', () => {
-    it('matches the default, the active override, and .spannercg-* siblings', () => {
-      process.env.SPANNERCG_DIR = '.spannercg-win';
-      expect(isCodeGraphDataDir('.spannercg')).toBe(true);       // the other env's dir
-      expect(isCodeGraphDataDir('.spannercg-win')).toBe(true);   // active override
-      expect(isCodeGraphDataDir('.spannercg-wsl')).toBe(true);   // any sibling
+    it('matches the default, the active override, and .symbolspan-* siblings', () => {
+      process.env.SPANNERCG_DIR = '.symbolspan-win';
+      expect(isCodeGraphDataDir('.symbolspan')).toBe(true);       // the other env's dir
+      expect(isCodeGraphDataDir('.symbolspan-win')).toBe(true);   // active override
+      expect(isCodeGraphDataDir('.symbolspan-wsl')).toBe(true);   // any sibling
     });
 
     it('does not match unrelated directories', () => {
       delete process.env.SPANNERCG_DIR;
-      for (const name of ['src', 'node_modules', '.git', 'spannercg', '.codegraphextra']) {
+      for (const name of ['src', 'node_modules', '.git', 'symbolspan', '.codegraphextra']) {
         expect(isCodeGraphDataDir(name)).toBe(false);
       }
     });
   });
 
-  it('init writes the index under the overridden directory, not .spannercg', () => {
-    process.env.SPANNERCG_DIR = '.spannercg-win';
+  it('init writes the index under the overridden directory, not .symbolspan', () => {
+    process.env.SPANNERCG_DIR = '.symbolspan-win';
     const cg = CodeGraph.initSync(tempDir);
     try {
-      expect(fs.existsSync(path.join(tempDir, '.spannercg-win', 'spannercg.db'))).toBe(true);
-      expect(fs.existsSync(path.join(tempDir, '.spannercg'))).toBe(false);
-      expect(getCodeGraphDir(tempDir)).toBe(path.join(tempDir, '.spannercg-win'));
+      expect(fs.existsSync(path.join(tempDir, '.symbolspan-win', 'symbolspan.db'))).toBe(true);
+      expect(fs.existsSync(path.join(tempDir, '.symbolspan'))).toBe(false);
+      expect(getCodeGraphDir(tempDir)).toBe(path.join(tempDir, '.symbolspan-win'));
       expect(CodeGraph.isInitialized(tempDir)).toBe(true);
     } finally {
       cg.close();
@@ -511,7 +511,7 @@ describe('SPANNERCG_DIR override (#636)', () => {
   });
 
   it('two index dirs coexist in one tree and the override side skips the sibling', async () => {
-    // WSL side: default `.spannercg`, with a source file.
+    // WSL side: default `.symbolspan`, with a source file.
     delete process.env.SPANNERCG_DIR;
     fs.writeFileSync(path.join(tempDir, 'app.ts'), 'export function onlyReal() {}\n');
     const wsl = await CodeGraph.init(tempDir, { index: true });
@@ -519,12 +519,12 @@ describe('SPANNERCG_DIR override (#636)', () => {
 
     // Windows side: override dir, same tree. Plant a decoy source file INSIDE
     // the WSL data dir — the override-side index must not pick it up.
-    process.env.SPANNERCG_DIR = '.spannercg-win';
-    fs.writeFileSync(path.join(tempDir, '.spannercg', 'decoy.ts'), 'export function decoyLeak() {}\n');
+    process.env.SPANNERCG_DIR = '.symbolspan-win';
+    fs.writeFileSync(path.join(tempDir, '.symbolspan', 'decoy.ts'), 'export function decoyLeak() {}\n');
     const win = await CodeGraph.init(tempDir, { index: true });
     try {
-      expect(fs.existsSync(path.join(tempDir, '.spannercg', 'spannercg.db'))).toBe(true);
-      expect(fs.existsSync(path.join(tempDir, '.spannercg-win', 'spannercg.db'))).toBe(true);
+      expect(fs.existsSync(path.join(tempDir, '.symbolspan', 'symbolspan.db'))).toBe(true);
+      expect(fs.existsSync(path.join(tempDir, '.symbolspan-win', 'symbolspan.db'))).toBe(true);
       expect((await win.searchNodes('onlyReal')).length).toBeGreaterThan(0);
       expect((await win.searchNodes('decoyLeak'))).toEqual([]); // sibling data dir not indexed
     } finally {

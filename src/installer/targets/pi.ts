@@ -27,9 +27,13 @@ import {
   WriteResult,
 } from './types';
 import {
+  MCP_SERVER_NAME,
   getMcpServerConfig,
-  jsonDeepEqual,
+  hasMcpServer,
+  isMcpServerCurrent,
   readJsonFile,
+  removeMcpServer,
+  setMcpServer,
   writeJsonFile,
 } from './shared';
 
@@ -61,7 +65,7 @@ class PiTarget implements AgentTarget {
     const file = mcpJsonPath(loc);
     return {
       installed: fs.existsSync(configDir(loc)),
-      alreadyConfigured: !!readJsonFile(file).mcpServers?.spannercg,
+      alreadyConfigured: hasMcpServer(readJsonFile(file).mcpServers),
       configPath: file,
     };
   }
@@ -79,17 +83,16 @@ class PiTarget implements AgentTarget {
   uninstall(loc: Location): WriteResult {
     const file = mcpJsonPath(loc);
     const config = readJsonFile(file);
-    if (!config.mcpServers?.spannercg) {
+    if (!removeMcpServer(config.mcpServers)) {
       return { files: [{ path: file, action: 'not-found' }] };
     }
-    delete config.mcpServers.spannercg;
     if (Object.keys(config.mcpServers).length === 0) delete config.mcpServers;
     writeJsonFile(file, config);
     return { files: [{ path: file, action: 'removed' }] };
   }
 
   printConfig(loc: Location): string {
-    const snippet = JSON.stringify({ mcpServers: { spannercg: buildPiMcpConfig() } }, null, 2);
+    const snippet = JSON.stringify({ mcpServers: { [MCP_SERVER_NAME]: buildPiMcpConfig() } }, null, 2);
     return `# Add to ${mcpJsonPath(loc)}\n\n${snippet}\n`;
   }
 
@@ -101,14 +104,13 @@ class PiTarget implements AgentTarget {
 function writeMcpEntry(loc: Location): WriteResult['files'][number] {
   const file = mcpJsonPath(loc);
   const existing = readJsonFile(file);
-  const before = existing.mcpServers?.spannercg;
   const after = buildPiMcpConfig();
 
-  if (jsonDeepEqual(before, after)) return { path: file, action: 'unchanged' };
+  if (isMcpServerCurrent(existing.mcpServers, after)) return { path: file, action: 'unchanged' };
 
   const action = fs.existsSync(file) ? 'updated' : 'created';
   if (!existing.mcpServers) existing.mcpServers = {};
-  existing.mcpServers.spannercg = after;
+  setMcpServer(existing.mcpServers, after);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   writeJsonFile(file, existing);
   return { path: file, action };

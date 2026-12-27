@@ -313,7 +313,7 @@ export function resolveConnectionProfile(
     };
   }
 
-  // Layer 1 from ~/.config/spannercg/config.json
+  // Layer 1 from ~/.config/symbolspan/config.json
   const cfgPath = globalConfigPath(env);
   let raw: string;
   try {
@@ -328,13 +328,13 @@ export function resolveConnectionProfile(
       rawObj = parsed as Record<string, unknown>;
     } else {
       process.stderr.write(
-        `[spannercg] Warning: ignoring malformed config file at ${cfgPath} (expected a JSON object). Run \`symbolspan setup --reconfigure\`.\n`
+        `[symbolspan] Warning: ignoring malformed config file at ${cfgPath} (expected a JSON object). Run \`symbolspan setup --reconfigure\`.\n`
       );
       return null;
     }
   } catch {
     process.stderr.write(
-      `[spannercg] Warning: ignoring corrupt JSON in ${cfgPath}. Run \`symbolspan setup --reconfigure\`.\n`
+      `[symbolspan] Warning: ignoring corrupt JSON in ${cfgPath}. Run \`symbolspan setup --reconfigure\`.\n`
     );
     return null;
   }

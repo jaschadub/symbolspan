@@ -7,7 +7,7 @@
  */
 
 /**
- * Terminal instance-status views (`spannercg status` default + `--repo`) —
+ * Terminal instance-status views (`symbolspan status` default + `--repo`) —
  * renderers over PortalData, fixture-driven through the same injectable
  * collector the portal tests use (no Spanner, no network).
  */

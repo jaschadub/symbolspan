@@ -239,7 +239,7 @@ describe('resolveConnectionProfile (2-layer backend resolution)', () => {
 
   describe('fail-closed malformed config.json combinations', () => {
     const writeRaw = (obj: object) => {
-      const d = path.join(configHome, 'spannercg');
+      const d = path.join(configHome, 'symbolspan');
       fs.mkdirSync(d, { recursive: true });
       fs.writeFileSync(path.join(d, 'config.json'), JSON.stringify(obj));
     };
@@ -268,7 +268,7 @@ describe('resolveConnectionProfile (2-layer backend resolution)', () => {
     });
 
     it('emits a warning on stderr and returns null when config.json contains corrupt JSON', () => {
-      const d = path.join(configHome, 'spannercg');
+      const d = path.join(configHome, 'symbolspan');
       fs.mkdirSync(d, { recursive: true });
       fs.writeFileSync(path.join(d, 'config.json'), '{not-valid-json');
       const chunks: string[] = [];

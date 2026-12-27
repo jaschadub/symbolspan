@@ -8,7 +8,7 @@
 
 /**
  * ParseWorkerPool — the worker pool that parses files across cores during a full
- * `spannercg index` (issue #1015). These tests drive the pool's queue / growth /
+ * `symbolspan index` (issue #1015). These tests drive the pool's queue / growth /
  * recycle / crash-recovery / timeout / teardown logic with INJECTED fake
  * workers, so they exercise the real scheduling code without spawning threads or
  * needing a built dist.

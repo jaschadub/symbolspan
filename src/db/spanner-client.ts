@@ -50,7 +50,7 @@ import { createYugabyteClient, yugabyteModule } from './yugabyte/client';
 import { ysqlFlavor, type YsqlBackend } from './yugabyte/flavor';
 
 export const PACKAGE_VERSION = CodeGraphPackageVersion;
-export const SPANNERCG_USER_AGENT = `spannercg/${PACKAGE_VERSION}`;
+export const SPANNERCG_USER_AGENT = `symbolspan/${PACKAGE_VERSION}`;
 
 export const DEFAULT_OMNI_HEALTH_TIMEOUT_MS = 5_000;
 export const DEFAULT_OMNI_HEALTH_CACHE_TTL_MS = 1_000;

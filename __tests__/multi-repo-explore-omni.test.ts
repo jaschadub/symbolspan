@@ -8,14 +8,14 @@
 
 /**
  * Multi-repo explore over live Omni: THREE small codebases indexed to the
- * shared instance, then `spannercg_explore` exercised exactly the way an
+ * shared instance, then `symbolspan_explore` exercised exactly the way an
  * agent (MCP) and a human (CLI) use it:
  *
  *   MCP  — no `repo` param → answers about the LOCAL repo (default project);
  *          `repo: <name>` → answers about a REMOTE repo, checkout-free;
- *          spannercg_list_repos shows all three.
- *   CLI  — `spannercg explore` in the local repo (rides the warm daemon);
- *          `spannercg explore --repo <name>` for a remote repo.
+ *          symbolspan_list_repos shows all three.
+ *   CLI  — `symbolspan explore` in the local repo (rides the warm daemon);
+ *          `symbolspan explore --repo <name>` for a remote repo.
  *
  * Machine-config-only model: each repo commits ONLY `{ repoId }`. The writer
  * phase pins coordinates per push via env (SPANNERCG_SPANNER_* names the
@@ -114,7 +114,7 @@ describeOmni('multi-repo explore (Omni): local + remote repo param, MCP then CLI
   let router: RepoRouter | null = null;
 
   /** Writer env — the CI-writer signature: graph target pinned to this repo's
-   *  database, registry stage pointed at the shared REG_DB. No .spannercg/ →
+   *  database, registry stage pointed at the shared REG_DB. No .symbolspan/ →
    *  `index` defaults to the ephemeral stateless writer (push + register,
    *  nothing persists locally). */
   const writerEnv = (r: { repoId: string; db: string }): NodeJS.ProcessEnv => ({
@@ -160,7 +160,7 @@ describeOmni('multi-repo explore (Omni): local + remote repo param, MCP then CLI
         fs.writeFileSync(path.join(dir, rel), body);
       }
       // The committed config carries ONLY the repo's identity.
-      fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify({ repoId: r.repoId }, null, 2));
+      fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify({ repoId: r.repoId }, null, 2));
       execFileSync('git', ['init', '-q'], { cwd: dir });
       execFileSync('git', ['add', '-A'], { cwd: dir });
       execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'fixture'], { cwd: dir });
@@ -174,7 +174,7 @@ describeOmni('multi-repo explore (Omni): local + remote repo param, MCP then CLI
       }
     }
 
-    // payments doubles as the LOCAL project: build its .spannercg/ workbench
+    // payments doubles as the LOCAL project: build its .symbolspan/ workbench
     // with NO coordinates in the env (purely local — no ephemeral default, no
     // push; the CLI daemon and openForQueries serve this local graph).
     execFileSync(process.execPath, [CLI, 'index', dirs.get(LOCAL.repoId)!], {
@@ -226,7 +226,7 @@ describeOmni('multi-repo explore (Omni): local + remote repo param, MCP then CLI
   // ── MCP: the agent's surface ──
 
   it('MCP explore, no repo param → the LOCAL repo answers, uncontaminated', async () => {
-    const res = await handler!.execute('spannercg_explore', { query: LOCAL.flowQuery });
+    const res = await handler!.execute('symbolspan_explore', { query: LOCAL.flowQuery });
     expect(res.isError).toBeUndefined();
     const text = res.content[0]!.text;
     mcpText.set('local', text);
@@ -236,7 +236,7 @@ describeOmni('multi-repo explore (Omni): local + remote repo param, MCP then CLI
   }, 60_000);
 
   it('MCP explore, repo: inventory → the REMOTE repo answers, checkout-free', async () => {
-    const res = await handler!.execute('spannercg_explore', { query: REMOTE.flowQuery, repo: REMOTE.repoId });
+    const res = await handler!.execute('symbolspan_explore', { query: REMOTE.flowQuery, repo: REMOTE.repoId });
     expect(res.isError).toBeUndefined();
     const text = res.content[0]!.text;
     mcpText.set('remote', text);
@@ -247,14 +247,14 @@ describeOmni('multi-repo explore (Omni): local + remote repo param, MCP then CLI
 
   it('MCP explore, repo: gateway (unique-suffix name) → resolves and answers', async () => {
     // The router resolves unique suffixes — agents pass short names.
-    const res = await handler!.execute('spannercg_explore', { query: REMOTE2.flowQuery, repo: `gateway-${uniq}` });
+    const res = await handler!.execute('symbolspan_explore', { query: REMOTE2.flowQuery, repo: `gateway-${uniq}` });
     expect(res.isError).toBeUndefined();
     const text = res.content[0]!.text;
     for (const sym of REMOTE2.ownSymbols) expect(text).toContain(sym);
   }, 60_000);
 
   it('MCP list_repos shows all three', async () => {
-    const res = await handler!.execute('spannercg_list_repos', {});
+    const res = await handler!.execute('symbolspan_list_repos', {});
     expect(res.isError).toBeUndefined();
     for (const r of REPOS) expect(res.content[0]!.text).toContain(r.repoId);
   }, 60_000);

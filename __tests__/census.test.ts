@@ -134,7 +134,7 @@ describe('census scan + --write integration', () => {
     fs.writeFileSync(path.join(dir, 'src', 'util.ts'), 'export const y = 2;\n');
     fs.writeFileSync(path.join(dir, 'testData', 'Broken.ts'), 'this is (not valid\n');
     // Pre-existing config with an unrelated key that must survive --write.
-    fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify({ spanner: { instance: 'i', database: 'd' } }));
+    fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify({ spanner: { instance: 'i', database: 'd' } }));
 
     const report = await scanForCensus(dir);
     expect(report.totalFiles).toBeGreaterThanOrEqual(3);
@@ -143,7 +143,7 @@ describe('census scan + --write integration', () => {
     // Apply the write and confirm merge preserves the spanner block.
     const added = addExcludePatterns(dir, report.recommendedExcludes.map((e) => e.pattern));
     expect(added).toBe(1);
-    const cfg = JSON.parse(fs.readFileSync(path.join(dir, 'spannercg.json'), 'utf8'));
+    const cfg = JSON.parse(fs.readFileSync(path.join(dir, 'symbolspan.json'), 'utf8'));
     expect(cfg.spanner).toEqual({ instance: 'i', database: 'd' }); // preserved
     expect(cfg.exclude).toContain('**/testData/');
     clearProjectConfigCache();

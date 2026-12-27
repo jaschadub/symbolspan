@@ -14,7 +14,7 @@
  * narrows a `string | typeof CANCEL` result cleanly in the wizard.
  */
 
-export const CANCEL: unique symbol = Symbol('spannercg.setup.cancel');
+export const CANCEL: unique symbol = Symbol('symbolspan.setup.cancel');
 
 export interface SelectOption { value: string; label: string; hint?: string; }
 

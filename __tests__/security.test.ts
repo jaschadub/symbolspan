@@ -187,8 +187,8 @@ describe('Path Traversal Prevention', () => {
 describe('Symlink escape prevention (#527)', () => {
   // An in-repo symlink whose logical path is inside the project root but whose
   // REAL target escapes the root must never be served. validatePathWithinRoot
-  // is the chokepoint both content-serving read sinks go through (spannercg_node
-  // includeCode + spannercg_explore source rendering), so it must resolve
+  // is the chokepoint both content-serving read sinks go through (symbolspan_node
+  // includeCode + symbolspan_explore source rendering), so it must resolve
   // symlinks, not just compare strings. realpathSync the roots so the test's own
   // expectations don't trip over /tmp -> /private/tmp on macOS.
   let root: string;
@@ -364,43 +364,43 @@ describe('MCP Input Validation', () => {
     cleanupTempDir(testDir);
   });
 
-  it('should reject non-string query in spannercg_search', async () => {
-    const result = await handler.execute('spannercg_search', { query: null });
+  it('should reject non-string query in symbolspan_search', async () => {
+    const result = await handler.execute('symbolspan_search', { query: null });
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain('non-empty string');
   });
 
-  it('should reject empty string query in spannercg_search', async () => {
-    const result = await handler.execute('spannercg_search', { query: '' });
+  it('should reject empty string query in symbolspan_search', async () => {
+    const result = await handler.execute('symbolspan_search', { query: '' });
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain('non-empty string');
   });
 
-  it('should accept valid query in spannercg_search', async () => {
-    const result = await handler.execute('spannercg_search', { query: 'example' });
+  it('should accept valid query in symbolspan_search', async () => {
+    const result = await handler.execute('symbolspan_search', { query: 'example' });
     expect(result.isError).toBeFalsy();
   });
 
-  it('should clamp limit to valid range in spannercg_search', async () => {
+  it('should clamp limit to valid range in symbolspan_search', async () => {
     // Extremely large limit should still work (clamped to 100)
-    const result = await handler.execute('spannercg_search', { query: 'example', limit: 999999 });
+    const result = await handler.execute('symbolspan_search', { query: 'example', limit: 999999 });
     expect(result.isError).toBeFalsy();
   });
 
-  it('should reject non-string symbol in spannercg_callers', async () => {
-    const result = await handler.execute('spannercg_callers', { symbol: 123 });
+  it('should reject non-string symbol in symbolspan_callers', async () => {
+    const result = await handler.execute('symbolspan_callers', { symbol: 123 });
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain('non-empty string');
   });
 
-  it('should reject non-string query in spannercg_explore', async () => {
-    const result = await handler.execute('spannercg_explore', { query: undefined });
+  it('should reject non-string query in symbolspan_explore', async () => {
+    const result = await handler.execute('symbolspan_explore', { query: undefined });
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain('non-empty string');
   });
 
   it('should truncate oversized tool output', async () => {
-    // Force a huge result set through spannercg_search; the response must be
+    // Force a huge result set through symbolspan_search; the response must be
     // truncated with the sentinel rather than flooding the agent's context.
     const many = Array.from({ length: 3000 }, (_, i) => ({
       node: {
@@ -419,34 +419,34 @@ describe('MCP Input Validation', () => {
     };
     const fakeHandler = new ToolHandler(fakeCg as unknown as CodeGraph);
 
-    const result = await fakeHandler.execute('spannercg_search', { query: 'x' });
+    const result = await fakeHandler.execute('symbolspan_search', { query: 'x' });
 
     expect(result.isError).toBeFalsy();
     expect(result.content[0].text).toContain('... (output truncated)');
   });
 
-  it('should reject non-string symbol in spannercg_impact', async () => {
-    const result = await handler.execute('spannercg_impact', { symbol: [] });
+  it('should reject non-string symbol in symbolspan_impact', async () => {
+    const result = await handler.execute('symbolspan_impact', { symbol: [] });
     expect(result.isError).toBe(true);
   });
 
-  it('should reject non-string symbol in spannercg_node', async () => {
-    const result = await handler.execute('spannercg_node', { symbol: false });
+  it('should reject non-string symbol in symbolspan_node', async () => {
+    const result = await handler.execute('symbolspan_node', { symbol: false });
     expect(result.isError).toBe(true);
   });
 
-  it('should reject non-string symbol in spannercg_callees', async () => {
-    const result = await handler.execute('spannercg_callees', { symbol: {} });
+  it('should reject non-string symbol in symbolspan_callees', async () => {
+    const result = await handler.execute('symbolspan_callees', { symbol: {} });
     expect(result.isError).toBe(true);
   });
 
   it('should handle NaN limit gracefully', async () => {
-    const result = await handler.execute('spannercg_search', { query: 'example', limit: 'abc' });
+    const result = await handler.execute('symbolspan_search', { query: 'example', limit: 'abc' });
     expect(result.isError).toBeFalsy();
   });
 
   it('should handle negative limit gracefully', async () => {
-    const result = await handler.execute('spannercg_search', { query: 'example', limit: -5 });
+    const result = await handler.execute('symbolspan_search', { query: 'example', limit: -5 });
     expect(result.isError).toBeFalsy();
   });
 
@@ -457,7 +457,7 @@ describe('MCP Input Validation', () => {
   it.runIf(process.platform !== 'win32')(
     'rejects a sensitive POSIX projectPath (/etc) via the MCP handler',
     async () => {
-      const result = await handler.execute('spannercg_search', {
+      const result = await handler.execute('symbolspan_search', {
         query: 'example',
         projectPath: '/etc',
       });
@@ -469,7 +469,7 @@ describe('MCP Input Validation', () => {
   it.runIf(process.platform === 'win32')(
     'rejects a sensitive Windows projectPath (C:\\Windows) via the MCP handler',
     async () => {
-      const result = await handler.execute('spannercg_search', {
+      const result = await handler.execute('symbolspan_search', {
         query: 'example',
         projectPath: 'C:\\Windows',
       });

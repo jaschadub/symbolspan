@@ -16,7 +16,7 @@
  *
  * @example
  * ```typescript
- * import { Mutex, processInBatches, MemoryMonitor, validatePathWithinRoot } from 'spannercg';
+ * import { Mutex, processInBatches, MemoryMonitor, validatePathWithinRoot } from 'symbolspan';
  *
  * // Use mutex for concurrent safety
  * const mutex = new Mutex();
@@ -96,7 +96,7 @@ function isWithinDir(child: string, parent: string): boolean {
  * logical path is inside the root but whose real target points outside it
  * (issue #527). A symlink that stays within the root is still allowed, so
  * legitimate in-tree symlinks keep working. Both content-serving read sinks
- * (spannercg_node `includeCode`, spannercg_explore source) go through here, so
+ * (symbolspan_node `includeCode`, symbolspan_explore source) go through here, so
  * this is the chokepoint that keeps out-of-root file contents from leaking.
  *
  * `allowSymlinkEscape` waives **only** the realpath-escape rejection (the

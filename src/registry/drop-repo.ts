@@ -12,7 +12,7 @@
  * Deletes an indexed codebase from the shared instance: the repo's registry
  * rows (children first, concurrently, repos row LAST — marker-last, so a
  * killed drop re-runs to convergence), then the graph database wholesale,
- * then any LEGACY spanner/registry blocks in spannercg.json (repoId and the
+ * then any LEGACY spanner/registry blocks in symbolspan.json (repoId and the
  * census-curated `exclude` corpus policy is deliberately PRESERVED so a
  * re-index uses the same corpus).
  *
@@ -89,7 +89,7 @@ export async function executeDropRepo(deps: {
    *  verification is skipped, which is fine against real Cloud Spanner. */
   createGraph?: (database: string) => Promise<SpannerStore>;
   plan: DropPlan;
-  /** Repo root whose spannercg.json binding should be removed; null skips. */
+  /** Repo root whose symbolspan.json binding should be removed; null skips. */
   unbindRoot: string | null;
   onProgress?: (step: string, detail: string) => void;
 }): Promise<DropResult> {
@@ -117,7 +117,7 @@ export async function executeDropRepo(deps: {
   //     survive. A helper because the graph step below has an early return.
   const finishUnbind = (): string[] => {
     const unboundKeys = deps.unbindRoot ? removeConfigKeys(deps.unbindRoot, ['spanner', 'registry']) : [];
-    if (unboundKeys.length > 0) onProgress?.('local', `removed ${unboundKeys.join(' + ')} from spannercg.json (corpus settings kept)`);
+    if (unboundKeys.length > 0) onProgress?.('local', `removed ${unboundKeys.join(' + ')} from symbolspan.json (corpus settings kept)`);
     return unboundKeys;
   };
 
@@ -157,7 +157,7 @@ export async function executeDropRepo(deps: {
     //      verified-clean (0 nodes, null fence), close it WITHOUT dropping
     //      it again: on Spanner Omni, a final dropDatabase() here would arm
     //      another lazy background teardown that races with an immediate
-    //      same-name `spannercg index` (deleting the database mid-push or
+    //      same-name `symbolspan index` (deleting the database mid-push or
     //      swallowing its CreateDatabase). Leaving the verified-empty shell
     //      guarantees zero pending lazy teardown and converges immediately.
     if (graphDatabase === 'dropped') {
@@ -207,7 +207,7 @@ export async function executeDropRepo(deps: {
             // Clean create: the old storage is truly ash. Close the verified-
             // empty probe shell without dropping it again — dropping it here
             // would arm another lazy background teardown on Spanner Omni that
-            // races with an immediate same-name `spannercg index`.
+            // races with an immediate same-name `symbolspan index`.
             await probe.close().catch(() => undefined);
             onProgress?.(
               'graph',

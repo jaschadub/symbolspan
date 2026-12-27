@@ -520,16 +520,16 @@ describe('FileWatcher', () => {
       cg.close();
     });
 
-    it('should ignore .spannercg directory changes', async () => {
+    it('should ignore .symbolspan directory changes', async () => {
       const syncFn = vi.fn().mockResolvedValue({ filesChanged: 0, durationMs: 0 });
       const watcher = newWatcher(syncFn, { debounceMs: 200 });
 
       watcher.start();
       await watcher.waitUntilReady();
 
-      // A .spannercg event — FileWatcher's `isAlwaysIgnored` filter must drop
+      // A .symbolspan event — FileWatcher's `isAlwaysIgnored` filter must drop
       // it before scheduling sync.
-      __emitWatchEventForTests(testDir, '.spannercg/db.sqlite');
+      __emitWatchEventForTests(testDir, '.symbolspan/db.sqlite');
 
       await new Promise((r) => setTimeout(r, 400));
       expect(syncFn).not.toHaveBeenCalled();

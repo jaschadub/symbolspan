@@ -152,7 +152,7 @@ function openPool(
     database,
     ssl: sslConfig(ep),
     max,
-    application_name: 'spannercg',
+    application_name: 'symbolspan',
     // YugabyteDB nodes answer each other in batches of 1024 rows whatever their
     // size. A batch of large source files can exceed the receiving node's buffer
     // limit, and is then dropped without an error: the query never returns.

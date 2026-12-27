@@ -39,7 +39,7 @@ describe('bulk-load window self-heal on open()', () => {
   it('recreates indexes a killed bulk window left dropped', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codegraph-heal-'));
     cleanups.push(() => fs.rmSync(dir, { recursive: true, force: true }));
-    const dbPath = path.join(dir, 'spannercg.db');
+    const dbPath = path.join(dir, 'symbolspan.db');
 
     const fresh = DatabaseConnection.initialize(dbPath);
     const healthy = indexNames(fresh);

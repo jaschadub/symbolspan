@@ -2,27 +2,29 @@
 name: symbolspan
 description: >-
   Answer "how does X work", locate code, trace call paths, and check blast
-  radius using the Symbolspan code graph (`spannercg_explore`,
-  `spannercg_uses` and `spannercg_list_repos`) in repositories onboarded to Symbolspan (`spannercg.json`
-  or `.spannercg/`), or when asked about another repository served on the shared
+  radius using the Symbolspan code graph (`symbolspan_explore`,
+  `symbolspan_uses` and `symbolspan_list_repos`) in repositories onboarded to Symbolspan (`symbolspan.json`
+  or `.symbolspan/`, in older projects `spannercg.json` or `.spannercg/`), or when asked about another repository served on the shared
   Symbolspan instance. Skip in repositories that are not onboarded.
 license: MIT
 ---
 
 # Using Symbolspan
 
-Use the `spannercg_explore` MCP tool **before** running grep, find, or reading files whenever:
-- The current repository has a `spannercg.json` file or a `.spannercg/` directory at its root, OR
+Use the `symbolspan_explore` MCP tool **before** running grep, find, or reading files whenever:
+- The current repository has a `symbolspan.json` file or a `.symbolspan/` directory at its root, or their older names `spannercg.json` and `.spannercg/`, OR
 - The user names another repository served on the shared Symbolspan instance.
 
-If the current repository has neither `spannercg.json` nor `.spannercg/` and the question is local to it, skip Symbolspan and use your built-in file search and read tools.
+If the current repository has none of these and the question is local to it, skip Symbolspan and use your built-in file search and read tools.
+
+Up to Symbolspan 0.1.25 the tools are called `spannercg_explore`, `spannercg_uses` and `spannercg_list_repos`. Use the names in your tool list.
 
 ## Querying the graph
 
-1. **Understand a feature, bug, or architecture** — call `spannercg_explore` with a natural-language question or the relevant symbol/file names. One call returns verbatim line-numbered source grouped by file (safe to edit from directly), call paths between symbols (including dynamic dispatch), and a blast-radius summary of dependents.
-2. **Trace a flow from A to B** — pass the endpoint symbol names in a single `spannercg_explore` query (for example, `submitPayment writeLedgerEntry`) instead of reconstructing the path by hand.
-3. **Query a repository you have not cloned** — call `spannercg_list_repos` to see what the shared instance serves, then call `spannercg_explore` with `repo: "<repo-id>"`.
-4. **Find every use of something across all repositories** — call `spannercg_uses` once with up to 10 names or texts (a class, function, package, event name, or URL path) instead of asking repository by repository. It matches whole words exactly and says which repositories it could not search.
+1. **Understand a feature, bug, or architecture** — call `symbolspan_explore` with a natural-language question or the relevant symbol/file names. One call returns verbatim line-numbered source grouped by file (safe to edit from directly), call paths between symbols (including dynamic dispatch), and a blast-radius summary of dependents.
+2. **Trace a flow from A to B** — pass the endpoint symbol names in a single `symbolspan_explore` query (for example, `submitPayment writeLedgerEntry`) instead of reconstructing the path by hand.
+3. **Query a repository you have not cloned** — call `symbolspan_list_repos` to see what the shared instance serves, then call `symbolspan_explore` with `repo: "<repo-id>"`.
+4. **Find every use of something across all repositories** — call `symbolspan_uses` once with up to 10 names or texts (a class, function, package, event name, or URL path) instead of asking repository by repository. It matches whole words exactly and says which repositories it could not search.
 5. **Query a sub-project or second local checkout** — pass its directory path as `projectPath`.
 6. **CLI fallback (when MCP tools are unavailable)** — run `npx -y symbolspan@0.1.25 explore "<symbol names or question>"` or `npx -y symbolspan@0.1.25 uses <names...>`.
 

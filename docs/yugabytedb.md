@@ -30,7 +30,7 @@ This sets up a one-node [YugabyteDB](https://github.com/yugabyte/yugabyte-db) on
    │
    ●  Connected to yugabyte @ localhost:5433 — catalog "codegraph-registry" is ready (0 repositories).
    │
-   ●  Saved to ~/.config/spannercg/config.json.
+   ●  Saved to ~/.config/symbolspan/config.json.
    │
    └  Ready. Index a repo:  cd <repo> && symbolspan index
    ```
@@ -82,7 +82,7 @@ This sets up a one-node [YugabyteDB](https://github.com/yugabyte/yugabyte-db) on
    ◆  Publish this repo's codebase knowledge as "acme/payments-service" (database cg-acme-payments-service)?
    │  Yes
    │
-   ◆  Bound — repoId written to spannercg.json (commit it; corpus settings kept, no cloud coordinates stored)
+   ◆  Bound — repoId written to symbolspan.json (commit it; corpus settings kept, no cloud coordinates stored)
    ┌  Building codebase knowledge
    │
    ◆  Indexed 149 files
@@ -114,15 +114,15 @@ This sets up a one-node [YugabyteDB](https://github.com/yugabyte/yugabyte-db) on
 
    > "How does a payment request reach the database?"
 
-   The answer quotes the relevant source, the call paths between the symbols, and what depends on them. If your agent uses its generic tools instead, say "use spannercg" once.
+   The answer quotes the relevant source, the call paths between the symbols, and what depends on them. If your agent uses its generic tools instead, say "use symbolspan" once.
 
 7. Commit the repo ID that `index` wrote. Your teammates' agents use it to find this repo's graph. The file holds no address or password:
 
    ```bash
-   git add spannercg.json && git commit -m "spannercg: onboard to shared graph"
+   git add symbolspan.json && git commit -m "symbolspan: onboard to shared graph"
    ```
 
-8. Keep it fresh. After changes merge, `sync` transfers only the changed files. Pass `--store-source` here too, or the changed files lose their stored source. To stop passing it, add `"storeSource": true` to `spannercg.json`:
+8. Keep it fresh. After changes merge, `sync` transfers only the changed files. Pass `--store-source` here too, or the changed files lose their stored source. To stop passing it, add `"storeSource": true` to `symbolspan.json`:
 
    ```bash
    symbolspan sync --store-source
@@ -180,11 +180,11 @@ symbolspan setup --backend yugabyte \
 
 **Clusters.** List several nodes in the endpoint, separated by commas. Connections are spread over them, and when a node fails the work moves to the others: reads and unfinished transactions are repeated, and a node that stops responding is given up after about 20 seconds. With only one node listed, or behind a load balancer, the same retries apply but there is nowhere else to go until that address answers again. The cluster itself needs a replication factor of 3 to survive losing a node.
 
-**Passwords** are never accepted in the endpoint or saved. Set `SYMBOLSPAN_YUGABYTE_PASSWORD` or `PGPASSWORD`, or use `~/.pgpass`. Versions up to 0.1.25 need the variables on this page with `SPANNERCG_` in front instead of `SYMBOLSPAN_`; see [variable names](../using-symbolspan.md#environment-variable-names).
+**Passwords** are never accepted in the endpoint or saved. Set `SYMBOLSPAN_YUGABYTE_PASSWORD` or `PGPASSWORD`, or use `~/.pgpass`. Versions up to 0.1.25 need the variables on this page with `SPANNERCG_` in front instead of `SYMBOLSPAN_`; see [old and new names](../using-symbolspan.md#names-from-before-the-rename).
 
 **TLS** is off for loopback addresses and `sslmode=verify-full` everywhere else. Override it in the endpoint with `sslmode=disable`, `require`, `verify-ca` or `verify-full`, and name a private CA with `sslrootcert`.
 
-**CI.** Set these instead of running `setup`, then run `symbolspan sync --no-local-state --store-source` after each merge. The repo needs its committed `spannercg.json`:
+**CI.** Set these instead of running `setup`, then run `symbolspan sync --no-local-state --store-source` after each merge. The repo needs its committed `symbolspan.json`:
 
 ```bash
 export SYMBOLSPAN_SPANNER_BACKEND=yugabyte

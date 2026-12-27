@@ -53,7 +53,7 @@ const ENV_KEYS = [
 
 /** Writer env — the CI-writer signature: graph target pinned to this repo's
  *  database, registry stage pointed at the shared REG. With no local
- *  .spannercg/, `index`/`sync` default to the ephemeral stateless writer. */
+ *  .symbolspan/, `index`/`sync` default to the ephemeral stateless writer. */
 function writerEnv(gdb: string, repoId: string, extra: Record<string, string> = {}): NodeJS.ProcessEnv {
   return {
     ...process.env,
@@ -69,7 +69,7 @@ function writerEnv(gdb: string, repoId: string, extra: Record<string, string> = 
 }
 
 /** Local env — NO cloud coordinates anywhere (stripped process.env + empty
- *  hermetic config home): `index` builds the local .spannercg/ only. */
+ *  hermetic config home): `index` builds the local .symbolspan/ only. */
 function localEnv(): NodeJS.ProcessEnv {
   return {
     ...process.env,
@@ -87,7 +87,7 @@ function makeRepo(gdb: string, repoId: string, files: Record<string, string>, ex
     fs.writeFileSync(abs, c);
   }
   // The committed config carries ONLY the repo's identity — never coordinates.
-  fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify({ repoId }));
+  fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify({ repoId }));
   const git = (...a: string[]) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' });
   git('init', '-q'); git('add', '-A');
   git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'init');
@@ -142,7 +142,7 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
     makeRepo(`cg-xrf-d2-${RUN}`, DUPE2, { 'b.ts': 'export function payFn(): number { return 2; }\n' });
     graphDbs.push(GOOD.gdb, LOCAL.gdb, SECRETREPO.gdb, `cg-xrf-d1-${RUN}`, `cg-xrf-d2-${RUN}`);
 
-    // local-svc doubles as the LOCAL project: build its .spannercg/ workbench
+    // local-svc doubles as the LOCAL project: build its .symbolspan/ workbench
     // with no coordinates in the env (purely local, no push).
     execFileSync(process.execPath, [CLI, 'index'], { cwd: dirs[1]!, env: localEnv(), stdio: 'pipe' });
 
@@ -180,14 +180,14 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
 
   // ── F1: unknown repo → success-shaped list ──
   it('F1: unknown repo name → success-shaped served list, never isError', async () => {
-    const r = await call('spannercg_explore', { query: 'x', repo: 'does-not-exist' });
+    const r = await call('symbolspan_explore', { query: 'x', repo: 'does-not-exist' });
     expect(r.isError).not.toBe(true);
     expect(text(r)).toContain('acme/good-lib');
   });
 
   // ── F2: ambiguous short name → candidates ──
   it('F2: ambiguous short name → candidates listed, never guesses', async () => {
-    const r = await call('spannercg_explore', { query: 'payFn', repo: 'payments' });
+    const r = await call('symbolspan_explore', { query: 'payFn', repo: 'payments' });
     expect(r.isError).not.toBe(true);
     const out = text(r);
     expect(out).toContain(DUPE1);
@@ -196,21 +196,21 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
 
   // ── F3: whitespace repo → treated as local ──
   it('F3: whitespace `repo` falls back to the local project', async () => {
-    const r = await call('spannercg_node', { symbol: 'localFn', includeCode: true, repo: '   ' });
+    const r = await call('symbolspan_node', { symbol: 'localFn', includeCode: true, repo: '   ' });
     expect(text(r)).toContain('localFn');
     expect(text(r)).toContain('toUpperCase');
   });
 
   // ── F4: repo naming another repo resolves; local still separate ──
   it('F4: exact repo id resolves and serves that repo', async () => {
-    const r = await call('spannercg_node', { symbol: 'goodFn', includeCode: true, repo: 'acme/good-lib' });
+    const r = await call('symbolspan_node', { symbol: 'goodFn', includeCode: true, repo: 'acme/good-lib' });
     expect(text(r)).toContain('goodFn');
     expect(text(r)).toContain('helperFn');
   });
 
   // ── F5: registry row but graph DB never created → success-shaped, no crash ──
   it('F5: repo whose graph database does not exist → success-shaped guidance, never isError/crash', async () => {
-    const r = await call('spannercg_explore', { query: 'anything', repo: 'ghost' });
+    const r = await call('symbolspan_explore', { query: 'anything', repo: 'ghost' });
     expect(r.isError).not.toBe(true);
     // Should steer, not dump a raw gRPC/stack error.
     expect(text(r).toLowerCase()).not.toContain('schema_version');
@@ -218,13 +218,13 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
   });
 
   // ── F6: config-leaf secret via CROSS-REPO node → redacted ──
-  it('F6: cross-repo spannercg_node on a config-leaf never leaks the secret value', async () => {
+  it('F6: cross-repo symbolspan_node on a config-leaf never leaks the secret value', async () => {
     for (const args of [
       { symbol: 'password', includeCode: true, repo: 'secret-cfg' },
       { symbol: 'password', file: 'application.properties', includeCode: true, repo: 'secret-cfg' },
       { file: 'application.properties', repo: 'secret-cfg' },
     ]) {
-      const r = await call('spannercg_node', args);
+      const r = await call('symbolspan_node', args);
       expect(text(r), JSON.stringify(args)).not.toContain(SECRET);
     }
   });
@@ -235,7 +235,7 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
     makeRepo(gdb, 'acme/ephemeral', { 'e.ts': 'export function ephFn(): number { return 7; }\n' });
     graphDbs.push(gdb);
     // Warm the handle.
-    const warm = await call('spannercg_search', { query: 'ephFn', repo: 'ephemeral' });
+    const warm = await call('symbolspan_search', { query: 'ephFn', repo: 'ephemeral' });
     expect(text(warm)).toContain('ephFn');
     // Drop the graph DB out from under the cached handle + purge the registry row.
     const g = SpannerStore.open(cfg(gdb));
@@ -247,13 +247,13 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
     // Next call must NOT throw a raw SpannerBackendError; it self-heals to a
     // success-shaped response (the repo is gone → unknown-repo list, or an
     // outage-style guidance) and NEVER crashes the handler.
-    const after = await call('spannercg_explore', { query: 'ephFn', repo: 'ephemeral' });
+    const after = await call('symbolspan_explore', { query: 'ephFn', repo: 'ephemeral' });
     expect(after.isError).not.toBe(true);
   }, 120_000);
 
   // ── F8: local path unaffected by cross-repo failures in the same session ──
   it('F8: the local (no-repo) path keeps working after cross-repo failures', async () => {
-    const r = await call('spannercg_node', { symbol: 'localFn', includeCode: true });
+    const r = await call('symbolspan_node', { symbol: 'localFn', includeCode: true });
     expect(text(r)).toContain('localFn');
     expect(text(r)).toContain('toUpperCase');
   });
@@ -263,12 +263,12 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
     const badHandler = new ToolHandler(localCg);
     badHandler.setRepoRouter(new RepoRouter({ backend: 'omni', instance: 'default', gcpProjectId: 'default', database: REG, endpoint: 'localhost:1', repoId: '' }));
     const t0 = Date.now();
-    const r = await badHandler.execute('spannercg_explore', { query: 'x', repo: 'good-lib' });
+    const r = await badHandler.execute('symbolspan_explore', { query: 'x', repo: 'good-lib' });
     expect(r.isError).not.toBe(true); // outage is environmental, success-shaped
     // Fails FAST (bounded registry read), not after the 120s RPC deadline.
     expect(Date.now() - t0).toBeLessThan(30_000);
     // and the local path on the same handler still answers
-    const local = await badHandler.execute('spannercg_node', { symbol: 'localFn', includeCode: true });
+    const local = await badHandler.execute('symbolspan_node', { symbol: 'localFn', includeCode: true });
     expect(text(local)).toContain('localFn');
   }, 45_000);
 
@@ -297,7 +297,7 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
     }, { SPANNERCG_STORE_SOURCE: '' });
     graphDbs.push(gdb);
     await router.listRepos(true); // refresh so the new repo resolves
-    const r = await call('spannercg_explore', { query: 'noBodyFn', repo: 'no-body' });
+    const r = await call('symbolspan_explore', { query: 'noBodyFn', repo: 'no-body' });
     expect(r.isError).not.toBe(true);
     const out = text(r);
     expect(out).toContain('Symbols & Signatures');
@@ -305,7 +305,7 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
     expect(out).toContain('noBodyFn');          // structure + signature present (from the graph)
     expect(out).not.toContain('return x * 2');  // no body — honestly absent, not fabricated
 
-    const nodeRes = await call('spannercg_node', { symbol: 'noBodyFn', includeCode: true, repo: 'no-body' });
+    const nodeRes = await call('symbolspan_node', { symbol: 'noBodyFn', includeCode: true, repo: 'no-body' });
     expect(nodeRes.isError).not.toBe(true);
     expect(text(nodeRes)).toContain('noBodyFn');
     expect(text(nodeRes)).toContain('Source code is not stored in Spanner');
@@ -314,8 +314,8 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
 
   // ── F12: two remote repos in one session return their OWN content ──
   it('F12: two different remote repos in one session stay isolated', async () => {
-    const a = await call('spannercg_node', { symbol: 'goodFn', includeCode: true, repo: 'good-lib' });
-    const b = await call('spannercg_search', { query: 'payFn', repo: 'team-a/payments' });
+    const a = await call('symbolspan_node', { symbol: 'goodFn', includeCode: true, repo: 'good-lib' });
+    const b = await call('symbolspan_search', { query: 'payFn', repo: 'team-a/payments' });
     expect(text(a)).toContain('helperFn');   // good-lib's content
     expect(text(a)).not.toContain('payFn');
     expect(text(b)).toContain('payFn');       // payments' content
@@ -324,7 +324,7 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
 
   // ── F13: addressing the local repo by its own name via the router ──
   it('F13: repo naming the local project resolves through the router and serves it', async () => {
-    const r = await call('spannercg_node', { symbol: 'localFn', includeCode: true, repo: 'local-svc' });
+    const r = await call('symbolspan_node', { symbol: 'localFn', includeCode: true, repo: 'local-svc' });
     expect(r.isError).not.toBe(true);
     expect(text(r)).toContain('localFn');
     expect(text(r)).toContain('toUpperCase');
@@ -333,9 +333,9 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
   // ── F14: concurrent cross-repo calls don't corrupt each other ──
   it('F14: concurrent cross-repo calls to different repos each return the right repo', async () => {
     const [good, pay, local] = await Promise.all([
-      call('spannercg_search', { query: 'goodFn', repo: 'good-lib' }),
-      call('spannercg_search', { query: 'payFn', repo: 'team-b/payments' }),
-      call('spannercg_search', { query: 'localFn' }), // local, no repo
+      call('symbolspan_search', { query: 'goodFn', repo: 'good-lib' }),
+      call('symbolspan_search', { query: 'payFn', repo: 'team-b/payments' }),
+      call('symbolspan_search', { query: 'localFn' }), // local, no repo
     ]);
     expect(text(good)).toContain('goodFn');
     expect(text(pay)).toContain('payFn');
@@ -349,14 +349,14 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
       'u.ts': 'export function updFn(): string {\n  return "ORIGINAL_BODY";\n}\n',
     });
     graphDbs.push(gdb);
-    // Edit + sync (stateless: same env pin, no local .spannercg/ → the sync
+    // Edit + sync (stateless: same env pin, no local .symbolspan/ → the sync
     // hydrates from the remote, applies the delta, and pushes it back).
     fs.writeFileSync(path.join(dir, 'u.ts'), 'export function updFn(): string {\n  return "UPDATED_BODY";\n}\n');
     const git = (...a: string[]) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' });
     git('add', '-A'); git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'edit');
     execFileSync(process.execPath, [CLI, 'sync'], { cwd: dir, env: writerEnv(gdb, 'acme/updrepo'), stdio: 'pipe' });
     await router.listRepos(true);
-    const r = await call('spannercg_node', { symbol: 'updFn', includeCode: true, repo: 'updrepo' });
+    const r = await call('symbolspan_node', { symbol: 'updFn', includeCode: true, repo: 'updrepo' });
     expect(text(r)).toContain('UPDATED_BODY');       // the new stored body
     expect(text(r)).not.toContain('ORIGINAL_BODY');  // not the stale one (hash-join guards it)
   }, 120_000);
@@ -364,17 +364,17 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
   // ── F16: hostile / malformed repo names never escape or crash ──
   it('F16: traversal / injection repo names resolve to unknown, never crash or escape', async () => {
     for (const name of ['../../etc/passwd', 'acme/good-lib; DROP TABLE repos', '%00', "a' OR '1'='1"]) {
-      const r = await call('spannercg_search', { query: 'x', repo: name });
+      const r = await call('symbolspan_search', { query: 'x', repo: name });
       expect(r.isError, name).not.toBe(true);       // success-shaped guidance
       expect(text(r), name).not.toContain('root:');  // no /etc/passwd contents
     }
   });
 
   // ── F17: list_repos during a registry outage → success-shaped (doctrine) ──
-  it('F17: spannercg_list_repos during a registry outage is success-shaped, never isError', async () => {
+  it('F17: symbolspan_list_repos during a registry outage is success-shaped, never isError', async () => {
     const badHandler = new ToolHandler(localCg);
     badHandler.setRepoRouter(new RepoRouter({ backend: 'omni', instance: 'default', gcpProjectId: 'default', database: REG, endpoint: 'localhost:1', repoId: '' }));
-    const r = await badHandler.execute('spannercg_list_repos', {});
+    const r = await badHandler.execute('symbolspan_list_repos', {});
     expect(r.isError).not.toBe(true); // NOT an "internal error"
     expect(text(r).toLowerCase()).toMatch(/unreachable|unavailable|retry/);
   }, 45_000);
@@ -391,9 +391,9 @@ describeOmni('cross-repo serving failure matrix (Omni)', () => {
     try { await reg.ensureRepo('acme/unstamped', { graphDatabase: gdb }); }
     finally { await reg.close().catch(() => undefined); }
     await router.listRepos(true);
-    const r = await call('spannercg_explore', { query: 'x', repo: 'unstamped' });
+    const r = await call('symbolspan_explore', { query: 'x', repo: 'unstamped' });
     expect(r.isError).not.toBe(true);
-    expect(text(r).toLowerCase()).not.toContain('internal spannercg error');
+    expect(text(r).toLowerCase()).not.toContain('internal symbolspan error');
     expect(text(r)).not.toMatch(/at .*\(.*:\d+:\d+\)/); // no stack frame
   }, 60_000);
 

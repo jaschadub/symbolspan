@@ -63,7 +63,7 @@ describe('Installer Config Writer', () => {
 
       const content = JSON.parse(fs.readFileSync(mcpJson, 'utf-8'));
       expect(content.mcpServers).toBeDefined();
-      expect(content.mcpServers.spannercg).toBeDefined();
+      expect(content.mcpServers.symbolspan).toBeDefined();
     });
 
     it('should handle corrupted JSON by creating backup', () => {
@@ -88,14 +88,14 @@ describe('Installer Config Writer', () => {
       const backup = fs.readFileSync(mcpJson + '.backup', 'utf-8');
       expect(backup).toContain('this is not valid json');
 
-      // New file should be valid JSON with spannercg config
+      // New file should be valid JSON with symbolspan config
       const content = JSON.parse(fs.readFileSync(mcpJson, 'utf-8'));
-      expect(content.mcpServers.spannercg).toBeDefined();
+      expect(content.mcpServers.symbolspan).toBeDefined();
 
       warnSpy.mockRestore();
     });
 
-    it('should preserve existing valid config when adding spannercg', () => {
+    it('should preserve existing valid config when adding symbolspan', () => {
       const mcpJson = path.join(tempDir, '.mcp.json');
       fs.writeFileSync(mcpJson, JSON.stringify({
         mcpServers: { other: { command: 'other-tool' } },
@@ -105,14 +105,14 @@ describe('Installer Config Writer', () => {
       writeMcpConfig('local');
 
       const content = JSON.parse(fs.readFileSync(mcpJson, 'utf-8'));
-      expect(content.mcpServers.spannercg).toBeDefined();
+      expect(content.mcpServers.symbolspan).toBeDefined();
       expect(content.mcpServers.other).toBeDefined();
       expect(content.customField).toBe('preserved');
     });
   });
 });
 
-describe('install --yes without spannercg on PATH (#41)', () => {
+describe('install --yes without symbolspan on PATH (#41)', () => {
   const BIN = path.resolve(__dirname, '../dist/bin/codegraph.js');
   const WARNING = 'not on your PATH';
   let home: string;
@@ -125,11 +125,11 @@ describe('install --yes without spannercg on PATH (#41)', () => {
     cleanupTempDir(home);
   });
 
-  /** Create a directory under `home` that holds a runnable `spannercg`. */
+  /** Create a directory under `home` that holds a runnable `symbolspan`. */
   function binDir(...segments: string[]): string {
     const dir = path.join(home, ...segments);
     fs.mkdirSync(dir, { recursive: true });
-    const file = path.join(dir, process.platform === 'win32' ? 'spannercg.cmd' : 'spannercg');
+    const file = path.join(dir, process.platform === 'win32' ? 'symbolspan.cmd' : 'symbolspan');
     fs.writeFileSync(file, '', { mode: 0o755 });
     return dir;
   }

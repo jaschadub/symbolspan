@@ -10,7 +10,7 @@
  * Module-qualified symbol lookup (`stage_apply::run`, `Session.request`,
  * `configurator/stage_apply`).
  *
- * Pinned because the lookup vocabulary is what makes spannercg useful
+ * Pinned because the lookup vocabulary is what makes symbolspan useful
  * in workspaces with same-named symbols across modules — Rust
  * sub-pipelines, Python `__init__.py` packages, Java packages, etc.
  * See #173 for the original report: a `run` function in
@@ -163,10 +163,10 @@ describe.skipIf(!HAS_SQLITE)('matchesSymbol — module-qualified lookups (#173)'
     expect(matches.length).toBe(0);
   });
 
-  it('spannercg_node with a `file` hint pins an overloaded name to that file', async () => {
+  it('symbolspan_node with a `file` hint pins an overloaded name to that file', async () => {
     // `run` is defined in BOTH stage_apply.rs and stage_detect.rs. A bare lookup
     // returns both; the `file` hint narrows to the one the caller saw in a trail.
-    const res = await handler.execute('spannercg_node', {
+    const res = await handler.execute('symbolspan_node', {
       symbol: 'run',
       includeCode: true,
       file: 'stage_detect.rs',
@@ -215,11 +215,11 @@ describe.skipIf(!HAS_SQLITE)('matchesSymbol — dotted lookups (regression for #
     expect(matches[0]!.qualifiedName).toContain('Session::request');
   });
 
-  it('spannercg_node on an ambiguous bare name returns ALL overloads with bodies (no guess)', async () => {
+  it('symbolspan_node on an ambiguous bare name returns ALL overloads with bodies (no guess)', async () => {
     // `request` is BOTH a method (Session.request) and a free function. The old
     // behavior returned one + a dead-end "Others:" note, forcing a Read to get
     // the other overload; now both bodies come back in one call.
-    const res = await handler.execute('spannercg_node', { symbol: 'request', includeCode: true });
+    const res = await handler.execute('symbolspan_node', { symbol: 'request', includeCode: true });
     const text = res.content?.[0]?.text ?? '';
     expect(text).toContain('2 definitions named "request"');
     // Both definitions are rendered (method + function), each with a Location.

@@ -87,7 +87,7 @@ module.exports = { getBillingMethod };
   });
 
   it('a bag of field-name tokens surfaces the files that DEFINE those fields', async () => {
-    const res = await handler.execute('spannercg_explore', {
+    const res = await handler.execute('symbolspan_explore', {
       query: 'profileInfo isTrialEligible quotaInfo billingMethod',
     });
     const text = res.content[0]!.text as string;
@@ -103,7 +103,7 @@ module.exports = { getBillingMethod };
   it('exact-name seeding still wins when the token IS a real symbol', async () => {
     // `getBillingMethod` names a real function — the fallback must not
     // dilute or replace exact seeding.
-    const res = await handler.execute('spannercg_explore', { query: 'getBillingMethod' });
+    const res = await handler.execute('symbolspan_explore', { query: 'getBillingMethod' });
     const text = res.content[0]!.text as string;
     expect(text).toContain('billing.js');
     expect(text).toContain('getBillingMethod');

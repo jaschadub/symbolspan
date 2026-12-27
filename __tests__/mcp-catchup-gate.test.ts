@@ -65,7 +65,7 @@ describe('MCP catch-up gate', () => {
     });
     handler.setCatchUpGate(gate);
 
-    const res = await handler.execute('spannercg_search', { query: 'survivor' });
+    const res = await handler.execute('symbolspan_search', { query: 'survivor' });
     expect(gateResolved).toBe(true);
     expect(res.isError).toBeFalsy();
     expect(res.content[0].text).toMatch(/survivor/);
@@ -79,9 +79,9 @@ describe('MCP catch-up gate', () => {
     });
     handler.setCatchUpGate(gate);
 
-    await handler.execute('spannercg_search', { query: 'survivor' });
+    await handler.execute('symbolspan_search', { query: 'survivor' });
     const before = awaitCount;
-    await handler.execute('spannercg_search', { query: 'survivor' });
+    await handler.execute('symbolspan_search', { query: 'survivor' });
     // The promise body runs once when constructed; second execute never
     // resubscribes to a fresh promise because the gate field was nulled.
     expect(awaitCount).toBe(before);
@@ -98,7 +98,7 @@ describe('MCP catch-up gate', () => {
     // uses (`cg.sync()` returns a Promise<SyncResult>, the wrapper voids it).
     handler.setCatchUpGate(cg.sync().then(() => undefined));
 
-    const res = await handler.execute('spannercg_search', { query: 'deletedLater' });
+    const res = await handler.execute('symbolspan_search', { query: 'deletedLater' });
     expect(res.isError).toBeFalsy();
     const text = res.content[0].text;
     expect(text).not.toMatch(/src\/deleted-later\.ts/);
@@ -113,7 +113,7 @@ describe('MCP catch-up gate', () => {
 
     handler.setCatchUpGate(cg.sync().then(() => undefined));
 
-    const res = await handler.execute('spannercg_search', { query: 'survivor' });
+    const res = await handler.execute('symbolspan_search', { query: 'survivor' });
     expect(res.isError).toBeFalsy();
     expect((await cg.getStats()).fileCount).toBe(0);
   });
@@ -134,7 +134,7 @@ describe('MCP catch-up gate', () => {
       handler.setCatchUpGate(gate);
 
       const started = Date.now();
-      const res = await handler.execute('spannercg_search', { query: 'survivor' });
+      const res = await handler.execute('symbolspan_search', { query: 'survivor' });
       const elapsed = Date.now() - started;
 
       expect(res.isError).toBeFalsy();
@@ -159,7 +159,7 @@ describe('MCP catch-up gate', () => {
       });
       handler.setCatchUpGate(gate);
 
-      const res = await handler.execute('spannercg_search', { query: 'survivor' });
+      const res = await handler.execute('symbolspan_search', { query: 'survivor' });
       // With the time-box disabled, the call waits for the full reconcile.
       expect(gateResolved).toBe(true);
       expect(res.isError).toBeFalsy();
@@ -174,7 +174,7 @@ describe('MCP catch-up gate', () => {
     // not poison tool dispatch — the engine logs it, the handler proceeds.
     handler.setCatchUpGate(Promise.reject(new Error('simulated sync failure')));
 
-    const res = await handler.execute('spannercg_search', { query: 'survivor' });
+    const res = await handler.execute('symbolspan_search', { query: 'survivor' });
     expect(res.isError).toBeFalsy();
     expect(res.content[0].text).toMatch(/survivor/);
   });

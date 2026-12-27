@@ -30,9 +30,9 @@ export default function symbolspan(pi: PiApi): void {
     ? { command: 'node', args: [cli, 'serve', '--mcp'] }
     : { command: 'npx', args: ['-y', `${name}@${version}`, 'serve', '--mcp'] };
 
-  // Same name as `spannercg install` writes to mcp.json: that entry then
+  // Same name as `symbolspan install` writes to mcp.json: that entry then
   // replaces this one instead of starting a second server.
-  pi.registerMcpServer('spannercg', {
+  pi.registerMcpServer('symbolspan', {
     ...launch,
     description: 'Shared code graph: source, call paths and blast radius for onboarded repositories',
     // By default Pi hides MCP tools behind scripts; the model should see these.

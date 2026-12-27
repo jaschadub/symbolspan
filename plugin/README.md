@@ -4,7 +4,7 @@
 
 This plugin connects your AI coding agent (Antigravity, Claude Code, Codex, Cursor/Grok Build, Pi, or any [Agent Plugins](https://agent-plugins.org)–compatible client) to Symbolspan over MCP. Ask how a feature works, trace call paths across functions and dynamic dispatch, or check blast radius before editing — in one call, for repositories you cloned and repositories you never checked out.
 
-Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/spannercg) and keeps its tool names and config directory. The command is `symbolspan`; `spannercg` still works as an alias.
+Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/spannercg). Up to version 0.1.25 its tools were called `spannercg_explore`, `spannercg_uses` and `spannercg_list_repos`.
 
 ## What it can do
 
@@ -15,7 +15,7 @@ Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/span
 
 ## What's included
 
-- **MCP server (`spannercg`):** launches `symbolspan` (`serve --mcp`) via `npx`, exposing `spannercg_explore`, `spannercg_uses` and `spannercg_list_repos`.
+- **MCP server (`symbolspan`):** launches `symbolspan` (`serve --mcp`) via `npx`, exposing `symbolspan_explore`, `symbolspan_uses` and `symbolspan_list_repos`.
 - **Skills:**
   - `symbolspan` — teaches the agent and subagents when to query the code graph vs. built-in tools.
   - `symbolspan-setup` — walks you through one-time connection setup to your team's database.
@@ -43,7 +43,7 @@ Symbolspan is built on [SpannerCG](https://github.com/cloudspannerecosystem/span
   claude plugin install symbolspan@symbolspan
   ```
 
-  To avoid first-use approval prompts, allow the plugin's MCP tools (`mcp__plugin_symbolspan_spannercg__*`) in your settings.
+  To avoid first-use approval prompts, allow the plugin's MCP tools (`mcp__plugin_symbolspan_symbolspan__*`) in your settings.
 
 - **Codex:**
 

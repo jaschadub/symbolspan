@@ -252,7 +252,7 @@ export class RepoRouter {
   async open(repo: RepoInfo): Promise<CodeGraph> {
     // Reuse a cached handle ONLY if it still points at the repo's CURRENT graph
     // database AND commit timestamp (`updatedAt`) — a repo rebuilt under a new
-    // db name or updated via `spannercg sync` must not keep serving stale
+    // db name or updated via `symbolspan sync` must not keep serving stale
     // in-memory search/graph caches.
     const hit = this.handles.get(repo.repoId);
     if (hit && hit.graphDatabase === repo.graphDatabase && hit.updatedAt === repo.updatedAt) {
@@ -269,7 +269,7 @@ export class RepoRouter {
     const cfg = this.graphConfig(repo);
     const displayRoot = path.join(
       os.tmpdir(),
-      'spannercg-remote',
+      'symbolspan-remote',
       repo.repoId.replace(/[^a-zA-Z0-9_-]/g, '_') || '_'
     );
 

@@ -7,7 +7,7 @@
  */
 
 /**
- * `spannercg query` score rendering (#1045).
+ * `symbolspan query` score rendering (#1045).
  *
  * The human-readable output used to print `(score * 100)%` next to each hit,
  * but `score` is an unbounded BM25/FTS relevance magnitude (relative-ranking

@@ -17,7 +17,7 @@
  * have no body to trace from, so the agent ends up reading source anyway.
  *
  * This helper is a pure path-based classifier consulted at disambiguation
- * time (findSymbol / findAllSymbols / spannercg_search formatting), NOT
+ * time (findSymbol / findAllSymbols / symbolspan_search formatting), NOT
  * a hard filter — generated nodes are still in the graph and remain
  * reachable; they just rank LAST when there's a real implementation
  * with the same name.

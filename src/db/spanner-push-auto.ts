@@ -8,7 +8,7 @@
 
 /**
  * Dynamic multi-process Spanner push (design:
- * spannercg-notes/design/dynamic-push-sharding.md, approved 2026-08-14).
+ * symbolspan-notes/design/dynamic-push-sharding.md, approved 2026-08-14).
  *
  * A single Node process caps well below a large instance's write capacity —
  * one core does all SQLite reads, row mapping, and proto serialization

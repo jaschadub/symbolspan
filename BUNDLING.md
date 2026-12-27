@@ -15,13 +15,13 @@ Built by [`scripts/build-bundle.sh`](scripts/build-bundle.sh) — one archive pe
 platform, identical recipe (only the Node download differs):
 
 ```
-spannercg-<target>/
+symbolspan-<target>/
   node | node.exe          # official Node runtime for <target>
   lib/
     dist/                  # compiled app (+ tree-sitter .wasm grammars, schema.sql)
     node_modules/          # production deps only (pure JS / wasm — portable)
   bin/
-    spannercg | spannercg.cmd   # launcher → runs the bundled Node with the app
+    symbolspan | symbolspan.cmd   # launcher → runs the bundled Node with the app
 ```
 
 Targets: `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`, `win32-x64`,
@@ -29,8 +29,8 @@ Targets: `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`, `win32-x64`,
 `.zip` (`node.exe` + a `.cmd` launcher).
 
 ```bash
-scripts/build-bundle.sh linux-x64            # -> release/spannercg-linux-x64.tar.gz
-scripts/build-bundle.sh win32-x64            # -> release/spannercg-win32-x64.zip
+scripts/build-bundle.sh linux-x64            # -> release/symbolspan-linux-x64.tar.gz
+scripts/build-bundle.sh win32-x64            # -> release/symbolspan-win32-x64.zip
 ```
 
 Because dropping better-sqlite3 left **zero native addons**, building a bundle is
@@ -43,12 +43,12 @@ linux/amd64`).
 
 1. **`curl | sh`** ([`install.sh`](install.sh)) — no Node required; ideal for a
    fresh Linux VPS over SSH. Detects os/arch, pulls the archive from GitHub
-   Releases, symlinks `spannercg` onto PATH. Re-run to upgrade; `--uninstall` to
+   Releases, symlinks `symbolspan` onto PATH. Re-run to upgrade; `--uninstall` to
    remove.
 2. **npm** ([`scripts/npm-shim.js`](scripts/npm-shim.js)) — preserves
    `npm i -g @google-cloud/spannercg`. The main package is a tiny shim; the
    bundles ship as per-platform `optionalDependencies`
-   (`spannercg-<target>` with `os`/`cpu`), so npm installs only the
+   (`symbolspan-<target>` with `os`/`cpu`), so npm installs only the
    matching one. The shim — run by the user's Node — execs the bundle, so the
    real work runs on the bundled Node 24. Works even on old Node. On Windows it
    invokes the bundled `node.exe` against the app entry directly (not the `.cmd`

@@ -16,7 +16,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { logAttachedDaemon } from '../src/mcp/proxy';
 
-const hello = { pid: 4242, spannercg: '9.9.9' } as any;
+const hello = { pid: 4242, symbolspan: '9.9.9' } as any;
 
 describe('daemon attach log gating (#618)', () => {
   let spy: ReturnType<typeof vi.spyOn>;

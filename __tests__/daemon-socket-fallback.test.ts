@@ -14,7 +14,7 @@
  * breaks the daemon at TWO points, BOTH surfacing as ENOTSUP (verified on a real
  * macOS fskit ExFAT volume):
  *
- *   1. Lock acquisition `link()`s a temp file onto `.spannercg/daemon.pid` for
+ *   1. Lock acquisition `link()`s a temp file onto `.symbolspan/daemon.pid` for
  *      race-free exclusivity (#411). ExFAT has no hard links, so this throws
  *      first — before the socket is ever reached. The fix falls back to an
  *      O_EXCL create (`acquireLockViaExclusiveOpen`).
@@ -91,7 +91,7 @@ describe('getDaemonSocketCandidates (#997)', () => {
       expect(candidates[0]).toBe(path.join(getDaemonRuntimeDir(root), 'daemon.sock'));
       expect(candidates[0]!.startsWith(root)).toBe(false);
       expect(candidates[1]!.startsWith(os.tmpdir())).toBe(true);
-      expect(path.basename(candidates[1]!)).toMatch(/^spannercg-[0-9a-f]{16}\.sock$/);
+      expect(path.basename(candidates[1]!)).toMatch(/^symbolspan-[0-9a-f]{16}\.sock$/);
     } finally {
       if (prevHome === undefined) delete process.env.HOME; else process.env.HOME = prevHome;
     }
@@ -123,7 +123,7 @@ describe('getDaemonSocketCandidates (#997)', () => {
   it.runIf(!POSIX)('returns a single named pipe on Windows', () => {
     const candidates = getDaemonSocketCandidates('C:/dev/proj');
     expect(candidates).toHaveLength(1);
-    expect(candidates[0]!.startsWith('\\\\.\\pipe\\spannercg-')).toBe(true);
+    expect(candidates[0]!.startsWith('\\\\.\\pipe\\symbolspan-')).toBe(true);
   });
 
   it('getDaemonSocketPath returns the preferred candidate (index 0)', () => {
@@ -137,12 +137,12 @@ describe('bindFirstUsableSocket (#997)', () => {
     const tried: string[] = [];
     const relocations: string[] = [];
     const result = await bindFirstUsableSocket(
-      ['/proj/.spannercg/daemon.sock', '/tmp/fallback.sock'],
+      ['/proj/.symbolspan/daemon.sock', '/tmp/fallback.sock'],
       (p) => { tried.push(p); return Promise.resolve(fakeServer(p)); },
       { onRelocate: (from, to) => relocations.push(`${from}->${to}`) },
     );
-    expect(result.socketPath).toBe('/proj/.spannercg/daemon.sock');
-    expect(tried).toEqual(['/proj/.spannercg/daemon.sock']); // never touched the fallback
+    expect(result.socketPath).toBe('/proj/.symbolspan/daemon.sock');
+    expect(tried).toEqual(['/proj/.symbolspan/daemon.sock']); // never touched the fallback
     expect(relocations).toEqual([]);
   });
 
@@ -150,7 +150,7 @@ describe('bindFirstUsableSocket (#997)', () => {
     const tried: string[] = [];
     const relocations: Array<[string, string, string]> = [];
     const result = await bindFirstUsableSocket(
-      ['/exfat/proj/.spannercg/daemon.sock', '/tmp/fallback.sock'],
+      ['/exfat/proj/.symbolspan/daemon.sock', '/tmp/fallback.sock'],
       (p) => {
         tried.push(p);
         if (p.includes('/exfat/')) return Promise.reject(errno('ENOTSUP'));
@@ -159,9 +159,9 @@ describe('bindFirstUsableSocket (#997)', () => {
       { onRelocate: (from, to, code) => relocations.push([from, to, code]) },
     );
     expect(result.socketPath).toBe('/tmp/fallback.sock');
-    expect(tried).toEqual(['/exfat/proj/.spannercg/daemon.sock', '/tmp/fallback.sock']);
+    expect(tried).toEqual(['/exfat/proj/.symbolspan/daemon.sock', '/tmp/fallback.sock']);
     expect(relocations).toEqual([
-      ['/exfat/proj/.spannercg/daemon.sock', '/tmp/fallback.sock', 'ENOTSUP'],
+      ['/exfat/proj/.symbolspan/daemon.sock', '/tmp/fallback.sock', 'ENOTSUP'],
     ]);
   });
 
@@ -169,11 +169,11 @@ describe('bindFirstUsableSocket (#997)', () => {
     const tried: string[] = [];
     await expect(
       bindFirstUsableSocket(
-        ['/proj/.spannercg/daemon.sock', '/tmp/fallback.sock'],
+        ['/proj/.symbolspan/daemon.sock', '/tmp/fallback.sock'],
         (p) => { tried.push(p); return Promise.reject(errno('EADDRINUSE')); },
       ),
     ).rejects.toMatchObject({ code: 'EADDRINUSE' });
-    expect(tried).toEqual(['/proj/.spannercg/daemon.sock']); // fallback never tried
+    expect(tried).toEqual(['/proj/.symbolspan/daemon.sock']); // fallback never tried
   });
 
   it('propagates a capability error on the LAST candidate (nowhere left to go)', async () => {
@@ -209,7 +209,7 @@ describe('bindFirstUsableSocket (#997)', () => {
     // anticipated must still fall through to tmpdir. 'EWEIRD' stands in for any
     // such surprise.
     const result = await bindFirstUsableSocket(
-      ['/odd/proj/.spannercg/daemon.sock', '/tmp/fallback.sock'],
+      ['/odd/proj/.symbolspan/daemon.sock', '/tmp/fallback.sock'],
       (p) => p.includes('/odd/') ? Promise.reject(errno('EWEIRD')) : Promise.resolve(fakeServer(p)),
     );
     expect(result.socketPath).toBe('/tmp/fallback.sock');
@@ -232,7 +232,7 @@ describe('lock acquisition without hard links (#997)', () => {
     expect(first.kind).toBe('acquired');
     const pidPath = getDaemonPidPath(root);
     expect(fs.existsSync(pidPath)).toBe(true);
-    expect(fs.existsSync(path.join(root, '.spannercg'))).toBe(false);
+    expect(fs.existsSync(path.join(root, '.symbolspan'))).toBe(false);
     expect(decodeLockInfo(fs.readFileSync(pidPath, 'utf8'))?.pid).toBe(process.pid);
 
     const second = tryAcquireDaemonLock(root); // link() → EEXIST → taken

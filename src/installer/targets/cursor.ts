@@ -21,9 +21,9 @@
  *
  * Cursor launches MCP-server subprocesses with a working directory
  * that ISN'T the workspace root AND doesn't pass `rootUri` /
- * `workspaceFolders` in the MCP initialize call. The spannercg MCP
+ * `workspaceFolders` in the MCP initialize call. The symbolspan MCP
  * server's `process.cwd()` fallback therefore misses the workspace's
- * `.spannercg/` and reports "not initialized" on every tool call.
+ * `.symbolspan/` and reports "not initialized" on every tool call.
  *
  * So we inject `--path` into the args ourselves:
  *
@@ -50,10 +50,14 @@ import {
   WriteResult,
 } from './types';
 import {
+  MCP_SERVER_NAME,
   atomicWriteFileSync,
   getMcpServerConfig,
-  jsonDeepEqual,
+  hasMcpServer,
+  isMcpServerCurrent,
   readJsonFile,
+  removeMcpServer,
+  setMcpServer,
   writeJsonFile,
 } from './shared';
 import {
@@ -104,7 +108,7 @@ class CursorTarget implements AgentTarget {
   detect(loc: Location): DetectionResult {
     const mcpPath = mcpJsonPath(loc);
     const config = readJsonFile(mcpPath);
-    const alreadyConfigured = !!config.mcpServers?.spannercg;
+    const alreadyConfigured = hasMcpServer(config.mcpServers);
     // "Installed" heuristic: does ~/.cursor exist (global) or has the
     // user opted into a project-local cursor config dir?
     const installed = loc === 'global'
@@ -118,7 +122,7 @@ class CursorTarget implements AgentTarget {
 
     files.push(writeMcpEntry(loc));
 
-    // We no longer write `.cursor/rules/spannercg.mdc` — the spannercg
+    // We no longer write `.cursor/rules/spannercg.mdc` — the symbolspan
     // usage guidance ships in the MCP server's `initialize` response,
     // the single source of truth (issue #529). Strip a rules file a
     // previous install created so an upgrade self-heals.
@@ -138,8 +142,7 @@ class CursorTarget implements AgentTarget {
 
     const mcpPath = mcpJsonPath(loc);
     const config = readJsonFile(mcpPath);
-    if (config.mcpServers?.spannercg) {
-      delete config.mcpServers.spannercg;
+    if (removeMcpServer(config.mcpServers)) {
       if (Object.keys(config.mcpServers).length === 0) {
         delete config.mcpServers;
       }
@@ -158,7 +161,7 @@ class CursorTarget implements AgentTarget {
 
   printConfig(loc: Location): string {
     const target = mcpJsonPath(loc);
-    const snippet = JSON.stringify({ mcpServers: { spannercg: buildCursorMcpConfig(loc) } }, null, 2);
+    const snippet = JSON.stringify({ mcpServers: { [MCP_SERVER_NAME]: buildCursorMcpConfig(loc) } }, null, 2);
     return `# Add to ${target}\n\n${snippet}\n`;
   }
 
@@ -170,7 +173,7 @@ class CursorTarget implements AgentTarget {
 }
 
 /**
- * Build the spannercg MCP-server config for Cursor at the given
+ * Build the symbolspan MCP-server config for Cursor at the given
  * location. Inherits the shared shape ({type, command, args}) and
  * appends `--path` so the spawned MCP server resolves the workspace
  * correctly regardless of Cursor's launch cwd. See file header for
@@ -185,15 +188,15 @@ function buildCursorMcpConfig(loc: Location): { type: string; command: string; a
 function writeMcpEntry(loc: Location): WriteResult['files'][number] {
   const file = mcpJsonPath(loc);
   const existing = readJsonFile(file);
-  const before = existing.mcpServers?.spannercg;
+  const configured = hasMcpServer(existing.mcpServers);
   const after = buildCursorMcpConfig(loc);
 
-  if (jsonDeepEqual(before, after)) {
+  if (isMcpServerCurrent(existing.mcpServers, after)) {
     return { path: file, action: 'unchanged' };
   }
-  const action: 'created' | 'updated' = before ? 'updated' : (fs.existsSync(file) ? 'updated' : 'created');
+  const action: 'created' | 'updated' = configured ? 'updated' : (fs.existsSync(file) ? 'updated' : 'created');
   if (!existing.mcpServers) existing.mcpServers = {};
-  existing.mcpServers.spannercg = after;
+  setMcpServer(existing.mcpServers, after);
   writeJsonFile(file, existing);
   return { path: file, action };
 }
@@ -202,12 +205,12 @@ function writeMcpEntry(loc: Location): WriteResult['files'][number] {
  * Remove the Cursor rules file on uninstall (and as a self-heal on
  * install — see issue #529).
  *
- * Unlike the shared CLAUDE.md / AGENTS.md files (where spannercg owns
+ * Unlike the shared CLAUDE.md / AGENTS.md files (where symbolspan owns
  * only a marker-delimited section), `.cursor/rules/spannercg.mdc` is a
  * file we create OUTRIGHT — the frontmatter is ours too. So a plain
  * `removeMarkedSection` is wrong here: it would strip our instruction
  * block but leave the orphaned `description: CodeGraph ...` frontmatter
- * behind, so the file lingers and still "mentions" spannercg.
+ * behind, so the file lingers and still "mentions" symbolspan.
  *
  * Instead: strip our block, and if nothing but our own frontmatter
  * remains, delete the whole file. Only when the user has added their

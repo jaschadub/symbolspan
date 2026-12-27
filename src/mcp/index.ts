@@ -16,7 +16,7 @@
  *
  * @example
  * ```typescript
- * import { MCPServer } from 'spannercg';
+ * import { MCPServer } from 'symbolspan';
  *
  * const server = new MCPServer('/path/to/project');
  * await server.start();
@@ -26,7 +26,7 @@
  *
  * - **Direct** — one process serves one MCP client over stdio. The pre-#411
  *   behavior; used when the user opts out (`SPANNERCG_NO_DAEMON=1`), no
- *   `.spannercg/` is reachable, or the daemon machinery fails for any reason.
+ *   `.symbolspan/` is reachable, or the daemon machinery fails for any reason.
  * - **Proxy** — what an MCP host actually talks to when sharing is on: a thin
  *   stdio↔socket pipe to the shared daemon. The proxy carries the #277 PPID
  *   watchdog, so a SIGKILL'd host reaps its proxy promptly. See {@link ./proxy.ts}.
@@ -46,6 +46,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { spawn, StdioOptions } from 'child_process';
 import { findNearestCodeGraphRoot, getCodeGraphDir, isInitialized } from '../directory';
+import { databaseFile } from '../file-names';
 import { StdioTransport } from './transport';
 import { MCPEngine } from './engine';
 import { MCPSession } from './session';
@@ -113,7 +114,7 @@ function daemonInternalSet(): boolean {
 /**
  * Prefix every `process.stderr.write` chunk with an ISO-8601 timestamp. Called
  * once, only when this process becomes the detached daemon — whose stderr is
- * appended to `.spannercg/daemon.log`. Before #1431 no log line carried a
+ * appended to `.symbolspan/daemon.log`. Before #1431 no log line carried a
  * timestamp, so watchdog kills and restarts could be counted but never placed
  * in time. (The watchdog child writes its kill notice through its own
  * inherited fd 2, bypassing this wrapper — it stamps that line itself.)
@@ -147,15 +148,15 @@ export function stampLogChunk(chunk: string | Uint8Array): string | Uint8Array {
  */
 export function watchdogProgressPaths(root: string | null): { progressPaths?: string[] } {
   if (!root || !isInitialized(root)) return {};
-  const dbPath = path.join(getCodeGraphDir(root), 'spannercg.db');
+  const dbPath = databaseFile(getCodeGraphDir(root));
   return { progressPaths: [dbPath, `${dbPath}-wal`] };
 }
 
 /**
  * Resolve the project root the daemon machinery should key on. Returns
- * `null` when no `.spannercg/` is reachable from the candidate path — in
+ * `null` when no `.symbolspan/` is reachable from the candidate path — in
  * that case the caller must run in direct mode, since the daemon lockfile
- * and socket both live under `.spannercg/`.
+ * and socket both live under `.symbolspan/`.
  *
  * The result is canonicalized with `realpathSync` so every client converges on
  * the same socket/lock path regardless of how it expressed the path: a client
@@ -175,7 +176,7 @@ function resolveDaemonRoot(explicitPath: string | null): string | null {
  * Spawn the shared daemon as a fully detached background process: its own
  * session/process group (so a SIGHUP/SIGINT to the launcher's terminal can't
  * reach it) with stdio decoupled from the launcher (logs to
- * `.spannercg/daemon.log`). Re-invokes the *same* CLI faithfully across dev and
+ * `.symbolspan/daemon.log`). Re-invokes the *same* CLI faithfully across dev and
  * bundled launches by reusing `process.argv[0]` (the right node), the current
  * `process.execArgv` (carries `--liftoff-only`, so the daemon never re-execs)
  * and `process.argv[1]` (this script). The spawned process self-arbitrates the
@@ -266,8 +267,8 @@ export class MCPServer {
    * Decision order:
    *   1. `SPANNERCG_NO_DAEMON=1` → direct mode (unchanged pre-#411 behavior).
    *   2. `SPANNERCG_DAEMON_INTERNAL=1` → we ARE the detached daemon; listen.
-   *   3. No `.spannercg/` reachable → direct mode (the daemon's lockfile and
-   *      socket both live under `.spannercg/`).
+   *   3. No `.symbolspan/` reachable → direct mode (the daemon's lockfile and
+   *      socket both live under `.symbolspan/`).
    *   4. Otherwise connect to (or spawn) the shared daemon and proxy to it.
    *
    * On any unexpected failure in step 4 we transparently fall back to direct
@@ -283,7 +284,7 @@ export class MCPServer {
     // update-check cache in the background and log ONE stderr notice when a
     // newer version exists (stderr only — stdout is the protocol channel).
     // The notice also reaches the agent via the initialize instructions and
-    // spannercg_status. Fire-and-forget: adds nothing to the handshake path.
+    // symbolspan_status. Fire-and-forget: adds nothing to the handshake path.
     checkForUpdateInBackground();
 
     // The detached daemon process itself. Checked before the opt-out so the
@@ -302,10 +303,10 @@ export class MCPServer {
     if (!root) {
       // No initialized project found — daemon mode has nowhere to key on.
       // The fresh-checkout / outside-project case; behave as before.
-      return this.startDirect('no .spannercg/ root found');
+      return this.startDirect('no .symbolspan/ root found');
     }
 
-    // Fail fast to direct mode if the daemon runtime dir (~/.spannercg/run/<hash>)
+    // Fail fast to direct mode if the daemon runtime dir (~/.symbolspan/run/<hash>)
     // isn't writable (e.g. read-only $HOME or Seatbelt-style sandbox), instead
     // of spawning a doomed daemon and polling for ~6s before falling back.
     try {
@@ -421,7 +422,7 @@ export class MCPServer {
    * and reaps itself via client-refcount + idle timeout (see {@link Daemon}).
    */
   private async startDaemonProcess(): Promise<void> {
-    // In daemon mode stderr IS `.spannercg/daemon.log`; stamp every line so
+    // In daemon mode stderr IS `.symbolspan/daemon.log`; stamp every line so
     // kills/restarts can be placed in time (#1431 — the log was undatable).
     timestampStderrLines();
     const root = resolveDaemonRoot(this.projectPath) ?? this.projectPath ?? process.cwd();

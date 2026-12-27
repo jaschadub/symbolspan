@@ -36,18 +36,19 @@ import {
   WriteResult,
 } from './types';
 import {
+  MCP_SERVER_NAME,
   getCodeGraphPermissions,
   getMcpServerConfig,
+  hasMcpServer,
+  isMcpServerCurrent,
   jsonDeepEqual,
   readJsonFile,
-  removeMarkedSection,
-  writeJsonFile,
+  removeInstructionsSection,
+  removeMcpServer,
+  setMcpServer,
   upsertInstructionsEntry,
+  writeJsonFile,
 } from './shared';
-import {
-  SPANNERCG_SECTION_END,
-  SPANNERCG_SECTION_START,
-} from '../instructions-template';
 
 function configDir(loc: Location): string {
   return loc === 'global'
@@ -65,7 +66,7 @@ function mcpJsonPath(loc: Location): string {
 /**
  * Where pre-#207 installers wrote the local MCP entry. Claude Code
  * never reads a project-level `./.claude.json`, so we migrate the
- * spannercg entry out of it on install and strip it on uninstall.
+ * symbolspan entry out of it on install and strip it on uninstall.
  * Only the project-local path is legacy — global `~/.claude.json` is
  * the correct user-scope location and is left untouched.
  */
@@ -91,7 +92,7 @@ class ClaudeCodeTarget implements AgentTarget {
   detect(loc: Location): DetectionResult {
     const mcpPath = mcpJsonPath(loc);
     const config = readJsonFile(mcpPath);
-    const alreadyConfigured = !!config.mcpServers?.spannercg;
+    const alreadyConfigured = hasMcpServer(config.mcpServers);
     // For "installed" we infer from the existence of either the dir
     // (global) or the project marker file (local). Cheap and avoids
     // shelling out to `claude --version`.
@@ -115,7 +116,11 @@ class ClaudeCodeTarget implements AgentTarget {
       if (migrated) files.push(migrated);
     }
 
-    // 2. Permissions (only when autoAllow)
+    // 2. Permissions. Rules for the server's old name move to the new one
+    // even without autoAllow, or allowed tools would start to ask again and
+    // denied ones would be offered.
+    const renamed = renamePermissionRules(loc);
+    if (renamed) files.push(renamed);
     if (opts.autoAllow) {
       files.push(writePermissionsEntry(loc));
     }
@@ -144,7 +149,7 @@ class ClaudeCodeTarget implements AgentTarget {
     // 3. CLAUDE.md instructions — the short marker-fenced SpannerCG
     // block (#704). The MCP initialize instructions reach only the main
     // agent; CLAUDE.md is what Task-tool subagents (and non-MCP
-    // harnesses) actually see, so the block carries the spannercg
+    // harnesses) actually see, so the block carries the symbolspan
     // pointers there. Upsert self-heals a stale pre-#529 long block.
     files.push(upsertInstructionsEntry(instructionsPath(loc)));
 
@@ -157,8 +162,7 @@ class ClaudeCodeTarget implements AgentTarget {
     // 1. MCP server entry
     const mcpPath = mcpJsonPath(loc);
     const config = readJsonFile(mcpPath);
-    if (config.mcpServers?.spannercg) {
-      delete config.mcpServers.spannercg;
+    if (removeMcpServer(config.mcpServers)) {
       if (Object.keys(config.mcpServers).length === 0) {
         delete config.mcpServers;
       }
@@ -168,7 +172,7 @@ class ClaudeCodeTarget implements AgentTarget {
       files.push({ path: mcpPath, action: 'not-found' });
     }
 
-    // 1b. Also strip the spannercg entry from a legacy ./.claude.json
+    // 1b. Also strip the symbolspan entry from a legacy ./.claude.json
     // so uninstall fully reverses a pre-#207 local install.
     if (loc === 'local') {
       const migrated = cleanupLegacyLocalMcp();
@@ -181,7 +185,7 @@ class ClaudeCodeTarget implements AgentTarget {
     if (Array.isArray(settings.permissions?.allow)) {
       const before = settings.permissions.allow.length;
       settings.permissions.allow = settings.permissions.allow.filter(
-        (p: string) => !p.startsWith('mcp__spannercg__'),
+        (p: string) => !/^mcp__(symbolspan|spannercg)__/.test(p),
       );
       if (settings.permissions.allow.length !== before) {
         if (settings.permissions.allow.length === 0) {
@@ -219,7 +223,7 @@ class ClaudeCodeTarget implements AgentTarget {
 
   printConfig(loc: Location): string {
     const target = mcpJsonPath(loc);
-    const snippet = JSON.stringify({ mcpServers: { spannercg: getMcpServerConfig() } }, null, 2);
+    const snippet = JSON.stringify({ mcpServers: { [MCP_SERVER_NAME]: getMcpServerConfig() } }, null, 2);
     return `# Add to ${target}\n\n${snippet}\n`;
   }
 
@@ -238,31 +242,31 @@ class ClaudeCodeTarget implements AgentTarget {
 export function writeMcpEntry(loc: Location): WriteResult['files'][number] {
   const file = mcpJsonPath(loc);
   const existing = readJsonFile(file);
-  const before = existing.mcpServers?.spannercg;
+  const configured = hasMcpServer(existing.mcpServers);
   const after = getMcpServerConfig();
 
-  if (jsonDeepEqual(before, after)) {
+  if (isMcpServerCurrent(existing.mcpServers, after)) {
     // Already exactly what we'd write — preserve byte-identical file.
     return { path: file, action: 'unchanged' };
   }
   // 'created' here means: the file itself did not exist before this
   // write. A pre-existing MCP JSON file (`~/.claude.json` globally,
   // `./.mcp.json` locally) containing other MCP servers (no
-  // `spannercg` key) is 'updated', not 'created' — we're adding an
+  // `symbolspan` key) is 'updated', not 'created' — we're adding an
   // entry to a file that was already there. Codex uses a different
   // idiom (empty-content => 'created') because its config.toml is
   // ours alone to manage.
-  const action: 'created' | 'updated' = before ? 'updated' : (fs.existsSync(file) ? 'updated' : 'created');
+  const action: 'created' | 'updated' = configured ? 'updated' : (fs.existsSync(file) ? 'updated' : 'created');
   if (!existing.mcpServers) existing.mcpServers = {};
-  existing.mcpServers.spannercg = after;
+  setMcpServer(existing.mcpServers, after);
   writeJsonFile(file, existing);
   return { path: file, action };
 }
 
 /**
- * Strip the spannercg entry from a legacy project-local
+ * Strip the symbolspan entry from a legacy project-local
  * `./.claude.json` (written by pre-#207 installers, which Claude Code
- * never read). Surgical: only our `spannercg` key is removed; sibling
+ * never read). Surgical: only our `symbolspan` key is removed; sibling
  * MCP servers and any unrelated keys are preserved, and the file is
  * deleted only when removal leaves it completely empty. Returns the
  * file action for reporting, or `null` when there's nothing to migrate.
@@ -271,8 +275,7 @@ function cleanupLegacyLocalMcp(): WriteResult['files'][number] | null {
   const file = legacyLocalMcpPath();
   if (!fs.existsSync(file)) return null;
   const config = readJsonFile(file);
-  if (!config.mcpServers?.spannercg) return null;
-  delete config.mcpServers.spannercg;
+  if (!removeMcpServer(config.mcpServers)) return null;
   if (Object.keys(config.mcpServers).length === 0) delete config.mcpServers;
   if (Object.keys(config).length === 0) {
     try { fs.unlinkSync(file); } catch { /* ignore */ }
@@ -287,10 +290,10 @@ function cleanupLegacyLocalMcp(): WriteResult['files'][number] | null {
  * a pre-0.8 install wrote. Those installers added
  * `PostToolUse(Edit|Write) → spannercg mark-dirty` and
  * `Stop → spannercg sync-if-dirty` (local builds used the
- * `npx spannercg …` form, which still contains the
- * `spannercg <subcommand>` substring). Both subcommands were later
+ * `npx symbolspan …` form, which still contains the
+ * `symbolspan <subcommand>` substring). Both subcommands were later
  * removed from the CLI, so the Stop hook fails every turn with
- * "unknown command 'sync-if-dirty'". Matching on the spannercg-scoped
+ * "unknown command 'sync-if-dirty'". Matching on the symbolspan-scoped
  * subcommand keeps unrelated user hooks (e.g. GitKraken's
  * `gk ai hook run`) untouched.
  */
@@ -305,22 +308,24 @@ function isLegacyCodegraphHookCommand(command: unknown): boolean {
 /**
  * The front-load prompt-hook command the installer writes into Claude's
  * `UserPromptSubmit` (see writePromptHookEntry). On Windows the launcher on
- * PATH is `spannercg.cmd`, and Claude Code executes hooks through Git Bash,
- * which — unlike cmd.exe — applies no PATHEXT: a bare `spannercg` is
+ * PATH is `symbolspan.cmd`, and Claude Code executes hooks through Git Bash,
+ * which — unlike cmd.exe — applies no PATHEXT: a bare `symbolspan` is
  * "command not found", exit 127 (#1466). Write the extension there; the
  * `.cmd` spelling also resolves fine under cmd.exe and PowerShell.
  */
 const PROMPT_HOOK_COMMAND = process.platform === 'win32'
-  ? 'spannercg.cmd prompt-hook'
-  : 'spannercg prompt-hook';
+  ? 'symbolspan.cmd prompt-hook'
+  : 'symbolspan prompt-hook';
 
 /**
  * Every spelling the installer writes (a settings.json can carry the other
- * platform's form across a sync): the unix `spannercg prompt-hook` and the
- * Windows `spannercg.cmd prompt-hook`. Matched by substring so an
- * `npx spannercg prompt-hook` form is recognized too.
+ * platform's form across a sync): the unix `symbolspan prompt-hook` and the
+ * Windows `symbolspan.cmd prompt-hook`. Matched by substring so an
+ * `npx symbolspan prompt-hook` form is recognized too.
  */
 const PROMPT_HOOK_FORMS = [
+  'symbolspan prompt-hook', 'symbolspan.cmd prompt-hook',
+  // Before the rename.
   'spannercg prompt-hook', 'spannercg.cmd prompt-hook',
 ];
 function isPromptHookCommand(command: unknown): boolean {
@@ -328,7 +333,7 @@ function isPromptHookCommand(command: unknown): boolean {
 }
 
 /**
- * Remove stale spannercg auto-sync hooks from Claude `settings.json`.
+ * Remove stale symbolspan auto-sync hooks from Claude `settings.json`.
  *
  * Surgical at the individual-command level: only entries matching
  * `isLegacyCodegraphHookCommand` are dropped, so a sibling hook sharing
@@ -336,7 +341,7 @@ function isPromptHookCommand(command: unknown): boolean {
  * matcher group only once its `hooks` array is empty, an event only
  * once it has no groups left, and `hooks` itself only once every event
  * is gone — and none of that runs unless we actually removed a
- * spannercg command, so a settings.json with no legacy hooks is left
+ * symbolspan command, so a settings.json with no legacy hooks is left
  * byte-for-byte untouched and reported `unchanged`.
  *
  * Exported so it can be unit-tested directly and reused by both
@@ -389,7 +394,7 @@ function removeHookCommandsMatching(
 }
 
 /**
- * Remove stale spannercg auto-sync hooks (`mark-dirty` / `sync-if-dirty`) that a
+ * Remove stale symbolspan auto-sync hooks (`mark-dirty` / `sync-if-dirty`) that a
  * pre-0.8 install wrote. Exported for direct unit-testing; reused by both
  * `install` (an upgrade self-heals) and `uninstall`.
  */
@@ -404,6 +409,27 @@ export function cleanupLegacyHooks(loc: Location): WriteResult['files'][number] 
  */
 export function removePromptHookEntry(loc: Location): WriteResult['files'][number] {
   return removeHookCommandsMatching(loc, isPromptHookCommand);
+}
+
+/** `mcp__spannercg__spannercg_explore` and the like, under the names used now. */
+function renamePermissionRules(loc: Location): WriteResult['files'][number] | null {
+  const file = settingsJsonPath(loc);
+  if (!fs.existsSync(file)) return null;
+  const settings = readJsonFile(file);
+  let changed = false;
+  for (const list of ['allow', 'ask', 'deny']) {
+    const rules = settings.permissions?.[list];
+    if (!Array.isArray(rules)) continue;
+    const next = rules.map((rule: unknown) => typeof rule === 'string'
+      ? rule.replace(/^mcp__spannercg(?=__|$)/, 'mcp__symbolspan').replace(/^(mcp__symbolspan__)spannercg_/, '$1symbolspan_')
+      : rule);
+    if (jsonDeepEqual(rules, next)) continue;
+    settings.permissions[list] = [...new Set(next)];
+    changed = true;
+  }
+  if (!changed) return null;
+  writeJsonFile(file, settings);
+  return { path: file, action: 'updated' };
 }
 
 export function writePermissionsEntry(loc: Location): WriteResult['files'][number] {
@@ -430,8 +456,8 @@ export function writePermissionsEntry(loc: Location): WriteResult['files'][numbe
 
 /**
  * Write the front-load `UserPromptSubmit` hook into Claude `settings.json` —
- * a `command` hook that runs `spannercg prompt-hook`, which injects
- * spannercg_explore context for structural prompts so the agent reliably uses
+ * a `command` hook that runs `symbolspan prompt-hook`, which injects
+ * symbolspan_explore context for structural prompts so the agent reliably uses
  * the graph. Idempotent: if our command is already wired under UserPromptSubmit
  * the file is left byte-for-byte untouched and reported `unchanged`. Sibling
  * hooks (the user's own, or other events) are preserved. Opt-in — the installer
@@ -448,7 +474,7 @@ export function writePromptHookEntry(loc: Location): WriteResult['files'][number
   if (!Array.isArray(settings.hooks.UserPromptSubmit)) settings.hooks.UserPromptSubmit = [];
 
   // Self-heal (#1466): a pre-fix install on Windows wrote the bare
-  // `spannercg prompt-hook`, which Git Bash resolves to nothing; a
+  // `symbolspan prompt-hook`, which Git Bash resolves to nothing; a
   // settings.json carried across platforms can hold the other spelling too.
   // Rewrite an installer-written command to this platform's form in place.
   // Only the exact installer spellings migrate — an `npx …` or hand-edited
@@ -491,7 +517,7 @@ export function writePromptHookEntry(loc: Location): WriteResult['files'][number
  */
 export function removeInstructionsEntry(loc: Location): WriteResult['files'][number] {
   const file = instructionsPath(loc);
-  const action = removeMarkedSection(file, SPANNERCG_SECTION_START, SPANNERCG_SECTION_END);
+  const action = removeInstructionsSection(file);
   return { path: file, action };
 }
 

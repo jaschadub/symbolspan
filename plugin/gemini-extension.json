@@ -4,7 +4,7 @@
   "description": "Shared code graph on YugabyteDB, Google Spanner or PostgreSQL: verbatim source, call paths, and blast radius in one call.",
   "contextFileName": "SYMBOLSPAN.md",
   "mcpServers": {
-    "spannercg": {
+    "symbolspan": {
       "command": "npx",
       "args": [
         "-y",

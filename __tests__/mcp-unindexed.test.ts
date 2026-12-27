@@ -9,17 +9,17 @@
 /**
  * No-root-index session policy tests (#964).
  *
- * A server whose own root has no .spannercg/ still exposes its tools — gating
+ * A server whose own root has no .symbolspan/ still exposes its tools — gating
  * tool AVAILABILITY on whether `./` is indexed broke monorepos (only
  * sub-projects indexed) and hid the tools from a session that started before
- * `spannercg init`. So `initialize` returns the per-project instructions
+ * `symbolspan init`. So `initialize` returns the per-project instructions
  * variant (not the full single-project playbook, and NOT an "inactive" note),
  * `tools/list` exposes the tool surface, and a query against an indexed project
  * by `projectPath` works even with no default project. Safety is preserved by
  * the response SHAPE, not by hiding tools: a call against an un-indexed path
- * returns SUCCESS-shaped guidance ("pass projectPath / run spannercg init"),
+ * returns SUCCESS-shaped guidance ("pass projectPath / run symbolspan init"),
  * never `isError: true` — one or two early isError responses teach an agent to
- * abandon spannercg for the whole session, and that failure mode is still
+ * abandon symbolspan for the whole session, and that failure mode is still
  * guarded below.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -37,7 +37,7 @@ function spawnServer(cwd: string): ChildProcessWithoutNullStreams {
     cwd,
     stdio: ['pipe', 'pipe', 'pipe'],
     // Direct (in-process) mode — the unindexed path never has a daemon
-    // anyway (the daemon socket lives in .spannercg/), and this keeps the
+    // anyway (the daemon socket lives in .symbolspan/), and this keeps the
     // suite from leaking a detached daemon in the indexed test.
     // SPANNERCG_WASM_RELAUNCHED skips the --liftoff-only re-exec: without
     // it the server runs as a GRANDCHILD that survives child.kill() on
@@ -129,7 +129,7 @@ describe('No-root-index session policy', () => {
     expect(instructions).not.toMatch(/inactive/i);
     // It steers the agent to target a project explicitly via projectPath...
     expect(instructions).toMatch(/projectPath/);
-    expect(instructions).toMatch(/spannercg_explore/);
+    expect(instructions).toMatch(/symbolspan_explore/);
     expect(instructions).toMatch(/symbolspan index/);
     // ...but it is NOT the full single-project playbook (that's sent only when
     // the root itself is indexed — keeps the common case tight).
@@ -143,13 +143,13 @@ describe('No-root-index session policy', () => {
     const res = await request(child, { id: 1, method: 'tools/list' });
     const tools = (res.result as { tools: Array<{ name: string }> }).tools;
     expect(tools.length).toBeGreaterThanOrEqual(1);
-    expect(tools.map((t) => t.name)).toContain('spannercg_explore');
+    expect(tools.map((t) => t.name)).toContain('symbolspan_explore');
   });
 
   it('a query by projectPath reaches an INDEXED sub-project of an unindexed root (monorepo) (#964)', async () => {
     // The server root (tempDir) has no index; an indexed sub-project lives
     // under it — exactly the monorepo shape. The query must resolve to the
-    // sub-project's .spannercg/ and return real results. Run through the real
+    // sub-project's .symbolspan/ and return real results. Run through the real
     // spawned server (a second-project open can't be exercised in-process under
     // vitest — see mcp-toolhandler cache notes — but a child process can).
     const svc = path.join(tempDir, 'service_a');
@@ -167,7 +167,7 @@ describe('No-root-index session policy', () => {
     const res = await request(child, {
       id: 1,
       method: 'tools/call',
-      params: { name: 'spannercg_search', arguments: { query: 'validateToken', projectPath: svc } },
+      params: { name: 'symbolspan_search', arguments: { query: 'validateToken', projectPath: svc } },
     });
     const result = res.result as { content: Array<{ text: string }>; isError?: boolean };
     expect(result.isError).toBeUndefined();
@@ -192,7 +192,7 @@ describe('No-root-index session policy', () => {
     // contract under test is "indexed → tools are PRESENT", in contrast to the
     // unindexed empty list above.
     expect(tools.length).toBeGreaterThanOrEqual(1);
-    expect(tools.map((t) => t.name)).toContain('spannercg_explore');
+    expect(tools.map((t) => t.name)).toContain('symbolspan_explore');
   });
 });
 
@@ -208,7 +208,7 @@ describe('No-error policy on expected conditions', () => {
   });
 
   it('cross-project query to an unindexed path is SUCCESS-shaped guidance, not isError', async () => {
-    const res = await new ToolHandler(null).execute('spannercg_search', {
+    const res = await new ToolHandler(null).execute('symbolspan_search', {
       query: 'anything',
       projectPath: tempDir,
     });
@@ -220,7 +220,7 @@ describe('No-error policy on expected conditions', () => {
   });
 
   it('no-default-project (working-directory detection miss) is SUCCESS-shaped guidance', async () => {
-    const res = await new ToolHandler(null).execute('spannercg_search', { query: 'anything' });
+    const res = await new ToolHandler(null).execute('symbolspan_search', { query: 'anything' });
 
     expect(res.isError).toBeUndefined();
     expect(res.content[0]!.text).toMatch(/No Symbolspan project is loaded/);
@@ -231,7 +231,7 @@ describe('No-error policy on expected conditions', () => {
   it.runIf(process.platform !== 'win32')(
     'sensitive-path refusal stays a hard error (no retry encouragement)',
     async () => {
-      const res = await new ToolHandler(null).execute('spannercg_search', {
+      const res = await new ToolHandler(null).execute('symbolspan_search', {
         query: 'anything',
         projectPath: '/etc',
       });
@@ -261,7 +261,7 @@ describe('search kind filter', () => {
   });
 
   it("kind: 'type' (the advertised enum value) finds type aliases", async () => {
-    const res = await new ToolHandler(cg).execute('spannercg_search', {
+    const res = await new ToolHandler(cg).execute('symbolspan_search', {
       query: 'PaymentMethod',
       kind: 'type',
     });

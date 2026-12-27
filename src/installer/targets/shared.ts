@@ -19,20 +19,22 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-  SPANNERCG_INSTRUCTIONS_BLOCK,
-  SPANNERCG_SECTION_START,
   SPANNERCG_SECTION_END,
+  SPANNERCG_SECTION_START,
+  SYMBOLSPAN_INSTRUCTIONS_BLOCK,
+  SYMBOLSPAN_SECTION_END,
+  SYMBOLSPAN_SECTION_START,
 } from '../instructions-template';
 
 /**
- * The MCP-server config block spannercg injects. Same shape across
+ * The MCP-server config block symbolspan injects. Same shape across
  * all JSON-shaped agent configs (Claude, Cursor, opencode), only the
  * surrounding wrapper differs. Codex (TOML) builds its own block.
  */
 export function getMcpServerConfig(): { type: string; command: string; args: string[] } {
   return {
     type: 'stdio',
-    command: 'spannercg',
+    command: 'symbolspan',
     args: ['serve', '--mcp'],
   };
 }
@@ -42,18 +44,18 @@ export function getMcpServerConfig(): { type: string; command: string; args: str
  * have a permissions concept can compose this list directly.
  *
  * One server-scoped wildcard rather than a per-tool list. By default only
- * `spannercg_explore` is even LISTED to the agent (see DEFAULT_MCP_TOOLS in
+ * `symbolspan_explore` is even LISTED to the agent (see DEFAULT_MCP_TOOLS in
  * mcp/tools.ts), so in practice explore is the only tool this auto-approves —
  * but the wildcard means that if a user re-enables another tool via
  * SPANNERCG_MCP_TOOLS, it's already pre-approved (no permission prompt, no
  * hand-editing settings.json), and future tools are covered too. Claude only
  * honors globs after a literal `mcp__<server>__` prefix, so this exact string
- * is the way to allow-all for one server; a bare `mcp__spannercg` or `*` is
+ * is the way to allow-all for one server; a bare `mcp__symbolspan` or `*` is
  * ignored. The allowlist gates PROMPTING, not visibility, so a superset here
  * never makes a hidden tool appear.
  */
 export function getCodeGraphPermissions(): string[] {
-  return ['mcp__spannercg__*'];
+  return ['mcp__symbolspan__*'];
 }
 
 /**
@@ -192,11 +194,14 @@ export function replaceOrAppendMarkedSection(
  * initialize instructions).
  */
 export function upsertInstructionsEntry(file: string): { path: string; action: 'created' | 'updated' | 'unchanged' } {
+  // A block from before the rename is replaced where it stands.
+  const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf-8') : '';
+  const old = !text.includes(SYMBOLSPAN_SECTION_START) && text.includes(SPANNERCG_SECTION_START);
   const action = replaceOrAppendMarkedSection(
     file,
-    SPANNERCG_INSTRUCTIONS_BLOCK,
-    SPANNERCG_SECTION_START,
-    SPANNERCG_SECTION_END,
+    SYMBOLSPAN_INSTRUCTIONS_BLOCK,
+    old ? SPANNERCG_SECTION_START : SYMBOLSPAN_SECTION_START,
+    old ? SPANNERCG_SECTION_END : SYMBOLSPAN_SECTION_END,
   );
   return { path: file, action: action === 'appended' ? 'updated' : action };
 }
@@ -238,4 +243,40 @@ export function removeMarkedSection(
     atomicWriteFileSync(filePath, joined.trim() + '\n');
   }
   return 'removed';
+}
+
+/** Remove our block from an instructions file, under its current and its old markers. */
+export function removeInstructionsSection(filePath: string): 'removed' | 'not-found' | 'kept' {
+  const current = removeMarkedSection(filePath, SYMBOLSPAN_SECTION_START, SYMBOLSPAN_SECTION_END);
+  const old = removeMarkedSection(filePath, SPANNERCG_SECTION_START, SPANNERCG_SECTION_END);
+  return current === 'removed' ? current : old;
+}
+
+/** The server's key in an agent's MCP config, and its key before the rename. */
+export const MCP_SERVER_NAME = 'symbolspan';
+export const OLD_MCP_SERVER_NAME = 'spannercg';
+
+type McpServers = Record<string, unknown> | undefined;
+
+export function hasMcpServer(servers: McpServers): boolean {
+  return !!servers?.[MCP_SERVER_NAME] || !!servers?.[OLD_MCP_SERVER_NAME];
+}
+
+/** Whether `servers` holds exactly this entry, and no second one under the old key. */
+export function isMcpServerCurrent(servers: McpServers, entry: unknown): boolean {
+  return jsonDeepEqual(servers?.[MCP_SERVER_NAME], entry) && !servers?.[OLD_MCP_SERVER_NAME];
+}
+
+/** Write our entry, replacing one under the old key. */
+export function setMcpServer(servers: Record<string, unknown>, entry: unknown): void {
+  delete servers[OLD_MCP_SERVER_NAME];
+  servers[MCP_SERVER_NAME] = entry;
+}
+
+/** Remove our entry under either key. Returns whether there was one. */
+export function removeMcpServer(servers: McpServers): boolean {
+  if (!servers || !hasMcpServer(servers)) return false;
+  delete servers[MCP_SERVER_NAME];
+  delete servers[OLD_MCP_SERVER_NAME];
+  return true;
 }

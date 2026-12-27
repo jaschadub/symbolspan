@@ -153,7 +153,7 @@ export function __setFsWatchForTests(fn: WatchFn | null): void {
  * Upper bound on simultaneously-watched directories on the Linux per-directory
  * path. Each is one inotify watch; the kernel's `fs.inotify.max_user_watches`
  * is the hard limit (commonly 8k–128k). We stop adding watches past this and
- * log once — partial live-watch (with `spannercg sync` as the backstop) is far
+ * log once — partial live-watch (with `symbolspan sync` as the backstop) is far
  * better than exhausting the user's inotify budget and breaking watching
  * system-wide (#579). Tunable via SPANNERCG_MAX_DIR_WATCHES.
  */
@@ -264,7 +264,7 @@ export interface PendingFile {
  *   was the system-crashing fd leak on macOS (#644/#496/#555/#628).
  * - Debounced to avoid thrashing on rapid saves
  * - Filters to supported source files by extension
- * - Ignores .spannercg/ and .git/ regardless of .gitignore
+ * - Ignores .symbolspan/ and .git/ regardless of .gitignore
  * - Tracks per-file pending state so MCP tools can flag stale results
  *   without blocking on a sync (issue #403)
  */
@@ -379,7 +379,7 @@ export class FileWatcher {
     // Some environments make filesystem watching unusable — most notably
     // WSL2 /mnt/ drives, where the underlying fs.watch calls block long
     // enough to break MCP startup handshakes (issue #199). Skip watching
-    // there; callers fall back to manual `spannercg sync` or git sync hooks.
+    // there; callers fall back to manual `symbolspan sync` or git sync hooks.
     const disabledReason = watchDisabledReason(this.projectRoot);
     if (disabledReason) {
       logDebug('File watcher disabled', { reason: disabledReason, projectRoot: this.projectRoot });
@@ -645,7 +645,7 @@ export class FileWatcher {
   /** Our own dirs are always ignored, regardless of .gitignore. */
   private isAlwaysIgnored(rel: string): boolean {
     // First path segment. Ignore any SpannerCG data dir — the active one AND a
-    // sibling like `.spannercg-win` a second environment (Windows/WSL) created
+    // sibling like `.symbolspan-win` a second environment (Windows/WSL) created
     // in the same tree, so neither side watches the other's index (#636).
     const top = rel.split('/')[0] ?? rel;
     return (
@@ -687,7 +687,7 @@ export class FileWatcher {
    * stop adding new watches for the rest of this session — every further
    * `inotify_add_watch` would fail too, so walking the rest of the tree is
    * waste. Unlike {@link degrade} this is NON-fatal: the watches already
-   * installed keep firing, and `spannercg sync` covers the unwatched remainder.
+   * installed keep firing, and `symbolspan sync` covers the unwatched remainder.
    * The message names the kernel knob to raise (`fs.inotify.max_user_watches`).
    */
   private warnInotifyLimit(context: Record<string, unknown> = {}): void {

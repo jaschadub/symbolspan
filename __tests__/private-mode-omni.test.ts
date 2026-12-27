@@ -49,7 +49,7 @@ function cli(args: string[]): string {
 }
 
 function configure(privateMode: unknown): void {
-  fs.writeFileSync(path.join(dir, 'spannercg.json'), JSON.stringify({
+  fs.writeFileSync(path.join(dir, 'symbolspan.json'), JSON.stringify({
     repoId: REPO, privateMode,
   }));
 }

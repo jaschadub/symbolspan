@@ -7,8 +7,8 @@
  */
 
 /**
- * Regression coverage for issue #874: `spannercg index` produced 0 nodes / 0
- * edges while `spannercg init` worked, and appeared to wipe the graph.
+ * Regression coverage for issue #874: `symbolspan index` produced 0 nodes / 0
+ * edges while `symbolspan init` worked, and appeared to wipe the graph.
  *
  * Root cause: `index` ran a full extraction against the already-populated DB
  * without clearing it first. Every file's content hash still matched, so the
@@ -136,7 +136,7 @@ describe('symbolspan index — full re-index keeps the graph populated (#874)', 
  */
 describe('symbolspan index — recovers a stale/oversized prior index (#1067)', () => {
   let tempDir: string;
-  const dbPath = (dir: string) => path.join(dir, '.spannercg', 'spannercg.db');
+  const dbPath = (dir: string) => path.join(dir, '.symbolspan', 'symbolspan.db');
 
   beforeEach(() => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'codegraph-index-recover-'));

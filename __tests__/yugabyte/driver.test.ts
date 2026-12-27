@@ -283,7 +283,7 @@ describeYugabyte(`${FLAVOR.name} driver`, () => {
     const other = database(GRAPH);
     await other.run({
       sql: `SELECT pg_terminate_backend(pid) FROM pg_stat_activity
-            WHERE datname = @d AND application_name = 'spannercg' AND pid <> pg_backend_pid()`,
+            WHERE datname = @d AND application_name = 'symbolspan' AND pid <> pg_backend_pid()`,
       params: { d: GRAPH },
     });
     await other.close();

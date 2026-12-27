@@ -22,10 +22,10 @@ import * as os from 'os';
 import * as path from 'path';
 import { planFrontload, findIndexedSubprojectRoots, isStructuralPrompt, hasStructuralKeyword, extractCodeTokens } from '../src/directory';
 
-/** Make `dir` look indexed (isInitialized needs `.spannercg/spannercg.db`). */
+/** Make `dir` look indexed (isInitialized needs `.symbolspan/symbolspan.db`). */
 function mkIndexed(dir: string): string {
-  fs.mkdirSync(path.join(dir, '.spannercg'), { recursive: true });
-  fs.writeFileSync(path.join(dir, '.spannercg', 'spannercg.db'), '');
+  fs.mkdirSync(path.join(dir, '.symbolspan'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.symbolspan', 'symbolspan.db'), '');
   return dir;
 }
 /** A workspace-root manifest so the down-scan gate (looksLikeProjectRoot) passes. */

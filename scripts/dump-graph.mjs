@@ -9,7 +9,7 @@
  */
 
 /**
- * Dump a .spannercg/spannercg.db graph by NATURAL KEYS (no rowids, no
+ * Dump a .symbolspan/symbolspan.db graph by NATURAL KEYS (no rowids, no
  * timestamps), sorted — two dumps diff clean iff the graphs are semantically
  * identical. The byte-identical gate used by every perf/kernel PR:
  *
@@ -35,7 +35,7 @@ if (!arg) {
 }
 let dbPath = arg;
 if (fs.statSync(arg).isDirectory()) {
-  dbPath = path.join(arg, '.spannercg', 'spannercg.db');
+  dbPath = path.join(arg, '.symbolspan', 'symbolspan.db');
 }
 const db = new DatabaseSync(dbPath, { readOnly: true });
 

@@ -6,7 +6,7 @@
 # license that can be found in the LICENSE file or at
 # https://opensource.org/licenses/MIT.
 
-# Build the current branch and link it as the global `spannercg` for
+# Build the current branch and link it as the global `symbolspan` for
 # hands-on testing. Replaces any existing global install for as long
 # as the symlink is in place.
 #
@@ -27,7 +27,7 @@ if [ "${1:-}" = "--undo" ]; then
   npm unlink -g "${PKG}" >/dev/null 2>&1 || true
   echo "→ reinstalling published ${PKG}"
   npm install -g "${PKG}"
-  echo "done: global spannercg -> $(command -v spannercg)"
+  echo "done: global symbolspan -> $(command -v symbolspan)"
   exit 0
 fi
 
@@ -37,9 +37,9 @@ npm run build
 echo "→ linking globally"
 npm link
 
-LINKED=$(command -v spannercg || echo "(not on PATH)")
+LINKED=$(command -v symbolspan || echo "(not on PATH)")
 echo
-echo "✓ global spannercg now points to this branch"
+echo "✓ global symbolspan now points to this branch"
 echo "  binary:  ${LINKED}"
 echo "  branch:  ${BRANCH}"
 echo "  version: ${VERSION}"

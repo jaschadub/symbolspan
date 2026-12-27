@@ -100,7 +100,7 @@ export interface PortalSources {
  *  answerable from the portal without reading source. */
 const BUILTIN_EXCLUSIONS = [
   'node_modules', 'dist', 'build', 'out', 'target', 'vendor', '.git',
-  '.spannercg', 'coverage', '.next', '.nuxt', '.venv', '__pycache__',
+  '.symbolspan', '.spannercg', 'coverage', '.next', '.nuxt', '.venv', '__pycache__',
 ];
 
 function heartbeatAgeSec(heartbeatIso: string | null, nowMs: number): number | null {

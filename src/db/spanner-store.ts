@@ -136,7 +136,7 @@ export interface SpannerStoreOptions {
   backend: SpannerBackendKind;
   /** GCP project id. Falls back to the client's ADC default when omitted. */
   gcpProjectId?: string;
-  /** Spanner instance id, e.g. `spannercg-spanner` or `default`. */
+  /** Spanner instance id, e.g. `symbolspan-spanner` or `default`. */
   instance: string;
   /** Database id, e.g. `cg-myrepo-1a2b3c4d`. */
   database: string;
@@ -360,7 +360,7 @@ export class SpannerStore implements GraphStore {
         // path still answers every query, just without exact-parity ranking.
         // LOUD on purpose: at large-graph scale the fallback is drastically
         // slower and ranks differently, so a silent downgrade reads as
-        // "spannercg is broken" (measured: it turned sub-second explores
+        // "symbolspan is broken" (measured: it turned sub-second explores
         // into multi-minute ones before anyone knew why).
         console.error(
           '[Symbolspan] Search-index build FAILED — falling back to server-side approximate search ' +
@@ -443,7 +443,7 @@ export class SpannerStore implements GraphStore {
   /**
    * Create the project database (with the SpannerCG schema) and open a store
    * on it. Slow — Spanner DDL is an async long-running operation (seconds to
-   * minutes); `spannercg init --backend spanner` owns the UX for that.
+   * minutes); `symbolspan init --backend spanner` owns the UX for that.
    */
   static async create(opts: SpannerStoreOptions): Promise<SpannerStore> {
     const profile = toConnectionProfile(opts);

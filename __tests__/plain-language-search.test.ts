@@ -92,7 +92,7 @@ describe('plain-language search', () => {
   });
 
   it('leads explore with the file that search ranks first', async () => {
-    const text = (await new ToolHandler(cg).execute('spannercg_explore', { query: 'how are routes registered' })).content[0]!.text;
+    const text = (await new ToolHandler(cg).execute('symbolspan_explore', { query: 'how are routes registered' })).content[0]!.text;
     expect(text.match(/^\*\*`([^`]+)`/m)?.[1]).toBe('src/table.ts');
   });
 
@@ -104,13 +104,13 @@ describe('plain-language search', () => {
   });
 
   it('keeps its index next to the graph, and does without it when it is damaged', async () => {
-    const kept = path.join(dir, '.spannercg/question-index.db');
+    const kept = path.join(dir, '.symbolspan/question-index.db');
     await files('how are routes registered');
     expect(fs.existsSync(kept)).toBe(true);
     const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'plain-language-'));
     made.push(copy);
     fs.cpSync(dir, copy, { recursive: true });
-    fs.writeFileSync(path.join(copy, '.spannercg/question-index.db'), 'not a database'.repeat(500));
+    fs.writeFileSync(path.join(copy, '.symbolspan/question-index.db'), 'not a database'.repeat(500));
     const other = await CodeGraph.open(copy);
     try {
       expect((await other.searchNodes('how are routes registered', { limit: 5 }))[0]!.node.filePath).toBe('src/table.ts');
@@ -158,7 +158,7 @@ describe('reading the text of files', () => {
   });
 
   it('reads no file in private mode', async () => {
-    const cg = await open({ 'spannercg.json': '{"privateMode": true}' });
+    const cg = await open({ 'symbolspan.json': '{"privateMode": true}' });
     const read = vi.spyOn(fs.promises, 'readFile');
     const stored = vi.spyOn(cg, 'getStoredFileContents');
     try {
@@ -166,7 +166,7 @@ describe('reading the text of files', () => {
       expect(results.length).toBeGreaterThan(0);
       expect(read.mock.calls.filter(([f]) => String(f).endsWith('.ts'))).toEqual([]);
       expect(stored).not.toHaveBeenCalled();
-      fs.rmSync(path.join(cg.getProjectRoot(), 'spannercg.json'));
+      fs.rmSync(path.join(cg.getProjectRoot(), 'symbolspan.json'));
       await cg.searchNodes(question, { limit: 5 });
       expect(read.mock.calls.some(([f]) => String(f).endsWith('b.ts'))).toBe(true);
     } finally {
@@ -181,7 +181,7 @@ describe('reading the text of files', () => {
       'src/desk.ts': 'export class RefundDesk {\n  open() { return 1; }\n}\n',
     });
     try {
-      const text = (await new ToolHandler(cg).execute('spannercg_explore', { query: 'RefundDesk' })).content[0]!.text;
+      const text = (await new ToolHandler(cg).execute('symbolspan_explore', { query: 'RefundDesk' })).content[0]!.text;
       expect(text.match(/^\*\*`([^`]+)`/m)?.[1]).toBe('src/desk.ts');
     } finally {
       cg.destroy();

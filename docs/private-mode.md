@@ -6,7 +6,7 @@ It needs Symbolspan 0.1.23 or later. Older versions ignore the setting and publi
 
 ## Turn it on
 
-Set `privateMode` in the repo's `spannercg.json`, commit it, and publish:
+Set `privateMode` in the repo's `symbolspan.json`, commit it, and publish:
 
 ```json
 { "repoId": "acme/payments-service", "privateMode": true }

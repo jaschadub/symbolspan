@@ -25,13 +25,13 @@ Your platform team has onboarded the repos. Your whole setup is one command.
    │  spanner-code-knowledge
    │
    ◆  Registry database name
-   │  spannercg-reg
+   │  symbolspan-reg
    │
    ◇  Checking Google Cloud credentials…
    ◇  Checking access to the remote codebase knowledge…
    │
    ●  Connected — 12 repositories are served from this instance.
-   ●  Saved to ~/.config/spannercg/config.json. Repos that commit a "repoId" now attach automatically.
+   ●  Saved to ~/.config/symbolspan/config.json. Repos that commit a "repoId" now attach automatically.
    │
    ◆  Add the symbolspan server to your coding agents now?
    │  Yes
@@ -65,7 +65,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
 
    > "In `acme/inventory`, how does a stock reservation get released when an order is cancelled?"
 
-   You get the same kind of answer, for a repo you never checked out. If your agent uses its generic tools instead, say "use spannercg" once.
+   You get the same kind of answer, for a repo you never checked out. If your agent uses its generic tools instead, say "use symbolspan" once.
 
 **Note:** That's the whole engineer setup. For agent configuration details, questions across repos, code search in the dashboard, and troubleshooting, see the detailed guide: [Use Symbolspan with your AI agent](../using-symbolspan.md).
 
@@ -104,7 +104,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
    ◇  Creating "spanner-code-knowledge"…
    ●  Created "spanner-code-knowledge" ✓
    │
-   ◆  Configuration complete — Saved to ~/.config/spannercg/config.json
+   ◆  Configuration complete — Saved to ~/.config/symbolspan/config.json
    │
    └  Ready. Onboard a repo:  cd <repo> && symbolspan census  then  symbolspan index --scip <artifact>
    ```
@@ -127,7 +127,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
      java              861  ████████░░░░  → scip-java
      python            621  █████░░░░░░░  → scip-python
 
-   Recommended excludes (written to spannercg.json)
+   Recommended excludes (written to symbolspan.json)
      **/__fixtures__/           −214   test fixtures — snippet/data files that poison name resolution
 
    To be indexed — 1,268 files across these directories (top 3)
@@ -135,7 +135,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
      scripts                                  108
      tools                                     58
 
-   ✓ Added 1 exclude pattern to spannercg.json
+   ✓ Added 1 exclude pattern to symbolspan.json
    ```
 
 3. Build the graph and publish it. Use [SCIP](https://github.com/scip-code/scip) indexes from your CI build; they make symbol references compiler-exact. Pass one `--scip` per compiler toolchain:
@@ -151,8 +151,8 @@ Your platform team has onboarded the repos. Your whole setup is one command.
    ◆  Publish this repo's codebase knowledge as "acme/payments-service" (database cg-acme-payments-service)?
    │  Yes
    │
-   ●  Bound — repoId written to spannercg.json (commit it; corpus settings kept, no cloud coordinates stored)
-   ℹ Corpus: excludes from spannercg.json (**/__fixtures__/)
+   ●  Bound — repoId written to symbolspan.json (commit it; corpus settings kept, no cloud coordinates stored)
+   ℹ Corpus: excludes from symbolspan.json (**/__fixtures__/)
    ┌  Building codebase knowledge
    │
    ◆  Indexed 1,268 files
@@ -171,7 +171,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
 4. Commit the repo ID that `index` wrote. The committed ID is how engineers get access: when they ask questions in a clone, their coding agent reads it to find the repo's knowledge on the shared instance. The file carries only the repo's name and your corpus settings, never a project, instance, or database name:
 
    ```bash
-   git add spannercg.json && git commit -m "spannercg: onboard to shared graph"
+   git add symbolspan.json && git commit -m "symbolspan: onboard to shared graph"
    ```
 
    Repeat `census` and `index` for each repo. They all share the one instance, and engineers reach any of them by name.
@@ -236,7 +236,7 @@ Your platform team has onboarded the repos. Your whole setup is one command.
    │  graph database   cg-acme-payments-service                    │
    │  registry rows    1,268 files · 18,450 defs · 61,204 refs     │
    │  last indexed     6787b7c5fb4b                                │
-   │  local spannercg.json keeps its repoId and excludes —         │
+   │  local symbolspan.json keeps its repoId and excludes —         │
    │  a re-index reuses them                                       │
    │                                                               │
    │  Attached readers lose access until the repo is re-indexed.   │

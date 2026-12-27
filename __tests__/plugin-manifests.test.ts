@@ -73,17 +73,17 @@ describe('agent plugin manifests and assets (plugin/)', () => {
 
   it('pins npx launches to the exact package.json version across all MCP configs', () => {
     const mcpSpecs: Array<{ file: string; getServer: (d: Record<string, any>) => any; expectType?: string }> = [
-      { file: 'plugin/mcp.json', getServer: (d) => d.mcpServers?.spannercg, expectType: 'stdio' },
-      { file: 'plugin/.mcp.json', getServer: (d) => d.mcpServers?.spannercg },
-      { file: 'plugin/mcp_config.json', getServer: (d) => d.mcpServers?.spannercg },
-      { file: 'plugin/.claude-plugin/plugin.json', getServer: (d) => d.mcpServers?.spannercg },
-      { file: 'plugin/.codex-plugin/.mcp.json', getServer: (d) => d.mcpServers?.spannercg },
-      { file: 'plugin/gemini-extension.json', getServer: (d) => d.mcpServers?.spannercg },
+      { file: 'plugin/mcp.json', getServer: (d) => d.mcpServers?.symbolspan, expectType: 'stdio' },
+      { file: 'plugin/.mcp.json', getServer: (d) => d.mcpServers?.symbolspan },
+      { file: 'plugin/mcp_config.json', getServer: (d) => d.mcpServers?.symbolspan },
+      { file: 'plugin/.claude-plugin/plugin.json', getServer: (d) => d.mcpServers?.symbolspan },
+      { file: 'plugin/.codex-plugin/.mcp.json', getServer: (d) => d.mcpServers?.symbolspan },
+      { file: 'plugin/gemini-extension.json', getServer: (d) => d.mcpServers?.symbolspan },
     ];
 
     for (const { file, getServer, expectType } of mcpSpecs) {
       const server = getServer(readJson(file));
-      expect(server, `${file}: missing mcpServers.spannercg`).toBeDefined();
+      expect(server, `${file}: missing mcpServers.symbolspan`).toBeDefined();
       expect(server.command, `${file}: command`).toBe('npx');
       expect(server.args, `${file}: args`).toEqual(['-y', expectedPkgRef, 'serve', '--mcp']);
       if (expectType) {
@@ -120,7 +120,7 @@ describe('agent plugin manifests and assets (plugin/)', () => {
     expect(mcp.$schema).toBe('https://agent-plugins.org/schemas/1.0.0/mcp.schema.json');
     expect(Object.keys(mcp).sort()).toEqual(['$schema', 'mcpServers']);
     const allowedStdioKeys = new Set(['type', 'command', 'args', 'env', 'cwd']);
-    for (const key of Object.keys(mcp.mcpServers.spannercg)) {
+    for (const key of Object.keys(mcp.mcpServers.symbolspan)) {
       expect(allowedStdioKeys.has(key), `Unexpected stdio key in plugin/mcp.json: ${key}`).toBe(true);
     }
   });
@@ -169,10 +169,10 @@ describe('agent plugin manifests and assets (plugin/)', () => {
     const agyEntries = fs.readdirSync(path.join(PLUGIN_DIR, '.antigravity-plugin'));
     expect(agyEntries).toEqual(['plugin.json']);
 
-    // Antigravity mcp_config.json omits `type` and marks spannercg_explore eager
+    // Antigravity mcp_config.json omits `type` and marks symbolspan_explore eager
     const agyMcp = readJson('plugin/mcp_config.json');
-    expect(agyMcp.mcpServers.spannercg.type).toBeUndefined();
-    expect(agyMcp.mcpServers.spannercg.tools?.spannercg_explore?.eager).toBe(true);
+    expect(agyMcp.mcpServers.symbolspan.type).toBeUndefined();
+    expect(agyMcp.mcpServers.symbolspan.tools?.symbolspan_explore?.eager).toBe(true);
   });
 
   it('provides valid self-hosted Claude and Codex marketplace catalogs pointing to ./plugin', () => {
@@ -198,7 +198,7 @@ describe('agent plugin manifests and assets (plugin/)', () => {
   it('gives Cursor a manifest that passes the workspace path and points to ./plugin', () => {
     const cursor = readJson('plugin/.cursor-plugin/plugin.json');
     // Cursor starts MCP servers outside the workspace.
-    expect(cursor.mcpServers.spannercg.args).toEqual([
+    expect(cursor.mcpServers.symbolspan.args).toEqual([
       '-y', expectedPkgRef, 'serve', '--mcp', '--path', '${workspaceFolder}',
     ]);
     // Its schema allows only name and email here.
@@ -219,8 +219,8 @@ describe('agent plugin manifests and assets (plugin/)', () => {
     const { default: extension } = await import('../plugin/pi/index');
     const servers: Record<string, any> = {};
     extension({ registerMcpServer: (name, config) => { servers[name] = config; } });
-    expect(servers.spannercg.args.slice(-2)).toEqual(['serve', '--mcp']);
-    expect(servers.spannercg.exposure).toBe('direct');
+    expect(servers.symbolspan.args.slice(-2)).toEqual(['serve', '--mcp']);
+    expect(servers.symbolspan.exposure).toBe('direct');
   });
 
   it('covers every database in the setup skill', () => {
@@ -256,8 +256,8 @@ describe('agent plugin manifests and assets (plugin/)', () => {
     // Always-on Antigravity rule & Gemini context file stay conditional and concise
     for (const ctxFile of ['plugin/rules/AGENTS.md', 'plugin/SYMBOLSPAN.md']) {
       const content = readText(ctxFile);
-      expect(content).toContain('spannercg_explore');
-      expect(content).toContain('spannercg.json');
+      expect(content).toContain('symbolspan_explore');
+      expect(content).toContain('symbolspan.json');
       expect(content.length).toBeLessThan(1500);
     }
 
@@ -286,7 +286,7 @@ describe('agent plugin manifests and assets (plugin/)', () => {
     expect(SERVER_INSTRUCTIONS_NO_ROOT_INDEX.length).toBeLessThanOrEqual(1600);
     // Core tool guidance appears within the first 512 chars (Codex recommendation).
     const lead = SERVER_INSTRUCTIONS.slice(0, 512);
-    expect(lead).toContain('spannercg_explore');
-    expect(lead).toContain('spannercg.json');
+    expect(lead).toContain('symbolspan_explore');
+    expect(lead).toContain('symbolspan.json');
   });
 });

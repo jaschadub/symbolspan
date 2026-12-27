@@ -41,9 +41,9 @@ describe('detectInstallMethod', () => {
   }
 
   it('detects a unix bundle and derives the install dir from the versions/ layout', () => {
-    const root = '/home/u/.spannercg/versions/v0.9.9';
+    const root = '/home/u/.symbolspan/versions/v0.9.9';
     const filename = `${root}/lib/dist/bin/codegraph.js`;
-    const present = new Set([`${root}/node`, `${root}/bin/spannercg`, '/home/u/.spannercg']);
+    const present = new Set([`${root}/node`, `${root}/bin/symbolspan`, '/home/u/.symbolspan']);
     const m = detectInstallMethod({
       filename,
       platform: 'linux',
@@ -54,14 +54,14 @@ describe('detectInstallMethod', () => {
       kind: 'bundle',
       os: 'unix',
       bundleRoot: root,
-      installDir: '/home/u/.spannercg',
+      installDir: '/home/u/.symbolspan',
     });
   });
 
   it('detects a windows bundle and derives the install dir from current\\', () => {
-    const root = 'C:/Users/u/AppData/Local/spannercg/current';
+    const root = 'C:/Users/u/AppData/Local/symbolspan/current';
     const filename = `${root}/lib/dist/bin/codegraph.js`;
-    const present = new Set([`${root}/node.exe`, `${root}/bin/spannercg.cmd`]);
+    const present = new Set([`${root}/node.exe`, `${root}/bin/symbolspan.cmd`]);
     const m = detectInstallMethod({
       filename,
       platform: 'win32',
@@ -71,7 +71,7 @@ describe('detectInstallMethod', () => {
     expect(m.kind).toBe('bundle');
     expect(m.os).toBe('windows');
     // win32 path math emits backslashes; compare separator-independently.
-    expect(m.installDir?.replace(/\\/g, '/')).toBe('C:/Users/u/AppData/Local/spannercg');
+    expect(m.installDir?.replace(/\\/g, '/')).toBe('C:/Users/u/AppData/Local/symbolspan');
   });
 
   it('detects a global npm install', () => {
@@ -101,12 +101,12 @@ describe('detectInstallMethod', () => {
   // The npm thin-installer's per-platform package IS a complete bundle
   // (vendored node + bin/ launcher) sitting inside node_modules. The layout
   // sniff must not win over the node_modules path check, or `upgrade` curls
-  // install.sh into ~/.spannercg — a second install that loses the PATH race
-  // to npm's shim, so `spannercg -v` stays on the old version forever.
+  // install.sh into ~/.symbolspan — a second install that loses the PATH race
+  // to npm's shim, so `symbolspan -v` stays on the old version forever.
   it('detects the npm thin-installer platform package as npm, not bundle', () => {
-    const root = '/usr/local/lib/node_modules/@google-cloud/spannercg/node_modules/spannercg-linux-x64';
+    const root = '/usr/local/lib/node_modules/@google-cloud/spannercg/node_modules/symbolspan-linux-x64';
     const filename = `${root}/lib/dist/bin/codegraph.js`;
-    const present = new Set([`${root}/node`, `${root}/bin/spannercg`]);
+    const present = new Set([`${root}/node`, `${root}/bin/symbolspan`]);
     const m = detectInstallMethod({
       filename,
       platform: 'linux',
@@ -118,23 +118,23 @@ describe('detectInstallMethod', () => {
 
   it('detects a project-local thin-installer platform package as npm local', () => {
     const cwd = '/home/u/project';
-    const root = `${cwd}/node_modules/@google-cloud/spannercg/node_modules/spannercg-darwin-arm64`;
+    const root = `${cwd}/node_modules/@google-cloud/spannercg/node_modules/symbolspan-darwin-arm64`;
     const filename = `${root}/lib/dist/bin/codegraph.js`;
-    const present = new Set([`${root}/node`, `${root}/bin/spannercg`]);
+    const present = new Set([`${root}/node`, `${root}/bin/symbolspan`]);
     const m = detectInstallMethod({ filename, platform: 'darwin', cwd, exists: bundleExists(present) });
     expect(m).toEqual({ kind: 'npm', scope: 'local' });
   });
 
   it('still detects an npx run when the cached platform package has the bundle layout', () => {
-    const root = '/home/u/.npm/_npx/abc123/node_modules/@google-cloud/spannercg/node_modules/spannercg-linux-x64';
+    const root = '/home/u/.npm/_npx/abc123/node_modules/@google-cloud/spannercg/node_modules/symbolspan-linux-x64';
     const filename = `${root}/lib/dist/bin/codegraph.js`;
-    const present = new Set([`${root}/node`, `${root}/bin/spannercg`]);
+    const present = new Set([`${root}/node`, `${root}/bin/symbolspan`]);
     const m = detectInstallMethod({ filename, platform: 'linux', cwd: '/home/u', exists: bundleExists(present) });
     expect(m).toEqual({ kind: 'npx' });
   });
 
   it('detects a source checkout via sibling package.json + .git', () => {
-    const repo = '/home/u/dev/spannercg';
+    const repo = '/home/u/dev/symbolspan';
     const filename = `${repo}/dist/bin/codegraph.js`;
     const present = new Set([`${repo}/package.json`, `${repo}/.git`]);
     const m = detectInstallMethod({
@@ -159,16 +159,16 @@ describe('detectInstallMethod', () => {
 
 describe('deriveInstallDir', () => {
   it('unix: returns the dir above versions/', () => {
-    expect(deriveInstallDir('/a/b/.spannercg/versions/v1.2.3', 'unix', () => true)).toBe('/a/b/.spannercg');
+    expect(deriveInstallDir('/a/b/.symbolspan/versions/v1.2.3', 'unix', () => true)).toBe('/a/b/.symbolspan');
   });
   it('unix: null when not under versions/', () => {
     expect(deriveInstallDir('/a/b/somewhere', 'unix', () => true)).toBeNull();
   });
   it('windows: returns the parent of current\\', () => {
-    expect(deriveInstallDir('C:/x/spannercg/current', 'windows', () => true)?.replace(/\\/g, '/')).toBe('C:/x/spannercg');
+    expect(deriveInstallDir('C:/x/symbolspan/current', 'windows', () => true)?.replace(/\\/g, '/')).toBe('C:/x/symbolspan');
   });
   it('windows: null when basename is not current', () => {
-    expect(deriveInstallDir('C:/x/spannercg/v1', 'windows', () => true)).toBeNull();
+    expect(deriveInstallDir('C:/x/symbolspan/v1', 'windows', () => true)).toBeNull();
   });
 });
 
@@ -220,12 +220,12 @@ describe('version helpers', () => {
 
   it('buildWindowsUpgradeScript targets the right asset per arch and renames-not-deletes the exe', () => {
     const arm = buildWindowsUpgradeScript('C:\\cg\\current', 'v1.2.3', 'arm64');
-    expect(arm).toContain('releases/download/v1.2.3/spannercg-win32-arm64.zip');
+    expect(arm).toContain('releases/download/v1.2.3/symbolspan-win32-arm64.zip');
     expect(arm).toContain("$dest='C:\\cg\\current'");
     expect(arm).toContain('Rename-Item'); // never Remove-Item on the locked exe
     expect(arm).not.toMatch(/Remove-Item[^;]*\$dest'?\s*;/); // doesn't delete current\
     const x64 = buildWindowsUpgradeScript('C:\\cg\\current', 'v1.2.3', 'x64');
-    expect(x64).toContain('spannercg-win32-x64.zip');
+    expect(x64).toContain('symbolspan-win32-x64.zip');
   });
 });
 
@@ -297,7 +297,7 @@ describe('runUpgrade', () => {
 
   it('unix bundle: runs the installer via sh with the derived install dir', async () => {
     const { deps, calls } = makeDeps({
-      method: { kind: 'bundle', os: 'unix', bundleRoot: '/h/.spannercg/versions/v0.9.8', installDir: '/h/.spannercg' },
+      method: { kind: 'bundle', os: 'unix', bundleRoot: '/h/.symbolspan/versions/v0.9.8', installDir: '/h/.symbolspan' },
       currentVersion: '0.9.8',
     });
     const code = await runUpgrade({}, deps);
@@ -307,13 +307,13 @@ describe('runUpgrade', () => {
     expect(calls.runs[0].args[0]).toBe('-c');
     expect(calls.runs[0].args[1]).toContain('curl -fsSL');
     expect(calls.runs[0].args[1]).toContain('| sh');
-    expect(calls.runs[0].env?.SPANNERCG_INSTALL_DIR).toBe('/h/.spannercg');
+    expect(calls.runs[0].env?.SPANNERCG_INSTALL_DIR).toBe('/h/.symbolspan');
     expect(calls.logs.join('\n')).toMatch(/symbolspan sync/); // re-index advisory printed
   });
 
   it('unix bundle: falls back to wget, and errors when neither downloader exists', async () => {
     const { deps, calls } = makeDeps({
-      method: { kind: 'bundle', os: 'unix', bundleRoot: '/h/.spannercg/versions/v0.9.8', installDir: null },
+      method: { kind: 'bundle', os: 'unix', bundleRoot: '/h/.symbolspan/versions/v0.9.8', installDir: null },
       currentVersion: '0.9.8',
       hasCommand: () => false,
     });
@@ -325,7 +325,7 @@ describe('runUpgrade', () => {
 
   it('windows bundle: runs a synchronous in-place (rename + extract) powershell upgrade', async () => {
     const { deps, calls } = makeDeps({
-      method: { kind: 'bundle', os: 'windows', bundleRoot: 'C:/x/spannercg/current', installDir: 'C:/x/spannercg' },
+      method: { kind: 'bundle', os: 'windows', bundleRoot: 'C:/x/symbolspan/current', installDir: 'C:/x/symbolspan' },
       currentVersion: '0.9.8',
       platform: 'win32',
     });
@@ -335,7 +335,7 @@ describe('runUpgrade', () => {
     expect(calls.runs[0].cmd).toBe('powershell.exe');
     const decoded = decodeEncodedCommand(calls.runs[0].args);
     // Downloads the right asset, renames the locked exe aside, copies over current\.
-    expect(decoded).toContain('releases/download/v0.9.9/spannercg-win32-');
+    expect(decoded).toContain('releases/download/v0.9.9/symbolspan-win32-');
     expect(decoded).toContain('Rename-Item');
     expect(decoded).toContain('node.exe.old-');
     expect(decoded).toContain('Copy-Item');
@@ -344,7 +344,7 @@ describe('runUpgrade', () => {
   it('windows bundle: a non-zero installer exit is a failure', async () => {
     const { deps, calls } = makeDeps(
       {
-        method: { kind: 'bundle', os: 'windows', bundleRoot: 'C:/x/spannercg/current', installDir: 'C:/x/spannercg' },
+        method: { kind: 'bundle', os: 'windows', bundleRoot: 'C:/x/symbolspan/current', installDir: 'C:/x/symbolspan' },
         currentVersion: '0.9.8',
         platform: 'win32',
       },
@@ -408,7 +408,7 @@ describe('runUpgrade', () => {
 
   it('source: tells the user to git pull, runs nothing', async () => {
     const { deps, calls } = makeDeps({
-      method: { kind: 'source', root: '/dev/spannercg' },
+      method: { kind: 'source', root: '/dev/symbolspan' },
       currentVersion: '0.9.8',
     });
     const code = await runUpgrade({}, deps);
@@ -428,14 +428,14 @@ describe('post-upgrade refresh of installed agent surfaces', () => {
     const { deps, calls } = makeDeps({
       method: { kind: 'npm', scope: 'global' },
       currentVersion: '0.9.8',
-      hasCommand: (cmd) => cmd === 'spannercg',
+      hasCommand: (cmd) => cmd === 'symbolspan',
     });
     const code = await runUpgrade({}, deps);
     expect(code).toBe(0);
     // The refresh is spawned AFTER the binary swap, so the fresh install
     // (with the current templates) does the writing — not this process.
     const last = calls.runs[calls.runs.length - 1];
-    expect(last?.cmd).toBe('spannercg');
+    expect(last?.cmd).toBe('symbolspan');
     expect(last?.args).toEqual(['install', '--refresh']);
   });
 
@@ -444,16 +444,16 @@ describe('post-upgrade refresh of installed agent surfaces', () => {
       method: { kind: 'npm', scope: 'global' },
       currentVersion: '0.9.8',
       platform: 'win32',
-      hasCommand: (cmd) => cmd === 'spannercg',
+      hasCommand: (cmd) => cmd === 'symbolspan',
     });
     const code = await runUpgrade({}, deps);
     expect(code).toBe(0);
     const last = calls.runs[calls.runs.length - 1];
     expect(last?.cmd).toBe('cmd.exe');
-    expect(last?.args).toEqual(['/d', '/s', '/c', 'spannercg install --refresh']);
+    expect(last?.args).toEqual(['/d', '/s', '/c', 'symbolspan install --refresh']);
   });
 
-  it('skips the refresh when `spannercg` is not resolvable on PATH', async () => {
+  it('skips the refresh when `symbolspan` is not resolvable on PATH', async () => {
     const { deps, calls } = makeDeps({
       method: { kind: 'npm', scope: 'global' },
       currentVersion: '0.9.8',
@@ -461,18 +461,18 @@ describe('post-upgrade refresh of installed agent surfaces', () => {
     });
     const code = await runUpgrade({}, deps);
     expect(code).toBe(0);
-    expect(calls.runs.filter((r) => r.cmd === 'spannercg')).toHaveLength(0);
+    expect(calls.runs.filter((r) => r.cmd === 'symbolspan')).toHaveLength(0);
   });
 
   it('a failing refresh warns but does not fail the upgrade', async () => {
     const { deps, calls } = makeDeps({
       method: { kind: 'npm', scope: 'global' },
       currentVersion: '0.9.8',
-      hasCommand: (cmd) => cmd === 'spannercg',
+      hasCommand: (cmd) => cmd === 'symbolspan',
     });
     deps.run = (cmd, args, env) => {
       calls.runs.push({ cmd, args, env });
-      return cmd === 'spannercg' ? 1 : 0;
+      return cmd === 'symbolspan' ? 1 : 0;
     };
     const code = await runUpgrade({}, deps);
     expect(code).toBe(0);
@@ -484,13 +484,13 @@ describe('post-upgrade refresh of installed agent surfaces', () => {
       {
         method: { kind: 'npm', scope: 'global' },
         currentVersion: '0.9.8',
-        hasCommand: (cmd) => cmd === 'spannercg',
+        hasCommand: (cmd) => cmd === 'symbolspan',
       },
       1
     );
     const code = await runUpgrade({}, deps);
     expect(code).toBe(1);
-    expect(calls.runs.filter((r) => r.cmd === 'spannercg')).toHaveLength(0);
+    expect(calls.runs.filter((r) => r.cmd === 'symbolspan')).toHaveLength(0);
   });
 
   it('respects the SPANNERCG_NO_INSTALL_REFRESH kill-switch', async () => {
@@ -499,11 +499,11 @@ describe('post-upgrade refresh of installed agent surfaces', () => {
       const { deps, calls } = makeDeps({
         method: { kind: 'npm', scope: 'global' },
         currentVersion: '0.9.8',
-        hasCommand: (cmd) => cmd === 'spannercg',
+        hasCommand: (cmd) => cmd === 'symbolspan',
       });
       const code = await runUpgrade({}, deps);
       expect(code).toBe(0);
-      expect(calls.runs.filter((r) => r.cmd === 'spannercg')).toHaveLength(0);
+      expect(calls.runs.filter((r) => r.cmd === 'symbolspan')).toHaveLength(0);
     } finally {
       delete process.env.SPANNERCG_NO_INSTALL_REFRESH;
     }
@@ -513,20 +513,20 @@ describe('post-upgrade refresh of installed agent surfaces', () => {
     const { deps, calls } = makeDeps({
       method: { kind: 'npm', scope: 'global' },
       currentVersion: '0.9.8',
-      hasCommand: (cmd) => cmd === 'spannercg',
+      hasCommand: (cmd) => cmd === 'symbolspan',
       capture: () => ({ code: 0, stdout: '0.9.8\n' }), // PATH still serves the OLD version
     });
     const code = await runUpgrade({}, deps);
     expect(code).toBe(0);
-    // Spawning `spannercg install --refresh` would execute the shadowed stale
+    // Spawning `symbolspan install --refresh` would execute the shadowed stale
     // binary — the exact staleness the refresh exists to heal.
-    expect(calls.runs.filter((r) => r.cmd === 'spannercg')).toHaveLength(0);
+    expect(calls.runs.filter((r) => r.cmd === 'symbolspan')).toHaveLength(0);
     expect(calls.logs.join('\n')).toMatch(/run `symbolspan install --refresh` once the PATH is fixed/);
   });
 });
 
 // ---------------------------------------------------------------------------
-// Post-upgrade version probe — does the PATH-resolved `spannercg` serve the
+// Post-upgrade version probe — does the PATH-resolved `symbolspan` serve the
 // version we just installed, in THIS terminal?
 // ---------------------------------------------------------------------------
 
@@ -536,12 +536,12 @@ describe('post-upgrade version probe', () => {
   it('match: confirms the same terminal already serves the new version', async () => {
     const { deps, calls } = makeDeps({
       ...npmGlobal,
-      hasCommand: (c) => c === 'spannercg',
+      hasCommand: (c) => c === 'symbolspan',
       capture: () => ({ code: 0, stdout: '0.9.9\n' }),
     });
     const code = await runUpgrade({}, deps);
     expect(code).toBe(0);
-    expect(calls.captures).toEqual([{ cmd: 'spannercg', args: ['--version'] }]);
+    expect(calls.captures).toEqual([{ cmd: 'symbolspan', args: ['--version'] }]);
     const out = calls.logs.join('\n');
     expect(out).toMatch(/now reports v0\.9\.9/);
     expect(out).not.toMatch(/Open a new terminal/);
@@ -550,7 +550,7 @@ describe('post-upgrade version probe', () => {
   it('mismatch: warns that a shadowing install is still serving the old version', async () => {
     const { deps, calls } = makeDeps({
       ...npmGlobal,
-      hasCommand: (c) => c === 'spannercg',
+      hasCommand: (c) => c === 'symbolspan',
       capture: () => ({ code: 0, stdout: '0.9.8\n' }),
     });
     const code = await runUpgrade({}, deps);
@@ -558,10 +558,10 @@ describe('post-upgrade version probe', () => {
     const out = calls.logs.join('\n');
     expect(out).toMatch(/still reports an older version/);
     expect(out).toMatch(/shadowing/);
-    expect(out).toMatch(/which -a spannercg/);
+    expect(out).toMatch(/which -a symbolspan/);
   });
 
-  it('inconclusive: falls back to the soft new-terminal hint when spannercg is not on PATH', async () => {
+  it('inconclusive: falls back to the soft new-terminal hint when symbolspan is not on PATH', async () => {
     const { deps, calls } = makeDeps(npmGlobal); // hasCommand resolves only curl
     const code = await runUpgrade({}, deps);
     expect(code).toBe(0);
@@ -572,7 +572,7 @@ describe('post-upgrade version probe', () => {
   it('inconclusive: a failing or unparsable probe never warns about shadowing', async () => {
     const { deps, calls } = makeDeps({
       ...npmGlobal,
-      hasCommand: (c) => c === 'spannercg',
+      hasCommand: (c) => c === 'symbolspan',
       capture: () => ({ code: 0, stdout: 'something went wrong\n' }),
     });
     const code = await runUpgrade({}, deps);
@@ -585,7 +585,7 @@ describe('post-upgrade version probe', () => {
   it('parses the last non-empty line, so a runtime warning above the version is harmless', () => {
     const { deps } = makeDeps({
       ...npmGlobal,
-      hasCommand: (c) => c === 'spannercg',
+      hasCommand: (c) => c === 'symbolspan',
       capture: () => ({ code: 0, stdout: '(node:1) ExperimentalWarning: blah\nv0.9.9\n\n' }),
     });
     expect(verifyResolvedVersion('v0.9.9', deps)).toBe('match');
@@ -595,12 +595,12 @@ describe('post-upgrade version probe', () => {
     const { deps, calls } = makeDeps({
       ...npmGlobal,
       platform: 'win32',
-      hasCommand: (c) => c === 'spannercg' || c === 'npm.cmd',
+      hasCommand: (c) => c === 'symbolspan' || c === 'npm.cmd',
       capture: () => ({ code: 0, stdout: '0.9.9\r\n' }),
     });
     const code = await runUpgrade({}, deps);
     expect(code).toBe(0);
-    expect(calls.captures).toEqual([{ cmd: 'cmd.exe', args: ['/d', '/s', '/c', 'spannercg --version'] }]);
+    expect(calls.captures).toEqual([{ cmd: 'cmd.exe', args: ['/d', '/s', '/c', 'symbolspan --version'] }]);
     expect(calls.logs.join('\n')).toMatch(/now reports v0\.9\.9/);
   });
 
@@ -608,7 +608,7 @@ describe('post-upgrade version probe', () => {
     const { deps, calls } = makeDeps({
       method: { kind: 'npm', scope: 'local' },
       currentVersion: '0.9.8',
-      hasCommand: (c) => c === 'spannercg',
+      hasCommand: (c) => c === 'symbolspan',
       capture: () => ({ code: 0, stdout: '0.9.7\n' }),
     });
     const code = await runUpgrade({}, deps);
@@ -619,7 +619,7 @@ describe('post-upgrade version probe', () => {
 
   it('does not probe after a failed upgrade', async () => {
     const { deps, calls } = makeDeps(
-      { ...npmGlobal, hasCommand: (c) => c === 'spannercg', capture: () => ({ code: 0, stdout: '0.9.9\n' }) },
+      { ...npmGlobal, hasCommand: (c) => c === 'symbolspan', capture: () => ({ code: 0, stdout: '0.9.9\n' }) },
       1
     );
     const code = await runUpgrade({}, deps);

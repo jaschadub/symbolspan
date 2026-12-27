@@ -21,7 +21,7 @@
  *     never reads `%APPDATA%`; that layout belonged to the discontinued
  *     Go fork. We previously wrote there on Windows, so opencode never
  *     saw the entry (#535) — install/uninstall now also sweep a stale
- *     spannercg entry out of the legacy `%APPDATA%/opencode` location.
+ *     symbolspan entry out of the legacy `%APPDATA%/opencode` location.
  *   - Instructions to `~/.config/opencode/AGENTS.md` (global) or
  *     `./AGENTS.md` (local). opencode reads AGENTS.md for agent
  *     instructions — same convention Codex CLI uses.
@@ -30,7 +30,7 @@
  * Config shape uses opencode's wrapper:
  *   {
  *     "$schema": "https://opencode.ai/config.json",
- *     "mcp": { "spannercg": { "type": "local", "command": [...], "enabled": true } }
+ *     "mcp": { "symbolspan": { "type": "local", "command": [...], "enabled": true } }
  *   }
  *
  * The shape differs from Claude/Cursor — opencode uses `mcp.<name>`
@@ -45,7 +45,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
-import { parse as parseJsonc, modify, applyEdits } from 'jsonc-parser';
+import { parse as parseJsonc, parseTree, findNodeAtLocation, modify, applyEdits } from 'jsonc-parser';
 import {
   AgentTarget,
   DetectionResult,
@@ -54,15 +54,14 @@ import {
   WriteResult,
 } from './types';
 import {
+  MCP_SERVER_NAME,
+  OLD_MCP_SERVER_NAME,
   atomicWriteFileSync,
-  jsonDeepEqual,
-  removeMarkedSection,
+  hasMcpServer,
+  isMcpServerCurrent,
+  removeInstructionsSection,
   upsertInstructionsEntry,
 } from './shared';
-import {
-  SPANNERCG_SECTION_END,
-  SPANNERCG_SECTION_START,
-} from '../instructions-template';
 
 function globalConfigDir(): string {
   // XDG_CONFIG_HOME if set, else ~/.config — on every platform, matching
@@ -126,12 +125,19 @@ function parseConfig(text: string): Record<string, any> {
 function getOpencodeServerEntry(): { type: string; command: string[]; enabled: boolean } {
   return {
     type: 'local',
-    command: ['spannercg', 'serve', '--mcp'],
+    command: ['symbolspan', 'serve', '--mcp'],
     enabled: true,
   };
 }
 
 const FORMATTING = { tabSize: 2, insertSpaces: true, eol: '\n' };
+
+/** Remove a key, keeping comments and formatting. No-op when it is absent. */
+function removeKey(text: string, key: string[]): string {
+  const root = parseTree(text, [], { allowTrailingComma: true });
+  if (!root || !findNodeAtLocation(root, key)) return text;
+  return applyEdits(text, modify(text, key, undefined, { formattingOptions: FORMATTING }));
+}
 
 class OpencodeTarget implements AgentTarget {
   readonly id = 'opencode' as const;
@@ -145,7 +151,7 @@ class OpencodeTarget implements AgentTarget {
   detect(loc: Location): DetectionResult {
     const file = configPath(loc);
     const config = parseConfig(readConfigText(file));
-    const alreadyConfigured = !!config.mcp?.spannercg;
+    const alreadyConfigured = hasMcpServer(config.mcp);
     // Global: the XDG dir is what current opencode creates on first run; the
     // legacy %APPDATA% dir still counts as "opencode present" so a re-install
     // can sweep the stale pre-#535 entry out of it.
@@ -184,7 +190,7 @@ class OpencodeTarget implements AgentTarget {
     const target = configPath(loc);
     const snippet = JSON.stringify({
       $schema: 'https://opencode.ai/config.json',
-      mcp: { spannercg: getOpencodeServerEntry() },
+      mcp: { [MCP_SERVER_NAME]: getOpencodeServerEntry() },
     }, null, 2);
     return `# Add to ${target}\n\n${snippet}\n`;
   }
@@ -207,10 +213,9 @@ function writeMcpEntry(loc: Location): WriteResult['files'][number] {
   }
 
   const config = parseConfig(text);
-  const before = config.mcp?.spannercg;
   const after = getOpencodeServerEntry();
 
-  if (jsonDeepEqual(before, after)) {
+  if (isMcpServerCurrent(config.mcp, after)) {
     return { path: file, action: 'unchanged' };
   }
 
@@ -224,7 +229,8 @@ function writeMcpEntry(loc: Location): WriteResult['files'][number] {
 
   // Surgical edit — preserves comments, formatting, and order of
   // every key we don't touch.
-  const edits = modify(text, ['mcp', 'spannercg'], after, {
+  text = removeKey(text, ['mcp', OLD_MCP_SERVER_NAME]);
+  const edits = modify(text, ['mcp', MCP_SERVER_NAME], after, {
     formattingOptions: FORMATTING,
   });
   const updated = applyEdits(text, edits);
@@ -234,7 +240,7 @@ function writeMcpEntry(loc: Location): WriteResult['files'][number] {
 }
 
 /**
- * Surgically drop `mcp.spannercg` from one config file. Leaves sibling
+ * Surgically drop `mcp.symbolspan` from one config file. Leaves sibling
  * servers, comments, and formatting untouched; drops an emptied `mcp`
  * wrapper too. Shared by uninstall and the legacy-%APPDATA% sweep.
  */
@@ -242,19 +248,15 @@ function removeMcpEntryAt(file: string): WriteResult['files'][number] {
   if (!fs.existsSync(file)) return { path: file, action: 'not-found' };
   const text = readConfigText(file);
   const config = parseConfig(text);
-  if (!config.mcp?.spannercg) return { path: file, action: 'not-found' };
+  if (!hasMcpServer(config.mcp)) return { path: file, action: 'not-found' };
 
-  let edits = modify(text, ['mcp', 'spannercg'], undefined, {
-    formattingOptions: FORMATTING,
-  });
-  let updated = applyEdits(text, edits);
+  let updated = removeKey(removeKey(text, ['mcp', MCP_SERVER_NAME]), ['mcp', OLD_MCP_SERVER_NAME]);
 
   // If `mcp` is now an empty object, drop the wrapper too.
   const afterParsed = parseConfig(updated);
   if (afterParsed.mcp && typeof afterParsed.mcp === 'object' &&
       Object.keys(afterParsed.mcp).length === 0) {
-    edits = modify(updated, ['mcp'], undefined, { formattingOptions: FORMATTING });
-    updated = applyEdits(updated, edits);
+    updated = removeKey(updated, ['mcp']);
   }
 
   atomicWriteFileSync(file, updated);
@@ -277,7 +279,7 @@ function cleanupLegacyWindowsState(): WriteResult['files'] {
     if (res.action === 'removed') out.push(res);
   }
   const agents = path.join(dir, 'AGENTS.md');
-  const action = removeMarkedSection(agents, SPANNERCG_SECTION_START, SPANNERCG_SECTION_END);
+  const action = removeInstructionsSection(agents);
   if (action === 'removed') out.push({ path: agents, action });
   return out;
 }
@@ -289,7 +291,7 @@ function cleanupLegacyWindowsState(): WriteResult['files'] {
  */
 function removeInstructionsEntry(loc: Location): WriteResult['files'][number] {
   const file = instructionsPath(loc);
-  const action = removeMarkedSection(file, SPANNERCG_SECTION_START, SPANNERCG_SECTION_END);
+  const action = removeInstructionsSection(file);
   return { path: file, action };
 }
 

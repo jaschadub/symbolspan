@@ -11,16 +11,16 @@
  *
  * MCP clients (Claude Code, Cursor, opencode, LangChain, OpenAI Agent
  * SDK, …) surface this text in the agent's system prompt automatically,
- * giving the agent a high-level playbook for the spannercg toolset
+ * giving the agent a high-level playbook for the symbolspan toolset
  * before it sees individual tool descriptions.
  *
  * Goals when editing this:
- *   - Lead the agent to spannercg_explore for any structural/flow question
+ *   - Lead the agent to symbolspan_explore for any structural/flow question
  *   - Reinforce "explore instead of Read/Grep" for indexed code
  *   - Anti-patterns (don't re-verify with grep; don't hand-reconstruct flows)
  *
  * Keep it tight. The agent reads this every session — long instructions
- * burn tokens. The DEFAULT MCP surface is `spannercg_explore` ALONE (see
+ * burn tokens. The DEFAULT MCP surface is `symbolspan_explore` ALONE (see
  * DEFAULT_MCP_TOOLS in tools.ts) — reference only that tool here. The other
  * tools (node/search/callers/…) stay defined and are re-enablable via
  * SPANNERCG_MCP_TOOLS, but they are NOT listed to agents, so don't name them.
@@ -28,19 +28,19 @@
  */
 export const SERVER_INSTRUCTIONS = `# Symbolspan — code intelligence over an indexed knowledge graph
 
-Use \`spannercg_explore\` BEFORE \`Read\` or \`Grep\` in onboarded repositories (\`spannercg.json\` or \`.spannercg/\`) — both for questions and before editing. It is Read-equivalent: one call returns verbatim, line-numbered source (\`<n>\\t<line>\`, safe to \`Edit\` from) grouped by file, PLUS call paths (including dynamic dispatch like callbacks, React re-render, and JSX children) and blast-radius dependents. Pass \`repo\` to query another repo on the shared instance, or \`spannercg_list_repos\` to list them. To find every use of a name across all repos on the shared instance, call \`spannercg_uses\` once instead of asking repo by repo.
+Use \`symbolspan_explore\` BEFORE \`Read\` or \`Grep\` in onboarded repositories (\`symbolspan.json\` or \`.symbolspan/\`, in older projects \`spannercg.json\` or \`.spannercg/\`) — both for questions and before editing. It is Read-equivalent: one call returns verbatim, line-numbered source (\`<n>\\t<line>\`, safe to \`Edit\` from) grouped by file, PLUS call paths (including dynamic dispatch like callbacks, React re-render, and JSX children) and blast-radius dependents. Pass \`repo\` to query another repo on the shared instance, or \`symbolspan_list_repos\` to list them. To find every use of a name across all repos on the shared instance, call \`symbolspan_uses\` once instead of asking repo by repo.
 
 ## How to query
 
-- **Any code question, bug, or architecture survey** → call \`spannercg_explore\` with a natural-language question or relevant symbol/file names. Usually one call replaces dozens of grep/read round-trips (and avoids spawning a separate file-reading subagent).
-- **Trace a flow ("how does X reach Y?")** → name the endpoint symbols in one \`spannercg_explore\` call (e.g. \`mutateElement renderScene\`); it returns the call path across dynamic-dispatch hops and their source.
-- **Read or edit a named file or symbol** → include its name or path in \`spannercg_explore\` to get current line-numbered source with callers and blast radius attached. Overloaded names return every matching body in one call.
-- **Need more detail?** Call \`spannercg_explore\` again with narrower names; treat returned source as already Read.
+- **Any code question, bug, or architecture survey** → call \`symbolspan_explore\` with a natural-language question or relevant symbol/file names. Usually one call replaces dozens of grep/read round-trips (and avoids spawning a separate file-reading subagent).
+- **Trace a flow ("how does X reach Y?")** → name the endpoint symbols in one \`symbolspan_explore\` call (e.g. \`mutateElement renderScene\`); it returns the call path across dynamic-dispatch hops and their source.
+- **Read or edit a named file or symbol** → include its name or path in \`symbolspan_explore\` to get current line-numbered source with callers and blast radius attached. Overloaded names return every matching body in one call.
+- **Need more detail?** Call \`symbolspan_explore\` again with narrower names; treat returned source as already Read.
 
 ## Anti-patterns
 
-- **Don't grep or Read first, and don't re-verify results with grep.** The graph comes from full AST/SCIP analysis; re-checking with grep is slower, less accurate, and wastes context. Use raw \`Read\`/\`Grep\` only for unindexed files (configs, docs) or details \`spannercg_explore\` omitted.
-- **Don't reconstruct flows by hand** — pass both endpoints to \`spannercg_explore\`.
+- **Don't grep or Read first, and don't re-verify results with grep.** The graph comes from full AST/SCIP analysis; re-checking with grep is slower, less accurate, and wastes context. Use raw \`Read\`/\`Grep\` only for unindexed files (configs, docs) or details \`symbolspan_explore\` omitted.
+- **Don't reconstruct flows by hand** — pass both endpoints to \`symbolspan_explore\`.
 - **Check staleness banners after edits:**
   - "⚠️ Some files referenced below were edited since the last index sync…" → \`Read\` only the listed files; still trust unflagged files.
   - "⚠️ Symbolspan auto-sync is DISABLED…" → live watching stopped (whole index is frozen); \`Read\` files directly until resolved.
@@ -48,26 +48,26 @@ Use \`spannercg_explore\` BEFORE \`Read\` or \`Grep\` in onboarded repositories 
 
 ## Limitations
 
-- If a tool reports a project isn't indexed (no \`spannercg.json\` or \`.spannercg/\`), stop calling spannercg for that project for the rest of the session and use built-in tools. Indexing is the user's decision — never run \`symbolspan index\` yourself.
+- If a tool reports a project isn't indexed (no \`symbolspan.json\` or \`.symbolspan/\`), stop calling symbolspan for that project for the rest of the session and use built-in tools. Indexing is the user's decision — never run \`symbolspan index\` yourself.
 - Local index lags file writes by ~1s; without SCIP, cross-file resolution is best-effort. Use the compiler, tests, and linter for live correctness checks.
 `;
 
 /**
- * Instructions variant sent when the server's own root has NO spannercg index.
+ * Instructions variant sent when the server's own root has NO symbolspan index.
  *
  * The tools are still exposed (gating tool availability on whether `./` has an
  * index is the bug behind #964: it breaks monorepos where only sub-projects are
- * indexed, and a server that started before `spannercg index` never surfaces the
+ * indexed, and a server that started before `symbolspan index` never surfaces the
  * tools afterward). Instead of an "inactive" note, this variant tells the agent
- * spannercg works **per project** and across served repos.
+ * symbolspan works **per project** and across served repos.
  */
 export const SERVER_INSTRUCTIONS_NO_ROOT_INDEX = `# Symbolspan — available (per-project and cross-repo)
 
-Symbolspan serves a pre-computed code graph: one \`spannercg_explore\` call returns verbatim, line-numbered source PLUS call paths and blast-radius dependents — replacing a grep + Read loop in one round-trip.
+Symbolspan serves a pre-computed code graph: one \`symbolspan_explore\` call returns verbatim, line-numbered source PLUS call paths and blast-radius dependents — replacing a grep + Read loop in one round-trip.
 
-This server started outside an indexed root (no \`spannercg.json\` or \`.spannercg/\` here), so there is no default local project — but tools work per project and across your shared instance:
+This server started outside an indexed root (no \`symbolspan.json\` or \`.symbolspan/\` here), so there is no default local project — but tools work per project and across your shared instance:
 
-- **Another local project or monorepo package** with \`spannercg.json\` or \`.spannercg/\`: pass its path as \`projectPath\` to \`spannercg_explore\`.
-- **Repositories served on your shared instance**: call \`spannercg_list_repos\`, or pass \`repo\` to \`spannercg_explore\`. \`spannercg_uses\` finds every use of a name across all of them in one call.
+- **Another local project or monorepo package** with \`symbolspan.json\` or \`.symbolspan/\`: pass its path as \`projectPath\` to \`symbolspan_explore\`.
+- **Repositories served on your shared instance**: call \`symbolspan_list_repos\`, or pass \`repo\` to \`symbolspan_explore\`. \`symbolspan_uses\` finds every use of a name across all of them in one call.
 - **Unindexed projects**: use built-in tools (Read/Grep/Glob). Indexing is the user's decision — never run \`symbolspan index\` yourself.
 `;

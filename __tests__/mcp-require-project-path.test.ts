@@ -10,7 +10,7 @@
  * No-default-project → projectPath is `required` in the tool schema (issue #993).
  *
  * When the MCP server has no default project to fall back to — a gateway server
- * started outside any repo, or a monorepo root whose `.spannercg/` indexes live
+ * started outside any repo, or a monorepo root whose `.symbolspan/` indexes live
  * only in sub-projects — every tool call MUST carry an explicit `projectPath`.
  * `ToolHandler.getTools()` reflects that by marking `projectPath` required in the
  * exposed schemas, a high-salience nudge that gets the agent to pass it on the
@@ -31,7 +31,7 @@ import { CodeGraph } from '../src';
 const ENV = 'SPANNERCG_MCP_TOOLS';
 
 const exploreOf = (defs: { name: string; inputSchema: { required?: string[] } }[]) =>
-  defs.find((t) => t.name === 'spannercg_explore')!;
+  defs.find((t) => t.name === 'symbolspan_explore')!;
 
 describe('No-default-project requires projectPath in the schema (#993)', () => {
   const originalAllowlist = process.env[ENV];
@@ -40,7 +40,7 @@ describe('No-default-project requires projectPath in the schema (#993)', () => {
     else process.env[ENV] = originalAllowlist;
   });
 
-  it('marks projectPath required on spannercg_explore when no default project is loaded', async () => {
+  it('marks projectPath required on symbolspan_explore when no default project is loaded', async () => {
     const explore = await exploreOf(await new ToolHandler(null).getTools());
     expect(explore.inputSchema.required).toContain('projectPath');
     // The tool's own required arg is preserved, not replaced.
@@ -52,9 +52,9 @@ describe('No-default-project requires projectPath in the schema (#993)', () => {
     process.env[ENV] = 'explore,node,status';
     const got = await new ToolHandler(null).getTools();
     expect((await got.map((t) => t.name)).sort()).toEqual([
-      'spannercg_explore',
-      'spannercg_node',
-      'spannercg_status',
+      'symbolspan_explore',
+      'symbolspan_node',
+      'symbolspan_status',
     ]);
     for (const t of got) {
       expect(t.inputSchema.required ?? []).toContain('projectPath');
@@ -71,7 +71,7 @@ describe('No-default-project requires projectPath in the schema (#993)', () => {
   it('a missing projectPath with no default is still SUCCESS-shaped guidance, not isError', async () => {
     // Schema-only change: the runtime backstop is unchanged. A client that
     // ignores `required` still gets the nudge, never a session-souring isError.
-    const res = await new ToolHandler(null).execute('spannercg_explore', { query: 'anything' });
+    const res = await new ToolHandler(null).execute('symbolspan_explore', { query: 'anything' });
     expect(res.isError).toBeUndefined();
     expect(res.content[0]!.text).toMatch(/No Symbolspan project is loaded/);
     expect(res.content[0]!.text).toMatch(/projectPath/);
@@ -103,7 +103,7 @@ describe('A default project keeps projectPath OPTIONAL (#993)', () => {
   });
 
   it('a bare call (no projectPath) still falls back to the default project', async () => {
-    const res = await new ToolHandler(cg).execute('spannercg_explore', { query: 'processPayment' });
+    const res = await new ToolHandler(cg).execute('symbolspan_explore', { query: 'processPayment' });
     expect(res.isError).toBeUndefined();
     // Resolved against the default project — not the no-default guidance.
     expect(res.content[0]!.text).not.toMatch(/No Symbolspan project is loaded/);
