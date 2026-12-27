@@ -1,0 +1,58 @@
+run	folder	exit_code	seconds	bytes	arguments
+k12	repos/expo/expo	0	4.60	4090	explore logoutAsync
+k12	repos/expo/eas-cli	0	2.06	7835	explore logout session SessionManager logout sessionSecret browser OAuth login
+k12	repos/expo/eas-cli	0	0.92	5796	uses logout sessionSecret auth/logout LogoutCommand
+k12	repos/expo/eas-cli	0	0.49	4944	explore AccountLogout SessionManager.logoutAsync setSessionAsync ApiV2Client postAsync
+k12	repos/expo/expo	0	1.75	8915	explore expoLogout logoutAsync UserSettings setSessionAsync fetchAsync api v2 client loginAsync browserLogin
+k12	repos/expo/expo	0	0.38	1035	uses logoutAsync
+k41	repos/django/asgiref	0	1.31	2453	explore sync_to_async
+k32	repos/mapbox/mcp-server	0	1.27	3473	explore BaseTool validateOutput outputSchema SearchAndGeocodeTool brand_id MapboxApiBasedTool
+k32	~/w	0	0.54	8358	uses outputSchema structuredContent validateOutput brand_id
+k41	repos/django/django	0	3.27	7809	explore Signal send send_robust asend asend_robust sync_to_async asyncio.gather
+k41	repos/django/django	0	0.54	6042	explore SyncToAsync AsyncToSync context __call__ thread_handler --repo django/asgiref@2138f031
+k61	repos/ipfs/kubo	0	1.15	2402	explore bitswap server
+k61	repos/ipfs/boxo	0	2.06	5783	explore bitswap server decision engine MessageReceived wantlist overflow truncation peerWantlist
+k52	repos/docker/actions-toolkit	0	1.49	2720	explore Build context git URL, parseBoolOrDefault, Context.gitContext, default context, defaultContext
+k52	~/w	0	0.94	5254	uses gitContext defaultContext parseBool getBooleanInput BUILDX_SEND_GIT_QUERY_AS_INPUT BUILDKIT_SYNTAX
+k61	.	0	0.60	4253	uses MaxQueuedWantlistEntriesPerPeer WithPeerLedger PeerLedger WithMaxQueuedWantlistEntriesPerPeer MaxCidSize
+k73	repos	0	1.59	7982	uses default-alarm defaultAlarm defaultReminder default_reminder defaultReminderPartDay
+k92	repos/prettier/yaml-unist-parser	0	1.02	5820	explore parse transformNode transformNull uniqueKeys createError YAMLSyntaxError
+k81	repos/ansible/metrics-service	0	1.60	8123	explore collect_daily_metrics anonymized rollup collectors scheduling task execution feature flags
+k81	repos/ansible/metrics-service	0	0.84	8995	explore AnonymizedRollup classes and anonymized report computation --repo ansible/metrics-utility@5829c260
+k81	repos/ansible	0	0.99	2099	uses feature_flags_service task_executions_service TaskExecutionsAnonymizedRollup FeatureFlagsAnonymizedRollup collect_daily_metrics anonymize_rollups
+k92	~/w	0	0.65	6446	uses yaml-unist-parser yaml parseDocument createError
+k81	repos/ansible	0	1.65	3863	explore AAPFlag feature flags model flag_enabled get_flag states --repo ansible/django-ansible-base@fe72043f
+k81	repos/ansible	0	1.00	5237	uses AAPFlag dab_feature_flags_aapflag ansible_base.feature_flags
+m11	repos/storybookjs/mcp	0	0.52	7725	explore addon-mcp preset server toolsets registration get-story-urls tool, StoryIndexGenerator, toolset options
+m22	repos/langgenius/dify	0	2.39	8437	uses ToolNode get_tool_runtime get_runtime ToolNodeRuntimeProtocol ArizePhoenixDataTrace WorkflowTraceInfo DifyToolNodeRuntime WorkflowTool process_trace_tasks enterprise_trace
+m11	repos/storybookjs/storybook	0	2.11	8431	explore addon-vitest test-manager vitest-manager preset server channel TRIGGER test run, constants store, experimental_serverChannel, StoryIndexGenerator
+m11	repos/storybookjs/storybook	0	0.52	6415	uses STORYBOOK_ADDON_TEST_CHANNEL storeOptions addon-vitest/constants STORY_INDEX_INVALIDATED storyIndexGenerator
+m31	repos	0	0.69	4612	uses useControlled
+m31	repos/mui/base-ui	0	0.94	5617	explore useControlled
+m31	repos/mui/material-ui	0	6.11	8218	explore useControlled
+m42	repos	0	0.89	2831	uses content_type_with_charset content_type Mime::CSS
+m42	repos/rails/propshaft	0	1.05	3771	explore Propshaft::Asset content_type Server call headers
+m42	repos/rails/rails	0	4.27	3244	explore ActionDispatch::FileHandler content_type headers static files charset
+m51	repos/home-assistant/supervisor	0	1.57	6035	uses SecureTarFile securetar secure_path atomic_contents_add HA_RESTORE_RESULT
+m51	repos/home-assistant/core	0	1.98	6117	explore _extract_backup restore_backup _write_restore_result_file secure_path
+m62	repos/huggingface/hf-mount	0	0.85	8960	explore inode table InodeTable insert lookup forget evict, mount options CLI args, VirtualFs, flush loop
+m62	repos/huggingface/hf-csi-driver	0	0.78	8231	explore sidecar injection webhook resources volumeAttributes NodePublishVolume mount options passed to hf-mount
+m71	repos/mongodb/terraform-provider-mongodbatlas	0	0.79	5321	uses OUTSIDE_STREAM_PROCESSOR_METRIC_THRESHOLD OUTSIDE_METRIC_THRESHOLD metricThreshold MetricThreshold
+m71	repos/mongodb/terraform-provider-mongodbatlas	0	1.62	9159	explore NewTFAlertConfigurationModel NewTFMetricThresholdConfigModel NewTFThresholdConfigModel NewMetricThreshold NewThreshold alertConfigurationRS Create Update Read ImportState
+m71	repos/mongodb/mongodbatlas-cloudformation-resources	0	1.29	8167	explore alert-configuration resource Create Update Read convertToMongoModel convertToUIModel expandAlertConfigurationThreshold expandAlertConfigurationMetricThresholdConfig
+m82	repos/prisma/prisma	0	1.00	4545	explore externalTables config tables.external prisma.config experimental.externalTables
+m82	.	0	0.98	4591	uses externalTables external_tables ExternalTables externalTablesList
+m82	.	0	2.51	8275	explore --repo prisma/prisma-engines@f2cca53a SchemaFilter validate external_tables DifferDatabase is_table_external is_namespace_external contains_table
+m82	.	0	2.35	9785	explore --repo prisma/prisma-engines@f2cca53a enum diffing: push_enum_steps create_enums drop_enums alter_enums enum_pairs DifferDatabase enums introspection sql-introspection-connector enums render datamodel introspect
+m82	.	0	0.70	8361	uses SchemaFilter schemaFilter schema_filter externalTables
+m82	.	0	1.49	9530	explore --repo prisma/prisma-engines@f2cca53a PostgresConnector table_names reset best_effort_reset introspect SqlSchemaConnector introspection filters IntrospectionContext
+m91	repos/kubernetes/cloud-provider-aws	0	0.76	9030	explore ensureLoadBalancerv2 ensureTargetGroup NLB target group creation and service annotations
+m91	~/w	0	2.06	7135	uses DescribeTargetGroupAttributes ModifyTargetGroupAttributes elasticloadbalancing:ModifyTargetGroupAttributes elasticloadbalancing:CreateTargetGroup ServiceAnnotationLoadBalancerType
+m91	repos/kubernetes/kops	0	1.49	4410	explore AddCCMPermissions
+m91	repos/kubernetes/cloud-provider-aws	0	0.39	7839	explore updateInstanceSecurityGroupsForNLB updateInstanceSecurityGroupForNLBTraffic
+n12	repos/getsentry/sentry-javascript	0	2.98	5762	explore react-router client bundle HydratedRouter sentryOnError captureReactException exports
+n12	repos/getsentry/sentry-wizard	0	1.12	8163	explore react router wizard instrument client entry HydratedRouter manual setup instructions @react-router/dev version
+n12	repos/getsentry/sentry-wizard	0	0.38	8332	explore initializeSentryOnEntryClient getReactRouterVersion instrumentClientEntry getManualClientEntryContent runReactRouterWizardWithTelemetry
+n12	~/w	0	2.28	6641	uses HydratedRouter captureReactException reactRouterTracingIntegration
+n21	repos/pingcap/ticdc	0	0.99	3784	explore Kafka sink producer retry max-retry sink URI options sarama config AsyncProducer
+n21	~/w	0	0.71	7036	uses NewSaramaConfig newSaramaConfig MaxMessageBytes

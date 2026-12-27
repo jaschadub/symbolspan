@@ -1,0 +1,12 @@
+profiles:
+  wait:
+    agent: shell
+    agent_id: wait
+    model_id: sonnet
+    agent_environment: case-env
+    sandbox: docker
+    sandbox_network: none
+    timeout: 18000
+    max_api_requests: 0
+    profile_set: linux-docker
+    command: bash -lc 'cp "$ECOSYNC_PROMPT_FILE" "$ECOSYNC_WORKSPACE/.ecosyncbench/prompt.md"; touch "$ECOSYNC_WORKSPACE/.ecosyncbench/ready"; while [ ! -e "$ECOSYNC_WORKSPACE/.ecosyncbench/done" ]; do sleep 1; done'

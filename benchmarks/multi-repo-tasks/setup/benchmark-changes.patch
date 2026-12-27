@@ -1,0 +1,137 @@
+diff --git a/benchmark/harness/ecosync_harness.py b/benchmark/harness/ecosync_harness.py
+index 1ebde40..5583f65 100755
+--- a/benchmark/harness/ecosync_harness.py
++++ b/benchmark/harness/ecosync_harness.py
+@@ -2278,7 +2278,7 @@ def terminate_process_tree(root_pid: int, signum: int) -> None:
+ 
+ 
+ def profile_docker_shim_env(workspace: Path, env: dict[str, str]) -> dict[str, str]:
+-    real_docker = shutil.which("docker", path=os.defpath)
++    real_docker = os.environ.get("BENCH_DOCKER") or shutil.which("docker", path=os.defpath)
+     if not real_docker:
+         return env
+     shim_dir = workspace / ".ecosyncbench" / "harness-bin"
+diff --git a/cases/sveltejs/sveltejs_kit_svelte_03c35cb2775b/environment/run_profile.sh b/cases/sveltejs/sveltejs_kit_svelte_03c35cb2775b/environment/run_profile.sh
+index ba0837f..439bc9f 100755
+--- a/cases/sveltejs/sveltejs_kit_svelte_03c35cb2775b/environment/run_profile.sh
++++ b/cases/sveltejs/sveltejs_kit_svelte_03c35cb2775b/environment/run_profile.sh
+@@ -43,7 +43,7 @@ run_in_node() {
+     -e PNPM_HOME=/node-cache/pnpm/home \
+     -e PNPM_STORE_DIR=/node-cache/pnpm/store \
+     -e npm_config_cache=/node-cache/npm \
+-    -e npm_config_registry=https://registry.npmmirror.com \
++    -e npm_config_registry=https://registry.npmjs.org \
+     -e npm_config_fetch_retries=5 \
+     -e npm_config_fetch_retry_mintimeout=20000 \
+     -e npm_config_fetch_retry_maxtimeout=120000 \
+@@ -62,7 +62,7 @@ case "$profile" in
+       set -euo pipefail
+       mkdir -p /workspace/.ecosyncbench/test-reports /tmp/ecosync-home
+       flock /node-cache/locks/kit-install.lock \
+-        corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --offline
++        corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --prefer-offline
+       corepack pnpm exec playwright install chromium
+ 
+       cd packages/kit
+@@ -78,7 +78,7 @@ case "$profile" in
+       set -euo pipefail
+       mkdir -p /workspace/.ecosyncbench/test-reports /tmp/ecosync-home
+       flock /node-cache/locks/svelte-install.lock \
+-        corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --offline
++        corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --prefer-offline
+       corepack pnpm --filter svelte build
+       corepack pnpm vitest run packages/svelte/tests/css-parse.test.ts \
+         --reporter=default --reporter=junit \
+diff --git a/cases/sveltejs/sveltejs_kit_svelte_91ed3af473de/environment/run_profile.sh b/cases/sveltejs/sveltejs_kit_svelte_91ed3af473de/environment/run_profile.sh
+index 10ca328..154e410 100755
+--- a/cases/sveltejs/sveltejs_kit_svelte_91ed3af473de/environment/run_profile.sh
++++ b/cases/sveltejs/sveltejs_kit_svelte_91ed3af473de/environment/run_profile.sh
+@@ -43,7 +43,7 @@ run_in_node() {
+     -e PNPM_HOME=/node-cache/pnpm/home \
+     -e PNPM_STORE_DIR=/node-cache/pnpm/store \
+     -e npm_config_cache=/node-cache/npm \
+-    -e npm_config_registry=https://registry.npmmirror.com \
++    -e npm_config_registry=https://registry.npmjs.org \
+     -e npm_config_fetch_retries=5 \
+     -e npm_config_fetch_retry_mintimeout=20000 \
+     -e npm_config_fetch_retry_maxtimeout=120000 \
+@@ -62,7 +62,7 @@ case "$profile" in
+       set -euo pipefail
+       mkdir -p /workspace/.ecosyncbench/test-reports /tmp/ecosync-home
+       flock /node-cache/locks/sveltejs-kit-svelte-91ed3af473de-kit-install.lock \
+-        corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --offline
++        corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --prefer-offline
+       corepack pnpm exec playwright install chromium
+ 
+       cd packages/kit/test/apps/async
+@@ -75,7 +75,7 @@ case "$profile" in
+       set -euo pipefail
+       mkdir -p /workspace/.ecosyncbench/test-reports /tmp/ecosync-home
+       flock /node-cache/locks/sveltejs-kit-svelte-91ed3af473de-svelte-install.lock \
+-        corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --offline
++        corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --prefer-offline
+       corepack pnpm --filter svelte build
+       corepack pnpm vitest run packages/svelte/tests/runtime-runes/test.ts \
+         --reporter=default --reporter=junit \
+diff --git a/cases/sveltejs/sveltejs_kit_svelte_c7cd6e46527d/environment/run_profile.sh b/cases/sveltejs/sveltejs_kit_svelte_c7cd6e46527d/environment/run_profile.sh
+index 09823f0..3f08b62 100755
+--- a/cases/sveltejs/sveltejs_kit_svelte_c7cd6e46527d/environment/run_profile.sh
++++ b/cases/sveltejs/sveltejs_kit_svelte_c7cd6e46527d/environment/run_profile.sh
+@@ -42,7 +42,7 @@ run_in_node() {
+     -e PNPM_HOME=/node-cache/pnpm/home \
+     -e PNPM_STORE_DIR=/node-cache/pnpm/store \
+     -e npm_config_cache=/node-cache/npm \
+-    -e npm_config_registry=https://registry.npmmirror.com \
++    -e npm_config_registry=https://registry.npmjs.org \
+     -e npm_config_fetch_retries=5 \
+     -e npm_config_fetch_retry_mintimeout=20000 \
+     -e npm_config_fetch_retry_maxtimeout=120000 \
+@@ -62,7 +62,7 @@ case "${profile}" in
+       mkdir -p /workspace/.ecosyncbench/test-reports /tmp/ecosync-home
+       if [[ "${ECOSYNC_SKIP_DEPENDENCY_INSTALL:-0}" != "1" ]]; then
+         flock /node-cache/locks/kit-install.lock \
+-          corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --offline
++          corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --prefer-offline
+       fi
+       corepack pnpm exec playwright install chromium
+ 
+@@ -88,7 +88,7 @@ case "${profile}" in
+       mkdir -p /workspace/.ecosyncbench/test-reports /tmp/ecosync-home
+       if [[ "${ECOSYNC_SKIP_DEPENDENCY_INSTALL:-0}" != "1" ]]; then
+         flock /node-cache/locks/svelte-install.lock \
+-          corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --offline
++          corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --prefer-offline
+       fi
+       corepack pnpm --filter svelte build
+       corepack pnpm vitest run \
+diff --git a/cases/sveltejs/sveltejs_kit_svelte_fc92e67150da/environment/run_profile.sh b/cases/sveltejs/sveltejs_kit_svelte_fc92e67150da/environment/run_profile.sh
+index 2148d63..2d9e12d 100755
+--- a/cases/sveltejs/sveltejs_kit_svelte_fc92e67150da/environment/run_profile.sh
++++ b/cases/sveltejs/sveltejs_kit_svelte_fc92e67150da/environment/run_profile.sh
+@@ -43,7 +43,7 @@ run_in_node() {
+     -e PNPM_HOME=/node-cache/pnpm/home \
+     -e PNPM_STORE_DIR=/node-cache/pnpm/store \
+     -e npm_config_cache=/node-cache/npm \
+-    -e npm_config_registry=https://registry.npmmirror.com \
++    -e npm_config_registry=https://registry.npmjs.org \
+     -e npm_config_fetch_retries=5 \
+     -e npm_config_fetch_retry_mintimeout=20000 \
+     -e npm_config_fetch_retry_maxtimeout=120000 \
+@@ -62,7 +62,7 @@ case "$profile" in
+       set -euo pipefail
+       mkdir -p /workspace/.ecosyncbench/test-reports /tmp/ecosync-home
+       flock /node-cache/locks/sveltejs-kit-svelte-fc92e67150da-kit-install.lock \
+-        corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --offline
++        corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --prefer-offline
+       corepack pnpm exec playwright install chromium
+ 
+       status=0
+@@ -82,7 +82,7 @@ case "$profile" in
+       set -euo pipefail
+       mkdir -p /workspace/.ecosyncbench/test-reports /tmp/ecosync-home
+       flock /node-cache/locks/sveltejs-kit-svelte-fc92e67150da-svelte-install.lock \
+-        corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --offline
++        corepack pnpm install --store-dir /node-cache/pnpm/store --frozen-lockfile --prefer-offline
+       corepack pnpm --filter svelte build
+       corepack pnpm vitest run packages/svelte/tests/signals/test.ts \
+         --reporter=default --reporter=junit \
