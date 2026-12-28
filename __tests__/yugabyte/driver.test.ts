@@ -360,6 +360,40 @@ describeYugabyte(`${FLAVOR.name} driver`, () => {
     await half.close();
   });
 
+  // YugabyteDB loses this flag when a role changes while the schema is created.
+  it.skipIf(BACKEND !== 'yugabyte')('repairs foreign keys that the server created but does not run', async () => {
+    const name = `cg-it-ybfk-${suffix}`;
+    const fresh = database(name);
+    try {
+      const ddl = getYugabyteGraphDDL(BACKEND);
+      await fresh.create({ schema: ddl });
+      await (fresh as unknown as { updateSchema(s: string[]): Promise<unknown> }).updateSchema([
+        'SET yb_non_ddl_txn_for_sys_tables_allowed = on',
+        "UPDATE pg_class SET relhastriggers = false WHERE relname IN ('nodes', 'files')",
+        'RESET yb_non_ddl_txn_for_sys_tables_allowed',
+        'DELETE FROM spannercg_schema',
+      ]);
+      await fresh.create({ schema: ddl });
+      const [idle] = await fresh.run({
+        sql: "SELECT relname FROM pg_class WHERE relname IN ('nodes', 'files', 'edges', 'file_contents') AND NOT relhastriggers",
+      });
+      expect(idle).toEqual([]);
+
+      const s = SpannerStore.open(omniGraphConfig(name));
+      await s.storeFileBundles([{
+        nodes: [makeNode(0), makeNode(1)], refs: [],
+        edges: [{ source: id(0), target: id(1), kind: 'calls', line: 1, column: 0, sourceFilePath: 'f0.ts' } as Edge],
+        file: { path: 'f0.ts', contentHash: 'h', language: 'typescript', size: 1, modifiedAt: 1, indexedAt: 1, nodeCount: 2 },
+      }]);
+      await s.deleteFiles(['f0.ts']);
+      await s.close();
+      const [rows] = await fresh.run({ sql: 'SELECT COUNT(*) AS n FROM edges' });
+      expect(rows[0]!.n).toBe(0);
+    } finally {
+      await fresh.delete();
+    }
+  });
+
   it('expires jobs older than 90 days when the registry is opened for writing', async () => {
     await registry.ensureRepo('r', { graphDatabase: 'g' });
     const reg = database(REGISTRY);

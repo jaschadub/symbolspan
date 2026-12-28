@@ -519,10 +519,36 @@ class YugabyteDatabase implements SpannerDatabase {
       await this.updateSchema([
         ...(options?.schema ?? []),
         'CREATE TABLE IF NOT EXISTS spannercg_schema (version int8 PRIMARY KEY)',
+      ]);
+      await this.enableForeignKeys();
+      await this.updateSchema([
         `INSERT INTO spannercg_schema VALUES (${YUGABYTE_SCHEMA_VERSION}) ON CONFLICT DO NOTHING`,
       ]);
     });
     return [this, { promise: async () => undefined }];
+  }
+
+  /**
+   * YugabyteDB can lose the "has triggers" flag of a table when a role or
+   * another database-wide object changes while the schema is created. Its
+   * foreign keys then exist but do nothing, for good: deleting a node leaves
+   * its edges behind. Adding the key again sets the flag.
+   */
+  private async enableForeignKeys(): Promise<void> {
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const [idle] = await this.run({
+        sql: `SELECT k.conrelid::regclass::text AS tbl, quote_ident(k.conname) AS name, pg_get_constraintdef(k.oid) AS def
+              FROM pg_constraint k
+              WHERE k.contype = 'f' AND EXISTS (
+                SELECT 1 FROM pg_class c WHERE c.oid IN (k.conrelid, k.confrelid) AND NOT c.relhastriggers)`,
+      });
+      if (idle.length === 0) return;
+      await this.updateSchema((idle as Array<{ tbl: string; name: string; def: string }>).map(
+        // One statement, so that a racing creator never sees the table without its key.
+        (k) => `ALTER TABLE ${k.tbl} DROP CONSTRAINT ${k.name}, ADD CONSTRAINT ${k.name} ${k.def}`
+      ));
+    }
+    throw new Error(`Database ${this.name} was created, but its foreign keys do not work. Run the command again.`);
   }
 
   /** CREATE DATABASE, sorting by byte like Spanner and SQLite: the stores rely on it for keyset paging. */
