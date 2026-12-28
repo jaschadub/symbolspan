@@ -26,7 +26,7 @@ Up to Symbolspan 0.1.25 the tools are called `spannercg_explore`, `spannercg_use
 3. **Query a repository you have not cloned** — call `symbolspan_list_repos` to see what the shared instance serves, then call `symbolspan_explore` with `repo: "<repo-id>"`.
 4. **Find every use of something across all repositories** — call `symbolspan_uses` once with up to 10 names or texts (a class, function, package, event name, or URL path) instead of asking repository by repository. It matches whole words exactly and says which repositories it could not search.
 5. **Query a sub-project or second local checkout** — pass its directory path as `projectPath`.
-6. **CLI fallback (when MCP tools are unavailable)** — run `npx -y symbolspan@0.1.26 explore "<symbol names or question>"` or `npx -y symbolspan@0.1.26 uses <names...>`.
+6. **CLI fallback (when MCP tools are unavailable)** — run `npx -y symbolspan@0.1.27 explore "<symbol names or question>"` or `npx -y symbolspan@0.1.27 uses <names...>`.
 
 ## Handling tool output
 
