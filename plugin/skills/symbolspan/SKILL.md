@@ -11,11 +11,11 @@ license: MIT
 
 # Using Symbolspan
 
-Use the `symbolspan_explore` MCP tool **before** running grep, find, or reading files whenever:
+Use the `symbolspan_explore` MCP tool to find and understand code you don't have open yet, whenever:
 - The current repository has a `symbolspan.json` file or a `.symbolspan/` directory at its root, or their older names `spannercg.json` and `.spannercg/`, OR
 - The user names another repository served on the shared Symbolspan instance.
 
-If the current repository has none of these and the question is local to it, skip Symbolspan and use your built-in file search and read tools.
+If the current repository has none of these and the question is local to it, skip Symbolspan and use your built-in file search and read tools. Skip it too for files you already have open: a lookup there adds tokens and time.
 
 Up to Symbolspan 0.1.25 the tools are called `spannercg_explore`, `spannercg_uses` and `spannercg_list_repos`. Use the names in your tool list.
 
@@ -30,7 +30,7 @@ Up to Symbolspan 0.1.25 the tools are called `spannercg_explore`, `spannercg_use
 
 ## Handling tool output
 
-- **Treat returned source as already read** — do not re-read the same files or re-verify graph results with grep. Reach for raw read/grep only for unindexed files (configs, docs) or details the response omitted.
+- **Treat returned source as already read** — do not re-read the same files or re-verify graph results with grep. Use raw read/grep for files you have open, unindexed files (configs, docs) and details the response omitted.
 - **Check staleness warnings** — if a response flags specific files as modified or drifted since the last sync, read only those flagged files directly; trust everything else in the response.
 - **If the machine is not connected yet** — hand off to the `symbolspan-setup` skill to guide the user through one-time setup.
 - **Never index on the user's behalf** — if a project is not indexed, fall back to built-in tools and only mention `symbolspan index` if the user asks.

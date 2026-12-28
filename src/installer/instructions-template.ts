@@ -54,7 +54,7 @@ export const SPANNERCG_SECTION_END = '<!-- SPANNERCG_END -->';
 export const SYMBOLSPAN_INSTRUCTIONS_BLOCK = `${SYMBOLSPAN_SECTION_START}
 ## Symbolspan
 
-In repositories indexed by Symbolspan (a \`.symbolspan/\` or \`.spannercg/\` directory exists at the repo root), reach for it BEFORE grep/find or reading files when you need to understand or locate code:
+In repositories indexed by Symbolspan (a \`.symbolspan/\` or \`.spannercg/\` directory exists at the repo root), reach for it when you need to understand or locate code you don't have open yet. Skip it for files you already have open:
 
 - **MCP tool** (when available): \`symbolspan_explore\` answers most code questions in one call — the relevant symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops grep can't follow. Name a file or symbol in the query to read its current line-numbered source. If it's listed but deferred, load it by name via tool search.
 - **Shell** (always works): \`symbolspan explore "<symbol names or question>"\` prints the same output.

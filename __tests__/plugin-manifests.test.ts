@@ -13,6 +13,8 @@ import {
   SERVER_INSTRUCTIONS,
   SERVER_INSTRUCTIONS_NO_ROOT_INDEX,
 } from '../src/mcp/server-instructions';
+import { getStaticTools } from '../src/mcp/tools';
+import { SYMBOLSPAN_INSTRUCTIONS_BLOCK } from '../src/installer/instructions-template';
 
 const ROOT = path.resolve(__dirname, '..');
 const PLUGIN_DIR = path.join(ROOT, 'plugin');
@@ -278,6 +280,24 @@ describe('agent plugin manifests and assets (plugin/)', () => {
     expect(readJson('plugin/.mcp.json').mcpServers).toEqual(claude.mcpServers);
     // hooks/hooks.json has incompatible schemas across Claude, Codex, and Gemini.
     expect(fs.existsSync(path.join(PLUGIN_DIR, 'hooks', 'hooks.json'))).toBe(false);
+  });
+
+  it('tells agents everywhere to skip lookups for files they already have open', () => {
+    // benchmarks/README.md: no savings there. These texts must not disagree.
+    const explore = getStaticTools().find((t) => t.name === 'symbolspan_explore')!;
+    const texts: Record<string, string> = {
+      'server instructions': SERVER_INSTRUCTIONS,
+      'server instructions, no index': SERVER_INSTRUCTIONS_NO_ROOT_INDEX,
+      'symbolspan_explore description': explore.description,
+      'installer block': SYMBOLSPAN_INSTRUCTIONS_BLOCK,
+      'plugin/SYMBOLSPAN.md': readText('plugin/SYMBOLSPAN.md'),
+      'plugin/rules/AGENTS.md': readText('plugin/rules/AGENTS.md'),
+      'symbolspan skill': readText('plugin/skills/symbolspan/SKILL.md'),
+    };
+    for (const [name, text] of Object.entries(texts)) {
+      expect(text, name).toMatch(/skip it (too )?for files you already have open/i);
+      expect(text, name).not.toMatch(/before\W+(running )?(grep|read)|call first|fewer tokens/i);
+    }
   });
 
   it('keeps MCP SERVER_INSTRUCTIONS safely under Claude Code’s 4,096-character limit', () => {
