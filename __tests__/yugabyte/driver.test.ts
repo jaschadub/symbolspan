@@ -361,16 +361,17 @@ describeYugabyte(`${FLAVOR.name} driver`, () => {
   });
 
   // YugabyteDB loses this flag when a role changes while the schema is created.
-  it.skipIf(BACKEND !== 'yugabyte')('repairs foreign keys that the server created but does not run', async () => {
+  it('repairs foreign keys that the server created but does not run', async () => {
     const name = `cg-it-ybfk-${suffix}`;
     const fresh = database(name);
     try {
       const ddl = getYugabyteGraphDDL(BACKEND);
       await fresh.create({ schema: ddl });
+      const setting = BACKEND === 'yugabyte' ? 'yb_non_ddl_txn_for_sys_tables_allowed' : 'allow_system_table_mods';
       await (fresh as unknown as { updateSchema(s: string[]): Promise<unknown> }).updateSchema([
-        'SET yb_non_ddl_txn_for_sys_tables_allowed = on',
+        `SET ${setting} = on`,
         "UPDATE pg_class SET relhastriggers = false WHERE relname IN ('nodes', 'files')",
-        'RESET yb_non_ddl_txn_for_sys_tables_allowed',
+        `RESET ${setting}`,
         'DELETE FROM spannercg_schema',
       ]);
       await fresh.create({ schema: ddl });
