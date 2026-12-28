@@ -753,7 +753,7 @@ export const tools: ToolDefinition[] = [
   },
   {
     name: 'symbolspan_explore',
-    description: 'PRIMARY TOOL — call FIRST for almost any question OR before an edit: how does X work, architecture, a bug, where/what is X, surveying an area, or the symbols you are about to change. Returns the verbatim source of the relevant symbols grouped by file in ONE capped call (Read-equivalent — treat the shown source as already Read; do NOT re-open those files), plus the call path among them. Query can be a natural-language question OR a bag of symbol/file names. Usually the ONLY call you need — more accurate context, in far fewer tokens and round-trips than a search/Read/Grep loop.',
+    description: 'PRIMARY TOOL for code you do not have open yet: how does X work, architecture, a bug, where/what is X, surveying an area, or what depends on the symbols you are about to change. Skip it for files you already have open. Returns the verbatim source of the relevant symbols grouped by file in ONE capped call (Read-equivalent — treat the shown source as already Read; do NOT re-open those files), plus the call path among them. Query can be a natural-language question OR a bag of symbol/file names. Usually the only lookup you need.',
     inputSchema: {
       type: 'object',
       properties: {
