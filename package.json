@@ -17,6 +17,7 @@
     "dist",
     "assets/*.png",
     "docs/*.md",
+    "agent-guide.md",
     "repo-management.md",
     "using-symbolspan.md",
     "terraform/*.tf",

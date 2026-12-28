@@ -178,6 +178,7 @@ Symbolspan serves one shared code graph to a whole team. Which commands you run 
 **Use and operate**
 
 - [Use Symbolspan with your AI agent](using-symbolspan.md): agent configuration, asking in your own words, questions across repos, finding every use of a name, code search in the dashboard, and troubleshooting.
+- [Agent guide](agent-guide.md): one page to hand to an AI agent, with setup, the tools and when to use them.
 - [Private mode](docs/private-mode.md): keep source code away from the model.
 - [Manage repos on the shared instance](repo-management.md): onboarding many repos, syncing from CI, upgrading, dropping and re-adding a repo, the live dashboard, and troubleshooting.
 - [SCIP build recipes](docs/examples/scip-build-recipes/README.md): compiler-exact references, built in CI for each language.
