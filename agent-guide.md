@@ -5,8 +5,8 @@ including repos that aren't cloned on this machine, from a database the team
 runs. This page is for AI agents. Use Symbolspan when the user asks about code
 in a repo that is published to it.
 
-This guide covers Symbolspan 0.1.26. Check with `symbolspan --version`, or run the
-pinned version with `npx -y symbolspan@0.1.26 <command>`. Links are relative to
+This guide covers Symbolspan 0.1.27. Check with `symbolspan --version`, or run the
+pinned version with `npx -y symbolspan@0.1.27 <command>`. Links are relative to
 `https://raw.githubusercontent.com/jaschadub/symbolspan/main/`.
 
 If your tool list already has the tools below, skip to [Three tools](#three-tools).
@@ -22,9 +22,9 @@ user's choice, so do this only when they ask for Symbolspan.
 2. **Connect this machine** with the command for that database:
 
    ```bash
-   npx -y symbolspan@0.1.26 setup --backend yugabyte --endpoint '<ENDPOINT>'
-   npx -y symbolspan@0.1.26 setup --backend postgres --endpoint '<ENDPOINT>'
-   npx -y symbolspan@0.1.26 connect --project '<PROJECT>' --instance '<INSTANCE>'   # Google Cloud Spanner
+   npx -y symbolspan@0.1.27 setup --backend yugabyte --endpoint '<ENDPOINT>'
+   npx -y symbolspan@0.1.27 setup --backend postgres --endpoint '<ENDPOINT>'
+   npx -y symbolspan@0.1.27 connect --project '<PROJECT>' --instance '<INSTANCE>'   # Google Cloud Spanner
    ```
 
    An endpoint looks like `postgresql://USER@HOST:5433`. If a sandbox blocks the
@@ -33,7 +33,7 @@ user's choice, so do this only when they ask for Symbolspan.
 3. **Add the MCP server to your client.** Antigravity, Claude Code, Codex, Cursor
    (now Grok Build) and Pi have a [plugin](using-symbolspan.md#install-as-an-agent-plugin-recommended).
    In any other client, add a stdio server that runs
-   `npx -y symbolspan@0.1.26 serve --mcp`.
+   `npx -y symbolspan@0.1.27 serve --mcp`.
 4. **Ask the user to restart the client**, then call `symbolspan_list_repos` to
    check. If only `symbolspan_explore` is listed, the server started before the
    machine was connected: restart the client again.
@@ -50,7 +50,7 @@ To start a new database and publish the first repo, follow the
 | `symbolspan_list_repos` | List the published repos and how recently each was built. |
 
 Clients may add a prefix to these names, so use the ones in your tool list. Without
-MCP, run `npx -y symbolspan@0.1.26 explore "<question>" --repo <repo>`, or `uses <names...>`
+MCP, run `npx -y symbolspan@0.1.27 explore "<question>" --repo <repo>`, or `uses <names...>`
 or `repos` in the same way.
 
 ## When to use it
