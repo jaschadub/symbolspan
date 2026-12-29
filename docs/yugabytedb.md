@@ -198,6 +198,14 @@ export SYMBOLSPAN_YUGABYTE_PASSWORD=...   # from your CI's secret store
 - Job history older than 90 days is removed when a writer opens the catalog, not by a background policy.
 - The Terraform template covers Google Cloud only.
 
+**Stale links in databases created by 0.1.27 or earlier.** If a role was created, changed or dropped while a repo was first published, YugabyteDB may never run that database's foreign keys. Each later `sync` then leaves links behind from code that changed. To check, run this in the repo's database:
+
+```sql
+SELECT relname FROM pg_class WHERE relname IN ('nodes', 'files') AND NOT relhastriggers;
+```
+
+No rows means it is fine. Otherwise rebuild the repo with a version after 0.1.27: `symbolspan drop-repo <repo>`, then `symbolspan index`. Newer versions check this when they create a database.
+
 **Sizing.** Each repo is its own database, so the number of repos matters as well as their size. These are measurements from one 3-node cluster holding 353 small and medium repos, so leave headroom:
 
 | Resource | Plan for |
